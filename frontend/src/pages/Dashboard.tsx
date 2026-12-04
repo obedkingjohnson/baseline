@@ -377,7 +377,7 @@ const Dashboard: FC = () => {
 
   return (
     <div>
-      <PageHeader title="Dashboard" subtitle={`System health overview · ${selectionLabel}`} actions={
+      <PageHeader title="Overview" subtitle={`Scores for ${selectionLabel}. The number on the left is the worst analysed system.`} actions={
         <div className="flex items-center gap-2">
           <button onClick={() => setEnabled(!enabled)} className={`h-[38px] flex items-center px-3 rounded-button text-caption font-medium border ${enabled ? 'bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]' : 'bg-[#F1F5F9] text-[#64748B] border-[#E2E8F0]'}`}>Auto</button>
           <div className="h-[38px] flex items-center gap-2 px-3 bg-white rounded-button border border-[#E2E8F0] text-caption text-[#64748B]">
@@ -414,12 +414,18 @@ const Dashboard: FC = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-6 items-stretch">
-        <motion.div custom={0} variants={cardVariants} initial="hidden" animate="visible" className="h-full"><MetricCard className="h-full" label="Total systems" value={totalSystems} icon={Server} iconBgColor="bg-[#ECFDF5]" iconColor="#10B981" /></motion.div>
-        <motion.div custom={1} variants={cardVariants} initial="hidden" animate="visible" className="h-full"><MetricCard className="h-full" label="Worst health score" value={worstHealthScore ?? '-'} hint={avgHealthScore === null ? 'No analysed systems' : `Average of ${estate.count} systems: ${avgHealthScore}`} icon={Activity} iconBgColor="bg-[#CCFBF1]" iconColor="#0D9488" /></motion.div>
-        <motion.div custom={2} variants={cardVariants} initial="hidden" animate="visible" className="h-full"><MetricCard className="h-full" label="Critical alerts" value={criticalAlerts} icon={AlertTriangle} iconBgColor="bg-[#FEF2F2]" iconColor="#EF4444" /></motion.div>
-        <motion.div custom={3} variants={cardVariants} initial="hidden" animate="visible" className="h-full"><MetricCard className="h-full" label="Systems analysed" value={`${scoredAssets.length} / ${totalSystems}`} icon={CheckCircle2} iconBgColor="bg-[#EFF6FF]" iconColor="#3B82F6" /></motion.div>
-      </div>
+      <section className="mb-10 grid grid-cols-1 items-start gap-8 border-t border-[#E7E5E4] pt-6 lg:grid-cols-[240px_1fr]">
+        <div>
+          <p className="text-sm text-[#44403C]">Worst score</p>
+          <p className="mt-2 font-serif text-[72px] leading-none tracking-tight text-[#1C1917]">{worstHealthScore ?? '-'}</p>
+          <p className="mt-3 max-w-[220px] text-sm text-[#44403C]">{avgHealthScore === null ? 'No analysed systems yet.' : `Mean of ${estate.count} analysed systems is ${avgHealthScore}.`}</p>
+        </div>
+        <dl className="grid grid-cols-1 gap-6 sm:grid-cols-3">
+          <div className="border-t border-[#E7E5E4] pt-3"><dt className="text-sm text-[#44403C]">Systems</dt><dd className="mt-2 text-[28px] font-semibold tabular-nums text-[#1C1917]">{totalSystems}</dd></div>
+          <div className="border-t border-[#E7E5E4] pt-3"><dt className="text-sm text-[#44403C]">Analysed</dt><dd className="mt-2 text-[28px] font-semibold tabular-nums text-[#1C1917]">{scoredAssets.length} / {totalSystems}</dd></div>
+          <div className="border-t border-[#E7E5E4] pt-3"><dt className="text-sm text-[#44403C]">Critical alerts</dt><dd className="mt-2 text-[28px] font-semibold tabular-nums text-[#1C1917]">{criticalAlerts}</dd></div>
+        </dl>
+      </section>
 
       <div className={`grid grid-cols-1 ${user?.role !== 'READ_ONLY' ? 'lg:grid-cols-2' : ''} gap-5 mb-5 items-stretch`}>
         <motion.div custom={5} variants={cardVariants} initial="hidden" animate="visible" className="h-full flex">
@@ -487,7 +493,7 @@ const Dashboard: FC = () => {
 
       <motion.div custom={6} variants={cardVariants} initial="hidden" animate="visible" className="mb-8">
         <ContentCard title="Health Trend" actions={<span className="text-body-sm text-[#64748B]">Worst score per day · {selectionLabel}</span>}>
-          <div className="h-[285px]">{healthTrendData.length === 0 ? <div className="h-full flex items-center justify-center text-body-sm text-[#64748B]">No active analysed output files yet to build a trend.</div> : <ResponsiveContainer width="100%" height="100%"><AreaChart data={healthTrendData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}><defs><linearGradient id="areaGradient" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#0D9488" stopOpacity={0.15} /><stop offset="100%" stopColor="#0D9488" stopOpacity={0} /></linearGradient></defs><CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" /><XAxis dataKey="date" tick={{ fontSize: 12, fill: '#64748B' }} axisLine={{ stroke: '#E2E8F0' }} tickLine={false} tickFormatter={(v: string) => { const d = new Date(v); return `${d.getMonth() + 1}/${d.getDate()}` }} /><YAxis domain={[0, 100]} tick={{ fontSize: 12, fill: '#64748B' }} axisLine={false} tickLine={false} /><Tooltip content={<CustomTooltip />} /><Area type="monotone" dataKey="score" name="Health Score" stroke="#0D9488" strokeWidth={2} fill="url(#areaGradient)" connectNulls dot={{ r: 4, fill: '#FFFFFF', stroke: '#0D9488', strokeWidth: 2 }} /></AreaChart></ResponsiveContainer>}</div>
+          <div className="h-[285px]">{healthTrendData.length === 0 ? <div className="h-full flex items-center justify-center text-body-sm text-[#64748B]">No active analysed output files yet to build a trend.</div> : <ResponsiveContainer width="100%" height="100%"><AreaChart data={healthTrendData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}><defs><linearGradient id="areaGradient" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#1C1917" stopOpacity={0} /><stop offset="100%" stopColor="#1C1917" stopOpacity={0} /></linearGradient></defs><CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" /><XAxis dataKey="date" tick={{ fontSize: 12, fill: '#64748B' }} axisLine={{ stroke: '#E2E8F0' }} tickLine={false} tickFormatter={(v: string) => { const d = new Date(v); return `${d.getMonth() + 1}/${d.getDate()}` }} /><YAxis domain={[0, 100]} tick={{ fontSize: 12, fill: '#64748B' }} axisLine={false} tickLine={false} /><Tooltip content={<CustomTooltip />} /><Area type="monotone" dataKey="score" name="Health Score" stroke="#1C1917" strokeWidth={1.5} fill="transparent" connectNulls dot={{ r: 3, fill: '#1C1917', stroke: '#1C1917', strokeWidth: 0 }} /></AreaChart></ResponsiveContainer>}</div>
         </ContentCard>
       </motion.div>
 

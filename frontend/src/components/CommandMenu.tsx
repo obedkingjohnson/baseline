@@ -3,10 +3,10 @@ import { useNavigate } from 'react-router-dom'
 import { CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command'
 
 const DESTINATIONS = [
-  { label: 'Dashboard', path: '/' },
+  { label: 'Overview', path: '/' },
   { label: 'Clients', path: '/clients' },
   { label: 'Assets', path: '/assets' },
-  { label: 'Upload', path: '/upload' },
+  { label: 'Captures', path: '/upload' },
   { label: 'Alerts', path: '/alerts' },
   { label: 'Analytics', path: '/analytics' },
   { label: 'Reports', path: '/reports' },

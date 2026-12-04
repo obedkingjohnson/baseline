@@ -299,13 +299,13 @@ const Login: FC = () => {
   }
 
   return (
-      <div className="min-h-[100dvh] w-screen flex">
+      <div className="min-h-[100dvh] w-screen flex bg-[#F6F5F2]">
         {/* LEFT PANEL */}
         <motion.div
             initial={{ opacity: 0, x: -30 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.5, delay: 0.1, ease: easeOutExpo }}
-            className="w-full md:w-[55%] min-w-0 md:min-w-[480px] min-h-[100dvh] bg-white flex flex-col px-6 py-8 md:px-10 md:py-12 lg:px-20 lg:py-16"
+            className="w-full min-h-[100dvh] flex flex-col px-6 py-8 md:px-10 md:py-12"
         >
           <div className="max-w-[400px] mx-auto w-full">
             {brand.logo_light_data_uri
@@ -710,23 +710,6 @@ const Login: FC = () => {
             </AnimatePresence>
           </div>
         </motion.div>
-
-        <div
-            className="hidden md:flex w-[45%] flex-col justify-between px-10 lg:px-16 py-16 text-white"
-            style={{ backgroundColor: brand.primary_color || '#171717' }}
-        >
-          <div className="flex items-center gap-3">
-            {brand.logo_dark_data_uri
-              ? <img src={brand.logo_dark_data_uri} alt="" className="h-8 w-auto" />
-              : <span className="text-lg font-semibold tracking-tight">{brand.product_name || 'Baseline'}</span>}
-          </div>
-          <div className="max-w-[420px]">
-            <p className="text-sm mb-3" style={{ color: brand.accent_color || '#E7E5E4' }}>{brand.product_name || 'Baseline'}</p>
-            <h2 className="text-[32px] leading-tight font-semibold tracking-tight text-balance">{brand.login_title || 'Welcome back'}</h2>
-            <p className="mt-4 text-base text-white/90">{brand.login_text || 'Sign in to your account'}</p>
-          </div>
-          <div className="h-1 w-16" style={{ backgroundColor: brand.accent_color || '#FFFFFF' }} />
-        </div>
 
         <style>{`
         @keyframes shake {
