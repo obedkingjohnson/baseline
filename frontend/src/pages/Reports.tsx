@@ -154,7 +154,7 @@ const TEMPLATE_META: Record<
         description: 'Ad-hoc report built from arbitrary parameters',
         icon: FileQuestion,
         iconBg: 'bg-[#F6F1EC]',
-        iconColor: '#9C4221',
+        iconColor: '#171717',
     },
 }
 
@@ -678,7 +678,7 @@ const ReportsPage: FC = () => {
         { key: 'delivery', header: 'Email delivery', width: '14%', render: r => {
             if (!r.schedule_id && !r.delivery_status) return <span className="text-xs text-[#6B6560]">Not scheduled</span>
             const label = r.delivery_status === 'sent' ? 'Sent' : r.delivery_status === 'failed' ? 'Failed' : r.delivery_status === 'not_configured' ? 'Mail not configured' : r.delivery_status === 'no_recipients' ? 'No recipients' : (r.delivery_status || 'Waiting')
-            return <div className="min-w-0 text-xs break-words"><div className={r.delivery_status === 'failed' || r.delivery_status === 'not_configured' ? 'text-[#B91C1C]' : 'text-[#1C1917]'}>{label}</div>{r.delivery_error && <div className="mt-0.5 break-words text-[#B91C1C]">{r.delivery_error}</div>}{r.schedule_id && r.status === 'completed' && <button className="mt-1 text-[#9C4221] hover:underline" onClick={async () => { try { await apiFetch(`/api/v1/reports/${r.id}/resend`, { method: 'POST' }); await fetchReports() } catch (e: any) { setReportsError(e?.message || 'Could not resend') } }}>Resend</button>}</div>
+            return <div className="min-w-0 text-xs break-words"><div className={r.delivery_status === 'failed' || r.delivery_status === 'not_configured' ? 'text-[#B91C1C]' : 'text-[#1C1917]'}>{label}</div>{r.delivery_error && <div className="mt-0.5 break-words text-[#B91C1C]">{r.delivery_error}</div>}{r.schedule_id && r.status === 'completed' && <button className="mt-1 text-[#171717] hover:underline" onClick={async () => { try { await apiFetch(`/api/v1/reports/${r.id}/resend`, { method: 'POST' }); await fetchReports() } catch (e: any) { setReportsError(e?.message || 'Could not resend') } }}>Resend</button>}</div>
         } },
         { key: 'status', header: 'Status', width: '10%', nowrap: true, render: r => <ReportStatusBadge status={r.status} /> },
         {
@@ -811,7 +811,7 @@ const ReportsPage: FC = () => {
 
                                     <Button
                                         onClick={() => openGenerateModal(tpl.id)}
-                                        className="mt-4 w-full border border-[#9C4221] text-[#9C4221] hover:bg-[rgba(156,66,33,0.08)] flex items-center justify-center gap-2 text-sm font-medium rounded-button py-2 transition-all duration-150"
+                                        className="mt-4 w-full border border-[#171717] text-[#171717] hover:bg-[rgba(23,23,23,0.06)] flex items-center justify-center gap-2 text-sm font-medium rounded-button py-2 transition-all duration-150"
                                      variant="ghost">
                                         <Play size={14} />
                                         Generate Now
@@ -1070,7 +1070,7 @@ const ReportsPage: FC = () => {
                                         onClick={() => setScheduleFrequency(f)}
                                         className={`px-3 py-2 rounded-button border text-sm font-medium transition-all text-center ${
                                             scheduleFrequency === f
-                                                ? 'border-accent bg-[rgba(156,66,33,0.08)] text-accent'
+                                                ? 'border-accent bg-[rgba(23,23,23,0.06)] text-accent'
                                                 : 'border-[#E7E3DC] text-[#57534E] hover:bg-[#F7F5F2]'
                                         }`}
                                     >
@@ -1107,7 +1107,7 @@ const ReportsPage: FC = () => {
                                 type="checkbox"
                                 checked={scheduleActive}
                                 onChange={e => setScheduleActive(e.target.checked)}
-                                className="rounded border-[#E7E3DC] w-4 h-4 accent-[#9C4221]"
+                                className="rounded border-[#E7E3DC] w-4 h-4 accent-[#171717]"
                             />
                         </div>
 

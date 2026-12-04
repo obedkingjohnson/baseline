@@ -152,7 +152,7 @@ const WorkspaceLocale: FC<{ onSave: (m: string) => void; onError: (m: string) =>
 }
 
 const DEFAULT_PRIMARY = '#1C1917'
-const DEFAULT_ACCENT = '#9C4221'
+const DEFAULT_ACCENT = '#171717'
 
 /** Per-client logo and colours for report PDFs. Until a logo is saved, reports keep the current header. */
 const ReportBranding: FC<{ onSave: (m: string) => void; onError: (m: string) => void }> = ({ onSave, onError }) => {

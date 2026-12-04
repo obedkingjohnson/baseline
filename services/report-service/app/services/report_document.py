@@ -1,8 +1,7 @@
 """Audit-document HTML for Baseline reports.
 
-The cover, summary and findings are set in Instrument Sans and Instrument
-Serif, embedded below. Commands stay in a monospace face because they are
-commands, not labels.
+The cover, summary and findings are set in Plus Jakarta Sans, embedded
+below. Commands stay in a monospace face because they are commands, not labels.
 """
 from __future__ import annotations
 
@@ -27,9 +26,9 @@ def _face(filename: str, family: str, weight: int) -> str:
 
 def font_css() -> str:
     return "".join((
-        _face("instrument-sans-latin-400-normal.woff", "Instrument Sans", 400),
-        _face("instrument-sans-latin-600-normal.woff", "Instrument Sans", 600),
-        _face("instrument-serif-latin-400-normal.woff", "Instrument Serif", 400),
+        _face("plus-jakarta-sans-latin-400-normal.woff", "Plus Jakarta Sans", 400),
+        _face("plus-jakarta-sans-latin-500-normal.woff", "Plus Jakarta Sans", 500),
+        _face("plus-jakarta-sans-latin-600-normal.woff", "Plus Jakarta Sans", 600),
         _face("jetbrains-mono-latin-400-normal.woff", "JetBrains Mono", 400),
     ))
 
@@ -159,32 +158,32 @@ BASE = r"""
 <style>
 """ + font_css() + r"""
 @page { size: A4; margin: 16mm 16mm 18mm;
-  @bottom-left { content: "{{ product_name }}"; color: #57534E; font-family: "Instrument Sans", sans-serif; font-size: 8pt; }
-  @bottom-right { content: counter(page) " / " counter(pages); color: #57534E; font-family: "Instrument Sans", sans-serif; font-size: 8pt; }
+  @bottom-left { content: "{{ product_name }}"; color: #57534E; font-family: "Plus Jakarta Sans", sans-serif; font-size: 8pt; }
+  @bottom-right { content: counter(page) " / " counter(pages); color: #57534E; font-family: "Plus Jakarta Sans", sans-serif; font-size: 8pt; }
 }
 * { box-sizing: border-box; }
-body { font-family: "Instrument Sans", sans-serif; color: #1C1917; font-size: 9.5pt; line-height: 1.45; margin: 0; }
-.hero { background: #1C1917; color: #FFFFFF; padding: 10px 14px; border-bottom: 3px solid #9C4221; }
-.hero h1 { font-family: "Instrument Sans", sans-serif; font-size: 11pt; font-weight: 400; color: #FFFFFF; margin: 4px 0 0; }
+body { font-family: "Plus Jakarta Sans", sans-serif; color: #171717; font-size: 9.5pt; line-height: 1.45; margin: 0; }
+.hero { background: #171717; color: #FFFFFF; padding: 10px 14px; border-bottom: 3px solid #171717; }
+.hero h1 { font-family: "Plus Jakarta Sans", sans-serif; font-size: 11pt; font-weight: 400; color: #FFFFFF; margin: 4px 0 0; }
 .hero .brand { font-size: 9pt; }
 .hero .logo { height: 22px; width: auto; display: block; }
 .cover { padding-top: 8mm; }
-.cover h1 { font-family: "Instrument Serif", serif; font-weight: 400; font-size: 36pt; line-height: 1.05; margin: 0 0 8mm; }
+.cover h1 { font-family: "Plus Jakarta Sans", sans-serif; font-weight: 400; font-size: 28pt; line-height: 1.15; letter-spacing: -0.03em; margin: 0 0 8mm; }
 .cover-meta { margin: 0 0 10mm; }
 .cover-meta td { width: 50%; }
 .fix-cmd { display: block; margin-top: 4px; }
 .cover .client { font-size: 14pt; margin: 0 0 4px; }
 .cover .when { color: #44403C; margin: 0 0 18px; }
 .grade-lockup { margin: 10mm 0; }
-.grade-letter { font-family: "Instrument Serif", serif; font-size: 42pt; line-height: 1; }
-.grade-score { font-family: "Instrument Serif", serif; font-size: 42pt; padding-left: 16px; }
+.grade-letter { font-family: "Plus Jakarta Sans", sans-serif; font-weight: 500; font-size: 28pt; line-height: 1; letter-spacing: -0.03em; }
+.grade-score { font-family: "Plus Jakarta Sans", sans-serif; font-weight: 500; font-size: 28pt; padding-left: 16px; font-variant-numeric: tabular-nums; }
 .grade-note { color: #44403C; font-size: 10pt; padding-left: 16px; }
 .band { width: 100%; border-collapse: collapse; margin-top: 8mm; }
 .band td { width: 25%; border-top: 1px solid #1C1917; padding: 8px 12px 0 0; vertical-align: top; }
-.band .num { font-family: "Instrument Serif", serif; font-size: 22pt; line-height: 1; }
+.band .num { font-family: "Plus Jakarta Sans", sans-serif; font-weight: 500; font-size: 18pt; line-height: 1; font-variant-numeric: tabular-nums; }
 .band .lbl { color: #44403C; font-size: 8.5pt; margin-top: 3px; }
-h2 { font-family: "Instrument Serif", serif; font-weight: 400; font-size: 18pt; margin: 16px 0 8px; padding-bottom: 4px; border-bottom: 1px solid #E6E1D6; }
-h3 { font-family: "Instrument Serif", serif; font-weight: 400; font-size: 13pt; margin: 12px 0 4px; }
+h2 { font-family: "Plus Jakarta Sans", sans-serif; font-weight: 500; font-size: 14pt; margin: 16px 0 8px; padding-bottom: 4px; border-bottom: 1px solid #E6E1D6; }
+h3 { font-family: "Plus Jakarta Sans", sans-serif; font-weight: 500; font-size: 12pt; margin: 12px 0 4px; }
 p { margin: 0 0 8px; }
 .meta-row { width: 100%; border-collapse: collapse; margin: 8px 0 0; }
 .meta-row td { width: 33%; border: 0; padding: 0 16px 0 0; vertical-align: top; }
@@ -216,9 +215,9 @@ code, .cmd { font-family: "JetBrains Mono", monospace; font-size: 8.5pt; }
 .grid { display: table; width: 100%; margin-bottom: 8px; }
 .card { display: table-cell; padding-right: 12px; }
 .kpi-label { color: #44403C; font-size: 8pt; }
-.kpi-value { font-family: "Instrument Serif", serif; font-size: 18pt; }
+.kpi-value { font-family: "Plus Jakarta Sans", sans-serif; font-weight: 500; font-size: 16pt; font-variant-numeric: tabular-nums; }
 .bar { height: 4px; background: #E6E1D6; margin-top: 4px; }
-.bar > span { display: block; height: 4px; background: #9C4221; }
+.bar > span { display: block; height: 4px; background: #171717; }
 .footer { margin-top: 16px; border-top: 1px solid #E6E1D6; padding-top: 6px; color: #57534E; font-size: 8pt; }
 {{ brand_css|safe }}
 </style></head><body>

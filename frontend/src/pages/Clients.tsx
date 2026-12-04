@@ -358,7 +358,7 @@ const ManageModal: FC<{ client: ClientRecord | null; isOpen: boolean; onClose: (
                   </div>
                   <div>
                     <p className="text-caption text-[#6B6560]">Email</p>
-                    <p className="text-sm text-[#9C4221] mt-0.5 truncate">{client.contact_email || '-'}</p>
+                    <p className="text-sm text-[#171717] mt-0.5 truncate">{client.contact_email || '-'}</p>
                   </div>
                   <div>
                     <p className="text-caption text-[#6B6560]">Phone</p>
@@ -665,7 +665,7 @@ const Clients: FC = () => {
                           <div className="mt-3">
                             <p className="text-body-sm text-[#1C1917]">{client.contact_name}</p>
                             {client.contact_email && (
-                                <p className="text-caption text-[#9C4221] truncate">{client.contact_email}</p>
+                                <p className="text-caption text-[#171717] truncate">{client.contact_email}</p>
                             )}
                             {client.contact_phone && (
                                 <p className="text-caption text-[#57534E]">{client.contact_phone}</p>

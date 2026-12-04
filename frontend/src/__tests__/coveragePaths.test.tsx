@@ -149,7 +149,7 @@ describe('shell and settings', () => {
   it('mounts the application routes for a signed-in admin and a guest', async () => {
     const { default: App } = await import('@/App')
     const signedIn = render(<MemoryRouter initialEntries={['/settings']}><App /></MemoryRouter>)
-    expect(await screen.findByText('Settings')).toBeTruthy()
+    expect((await screen.findAllByText('Settings')).length).toBeGreaterThan(0)
     signedIn.unmount()
     auth.isAuthenticated = false
     render(<MemoryRouter initialEntries={['/login']}><App /></MemoryRouter>)

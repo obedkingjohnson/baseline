@@ -180,7 +180,7 @@ const AssessmentTab: FC<{ onSave: (msg: string) => void; onError: (msg: string) 
                         <BandField label="Moderate" checkId={check.id} metric={t.label} value={t.moderate} unused={t.moderate_default == null && (t.moderate == null)} onChange={(raw) => patchThreshold(check.id, t.key, 'moderate', raw)} />
                         <BandField label="Critical" checkId={check.id} metric={t.label} value={t.critical} unused={t.critical_default == null && (t.critical == null)} onChange={(raw) => patchThreshold(check.id, t.key, 'critical', raw)} />
                       </div>
-                      <button type="button" className="mt-1 inline-flex items-center gap-1 text-[#9C4221]" onClick={() => {
+                      <button type="button" className="mt-1 inline-flex items-center gap-1 text-[#171717]" onClick={() => {
                         patchThreshold(check.id, t.key, 'moderate', t.moderate_default == null ? '' : String(t.moderate_default))
                         patchThreshold(check.id, t.key, 'critical', t.critical_default == null ? '' : String(t.critical_default))
                       }}><RotateCcw size={12} /> Reset</button>

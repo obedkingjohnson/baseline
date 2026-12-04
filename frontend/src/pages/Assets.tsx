@@ -359,7 +359,7 @@ const Assets: FC = () => {
         const score = displayedHealthScore(row.analysis_score, row.analysis_status)
         if (score === null || score === undefined) return <span className="text-body-sm text-[#6B6560]">-</span>
         return (
-            <span aria-label={healthScoreExplanation(score, healthGradeFrom(row.analysis_status, row.analysis_grade))} className="font-serif text-[18px] leading-none tabular-nums text-[#1C1917]">{score}</span>
+            <span aria-label={healthScoreExplanation(score, healthGradeFrom(row.analysis_status, row.analysis_grade))} className="text-[14px] font-medium leading-none tabular-nums text-[#1C1917]">{score}</span>
         )
       },
     },
@@ -379,7 +379,7 @@ const Assets: FC = () => {
       render: (row) => (
           <div className="flex items-center gap-1">
             <button onClick={(e) => { e.stopPropagation(); navigate(`/assets/${row.id}`) }}
-                    className="p-1.5 rounded-md text-[#57534E] hover:bg-[#EFEBE4] hover:text-[#9C4221]"><Eye size={14} /></button>
+                    className="p-1.5 rounded-md text-[#57534E] hover:bg-[#EFEBE4] hover:text-[#171717]"><Eye size={14} /></button>
             {canDelete && (
                 <button onClick={(e) => { e.stopPropagation(); setDeleteTarget(row) }}
                         className="p-1.5 rounded-md text-[#57534E] hover:bg-[#FEF2F2] hover:text-[#EF4444]"><Trash2 size={14} /></button>
@@ -506,7 +506,7 @@ const Assets: FC = () => {
                           <h3 className="text-body text-[#1C1917] font-semibold truncate" title={asset.hostname}>{asset.hostname}</h3>
                           <p className="text-caption tabular-nums text-[#57534E] mt-0.5">{asset.machine_id || '-'}</p>
                           {asset.client_name && (
-                              <p className="text-caption text-[#9C4221] mt-0.5">{asset.client_name}</p>
+                              <p className="text-caption text-[#171717] mt-0.5">{asset.client_name}</p>
                           )}
                           {asset.os_version && (
                               <span className={`inline-block mt-2 px-2 py-0.5 text-caption rounded-md ${getOSBadgeClass(asset.os_version)}`}>
@@ -516,7 +516,7 @@ const Assets: FC = () => {
                           <div className="my-4 text-center">
                             <span
                               aria-label={asset.has_analysis && displayedHealthScore(asset.analysis_score, asset.analysis_status) !== null ? healthScoreExplanation(displayedHealthScore(asset.analysis_score, asset.analysis_status) as number, healthGradeFrom(asset.analysis_status, asset.analysis_grade)) : undefined}
-                              className="font-serif text-[32px] leading-none tabular-nums text-[#1C1917]">
+                              className="text-[28px] font-normal leading-none tracking-tight tabular-nums text-[#1C1917]">
                               {asset.has_analysis && displayedHealthScore(asset.analysis_score, asset.analysis_status) !== null ? displayedHealthScore(asset.analysis_score, asset.analysis_status) : '-'}
                             </span>
                           </div>

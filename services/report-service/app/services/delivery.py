@@ -46,7 +46,7 @@ async def deliver_report(report: Report, pdf: bytes, data: Dict[str, Any], sessi
             f'<p style="margin:0 0 20px;color:#57534E;">Your scheduled report for {escape(str(client))} is attached as a PDF.</p>'
             '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:100%;font-size:14px;border-top:1px solid #E7E3DC;">'
             f'<tr><td style="padding:8px 12px 8px 0;font-weight:600;color:#57534E;width:170px;">Assets</td><td style="padding:8px 0;">{escape(str(data.get("total_assets", 0)))}</td></tr>'
-            f'<tr><td style="padding:8px 12px 8px 0;font-weight:600;color:#57534E;">Worst health score</td><td style="padding:8px 0;"><strong style="color:#9C4221;">{escape(str(worst))}/100</strong></td></tr>'
+            f'<tr><td style="padding:8px 12px 8px 0;font-weight:600;color:#57534E;">Worst health score</td><td style="padding:8px 0;"><strong style="color:#171717;">{escape(str(worst))}/100</strong></td></tr>'
             f'<tr><td style="padding:8px 12px 8px 0;font-weight:600;color:#57534E;">Average of analysed assets</td><td style="padding:8px 0;">{escape(str(average))}/100</td></tr>'
             f'<tr><td style="padding:8px 12px 8px 0;font-weight:600;color:#57534E;">Open alerts</td><td style="padding:8px 0;">{escape(str(data.get("open_alerts", 0)))}</td></tr>'
             '</table>'), preheader=f"Scheduled report for {client}")

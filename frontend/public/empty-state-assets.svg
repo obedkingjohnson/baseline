@@ -14,6 +14,6 @@
   <circle cx="80" cy="71" r="2.5" fill="#0D9488" opacity="0.7"/>
   <circle cx="88" cy="71" r="2.5" fill="#0D9488" opacity="0.3"/>
   <!-- Question mark badge -->
-  <circle cx="145" cy="145" r="28" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/>
-  <text x="145" y="151" text-anchor="middle" dominant-baseline="central" fill="#B45309" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="700">?</text>
+  <circle cx="145" cy="145" r="28" fill="#F4F4F5" stroke="#E5E7EB" stroke-width="2"/>
+  <g transform="translate(138.90 158) scale(0.022000 -0.022000)"><path d="M196 222V239Q196 283 210.5 317.0Q225 351 247.5 378.5Q270 406 294 429Q328 461 354.5 491.0Q381 521 381 561Q381 586 369.0 606.5Q357 627 333.5 639.5Q310 652 276 652Q229 652 195.5 623.5Q162 595 153 547L48 572Q57 627 88.5 668.5Q120 710 168.5 733.5Q217 757 278 757Q347 757 396.5 729.5Q446 702 472.0 658.0Q498 614 498 563Q498 522 481.5 489.5Q465 457 439.5 430.0Q414 403 387 377Q355 346 330.5 312.5Q306 279 306 234V222ZM196 0V130H311V0Z" fill="#57534E"/></g>
 </svg>

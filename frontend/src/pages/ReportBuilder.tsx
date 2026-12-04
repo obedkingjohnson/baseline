@@ -140,7 +140,7 @@ const ReportBuilder: FC = () => {
       onDragOver={(e) => onDragOverSlot(e, index)}
       onDragLeave={() => setDropIndex(null)}
       onDrop={(e) => onDrop(e, index)}
-      className={`transition-all rounded ${dropIndex === index ? 'h-10 border-2 border-dashed border-[#9C4221] bg-[#FBF6F2]' : 'h-2'}`}
+      className={`transition-all rounded ${dropIndex === index ? 'h-10 border-2 border-dashed border-[#171717] bg-[#F7F7F8]' : 'h-2'}`}
     />
   )
 
@@ -386,7 +386,7 @@ export const PreviewBody: FC<{ block: any }> = ({ block }) => {
         {block.points.map((p: any) => (
           <div key={p.label} className="text-xs">
             <div className="flex justify-between"><span>{p.label}</span><strong>{p.value}</strong></div>
-            <div className="h-1.5 bg-[#EFEBE4] rounded"><div className="h-full bg-[#9C4221] rounded" style={{ width: `${p.pct}%` }} /></div>
+            <div className="h-1.5 bg-[#EFEBE4] rounded"><div className="h-full bg-[#171717] rounded" style={{ width: `${p.pct}%` }} /></div>
           </div>
         ))}
       </div>

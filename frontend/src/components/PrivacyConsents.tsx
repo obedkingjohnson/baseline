@@ -73,7 +73,7 @@ const PrivacyConsents: FC<{ onError?: (m: string) => void }> = ({ onError }) => 
               aria-label={it.title}
               disabled={saving === it.purpose}
               onClick={() => toggle(it)}
-              className={`shrink-0 w-11 h-6 rounded-full relative transition-colors ${it.granted ? 'bg-[#9C4221]' : 'bg-[#CBD5E1]'}`}
+              className={`shrink-0 w-11 h-6 rounded-full relative transition-colors ${it.granted ? 'bg-[#171717]' : 'bg-[#CBD5E1]'}`}
             >
               <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition-all ${it.granted ? 'left-5' : 'left-0.5'}`} />
             </button>
@@ -82,7 +82,7 @@ const PrivacyConsents: FC<{ onError?: (m: string) => void }> = ({ onError }) => 
       </ul>
       {history.length > 0 && (
         <details>
-          <summary className="text-sm text-[#7C341A] cursor-pointer">History of your choices ({history.length})</summary>
+          <summary className="text-sm text-[#292524] cursor-pointer">History of your choices ({history.length})</summary>
           <ul className="mt-2 text-xs text-[#44403C] space-y-1">
             {history.map((h, i) => (
               <li key={i}>{new Date(h.time).toLocaleString()}: {title(h.purpose)} {h.granted ? 'allowed' : 'withdrawn'}{h.source === 'admin' ? ' (recorded by an administrator)' : ''}</li>

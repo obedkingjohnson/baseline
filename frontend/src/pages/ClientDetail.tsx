@@ -286,7 +286,7 @@ const ClientDetail: FC = () => {
             <ArrowLeft size={14} /> Clients
           </Button>
           <div className="flex items-center gap-2 text-caption text-[#57534E] mb-2">
-            <span className="cursor-pointer hover:text-[#9C4221]" onClick={() => navigate('/clients')}>Client Management</span>
+            <span className="cursor-pointer hover:text-[#171717]" onClick={() => navigate('/clients')}>Client Management</span>
             <ChevronRight size={12} />
             <span className="text-[#1C1917] font-medium">{client.name}</span>
           </div>
@@ -310,7 +310,7 @@ const ClientDetail: FC = () => {
                       <div>
                         <p className="text-caption text-[#57534E]">Contact</p>
                         {client.contact_name && <p className="text-body-sm text-[#1C1917] font-medium">{client.contact_name}</p>}
-                        {client.contact_email && <div className="flex items-center gap-1 mt-1"><Mail size={11} className="text-[#6B6560]" /><span className="text-caption text-[#9C4221]">{client.contact_email}</span></div>}
+                        {client.contact_email && <div className="flex items-center gap-1 mt-1"><Mail size={11} className="text-[#6B6560]" /><span className="text-caption text-[#171717]">{client.contact_email}</span></div>}
                         {client.contact_phone && <div className="flex items-center gap-1 mt-0.5"><Phone size={11} className="text-[#6B6560]" /><span className="text-caption text-[#57534E]">{client.contact_phone}</span></div>}
                       </div>
                     </div>
@@ -498,7 +498,7 @@ const BusinessUnitsTab: FC<{ clientId: string; businessUnits: BusinessUnit[]; on
                       {canManage && (
                         <td>
                           <div className="flex items-center gap-1">
-                            <button onClick={() => setEditId(bu.id)} className="p-1.5 rounded-md text-[#57534E] hover:bg-[#EFEBE4] hover:text-[#9C4221]"><Pencil size={14} /></button>
+                            <button onClick={() => setEditId(bu.id)} className="p-1.5 rounded-md text-[#57534E] hover:bg-[#EFEBE4] hover:text-[#171717]"><Pencil size={14} /></button>
                             <button onClick={() => setDeleteTarget(bu)} className="p-1.5 rounded-md text-[#57534E] hover:bg-[#FEF2F2] hover:text-[#EF4444]"><Trash2 size={14} /></button>
                           </div>
                         </td>
@@ -649,7 +649,7 @@ const SystemGroupsTab: FC<{
                       {canManage && (
                         <td>
                           <div className="flex items-center gap-1">
-                            <button onClick={() => setEditId(sg.id)} className="p-1.5 rounded-md text-[#57534E] hover:bg-[#EFEBE4] hover:text-[#9C4221]"><Pencil size={14} /></button>
+                            <button onClick={() => setEditId(sg.id)} className="p-1.5 rounded-md text-[#57534E] hover:bg-[#EFEBE4] hover:text-[#171717]"><Pencil size={14} /></button>
                             <button onClick={() => setDeleteTarget(sg)} className="p-1.5 rounded-md text-[#57534E] hover:bg-[#FEF2F2] hover:text-[#EF4444]"><Trash2 size={14} /></button>
                           </div>
                         </td>
@@ -923,9 +923,9 @@ const AssetsTab: FC<{
                       </td>
                       <td>
                         <div className="flex items-center gap-1">
-                          <button onClick={() => navigate(`/assets/${asset.id}`)} className="p-1.5 rounded-md text-[#57534E] hover:bg-[#EFEBE4] hover:text-[#9C4221]" title="View"><Eye size={14} /></button>
+                          <button onClick={() => navigate(`/assets/${asset.id}`)} className="p-1.5 rounded-md text-[#57534E] hover:bg-[#EFEBE4] hover:text-[#171717]" title="View"><Eye size={14} /></button>
                           {canAddAsset && (
-                            <button onClick={() => openEdit(asset)} className="p-1.5 rounded-md text-[#57534E] hover:bg-[#EFEBE4] hover:text-[#9C4221]" title="Edit"><Pencil size={14} /></button>
+                            <button onClick={() => openEdit(asset)} className="p-1.5 rounded-md text-[#57534E] hover:bg-[#EFEBE4] hover:text-[#171717]" title="Edit"><Pencil size={14} /></button>
                           )}
                           {canDelete && (
                             <button onClick={() => setDeleteTarget(asset)} className="p-1.5 rounded-md text-[#57534E] hover:bg-[#FEF2F2] hover:text-[#EF4444]" title="Delete"><Trash2 size={14} /></button>

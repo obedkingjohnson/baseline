@@ -66,7 +66,7 @@ const navGroups: NavGroup[] = [
 
 const navItemBase = 'group mx-2 flex items-center gap-2.5 h-8 px-2.5 rounded-[6px] text-[13px] transition-colors duration-150 ease-out cursor-pointer'
 const navItemDefault = 'text-[#44403C] hover:bg-[#EFEBE4] hover:text-[#1C1917]'
-const navItemActive = 'text-[#1C1917] bg-[#E7E3DC] font-medium'
+const navItemActive = 'text-[#171717] bg-white font-medium'
 
 interface NavbarProps {
   collapsed: boolean
@@ -98,7 +98,7 @@ const Navbar: FC<NavbarProps> = ({ collapsed, onToggleCollapse }) => {
 
   return (
     <aside
-      className={`sticky top-0 z-40 flex min-h-screen shrink-0 flex-col self-stretch border-r border-[#E6E1D6] bg-[#F6F4EF] transition-[width] duration-150 ease-out ${
+      className={`sticky top-0 z-40 flex min-h-screen shrink-0 flex-col self-stretch bg-[#F3F4F6] transition-[width] duration-150 ease-out ${
         collapsed ? 'w-sidebar-collapsed' : 'w-sidebar'
       }`}
     >

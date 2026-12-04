@@ -26,7 +26,7 @@ settings = get_settings()
 
 # Inner part only; services.shared.email_brand adds the branded header and footer.
 _ALERT_EMAIL_HTML = """\
-<p style="margin:0 0 12px;"><span style="display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.4px;color:#FFFFFF;background:{% if severity == 'critical' %}#DC2626{% elif severity == 'warning' %}#D97706{% else %}#9C4221{% endif %};">{{ severity.upper() }} ALERT</span></p>
+<p style="margin:0 0 12px;"><span style="display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.4px;color:#FFFFFF;background:{% if severity == 'critical' %}#DC2626{% elif severity == 'warning' %}#D97706{% else %}#171717{% endif %};">{{ severity.upper() }} ALERT</span></p>
 <h1 style="margin:0 0 8px;font-size:20px;line-height:1.3;font-weight:700;color:#1C1917;">{{ title }}</h1>
 <p style="margin:0 0 20px;color:#57534E;">{{ description or "No description provided." }}</p>
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:100%;font-size:14px;color:#1C1917;border-top:1px solid #E7E3DC;">

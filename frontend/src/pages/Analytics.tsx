@@ -345,7 +345,7 @@ const Analytics: FC = () => {
               {shown.map((row) => (
                 <div key={row.key} className="rounded-lg border border-[#E6E1D6] p-3">
                   <div className="flex justify-between gap-2"><span className="text-[13px] text-[#1C1917]">{row.label}</span><span className="text-[13px] tabular-nums text-[#44403C]">{row.pct}%</span></div>
-                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#E6E1D6]"><div className="h-full rounded-full bg-[#9C4221]" style={{ width: `${row.pct}%` }} /></div>
+                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#E6E1D6]"><div className="h-full rounded-full bg-[#171717]" style={{ width: `${row.pct}%` }} /></div>
                 </div>
               ))}
             </div>

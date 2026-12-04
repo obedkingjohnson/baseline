@@ -405,7 +405,7 @@ const Dashboard: FC = () => {
   ]
   const alertColumns: Column<typeof alertRows[number]>[] = [
     { key: 'severity', header: 'Severity', sortable: true, width: '115px', render: row => <StatusBadge severity={normalizedAlertSeverity(row.severity)} size="sm" /> },
-    { key: 'title', header: 'Event', sortable: true, render: row => <button onClick={() => navigate(`/alerts?event=${row.id}`)} className="text-left text-[#1C1917] hover:text-[#9C4221] hover:underline truncate max-w-[280px] block" title={row.title}>{row.title}</button> },
+    { key: 'title', header: 'Event', sortable: true, render: row => <button onClick={() => navigate(`/alerts?event=${row.id}`)} className="text-left text-[#1C1917] hover:text-[#171717] hover:underline truncate max-w-[280px] block" title={row.title}>{row.title}</button> },
     { key: 'clientName', header: 'Client', sortable: true, width: '150px', render: row => <span className="text-[#57534E]">{row.clientName}</span> },
     { key: 'assetName', header: 'System', sortable: true, width: '145px', render: row => <span className="text-[#1C1917]">{row.assetName}</span> },
     { key: 'created_at', header: 'Time', sortable: true, width: '115px', render: row => <span className="text-[#57534E] text-caption">{timeAgo(row.created_at)}</span> },
@@ -476,7 +476,7 @@ const Dashboard: FC = () => {
               {rankedSystems.slice(0, 8).map((asset) => (
                 <li key={asset.id}>
                   <button type="button" onClick={() => navigate(`/assets/${asset.id}`)} className="group flex w-full items-center gap-4 py-3 text-left">
-                    <span className="w-16 shrink-0 font-serif text-[22px] leading-none text-[#1C1917] tabular-nums">{asset.overall_score ?? '-'}</span>
+                    <span className="w-16 shrink-0 text-[24px] font-normal leading-none tracking-tight text-[#1C1917] tabular-nums">{asset.overall_score ?? '-'}</span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[14px] text-[#1C1917]">{asset.hostname}</span>
                       <span className="block truncate text-[13px] text-[#44403C]">{asset.client_name}</span>
@@ -498,7 +498,7 @@ const Dashboard: FC = () => {
           ].map(([label, value]) => (
             <div key={label} className="bg-[#F6F4EF] px-4 py-4">
               <p className="text-[12px] text-[#44403C]">{label}</p>
-              <p className="mt-1 font-serif text-[28px] leading-none text-[#1C1917] tabular-nums">{value}</p>
+              <p className="mt-1 text-[28px] font-normal leading-none tracking-tight text-[#1C1917] tabular-nums">{value}</p>
             </div>
           ))}
           <div className="col-span-2 bg-[#F6F4EF] px-4 py-4">
@@ -557,9 +557,9 @@ const Dashboard: FC = () => {
           <div className="space-y-4">
             {categoryDetails.map(({ asset, category, metrics, relatedAlerts }) => (
               <div key={asset.id} className="rounded-lg border border-[#E7E3DC] p-4">
-                <div className="flex flex-wrap items-center justify-between gap-3 mb-3"><div><button onClick={() => navigate(`/assets/${asset.id}`)} className="text-sm font-semibold text-[#1C1917] hover:text-[#9C4221]">{asset.hostname}</button><p className="text-[11px] text-[#57534E]">{category?.coverage ? `${category.coverage} coverage` : 'Not collected'}</p></div>{asset.latest_upload_id && <Button onClick={() => navigate(`/upload/${asset.latest_upload_id}/results`)} className="text-xs" variant="ghost">Open analysis</Button>}</div>
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-3"><div><button onClick={() => navigate(`/assets/${asset.id}`)} className="text-sm font-semibold text-[#1C1917] hover:text-[#171717]">{asset.hostname}</button><p className="text-[11px] text-[#57534E]">{category?.coverage ? `${category.coverage} coverage` : 'Not collected'}</p></div>{asset.latest_upload_id && <Button onClick={() => navigate(`/upload/${asset.latest_upload_id}/results`)} className="text-xs" variant="ghost">Open analysis</Button>}</div>
                 {metrics.length > 0 ? <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2">{metrics.map(metric => <div key={metric.key} className="rounded-md bg-[#F7F5F2] px-3 py-2"><div className="flex items-center justify-between gap-2"><span className="text-xs text-[#57534E]">{metric.label}</span><StatusBadge severity={metric.severity} size="sm" /></div><p className="mt-1 text-sm text-[#1C1917]">{metric.value ?? '-'} {metric.unit}</p></div>)}</div> : <p className="text-xs text-[#6B6560]">No metric logs were collected for this category in the active analysis.</p>}
-                {relatedAlerts.length > 0 && <div className="mt-3 pt-3 border-t border-[#EFEBE4]"><p className="text-xs font-semibold text-[#44403C] mb-2">Referenced events</p><div className="space-y-1">{relatedAlerts.map(a => <button key={a.id} onClick={() => navigate(`/alerts?event=${a.id}`)} className="w-full text-left text-xs text-[#57534E] hover:text-[#9C4221] hover:bg-[#F7F5F2] rounded px-2 py-1.5"><StatusBadge severity={normalizedAlertSeverity(a.severity)} size="sm" /> <span className="ml-2">{a.title}</span></button>)}</div></div>}
+                {relatedAlerts.length > 0 && <div className="mt-3 pt-3 border-t border-[#EFEBE4]"><p className="text-xs font-semibold text-[#44403C] mb-2">Referenced events</p><div className="space-y-1">{relatedAlerts.map(a => <button key={a.id} onClick={() => navigate(`/alerts?event=${a.id}`)} className="w-full text-left text-xs text-[#57534E] hover:text-[#171717] hover:bg-[#F7F5F2] rounded px-2 py-1.5"><StatusBadge severity={normalizedAlertSeverity(a.severity)} size="sm" /> <span className="ml-2">{a.title}</span></button>)}</div></div>}
               </div>
             ))}
           </div>
@@ -600,7 +600,7 @@ const Dashboard: FC = () => {
 const MiniSparkline: FC<{ data: number[] }> = ({ data }) => {
   const min = Math.min(...data) - 2, max = Math.max(...data) + 2, range = max - min || 1, width = 60, height = 20
   const points = data.map((v, i) => `${(i / (data.length - 1 || 1)) * width},${height - ((v - min) / range) * height}`).join(' ')
-  return <svg width={width} height={height} className="overflow-visible"><polyline points={points} fill="none" stroke="#9C4221" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" /></svg>
+  return <svg width={width} height={height} className="overflow-visible"><polyline points={points} fill="none" stroke="#171717" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" /></svg>
 }
 
 export default Dashboard

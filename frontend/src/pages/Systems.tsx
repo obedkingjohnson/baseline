@@ -40,7 +40,7 @@ const CATEGORIES = [
 function getCategoryStyle(category: string) {
     if (category === 'linux') return { bg: 'bg-[#EFF6FF]', text: 'text-[#1D4ED8]', border: 'border-[#BFDBFE]' }
     if (category === 'network') return { bg: 'bg-[#EFEBE4]', text: 'text-[#44403C]', border: 'border-[#E7E3DC]' }
-    return { bg: 'bg-[#F3E4DA]', text: 'text-[#7C341A]', border: 'border-[#E7CDB8]' }
+    return { bg: 'bg-[#F4F4F5]', text: 'text-[#292524]', border: 'border-[#E7CDB8]' }
 }
 
 const easeOutExpo = [0.16, 1, 0.3, 1] as [number, number, number, number]
@@ -187,7 +187,7 @@ const SystemTypeModal: FC<{
                             type="checkbox"
                             checked={isActive}
                             onChange={e => setIsActive(e.target.checked)}
-                            className="rounded border-[#E7E3DC] w-4 h-4 accent-[#9C4221]"
+                            className="rounded border-[#E7E3DC] w-4 h-4 accent-[#171717]"
                         />
                     </div>
 
@@ -405,7 +405,7 @@ const Systems: FC = () => {
     ]
 
     const statCards = [
-        { icon: Layers, label: 'System Types', value: stats.types, color: '#9C4221', bg: 'bg-[#F3E4DA]' },
+        { icon: Layers, label: 'System Types', value: stats.types, color: '#171717', bg: 'bg-[#F4F4F5]' },
         { icon: Cpu, label: 'Total Versions', value: stats.versions, color: '#3B82F6', bg: 'bg-[#EFF6FF]' },
         { icon: CheckCircle2, label: 'Active Types', value: stats.active, color: '#10B981', bg: 'bg-[#ECFDF5]' },
     ]

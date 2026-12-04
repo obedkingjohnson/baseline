@@ -177,7 +177,7 @@ const Operations: FC = () => {
             <div className="flex gap-2 border-b border-[#E7E3DC]" role="tablist">
                 {tabs.map(({ key, label, icon: Icon }) => (
                     <button key={key} role="tab" aria-selected={tab === key} onClick={() => { setTab(key); setFormError('') }}
-                            className={`flex items-center gap-2 px-4 py-2 text-sm border-b-2 -mb-px ${tab === key ? 'border-[#9C4221] text-[#9C4221] font-medium' : 'border-transparent text-[#57534E]'}`}>
+                            className={`flex items-center gap-2 px-4 py-2 text-sm border-b-2 -mb-px ${tab === key ? 'border-[#171717] text-[#171717] font-medium' : 'border-transparent text-[#57534E]'}`}>
                         <Icon size={15} /> {label}
                     </button>
                 ))}
@@ -200,9 +200,9 @@ const Operations: FC = () => {
                                             <td><div className="font-medium text-[#1C1917]">{w.name}</div>{w.reason && <div className="text-[#57534E]">{w.reason}</div>}</td>
                                             <td>{clientName(w.client_id)} / {assetName(w.asset_id)}</td>
                                             <td className="whitespace-nowrap">{fmt(w.starts_at)}</td><td className="whitespace-nowrap">{fmt(w.ends_at)}</td>
-                                            <td>{w.active ? <span className="font-medium text-[#9C4221]">Active</span> : new Date(w.ends_at) < new Date() ? 'Ended' : 'Scheduled'}</td>
+                                            <td>{w.active ? <span className="font-medium text-[#171717]">Active</span> : new Date(w.ends_at) < new Date() ? 'Ended' : 'Scheduled'}</td>
                                             <td className="whitespace-nowrap text-right">{canManage && <>
-                                                <button aria-label={`Edit ${w.name}`} title="Edit" onClick={() => startEditWindow(w)} className="p-1.5 text-[#6B6560] hover:text-[#9C4221]"><Pencil size={14} /></button>
+                                                <button aria-label={`Edit ${w.name}`} title="Edit" onClick={() => startEditWindow(w)} className="p-1.5 text-[#6B6560] hover:text-[#171717]"><Pencil size={14} /></button>
                                                 <button aria-label={`Delete ${w.name}`} title="Delete" onClick={() => setDeleteWindowTarget(w)} className="p-1.5 text-[#6B6560] hover:text-[#DC2626]"><Trash2 size={14} /></button>
                                             </>}</td>
                                         </tr>))}</tbody></table></div>
@@ -293,7 +293,7 @@ const Operations: FC = () => {
                             <tbody>{groups.map((g) => (
                                 <tr key={`${g.asset_id}-${g.category_key}`}>
                                     <td>{clientName(g.client_id)}</td>
-                                    <td><a className="text-[#9C4221] hover:underline" href={`/alerts?asset=${encodeURIComponent(g.asset_id)}&category=${encodeURIComponent(g.category_key || '')}`}>{assetName(g.asset_id)}</a></td>
+                                    <td><a className="text-[#171717] hover:underline" href={`/alerts?asset=${encodeURIComponent(g.asset_id)}&category=${encodeURIComponent(g.category_key || '')}`}>{assetName(g.asset_id)}</a></td>
                                     <td><a className="hover:underline" href={`/alerts?asset=${encodeURIComponent(g.asset_id)}&category=${encodeURIComponent(g.category_key || '')}`}>{g.category_key}</a></td>
                                     <td>{g.count}</td><td className="capitalize">{g.severity}</td>
                                     <td className="whitespace-nowrap">{fmt(g.first_seen)}</td><td className="whitespace-nowrap">{fmt(g.last_seen)}</td>

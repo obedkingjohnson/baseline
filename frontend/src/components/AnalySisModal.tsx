@@ -176,19 +176,19 @@ const AnalysisModal: FC<AnalysisModalProps> = ({ isOpen, uploadId, fileName, onC
                                 <p className="text-body text-[#57534E] mb-1">
                                     Parsing diagnostic output for
                                 </p>
-                                <p className="text-body-sm text-[#9C4221] bg-[#FBF6F2] rounded-md px-3 py-1 inline-block max-w-full truncate">
+                                <p className="text-body-sm text-[#171717] bg-[#F7F7F8] rounded-md px-3 py-1 inline-block max-w-full truncate">
                                     {fileName}
                                 </p>
 
                                 <div className="mt-6 flex items-center justify-center gap-2 text-caption text-[#6B6560]">
-                                    <Loader2 size={14} className="animate-spin text-[#9C4221]" />
+                                    <Loader2 size={14} className="animate-spin text-[#171717]" />
                                     Extracting metrics from output file
                                 </div>
 
                                 {/* Progress bar animation */}
                                 <div className="mt-4 h-1.5 bg-[#EFEBE4] rounded-full overflow-hidden">
                                     <motion.div
-                                        className="h-full bg-gradient-to-r from-[#9C4221] to-[#B85A32] rounded-full"
+                                        className="h-full bg-gradient-to-r from-[#171717] to-[#525252] rounded-full"
                                         initial={{ width: '0%' }}
                                         animate={{ width: ['0%', '60%', '80%', '95%'] }}
                                         transition={{ duration: 8, times: [0, 0.3, 0.6, 1], ease: 'easeInOut' }}
@@ -243,7 +243,7 @@ const AnalysisModal: FC<AnalysisModalProps> = ({ isOpen, uploadId, fileName, onC
                                 <div className="flex flex-col gap-2">
                                     <button
                                         onClick={handleViewResults}
-                                        className="w-full py-2.5 px-4 rounded-button bg-[#9C4221] text-white font-medium text-sm flex items-center justify-center gap-2 hover:bg-[#7C341A] transition-colors"
+                                        className="w-full py-2.5 px-4 rounded-button bg-[#171717] text-white font-medium text-sm flex items-center justify-center gap-2 hover:bg-[#292524] transition-colors"
                                     >
                                         <ArrowRight size={16} />
                                         View Results
@@ -284,7 +284,7 @@ const AnalysisModal: FC<AnalysisModalProps> = ({ isOpen, uploadId, fileName, onC
                                 <div className="flex flex-col gap-2">
                                     <button
                                         onClick={handleTryAgain}
-                                        className="w-full py-2.5 px-4 rounded-button bg-[#9C4221] text-white font-medium text-sm flex items-center justify-center gap-2 hover:bg-[#7C341A] transition-colors"
+                                        className="w-full py-2.5 px-4 rounded-button bg-[#171717] text-white font-medium text-sm flex items-center justify-center gap-2 hover:bg-[#292524] transition-colors"
                                     >
                                         <RotateCcw size={16} />
                                         Try Again
