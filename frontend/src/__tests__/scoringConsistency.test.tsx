@@ -101,7 +101,7 @@ describe('asset score, file score and grade stay apart', () => {
     expect(screen.getAllByLabelText('Health score 69/100. Status: Low.').length).toBeGreaterThanOrEqual(2)
     expect(screen.queryByText('Not assessed')).toBeNull()
 
-    openTab(/Uploaded Files/)
+    openTab(/Captures/)
     expect(screen.getAllByLabelText('Health score 69/100. Status: Low.').length).toBeGreaterThanOrEqual(2)
 
     openTab(/Performance/)
@@ -113,7 +113,7 @@ describe('asset score, file score and grade stay apart', () => {
     }
 
     await waitFor(() => expect(screen.getAllByLabelText('Health score 100/100. Status: Pass.').length).toBeGreaterThan(0))
-    openTab(/Uploaded Files/)
+    openTab(/Captures/)
     expect(screen.getAllByLabelText('Health score 69/100. Status: Low.').length).toBeGreaterThan(0)
     expect(screen.queryByLabelText('Health score 49/100. Status: Low.')).toBeNull()
   })

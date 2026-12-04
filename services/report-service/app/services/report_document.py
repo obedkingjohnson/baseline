@@ -61,9 +61,35 @@ WHY = {
 }
 
 FIX = {
-    "utilization_percent": "lparstat -i; topas -P",
+    "utilization_percent": "Lower the load or raise entitlement: chdev -l sys0 -a maxuproc, then confirm with lparstat -i",
+    "wait_percent": "Move the hot filesystems off the busy disks, then confirm with vmstat 1 5",
+    "load_average_1m": "Stop the runaway process or add entitlement, then confirm with uptime",
+    "memory_used_percent": "Raise the LPAR memory in the HMC profile, then confirm with svmon -G",
+    "paging_space_used_percent": "Add paging space: chps -s 8 hd6",
+    "page_outs": "Add memory or cut the working set, then confirm with vmstat 1 5",
+    "capacity_percent": "Grow the filesystem: chfs -a size=+2G /var",
+    "max_disk_utilization_percent": "Spread the busy volumes, then confirm with iostat -D 1 2",
+    "read_latency_ms": "Check the path and the array, then confirm with iostat -D 1 2",
+    "write_latency_ms": "Check the path and the array, then confirm with iostat -D 1 2",
+    "missing_physical_volumes": "Return the missing disk to the volume group: cfgmgr, then lspv",
+    "failed_paths": "Restore the failed path: chpath -l hdisk2 -p fscsi0 -s ena",
+    "missing_paths": "Bring the missing path back: cfgmgr, then lspath",
+    "fc_errors": "Reset the adapter after checking the cable: diag, then fcstat fcs0",
+    "error_percent": "Replace the cable or the port, then confirm with entstat -d ent0",
+    "drop_percent": "Raise the adapter buffers or move the traffic, then confirm with entstat -d ent0",
+    "failed_services": "Restart the failed service: startsrc -s inetd",
+    "failed_nodes": "Rejoin the failed node: clstart -m node",
+    "entitlement_consumption_percent": "Raise the entitlement in the HMC profile, then confirm with lparstat -i",
+    "boot_age_days": "Schedule the reboot: shutdown -Fr",
+    "failed_devices": "Replace or reconfigure the device: cfgmgr, then errclear -d H 0",
+    "failed_compliance_checks": "Apply the drifted tuning, then confirm with errpt -d H",
+    "security_findings": "Close remote root login: chuser rlogin=false root",
+}
+
+CHECK = {
+    "utilization_percent": "lparstat -i",
     "wait_percent": "vmstat 1 5",
-    "load_average_1m": "uptime; ps -eo pcpu,pid,comm | sort -rn | head",
+    "load_average_1m": "uptime",
     "memory_used_percent": "svmon -G",
     "paging_space_used_percent": "lsps -a",
     "page_outs": "vmstat 1 5",
@@ -75,15 +101,15 @@ FIX = {
     "failed_paths": "lspath",
     "missing_paths": "lspath",
     "fc_errors": "fcstat fcs0",
-    "error_percent": "netstat -D; entstat -d ent0",
-    "drop_percent": "netstat -D; entstat -d ent0",
+    "error_percent": "entstat -d ent0",
+    "drop_percent": "entstat -d ent0",
     "failed_services": "lssrc -a",
     "failed_nodes": "cldump",
     "entitlement_consumption_percent": "lparstat -i",
     "boot_age_days": "uptime",
     "failed_devices": "errpt",
     "failed_compliance_checks": "errpt -d H",
-    "security_findings": "lsuser -a rlogin login su root",
+    "security_findings": "lsuser -a rlogin root",
 }
 
 
@@ -108,6 +134,10 @@ def why_for(metric_key: str) -> str:
 
 def fix_for(metric_key: str) -> str:
     return FIX.get(str(metric_key or ""), "")
+
+
+def check_for(metric_key: str) -> str:
+    return CHECK.get(str(metric_key or ""), "")
 
 
 BASE = r"""
@@ -151,6 +181,14 @@ code, .cmd { font-family: "JetBrains Mono", monospace; font-size: 8.5pt; }
 .dist-label { display: inline-block; width: 78px; font-size: 9pt; }
 .track { display: inline-block; width: 280px; height: 8px; background: #E6E1D6; vertical-align: middle; }
 .track > span { display: block; height: 8px; background: #1C1917; }
+.track > span.critical { background: #C98984; }
+.track > span.moderate { background: #C4A36A; }
+.track > span.low { background: #8AA0B8; }
+.track > span.pass { background: #7DAA8C; }
+.cover-logo { height: 28px; width: auto; margin-bottom: 8mm; }
+.fact { width: 100%; border-collapse: collapse; margin: 0 0 8px; page-break-inside: avoid; }
+.fact th { width: 92px; font-weight: 600; color: #44403C; border-bottom: 1px solid #E6E1D6; padding: 3px 8px 3px 0; }
+.fact td { border-bottom: 1px solid #E6E1D6; padding: 3px 0; }
 .dist-n { display: inline-block; width: 28px; text-align: right; font-size: 9pt; }
 .finding { margin: 0 0 10px; page-break-inside: avoid; }
 .finding p { margin: 0 0 3px; }
@@ -173,6 +211,7 @@ code, .cmd { font-family: "JetBrains Mono", monospace; font-size: 8.5pt; }
 
 EXECUTIVE = r"""{% extends 'base' %}{% block content %}
 <section class="cover">
+  {% if cover_logo %}<img class="cover-logo" src="{{ cover_logo }}" alt="{{ product_name }}">{% endif %}
   <p class="when">{{ date_range.start }} to {{ date_range.end }}</p>
   <h1>{{ client_name }}</h1>
   <div class="grade-lockup">
@@ -192,7 +231,7 @@ EXECUTIVE = r"""{% extends 'base' %}{% block content %}
 <h2>Grade distribution</h2>
 <div class="dist">
 {% for row in data.grade_distribution %}
-<div class="dist-row"><span class="dist-label">{{ row.label }}</span><span class="track"><span style="width:{{ row.percent }}%"></span></span><span class="dist-n">{{ row.count }}</span></div>
+<div class="dist-row"><span class="dist-label">{{ row.label }}</span><span class="track"><span class="{{ row.key }}" style="width:{{ row.percent }}%"></span></span><span class="dist-n">{{ row.count }}</span></div>
 {% endfor %}
 </div>
 <h2>Systems</h2>
@@ -206,12 +245,14 @@ EXECUTIVE = r"""{% extends 'base' %}{% block content %}
 {% if data.findings_by_grade[grade] %}
 <h2>{{ grade|grade_label }}</h2>
 {% for f in data.findings_by_grade[grade] %}
-<div class="finding">
-  <h3>{{ f.metric }} on {{ f.asset }}</h3>
-  <p>Recorded {{ f.value }}{% if f.unit %} {{ f.unit }}{% endif %}. Threshold {{ f.threshold }}.</p>
-  <p>{{ f.why }}</p>
-  {% if f.fix %}<p>Fix: <code>{{ f.fix }}</code></p>{% endif %}
-</div>
+<table class="fact">
+  <tr><th>Check</th><td>{{ f.metric }} on {{ f.asset }}</td></tr>
+  <tr><th>Recorded</th><td>{{ f.value }}{% if f.unit %} {{ f.unit }}{% endif %}</td></tr>
+  <tr><th>Threshold</th><td>{{ f.threshold }}</td></tr>
+  <tr><th>Why</th><td>{{ f.why }}</td></tr>
+  <tr><th>Fix</th><td>{{ f.fix }}</td></tr>
+  {% if f.confirm %}<tr><th>Confirm</th><td><code>{{ f.confirm }}</code></td></tr>{% endif %}
+</table>
 {% endfor %}
 {% endif %}
 {% endfor %}

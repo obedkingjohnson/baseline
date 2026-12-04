@@ -61,7 +61,7 @@ describe('Uploaded Files view', () => {
       fireEvent.click(tab)
     }
     expect(await screen.findByRole('heading', { name: 'aix-lab-01' })).toBeTruthy()
-    openTab(/Uploaded Files/)
+    openTab(/Captures/)
     expect(await screen.findByText('aix-snapit.aix-lab-01_22-04-2025 copy')).toBeTruthy()
 
     viewNamed('aix-lab-01-20250422T120000Z.tar.gz')

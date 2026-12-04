@@ -90,10 +90,10 @@ describe('Thresholds tab', () => {
       fireEvent.mouseDown(tab)
       fireEvent.click(tab)
     }
-    openTab(/Uploaded Files/)
+    openTab(/Captures/)
     await waitFor(() => expect(screen.getAllByLabelText('Health score 69/100. Status: Moderate.').length).toBeGreaterThanOrEqual(2))
 
-    openTab(/Thresholds/)
+    openTab(/Configuration/)
     expect(await screen.findByText(/AIX metrics are populated from this asset's latest analysis/)).toBeTruthy()
     expect(screen.queryByText(/LINUX metrics are populated/)).toBeNull()
     expect(fetchMock.mock.calls.some((call) => String(call[0]).includes('system_type=AIX'))).toBe(true)
@@ -102,7 +102,7 @@ describe('Thresholds tab', () => {
     fireEvent.click(screen.getByRole('button', { name: /Save Overrides/ }))
 
     await waitFor(() => expect(screen.getAllByLabelText('Health score 69/100. Status: Low.').length).toBeGreaterThanOrEqual(1))
-    openTab(/Uploaded Files/)
+    openTab(/Captures/)
     const labels = screen.getAllByLabelText('Health score 69/100. Status: Low.')
     expect(labels.length).toBeGreaterThanOrEqual(2)
     expect(screen.queryByLabelText(/Health score 49/)).toBeNull()

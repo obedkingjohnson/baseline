@@ -23,8 +23,10 @@ const systems = [
     categories: {
       paging_swap: { status: 'critical', metrics: { paging_space_used_percent: metric(94, '%', 'critical', 80, 90) } },
       filesystem: { status: 'critical', metrics: { capacity_percent: metric(93, '%', 'critical', 80, 90) } },
-      cpu_processor: { status: 'moderate', metrics: { utilization_percent: metric(86, '%', 'moderate', 80, 90) } },
-      memory: { status: 'pass', metrics: { memory_used_percent: metric(62, '%', 'pass', 85, 95) } },
+      cpu_processor: { status: 'moderate', metrics: { logical_cpu_count: { value: 8, unit: '' }, utilization_percent: metric(86, '%', 'moderate', 80, 90) } },
+      memory: { status: 'pass', metrics: { configured_memory_mb: { value: 32768, unit: 'mb' }, memory_used_percent: metric(62, '%', 'pass', 85, 95) } },
+      disk_storage_performance: { status: 'pass', metrics: { total_storage_gb: { value: 900, unit: 'GB' } } },
+      network: { status: 'pass', inventory: { interfaces: [{ name: 'ent0' }, { name: 'ent1' }] }, metrics: {} },
     },
   },
   {
@@ -166,16 +168,28 @@ export function installDemo() {
       const id = path.split('/by-asset/')[1]?.split('?')[0]
       const system = asset(id || '')
       if (!system) return json({ items: [] })
-      return json({ items: [{ upload_id: `up-${system.id}`, status: 'completed', overall_health_score: system.score, overall_status: system.status, generated_at: new Date().toISOString(), completed_at: new Date().toISOString() }] })
+      const stamps = [0, 7, 14, 21, 28].map((days, index) => {
+        const when = new Date(Date.now() - days * DAY).toISOString()
+        return { upload_id: index === 0 ? `up-${system.id}` : `up-${system.id}~d${days}`, status: 'completed', overall_health_score: Math.min(99, system.score + days / 2), overall_status: system.status, generated_at: when, completed_at: when }
+      })
+      return json({ items: stamps })
     }
     if (path.includes('/analysis/upload/') && path.includes('/analysis')) {
-      const id = path.split('/upload/')[1]?.split('/')[0]?.replace(/^up-/, '')
-      const system = asset(id || '')
+      const raw = path.split('/upload/')[1]?.split('/')[0] || ''
+      const previous = raw.includes('~')
+      const id = raw.replace(/^up-/, '').replace(/~d\d+$/, '')
+      const system = asset(id)
       if (!system) return json({})
+      const days = previous ? Number(raw.match(/~d(\d+)/)?.[1] || 7) : 0
+      const categories = JSON.parse(JSON.stringify(system.categories))
+      const paging = categories.paging_swap?.metrics?.paging_space_used_percent
+      if (previous && paging) paging.value = Math.max(10, paging.value - Math.round(days * 12 / 7))
+      const cpu = categories.cpu_processor?.metrics?.utilization_percent
+      if (previous && cpu) cpu.value = Math.max(10, cpu.value - 8)
       return json({
         overall_health_score: system.score,
         overall_status: system.status,
-        parsed_metrics: { os_version: system.os_version, hostname: system.hostname, categories: system.categories, date: new Date().toISOString() },
+        parsed_metrics: { os_version: system.os_version, hostname: system.hostname, categories, date: new Date(Date.now() - days * DAY).toISOString() },
         health_checks: [],
       })
     }
@@ -192,14 +206,17 @@ export function installDemo() {
     if (path.includes('/alerts/groups')) return json([{ id: 'g-1', category: 'paging', severity: 'critical', asset_id: 'aix-lab-01', count: 2 }])
     if (path.includes('/alerts')) return json(page(alerts))
     if (path.includes('/upload')) {
-      return json(page(systems.slice(0, 4).map((system) => ({
-        upload_id: `up-${system.id}`,
+      const wanted = new URL(path, 'http://demo.local').searchParams.get('asset_id')
+      const source = wanted ? systems.filter((system) => system.id === wanted) : systems.slice(0, 4)
+      const rows = source.flatMap((system) => [0, 7].map((days) => ({
+        upload_id: days === 0 ? `up-${system.id}` : `up-${system.id}~d${days}`,
         original_name: system.id === 'aix-lab-01' ? 'aix-lab-01.txt' : `${system.hostname}.tar.gz`,
         file_size: 180000,
         status: 'completed',
-        created_at: new Date().toISOString(),
+        created_at: new Date(Date.now() - days * DAY).toISOString(),
         asset_id: system.id,
-      }))))
+      })))
+      return json(page(rows))
     }
     if (path.includes('/reports/builder/catalog')) return json({ types: ['kpi', 'table', 'chart', 'text', 'findings', 'recommendations'], kpis: [{ key: 'worst_score', label: 'Worst score' }], datasets: [{ key: 'assets', label: 'Systems', columns: [{ key: 'hostname', label: 'System' }] }], series: [{ key: 'scores', label: 'Scores' }], max_blocks: 40 })
     if (path.includes('/reports/builder')) return json({ items: [] })

@@ -28,7 +28,7 @@ from services.shared.health_scoring import canonical_severity, health_grade, hea
 
 logger = logging.getLogger(__name__)
 
-from app.services.report_document import BASE, EXECUTIVE, COMPLIANCE, CAPACITY, INCIDENT, CUSTOM, why_for, fix_for, metric_label
+from app.services.report_document import BASE, EXECUTIVE, COMPLIANCE, CAPACITY, INCIDENT, CUSTOM, why_for, fix_for, check_for, metric_label
 
 from app.services.builder import TEMPLATE as BUILDER  # noqa: E402
 
@@ -54,6 +54,16 @@ TABLE = r"""{% extends 'base' %}{% block content %}
 _TEMPLATES = {"builder": BUILDER, "performance": PERFORMANCE, "table": TABLE, "base": BASE, "executive": EXECUTIVE, "compliance": COMPLIANCE, "capacity": CAPACITY, "incident": INCIDENT, "custom": CUSTOM}
 # autoescape: hostnames, findings and messages come from uploaded diagnostic
 # files; without escaping they could inject markup into the PDF.
+def _ink_logo_uri() -> str:
+    import base64
+    from pathlib import Path
+    for base in (*Path(__file__).resolve().parents, Path.cwd()):
+        svg = base / "services" / "shared" / "brand" / "logo-ink.svg"
+        if svg.is_file():
+            return "data:image/svg+xml;base64," + base64.b64encode(svg.read_bytes()).decode()
+    return ""
+
+
 def _brand_logo_uri() -> str:
     """Dark-background logo as a data: URI (the PDF renderer fetches nothing remote)."""
     import base64
@@ -339,7 +349,7 @@ async def gather_data(template_type: ReportTemplateType, client_id: uuid.UUID, d
                     "category": category_label(key), "metric": shown, "metric_key": name,
                     "value": metric.get("value"), "unit": metric.get("unit") or "",
                     "severity": sev, "warning": metric.get("threshold_warning"), "critical": metric.get("threshold_critical"),
-                    "why": why_for(name), "fix": fix_for(name),
+                    "why": why_for(name), "fix": fix_for(name), "confirm": check_for(name),
                 }
                 threshold = metric.get("threshold_critical") if sev == "critical" else metric.get("threshold_warning")
                 row["threshold"] = threshold if threshold is not None else "-"
@@ -395,7 +405,8 @@ def _audit_narrative(client_name: str, assets: list, findings_by_grade: dict, op
 def _brand_render(data: Dict[str, Any] | None = None) -> Dict[str, str]:
     branding = (data or {}).get("branding") or {}
     logo = branding.get("logo_data_uri") or _brand_logo_uri()
-    return {"brand_logo": logo, "brand_css": brand_css(branding), "product_name": branding.get("product_name") or "Baseline"}
+    cover = branding.get("logo_data_uri") or _ink_logo_uri()
+    return {"brand_logo": logo, "cover_logo": cover, "brand_css": brand_css(branding), "product_name": branding.get("product_name") or "Baseline"}
 
 
 def render_html(template_type: ReportTemplateType, data: Dict[str, Any], report: Report) -> str:

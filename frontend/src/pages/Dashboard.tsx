@@ -7,8 +7,8 @@ import {
   RefreshCw, Clock, ChevronRight, Loader2, X,
 } from 'lucide-react'
 import {
-  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  AreaChart, Area, Legend,
+  XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
+  LineChart, Line, ReferenceLine,
 } from 'recharts'
 import ContentCard from '@/components/ContentCard'
 import DataTable from '@/components/DataTable'
@@ -20,6 +20,13 @@ import { AIX_HEALTH_CATEGORIES, normalizeCategoryKey } from '@/config/healthCata
 import { displayedHealthScore, estateHealth, healthGradeFrom, HEALTH_GRADE_LABEL, worstScoreByDay } from '@/utils/healthSeverity'
 import { Button } from '@/components/ui/button'
 
+
+const GRADE_TINT: Record<string, string> = {
+  Critical: '#F3E4E1',
+  Moderate: '#F4EBD7',
+  Low: '#E4EAF1',
+  Pass: '#E3F0E6',
+}
 
 const cardVariants = {
   hidden: { opacity: 0, y: 16 },
@@ -264,11 +271,11 @@ const Dashboard: FC = () => {
     // the remaining active alerts are then grouped by alert severity.
     const unresolvedUnack = filteredAlerts.filter(a => !['resolved', 'acknowledged', 'superseded'].includes(a.status))
     return [
-      { name: 'Critical', value: unresolvedUnack.filter(a => normalizedAlertSeverity(a.severity) === 'critical').length, color: '#EF4444', query: 'severity=critical' },
-      { name: 'Moderate', value: unresolvedUnack.filter(a => normalizedAlertSeverity(a.severity) === 'warning').length, color: '#F59E0B', query: 'severity=warning' },
-      { name: 'Informational', value: unresolvedUnack.filter(a => normalizedAlertSeverity(a.severity) === 'informational').length, color: '#3B82F6', query: 'severity=informational' },
-      { name: 'Acknowledged', value: filteredAlerts.filter(a => a.status === 'acknowledged').length, color: '#8B5CF6', query: 'status=acknowledged' },
-      { name: 'Resolved', value: filteredAlerts.filter(a => a.status === 'resolved').length, color: '#10B981', query: 'status=resolved' },
+      { name: 'Critical', value: unresolvedUnack.filter(a => normalizedAlertSeverity(a.severity) === 'critical').length, color: '#A15C5C', query: 'severity=critical' },
+      { name: 'Moderate', value: unresolvedUnack.filter(a => normalizedAlertSeverity(a.severity) === 'warning').length, color: '#A68445', query: 'severity=warning' },
+      { name: 'Informational', value: unresolvedUnack.filter(a => normalizedAlertSeverity(a.severity) === 'informational').length, color: '#6E8298', query: 'severity=informational' },
+      { name: 'Acknowledged', value: filteredAlerts.filter(a => a.status === 'acknowledged').length, color: '#8A7352', query: 'status=acknowledged' },
+      { name: 'Resolved', value: filteredAlerts.filter(a => a.status === 'resolved').length, color: '#5E8A6A', query: 'status=resolved' },
     ]
   }, [filteredAlerts])
   const alertTotal = alertBreakdownData.reduce((sum, item) => sum + item.value, 0)
@@ -279,7 +286,22 @@ const Dashboard: FC = () => {
     [alertBreakdownData, alertTotal],
   )
 
-  const healthTrendData = useMemo(() => worstScoreByDay(filteredAssets.map(a => a.history)), [filteredAssets])
+  const healthTrend = useMemo(() => {
+    const names = [...new Set(filteredAssets.map((asset) => asset.client_name || 'Unassigned'))]
+    const byName = new Map(names.map((name) => [name, worstScoreByDay(filteredAssets.filter((asset) => (asset.client_name || 'Unassigned') === name).map((asset) => asset.history))]))
+    const days = [...new Set([...byName.values()].flatMap((points) => points.map((point) => point.date)))].sort()
+    const data = days.map((day) => {
+      const row: Record<string, string | number | null> = { date: day }
+      names.forEach((name) => {
+        row[name] = byName.get(name)?.find((point) => point.date === day)?.score ?? null
+      })
+      return row
+    })
+    const scores = data.flatMap((row) => names.map((name) => row[name])).filter((value): value is number => typeof value === 'number')
+    const low = scores.length ? Math.max(0, Math.floor((Math.min(...scores) - 8) / 5) * 5) : 0
+    const high = scores.length ? Math.min(100, Math.ceil((Math.max(...scores) + 8) / 5) * 5) : 100
+    return { names, data, domain: [low, Math.max(high, low + 20)] as [number, number] }
+  }, [filteredAssets])
 
   const categoryChartData = useMemo(() => PERFORMANCE_CATEGORIES.map(category => {
     const counts = { Critical: 0, Moderate: 0, Low: 0, Pass: 0, 'Not assessed': 0 }
@@ -367,6 +389,7 @@ const Dashboard: FC = () => {
     { key: 'assetName', header: 'System', sortable: true, width: '145px', render: row => <span className="text-[#1C1917]">{row.assetName}</span> },
     { key: 'created_at', header: 'Time', sortable: true, width: '115px', render: row => <span className="text-[#57534E] text-caption">{timeAgo(row.created_at)}</span> },
     { key: 'status', header: 'Status', sortable: true, width: '120px', render: row => <StatusBadge severity={row.status} size="sm" /> },
+    { key: 'actions', header: 'Actions', width: '90px', render: row => <div className="flex justify-start"><Button onClick={(event) => { event.stopPropagation(); navigate(`/alerts?event=${row.id}`) }} className="h-8 px-3 text-xs" variant="outline">View</Button></div> },
   ]
 
   const rankedSystems = [...filteredAssets].sort((a, b) => (a.overall_score ?? 101) - (b.overall_score ?? 101))
@@ -419,8 +442,8 @@ const Dashboard: FC = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1.6fr)_minmax(280px,0.8fr)] gap-10 mb-10 items-start">
-        <section className="min-w-0">
+      <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1.6fr)_minmax(280px,0.8fr)] gap-10 mb-10 items-stretch">
+        <section className="min-w-0 flex flex-col">
           <div className="mb-3 flex items-end justify-between gap-3">
             <h2 className="text-[15px] font-medium text-[#1C1917] text-balance">Systems that need a person</h2>
             <button type="button" onClick={() => navigate('/assets')} className="group inline-flex items-center gap-1 text-[13px] text-[#57534E] hover:text-[#1C1917]">All systems <ChevronRight size={14} className="text-[#6B6560] group-hover:text-[#1C1917]" /></button>
@@ -445,7 +468,7 @@ const Dashboard: FC = () => {
             </ul>
           )}
         </section>
-        <section className="grid grid-cols-2 gap-px overflow-hidden rounded-[6px] border border-[#E6E1D6] bg-[#E6E1D6] h-fit">
+        <section className="grid h-full grid-cols-2 gap-px overflow-hidden rounded-[6px] border border-[#E6E1D6] bg-[#E6E1D6] content-stretch">
           {[
             ['Systems', String(totalSystems)],
             ['Analysed', `${scoredAssets.length}`],
@@ -477,33 +500,32 @@ const Dashboard: FC = () => {
         </section>
       </div>
 
-      <motion.div custom={4} variants={cardVariants} initial="hidden" animate="visible" className="mb-5">
-        <ContentCard title="System Performance Events" actions={<span className="text-body-sm text-[#57534E]">Latest category status, all 16 categories</span>}>
-          <div className="h-[250px] mb-5">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={categoryChartData} margin={{ top: 10, right: 8, left: -10, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#EFEBE4" />
-                <XAxis dataKey="category" interval={0} tick={{ fontSize: 12, fill: '#57534E' }} axisLine={{ stroke: '#E7E3DC' }} tickLine={false} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: '#57534E' }} axisLine={false} tickLine={false} />
-                <Tooltip content={<CustomTooltip />} />
-                <Legend iconType="circle" iconSize={8} wrapperStyle={{ paddingTop: 14 }} formatter={(value) => <span className="text-body-sm text-[#1C1917]">{value}</span>} />
-                <Bar dataKey="Critical" stackId="events" fill="#EF4444" />
-                <Bar dataKey="Moderate" stackId="events" fill="#F59E0B" />
-                <Bar dataKey="Low" stackId="events" fill="#3B82F6" />
-                <Bar dataKey="Pass" stackId="events" fill="#10B981" />
-                <Bar dataKey="Not assessed" stackId="events" fill="#CBD5E1" radius={[4, 4, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-          <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2">
-            {PERFORMANCE_CATEGORIES.map(category => (
-              <button key={category.key} type="button" onClick={() => setSelectedCategory(category.key)} className={`text-[13px] ${selectedCategory === category.key ? 'text-[#1C1917] font-medium' : 'text-[#44403C] hover:text-[#1C1917]'}`}>
-                {category.label}
-              </button>
+      <section className="mb-8">
+        <div className="mb-3 flex items-end justify-between gap-3">
+          <h2 className="text-[15px] font-medium text-[#1C1917]">Category by grade</h2>
+          <p className="text-[13px] text-[#44403C]">Systems in each grade. Empty means not assessed.</p>
+        </div>
+        <table className="sh-table">
+          <thead>
+            <tr>
+              <th>Category</th>
+              {['Critical', 'Moderate', 'Low', 'Pass'].map((grade) => <th key={grade} className="w-[12%]">{grade}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {categoryChartData.filter((row) => row.Critical + row.Moderate + row.Low + row.Pass > 0).map((row) => (
+              <tr key={row.key}>
+                <td>
+                  <button type="button" onClick={() => setSelectedCategory(row.key)} className={selectedCategory === row.key ? 'font-medium text-[#1C1917]' : 'text-[#1C1917]'}>{row.category}</button>
+                </td>
+                {(['Critical', 'Moderate', 'Low', 'Pass'] as const).map((grade) => (
+                  <td key={grade} className="tabular-nums" style={{ background: row[grade] ? GRADE_TINT[grade] : 'transparent' }}>{row[grade] || ''}</td>
+                ))}
+              </tr>
             ))}
-          </div>
-        </ContentCard>
-      </motion.div>
+          </tbody>
+        </table>
+      </section>
 
       {selectedCategory && (
         <div className="sh-card p-5 mb-5">
@@ -524,8 +546,8 @@ const Dashboard: FC = () => {
       )}
 
       <motion.div custom={6} variants={cardVariants} initial="hidden" animate="visible" className="mb-8">
-        <ContentCard title="Health trend" actions={<span className="text-body-sm text-[#57534E]">Worst score per day, {selectionLabel}</span>}>
-          <div className="h-[285px]">{healthTrendData.length === 0 ? <div className="h-full flex items-center justify-center text-body-sm text-[#44403C]">No analysed output files yet, so there is no trend to draw.</div> : <ResponsiveContainer width="100%" height="100%"><AreaChart data={healthTrendData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}><CartesianGrid stroke="#E6E1D6" vertical={false} /><XAxis dataKey="date" tick={{ fontSize: 12, fill: '#44403C' }} axisLine={{ stroke: '#E6E1D6' }} tickLine={false} tickFormatter={(v: string) => { const d = new Date(v); return `${d.getMonth() + 1}/${d.getDate()}` }} /><YAxis domain={[0, 100]} tick={{ fontSize: 12, fill: '#44403C' }} axisLine={false} tickLine={false} /><Tooltip content={<CustomTooltip />} /><Area type="monotone" dataKey="score" name="Worst score" stroke="#1C1917" strokeWidth={1.5} fill="transparent" connectNulls dot={false} /></AreaChart></ResponsiveContainer>}</div>
+        <ContentCard title="Health trend" actions={<span className="text-body-sm text-[#57534E]">Worst score per client, {selectionLabel}</span>}>
+          <div className="h-[280px]">{healthTrend.data.length === 0 ? <div className="h-full flex items-center justify-center text-body-sm text-[#44403C]">No analysed output files yet, so there is no trend to draw.</div> : <ResponsiveContainer width="100%" height="100%"><LineChart data={healthTrend.data} margin={{ top: 12, right: 12, left: 0, bottom: 0 }}><CartesianGrid stroke="#E6E1D6" vertical={false} /><XAxis dataKey="date" tick={{ fontSize: 12, fill: '#44403C' }} axisLine={{ stroke: '#E6E1D6' }} tickLine={false} tickFormatter={(v: string) => { const d = new Date(v); return `${d.getDate()} ${d.toLocaleString('en', { month: 'short' })}` }} /><YAxis domain={healthTrend.domain} tick={{ fontSize: 12, fill: '#44403C' }} axisLine={false} tickLine={false} /><Tooltip content={<CustomTooltip />} /><ReferenceLine y={40} stroke="#C4A8A4" strokeDasharray="3 3" label={{ value: 'Critical', fill: '#7A534E', fontSize: 11 }} /><ReferenceLine y={70} stroke="#D4C4A8" strokeDasharray="3 3" label={{ value: 'Moderate', fill: '#7A6848', fontSize: 11 }} />{healthTrend.names.map((name, index) => <Line key={name} type="monotone" dataKey={name} stroke={['#1C1917', '#9C4221', '#3D5278'][index % 3]} strokeWidth={1.5} dot={false} connectNulls />)}</LineChart></ResponsiveContainer>}</div>
         </ContentCard>
       </motion.div>
 
