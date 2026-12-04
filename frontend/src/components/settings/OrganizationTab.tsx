@@ -142,7 +142,7 @@ const WorkspaceLocale: FC<{ onSave: (m: string) => void; onError: (m: string) =>
                 </label>
             </div>
             <label className="block text-sm">Postal address
-                <textarea className="mt-1 w-full min-h-20 rounded-[8px] border border-border px-3 py-2 text-sm" aria-label="Postal address" value={form.address} onChange={(event) => setForm({ ...form, address: event.target.value })} />
+                <textarea className="mt-1 w-full min-h-20 rounded-lg border border-[#E7E3DC] bg-white px-3 py-2 text-sm text-[#1C1917]" aria-label="Postal address" value={form.address} onChange={(event) => setForm({ ...form, address: event.target.value })} />
             </label>
             <div className="flex justify-end">
                 <Button onClick={save} disabled={saving} variant="outline">{saving ? 'Saving' : 'Save workspace'}</Button>

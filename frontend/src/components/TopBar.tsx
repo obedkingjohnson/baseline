@@ -113,7 +113,7 @@ const TopBar: FC = () => {
                     <button onClick={() => { navigate('/settings'); setShowUserMenu(false) }} className="flex items-center gap-2 w-full px-3 py-2 text-sm text-[#1C1917] hover:bg-[#F7F5F2] transition-colors"><User size={14}/>Profile</button>
                     <button onClick={() => { navigate('/settings'); setShowUserMenu(false) }} className="flex items-center gap-2 w-full px-3 py-2 text-sm text-[#1C1917] hover:bg-[#F7F5F2] transition-colors"><Settings size={14}/>Settings</button>
                     <div className="border-t border-[#EFEBE4] mt-1 pt-1">
-                      <button onClick={() => { logout(); setShowUserMenu(false) }} className="flex items-center gap-2 w-full px-3 py-2 text-sm text-[#EF4444] hover:bg-[#FEF2F2] transition-colors"><LogOut size={14}/>Sign Out</button>
+                      <button onClick={() => { logout(); setShowUserMenu(false) }} className="flex items-center gap-2 w-full px-3 py-2 text-sm text-[#991B1B] hover:bg-[#FEF2F2] transition-colors"><LogOut size={14}/>Sign Out</button>
                     </div>
                   </div>
               )}
@@ -150,7 +150,7 @@ const TopBar: FC = () => {
                   </button>
               ))}
             </div>
-            <div className="p-4 border-t border-[#E7E3DC] bg-[#F7F5F2]">
+            <div className="px-6 py-4 border-t border-[#E7E3DC] bg-[#F7F5F2]">
               <Button onClick={() => { setNotificationsOpen(false); navigate('/alerts') }} className="w-full flex items-center justify-center gap-2" variant="default">Open Alerts & Notifications <ArrowRight size={14}/></Button>
             </div>
           </SheetContent>

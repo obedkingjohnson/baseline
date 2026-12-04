@@ -1,6 +1,7 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  darkMode: ["class"],
+  // No dark theme. `dark:` utilities stay inert unless a future theme sets this attribute.
+  darkMode: ["selector", '[data-theme="dark"]'],
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
@@ -103,8 +104,8 @@ module.exports = {
       },
       borderRadius: {
         'card': '8px',
-        'button': '6px',
-        'input': '8px',
+        'button': 'var(--radius)',
+        'input': 'var(--radius)',
         'badge': '9999px',
         xl: "calc(var(--radius) + 4px)",
         lg: "var(--radius)",

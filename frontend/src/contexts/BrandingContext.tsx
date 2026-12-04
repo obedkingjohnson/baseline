@@ -22,13 +22,59 @@ const fallback: PublicBrand = {
 
 const BrandingContext = createContext<PublicBrand>(fallback)
 
-function hexToHsl(hex: string): string | null {
-  const match = /^#([0-9a-f]{6})$/i.exec(hex || '')
+function parseHex(hex: string): [number, number, number] | null {
+  const match = /^#([0-9a-f]{6})$/i.exec((hex || '').trim())
   if (!match) return null
   const num = parseInt(match[1], 16)
-  const r = ((num >> 16) & 255) / 255
-  const g = ((num >> 8) & 255) / 255
-  const b = (num & 255) / 255
+  return [(num >> 16) & 255, (num >> 8) & 255, num & 255]
+}
+
+function channelLuminance(value: number): number {
+  const s = value / 255
+  return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4
+}
+
+/** WCAG relative luminance for a #rrggbb colour. */
+export function relativeLuminance(hex: string): number | null {
+  const rgb = parseHex(hex)
+  if (!rgb) return null
+  return 0.2126 * channelLuminance(rgb[0]) + 0.7152 * channelLuminance(rgb[1]) + 0.0722 * channelLuminance(rgb[2])
+}
+
+/** Contrast ratio of two #rrggbb colours. 1 is no contrast. */
+export function contrastRatio(foreground: string, background: string): number | null {
+  const fg = relativeLuminance(foreground)
+  const bg = relativeLuminance(background)
+  if (fg === null || bg === null) return null
+  const lighter = Math.max(fg, bg)
+  const darker = Math.min(fg, bg)
+  return (lighter + 0.05) / (darker + 0.05)
+}
+
+/**
+ * Black or white, whichever is more readable on `background`.
+ * Either choice meets WCAG AA for normal text. Dark and light brand
+ * colours clear 7:1. A mid grey gets the higher of the two.
+ */
+export function readableOn(background: string): '#000000' | '#FFFFFF' | null {
+  const white = contrastRatio('#FFFFFF', background)
+  const black = contrastRatio('#000000', background)
+  if (white === null || black === null) return null
+  return white >= black ? '#FFFFFF' : '#000000'
+}
+
+function foregroundHsl(background: string): string | null {
+  const ink = readableOn(background)
+  if (!ink) return null
+  return ink === '#FFFFFF' ? '0 0% 100%' : '0 0% 0%'
+}
+
+function hexToHsl(hex: string): string | null {
+  const rgb = parseHex(hex)
+  if (!rgb) return null
+  const r = rgb[0] / 255
+  const g = rgb[1] / 255
+  const b = rgb[2] / 255
   const max = Math.max(r, g, b)
   const min = Math.min(r, g, b)
   const l = (max + min) / 2
@@ -48,12 +94,24 @@ function hexToHsl(hex: string): string | null {
   return `${h} ${Math.round(s * 100)}% ${Math.round(l * 100)}%`
 }
 
+/** The product is light. A system dark preference must not add .dark. */
+export function lockLightTheme() {
+  const root = document.documentElement
+  root.classList.remove('dark')
+  root.style.colorScheme = 'light'
+}
+
 export function applyBrand(brand: PublicBrand) {
+  lockLightTheme()
   const root = document.documentElement
   const primary = hexToHsl(brand.primary_color)
   const accent = hexToHsl(brand.accent_color)
+  const primaryFg = foregroundHsl(brand.primary_color)
+  const accentFg = foregroundHsl(brand.accent_color)
   if (primary) root.style.setProperty('--primary', primary)
+  if (primaryFg) root.style.setProperty('--primary-foreground', primaryFg)
   if (accent) root.style.setProperty('--accent', accent)
+  if (accentFg) root.style.setProperty('--accent-foreground', accentFg)
   if (brand.product_name) document.title = brand.product_name
   if (brand.favicon_data_uri) {
     let icon = document.querySelector<HTMLLinkElement>("link[rel='icon']")

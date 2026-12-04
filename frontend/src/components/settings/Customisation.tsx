@@ -4,10 +4,15 @@ import { apiFetch } from '@/utils/api'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import AppSelect from '@/components/AppSelect'
-import { applyBrand } from '@/contexts/BrandingContext'
+import { applyBrand, readableOn } from '@/contexts/BrandingContext'
 
 const label = 'block text-sm font-medium text-foreground mb-1.5'
 const HEX = /^#[0-9A-Fa-f]{6}$/
+
+function brandFill(hex: string | undefined, fallback: string): { background: string; color: string } {
+  const background = HEX.test(hex || '') ? (hex as string) : fallback
+  return { background, color: readableOn(background) ?? '#FFFFFF' }
+}
 
 const ColorField: FC<{ id: string; label: string; value: string; onChange: (value: string) => void }> = ({ id, label: text, value, onChange }) => {
   const valid = HEX.test(value || '')
@@ -37,7 +42,7 @@ const LogoDrop: FC<{ id: string; label: string; value?: string | null; onChange:
         ? <img src={value} alt="" className="h-10 w-10 rounded-[4px] border border-border object-contain bg-background" />
         : <div className="h-10 w-10 rounded-[4px] border border-border bg-[#F5F5F4]" />}
       <div className="flex gap-2">
-        <label className="inline-flex h-8 cursor-pointer items-center rounded-[8px] border border-border px-3 text-sm">
+        <label className="inline-flex h-8 cursor-pointer items-center rounded-lg border border-border px-3 text-sm">
           {value ? 'Replace' : 'Upload'}
           <input id={id} type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" className="sr-only" onChange={async (event) => {
             const file = event.target.files?.[0]
@@ -109,7 +114,7 @@ export const BrandingSettings: FC<{ onSave: (m: string) => void; onError: (m: st
         </div>
         <div>
           <label className={label} htmlFor="footer">Email footer</label>
-          <textarea id="footer" className="w-full min-h-20 rounded-[8px] border border-border bg-background px-3 py-2 text-sm" value={form.email_footer || ''} onChange={(event) => set('email_footer', event.target.value)} />
+          <textarea id="footer" className="w-full min-h-20 rounded-lg border border-border bg-white px-3 py-2 text-sm text-[#1C1917]" value={form.email_footer || ''} onChange={(event) => set('email_footer', event.target.value)} />
         </div>
         <div className="flex justify-end"><Button onClick={save}>Save branding</Button></div>
       </div>
@@ -121,9 +126,9 @@ export const BrandingSettings: FC<{ onSave: (m: string) => void; onError: (m: st
               <div className="col-span-3 p-4">
                 <p className="text-lg font-semibold tracking-tight">{form.login_title}</p>
                 <p className="mt-1 text-sm">{form.login_text}</p>
-                <span className="mt-4 inline-flex h-8 items-center rounded-[8px] px-3 text-sm text-white" style={{ background: HEX.test(form.primary_color || '') ? form.primary_color : '#171717' }}>Sign in</span>
+                <span className="mt-4 inline-flex h-8 items-center rounded-lg px-3 text-sm" style={brandFill(form.primary_color, '#171717')}>Sign in</span>
               </div>
-              <div className="col-span-2 p-4 text-white" style={{ background: HEX.test(form.primary_color || '') ? form.primary_color : '#171717' }}>
+              <div className="col-span-2 p-4" style={brandFill(form.primary_color, '#171717')}>
                 {form.logo_dark_data_uri ? <img src={form.logo_dark_data_uri} alt="" className="h-6" /> : <strong>{form.product_name}</strong>}
               </div>
             </div>
@@ -131,8 +136,8 @@ export const BrandingSettings: FC<{ onSave: (m: string) => void; onError: (m: st
           <div className="flex h-12 items-center gap-3 rounded-[8px] border border-border bg-[#FAFAF9] px-3">
             {form.logo_light_data_uri ? <img src={form.logo_light_data_uri} alt="" className="h-6" /> : <span className="text-sm font-semibold">{form.product_name}</span>}
             <span className="text-sm text-[#44403C]">Dashboard</span>
-            <span className="ml-auto inline-flex h-6 items-center rounded-[4px] px-2 text-xs text-white" style={{ background: HEX.test(form.accent_color || '') ? form.accent_color : '#1F2937' }}>Pass</span>
-            <span className="inline-flex h-8 items-center rounded-[8px] px-3 text-sm text-white" style={{ background: HEX.test(form.primary_color || '') ? form.primary_color : '#171717' }}>Save</span>
+            <span className="ml-auto inline-flex h-6 items-center rounded-[4px] px-2 text-xs" style={brandFill(form.accent_color, '#1F2937')}>Pass</span>
+            <span className="inline-flex h-8 items-center rounded-lg px-3 text-sm" style={brandFill(form.primary_color, '#171717')}>Save</span>
           </div>
           <article className="rounded-[8px] border border-border bg-background p-5">
             <header className="flex items-center justify-between border-b-2 pb-2" style={{ borderColor: HEX.test(form.accent_color || '') ? form.accent_color : '#1F2937' }}>
@@ -228,7 +233,7 @@ export const RulebookSettings: FC<{ onSave: (m: string) => void; onError: (m: st
             <Input id="rulebook-name" value={name} onChange={(event) => setName(event.target.value)} />
           </div>
           <div className="flex gap-2">
-            <label className="inline-flex h-8 items-center rounded-[8px] border border-border px-3 text-sm cursor-pointer">
+            <label className="inline-flex h-8 items-center rounded-lg border border-border px-3 text-sm cursor-pointer">
               Import
               <input className="sr-only" type="file" accept=".json,.yaml,.yml" onChange={(event) => importBook(event.target.files?.[0])} />
             </label>
@@ -300,7 +305,7 @@ export const ReportTemplateSettings: FC<{ onSave: (m: string) => void; onError: 
         {['cover_title', 'header', 'intro', 'conclusion', 'footer'].map((key) => (
           <div key={key}>
             <label className={label} htmlFor={key}>{key.replace('_', ' ')}</label>
-            <textarea id={key} className="w-full min-h-16 rounded-[8px] border border-border px-3 py-2 text-sm" value={draft[key] || ''} onChange={(event) => setDraft({ ...draft, [key]: event.target.value })} />
+            <textarea id={key} className="w-full min-h-16 rounded-lg border border-[#E7E3DC] bg-white px-3 py-2 text-sm text-[#1C1917]" value={draft[key] || ''} onChange={(event) => setDraft({ ...draft, [key]: event.target.value })} />
           </div>
         ))}
         <p className="text-sm">Variables: client name, date, score, product name.</p>
@@ -344,7 +349,7 @@ export const NotificationTemplateSettings: FC<{ onSave: (m: string) => void; onE
           {Object.entries(fields as Record<string, string>).map(([key, value]) => (
             <div key={key}>
               <label className={label} htmlFor={`${channel}-${key}`}>{key.replaceAll('_', ' ')}</label>
-              <textarea id={`${channel}-${key}`} className="w-full min-h-16 rounded-[8px] border border-border px-3 py-2 text-sm" value={value} onChange={(event) => set(channel, key, event.target.value)} />
+              <textarea id={`${channel}-${key}`} className="w-full min-h-16 rounded-lg border border-[#E7E3DC] bg-white px-3 py-2 text-sm text-[#1C1917]" value={value} onChange={(event) => set(channel, key, event.target.value)} />
             </div>
           ))}
         </section>

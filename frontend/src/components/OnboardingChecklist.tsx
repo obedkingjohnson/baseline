@@ -38,18 +38,20 @@ export default function OnboardingChecklist() {
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetContent>
-        <SheetHeader>
+        <SheetHeader className="px-6">
           <SheetTitle>Set up Baseline</SheetTitle>
         </SheetHeader>
-        <ol className="mt-6 space-y-3">
+        <ol className="mt-2 space-y-4 px-6">
           {STEPS.map((step) => (
-            <li key={step.id} className="flex items-center justify-between gap-3 min-h-10">
+            <li key={step.id} className="flex min-h-11 items-center justify-between gap-3">
               <Link to={step.href} className="text-sm text-foreground" onClick={() => mark(step.id)}>{step.label}</Link>
-              <span className="inline-flex h-6 items-center rounded-[4px] px-2 text-xs border border-border">{state.steps?.[step.id] ? 'Done' : 'To do'}</span>
+              <span className="inline-flex h-6 shrink-0 items-center rounded-[4px] border border-border px-2 text-xs">{state.steps?.[step.id] ? 'Done' : 'To do'}</span>
             </li>
           ))}
         </ol>
-        <Button className="mt-6" variant="outline" onClick={dismiss}>Dismiss checklist</Button>
+        <div className="px-6">
+          <Button className="mt-6 w-full" variant="outline" onClick={dismiss}>Dismiss checklist</Button>
+        </div>
       </SheetContent>
     </Sheet>
   )
