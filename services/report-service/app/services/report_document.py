@@ -204,6 +204,7 @@ code, .cmd { font-family: "JetBrains Mono", monospace; font-size: 8.5pt; }
 {{ brand_css|safe }}
 </style></head><body>
 <div class="hero">{% if brand_logo %}<img class="logo" src="{{ brand_logo }}" alt="">{% endif %}<div class="brand">{{ product_name }}</div><h1>{{ title }}</h1></div>
+<p class="meta">{{ client_name }}{% if period_label %}. {{ period_label }}: {{ period_text }}{% endif %}. {{ requested_by }}</p>
 {% block content %}{% endblock %}
 <div class="footer">{{ product_name }}. Figures are the latest completed analysis in the selected period.</div>
 </body></html>

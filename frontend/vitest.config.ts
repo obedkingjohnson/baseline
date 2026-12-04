@@ -12,6 +12,7 @@ export default defineConfig({
       include: ['src/**'],
       exclude: [
         'src/test/**', 'src/**/__tests__/**', 'src/**/*.d.ts',
+        'src/demo/**',
         // Vendored shadcn files the product does not import, plus dead copies.
         'src/components/ui/accordion.tsx',
         'src/components/ui/alert-dialog.tsx',
