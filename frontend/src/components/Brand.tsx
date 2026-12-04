@@ -1,13 +1,16 @@
 import type { FC } from 'react'
 
-/** Full Baseline logo. Use variant "dark" on navy backgrounds. */
-export const BrandLogo: FC<{ variant?: 'light' | 'dark'; className?: string }> = ({ variant = 'light', className = 'h-8 w-auto' }) => (
-  <img src={`/brand/logo-${variant}.svg`} alt="Baseline" className={className} />
+/** Default lockup: the Baseline symbol, then the word in Plus Jakarta Sans. */
+export const BrandLogo: FC<{ variant?: 'light' | 'dark'; className?: string; name?: string }> = ({ variant = 'light', className = '', name = 'Baseline' }) => (
+  <span className={`inline-flex items-center gap-2.5 ${className}`}>
+    <BrandSymbol className="w-8 h-auto shrink-0" alt="" />
+    <BrandWordmark onDark={variant === 'dark'} name={name} />
+  </span>
 )
 
-/** The ring symbol on its own (min 16px). "dark" has a white core for navy backgrounds. */
-export const BrandSymbol: FC<{ variant?: 'light' | 'dark'; className?: string; alt?: string }> = ({ variant = 'light', className = 'w-8 h-8', alt = 'Baseline' }) => (
-  <img src={`/brand/symbol-${variant}.svg`} alt={alt} className={className} />
+/** Default Baseline symbol. It is wide, so size it by width. */
+export const BrandSymbol: FC<{ variant?: 'light' | 'dark'; className?: string; alt?: string }> = ({ className = 'w-7 h-auto', alt = 'Baseline' }) => (
+  <img src="/brand/symbol.svg" alt={alt} className={className} />
 )
 
 /** Product name. Organisation branding replaces the default. */
@@ -18,7 +21,7 @@ export const BrandWordmark: FC<{ onDark?: boolean; className?: string; name?: st
 /** Full-screen branded loading state. */
 export const BrandLoading: FC<{ label?: string }> = ({ label = 'Loading...' }) => (
   <div role="status" aria-live="polite" className="flex flex-col items-center justify-center gap-3 py-24 text-sm text-[#57534E]">
-    <BrandSymbol className="w-10 h-10 animate-pulse" alt="" />
+    <BrandSymbol className="w-10 h-auto animate-pulse" alt="" />
     <span>{label}</span>
   </div>
 )

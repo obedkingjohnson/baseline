@@ -82,13 +82,15 @@ def main() -> None:
         ],
     }
     import base64
-    light = (ROOT / "services" / "shared" / "brand" / "logo-dark.svg").read_bytes()
-    ink = (ROOT / "services" / "shared" / "brand" / "logo-ink.svg").read_bytes()
+    symbol = (ROOT / "services" / "shared" / "brand" / "symbol.svg").read_bytes()
+    encoded = "data:image/svg+xml;base64," + base64.b64encode(symbol).decode()
     html = env.get_template("executive").render(
         title="Health audit",
         product_name="Baseline",
-        brand_logo="data:image/svg+xml;base64," + base64.b64encode(light).decode(),
-        cover_logo="data:image/svg+xml;base64," + base64.b64encode(ink).decode(),
+        brand_logo=encoded,
+        cover_logo=encoded,
+        symbol_logo=encoded,
+        custom_logo=False,
         brand_css="",
         client_name="Harbour Trust",
         period_label="Period",

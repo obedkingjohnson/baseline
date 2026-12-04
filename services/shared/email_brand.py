@@ -48,7 +48,7 @@ def wrap_html(title: str, inner_html: str, preheader: str = "") -> str:
 <tr><td align="center" style="padding:24px 12px;">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background:#FFFFFF;border:1px solid {SLATE_200};border-radius:12px;">
 <tr><td style="padding:24px 32px;border-bottom:3px solid {TEAL};">
-<a href="{escape(origin)}" style="text-decoration:none;"><img src="{escape(logo_url())}" width="160" height="38" alt="Baseline" style="display:block;border:0;outline:none;width:160px;height:auto;font-family:{FONT};font-size:18px;font-weight:700;color:{NAVY};"></a>
+<a href="{escape(origin)}" style="text-decoration:none;"><img src="{escape(logo_url())}" width="211" height="38" alt="Baseline" style="display:block;border:0;outline:none;width:211px;height:auto;font-family:{FONT};font-size:18px;font-weight:700;color:{NAVY};"></a>
 </td></tr>
 <tr><td style="padding:28px 32px;font-family:{FONT};font-size:15px;line-height:1.6;color:{SLATE_800};">
 {inner_html}

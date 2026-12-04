@@ -203,6 +203,10 @@ code, .cmd { font-family: "JetBrains Mono", monospace; font-size: 8.5pt; }
 .track > span.low { background: #8AA0B8; }
 .track > span.pass { background: #7DAA8C; }
 .cover-logo { height: 36px; width: auto; margin-bottom: 10mm; }
+table.lockup { width: auto; margin: 0 0 10mm; border-collapse: collapse; }
+table.lockup td { border: 0; padding: 0; vertical-align: middle; }
+.lockup-symbol { width: 34px; height: auto; display: block; }
+.lockup-word { font-family: "Plus Jakarta Sans", sans-serif; font-weight: 600; font-size: 13pt; letter-spacing: -0.02em; color: #171717; padding: 0 0 0 8px; line-height: 1; }
 .fact { width: 100%; border-collapse: collapse; margin: 0 0 8px; page-break-inside: avoid; }
 .fact { table-layout: fixed; }
 .fact th { width: 18%; font-weight: 600; color: #44403C; border-bottom: 1px solid #E6E1D6; padding: 4px 8px 4px 0; vertical-align: top; }
@@ -236,7 +240,7 @@ code, .cmd { font-family: "JetBrains Mono", monospace; font-size: 8.5pt; }
 
 EXECUTIVE = r"""{% extends 'base' %}{% block meta %}{% endblock %}{% block content %}
 <section class="cover">
-  {% if cover_logo %}<img class="cover-logo" src="{{ cover_logo }}" alt="{{ product_name }}">{% endif %}
+  {% if custom_logo and cover_logo %}<img class="cover-logo" src="{{ cover_logo }}" alt="{{ product_name }}">{% elif symbol_logo %}<table class="lockup" role="presentation"><tr><td><img class="lockup-symbol" src="{{ symbol_logo }}" alt=""></td><td class="lockup-word">Baseline</td></tr></table>{% endif %}
   <h1>{{ client_name }}</h1>
   <table class="meta-row cover-meta"><tr>
     <td><div class="k">Period</div><div>{{ date_range.start }} to {{ date_range.end }}</div></td>

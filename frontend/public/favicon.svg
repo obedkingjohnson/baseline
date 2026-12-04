@@ -1,1 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="4 4 56 56" width="64" height="64"><style>.c{fill:#0F172A}@media(prefers-color-scheme:dark){.c{fill:#FFFFFF}}</style><circle cx="32" cy="32" r="22" fill="none" stroke="#0D9488" stroke-opacity=".25" stroke-width="9"/><path d="M32 10 A22 22 0 1 1 10.4 36.2" fill="none" stroke="#0D9488" stroke-width="9" stroke-linecap="round"/><circle class="c" cx="32" cy="32" r="7"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <rect width="32" height="32" fill="#ffffff"/>
+  <svg x="3" y="9.232" width="26" height="13.536" viewBox="-0.7 9.8 50.7 26.4">
+    <title>Baseline</title>
+    <path d="M3.5 32 H9 C17 32 16.5 14 24 14 C31.5 14 31 32 39 32" fill="none" stroke="#111317" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="45" cy="32" r="3" fill="#B8AA92"/>
+  </svg>
+</svg>

@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 
 const NotFound: FC = () => (
   <div className="min-h-[100dvh] bg-white flex flex-col px-6 py-8 md:px-20 md:py-16">
-    <Link to="/" aria-label="Baseline home"><BrandLogo className="h-9 w-auto" /></Link>
+    <Link to="/" aria-label="Baseline home"><BrandLogo /></Link>
     <div className="flex-1 flex flex-col items-start justify-center max-w-[440px]">
       <p className="text-sm font-semibold text-[#171717] mb-2">404</p>
       <h1 className="text-h1 text-[#1C1917] mb-2">Page not found</h1>
