@@ -153,7 +153,7 @@ const AnalysisModal: FC<AnalysisModalProps> = ({ isOpen, uploadId, fileName, onC
                         {state !== 'analyzing' && (
                             <button
                                 onClick={onClose}
-                                className="absolute top-3 right-3 p-1.5 rounded-lg text-[#94A3B8] hover:text-[#1E293B] hover:bg-[#F1F5F9] transition-colors z-10"
+                                className="absolute top-3 right-3 p-1.5 rounded-lg text-[#6B6560] hover:text-[#1C1917] hover:bg-[#EFEBE4] transition-colors z-10"
                             >
                                 <X size={18} />
                             </button>
@@ -170,25 +170,25 @@ const AnalysisModal: FC<AnalysisModalProps> = ({ isOpen, uploadId, fileName, onC
                                     <FileSearch size={36} className="text-[#0284C7]" />
                                 </motion.div>
 
-                                <h3 className="text-h2 text-[#1E293B] mb-2">
+                                <h3 className="text-h2 text-[#1C1917] mb-2">
                                     Analysing{dots}
                                 </h3>
-                                <p className="text-body text-[#64748B] mb-1">
+                                <p className="text-body text-[#57534E] mb-1">
                                     Parsing diagnostic output for
                                 </p>
-                                <p className="text-body-sm text-[#0D9488] bg-[#F0FDFA] rounded-md px-3 py-1 inline-block max-w-full truncate">
+                                <p className="text-body-sm text-[#9C4221] bg-[#FBF6F2] rounded-md px-3 py-1 inline-block max-w-full truncate">
                                     {fileName}
                                 </p>
 
-                                <div className="mt-6 flex items-center justify-center gap-2 text-caption text-[#94A3B8]">
-                                    <Loader2 size={14} className="animate-spin text-[#0D9488]" />
+                                <div className="mt-6 flex items-center justify-center gap-2 text-caption text-[#6B6560]">
+                                    <Loader2 size={14} className="animate-spin text-[#9C4221]" />
                                     Extracting metrics from output file
                                 </div>
 
                                 {/* Progress bar animation */}
-                                <div className="mt-4 h-1.5 bg-[#F1F5F9] rounded-full overflow-hidden">
+                                <div className="mt-4 h-1.5 bg-[#EFEBE4] rounded-full overflow-hidden">
                                     <motion.div
-                                        className="h-full bg-gradient-to-r from-[#0D9488] to-[#14B8A6] rounded-full"
+                                        className="h-full bg-gradient-to-r from-[#9C4221] to-[#B85A32] rounded-full"
                                         initial={{ width: '0%' }}
                                         animate={{ width: ['0%', '60%', '80%', '95%'] }}
                                         transition={{ duration: 8, times: [0, 0.3, 0.6, 1], ease: 'easeInOut' }}
@@ -209,32 +209,32 @@ const AnalysisModal: FC<AnalysisModalProps> = ({ isOpen, uploadId, fileName, onC
                                     <CheckCircle2 size={40} className="text-[#16A34A]" />
                                 </motion.div>
 
-                                <h3 className="text-h2 text-[#1E293B] mb-2">Analysis Complete</h3>
-                                <p className="text-body text-[#64748B] mb-4">
+                                <h3 className="text-h2 text-[#1C1917] mb-2">Analysis Complete</h3>
+                                <p className="text-body text-[#57534E] mb-4">
                                     Successfully parsed diagnostic output
                                 </p>
 
                                 {/* Score display */}
                                 {result && (
-                                    <div className="bg-[#F8FAFC] rounded-lg p-4 mb-5">
+                                    <div className="bg-[#F7F5F2] rounded-lg p-4 mb-5">
                                         <div className="flex items-center justify-center gap-4">
                                             <div className="text-center">
                                                 <div className={`text-3xl font-bold ${healthSeverityTextClass(result.overall_status)}`}>
                                                     {result.overall_health_score}
                                                 </div>
-                                                <div className="text-caption text-[#64748B] mt-0.5">Health Score</div>
+                                                <div className="text-caption text-[#57534E] mt-0.5">Health Score</div>
                                             </div>
-                                            <div className="w-px h-10 bg-[#E2E8F0]" />
+                                            <div className="w-px h-10 bg-[#E7E3DC]" />
                                             <div className="text-center">
                                                 <div className={`text-lg font-semibold capitalize ${healthSeverityTextClass(result.overall_status)}`}>
                                                     {healthGradeLabel(result.overall_status)}
                                                 </div>
-                                                <div className="text-caption text-[#64748B] mt-0.5">Status</div>
+                                                <div className="text-caption text-[#57534E] mt-0.5">Status</div>
                                             </div>
-                                            <div className="w-px h-10 bg-[#E2E8F0]" />
+                                            <div className="w-px h-10 bg-[#E7E3DC]" />
                                             <div className="text-center">
-                                                <div className="text-lg font-semibold text-[#1E293B]">{result.os_type || 'AIX'}</div>
-                                                <div className="text-caption text-[#64748B] mt-0.5">OS Type</div>
+                                                <div className="text-lg font-semibold text-[#1C1917]">{result.os_type || 'AIX'}</div>
+                                                <div className="text-caption text-[#57534E] mt-0.5">OS Type</div>
                                             </div>
                                         </div>
                                     </div>
@@ -243,14 +243,14 @@ const AnalysisModal: FC<AnalysisModalProps> = ({ isOpen, uploadId, fileName, onC
                                 <div className="flex flex-col gap-2">
                                     <button
                                         onClick={handleViewResults}
-                                        className="w-full py-2.5 px-4 rounded-button bg-[#0D9488] text-white font-medium text-sm flex items-center justify-center gap-2 hover:bg-[#0F766E] transition-colors"
+                                        className="w-full py-2.5 px-4 rounded-button bg-[#9C4221] text-white font-medium text-sm flex items-center justify-center gap-2 hover:bg-[#7C341A] transition-colors"
                                     >
                                         <ArrowRight size={16} />
                                         View Results
                                     </button>
                                     <button
                                         onClick={onClose}
-                                        className="w-full py-2.5 px-4 rounded-button border border-[#E2E8F0] text-[#64748B] font-medium text-sm hover:bg-[#F8FAFC] transition-colors"
+                                        className="w-full py-2.5 px-4 rounded-button border border-[#E7E3DC] text-[#57534E] font-medium text-sm hover:bg-[#F7F5F2] transition-colors"
                                     >
                                         Close
                                     </button>
@@ -270,8 +270,8 @@ const AnalysisModal: FC<AnalysisModalProps> = ({ isOpen, uploadId, fileName, onC
                                     <XCircle size={40} className="text-[#DC2626]" />
                                 </motion.div>
 
-                                <h3 className="text-h2 text-[#1E293B] mb-2">Analysis Failed</h3>
-                                <p className="text-body text-[#64748B] mb-3">
+                                <h3 className="text-h2 text-[#1C1917] mb-2">Analysis Failed</h3>
+                                <p className="text-body text-[#57534E] mb-3">
                                     Could not parse the diagnostic output
                                 </p>
 
@@ -284,14 +284,14 @@ const AnalysisModal: FC<AnalysisModalProps> = ({ isOpen, uploadId, fileName, onC
                                 <div className="flex flex-col gap-2">
                                     <button
                                         onClick={handleTryAgain}
-                                        className="w-full py-2.5 px-4 rounded-button bg-[#0D9488] text-white font-medium text-sm flex items-center justify-center gap-2 hover:bg-[#0F766E] transition-colors"
+                                        className="w-full py-2.5 px-4 rounded-button bg-[#9C4221] text-white font-medium text-sm flex items-center justify-center gap-2 hover:bg-[#7C341A] transition-colors"
                                     >
                                         <RotateCcw size={16} />
                                         Try Again
                                     </button>
                                     <button
                                         onClick={onClose}
-                                        className="w-full py-2.5 px-4 rounded-button border border-[#E2E8F0] text-[#64748B] font-medium text-sm hover:bg-[#F8FAFC] transition-colors"
+                                        className="w-full py-2.5 px-4 rounded-button border border-[#E7E3DC] text-[#57534E] font-medium text-sm hover:bg-[#F7F5F2] transition-colors"
                                     >
                                         Cancel
                                     </button>

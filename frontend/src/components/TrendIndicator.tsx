@@ -10,7 +10,7 @@ interface TrendIndicatorProps {
 const TrendIndicator: FC<TrendIndicatorProps> = ({ value, suffix = '%', className = '' }) => {
   if (value === 0) {
     return (
-      <span className={`inline-flex items-center gap-1 text-[#64748B] text-sm ${className}`}>
+      <span className={`inline-flex items-center gap-1 text-[#57534E] text-sm ${className}`}>
         <Minus size={14} />
         <span>0{suffix}</span>
       </span>

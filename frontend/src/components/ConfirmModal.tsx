@@ -17,9 +17,9 @@ const ConfirmModal: FC<{
       <DialogContent showCloseButton={false} className="max-w-[420px] gap-0 p-6" aria-label={title}>
         <DialogHeader className="flex-row items-center gap-3 space-y-0 text-left">
           {icon}
-          <DialogTitle className="text-h2 font-semibold text-[#1E293B]">{title}</DialogTitle>
+          <DialogTitle className="text-h2 font-semibold text-[#1C1917]">{title}</DialogTitle>
         </DialogHeader>
-        <p className="text-body text-[#64748B] mb-6 mt-4">{message}</p>
+        <p className="text-body text-[#57534E] mb-6 mt-4">{message}</p>
         <DialogFooter>
           <Button variant="ghost" onClick={onCancel}>Cancel</Button>
           <Button onClick={onConfirm} disabled={loading} className={confirmClass}>

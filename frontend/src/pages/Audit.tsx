@@ -79,7 +79,7 @@ const actionTone = (action: string) => {
     case 'login':
     case 'logout':
     case 'mfa_verify': return 'bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE]'
-    default: return 'bg-[#F8FAFC] text-[#475569] border-[#E2E8F0]'
+    default: return 'bg-[#F7F5F2] text-[#44403C] border-[#E7E3DC]'
   }
 }
 
@@ -91,9 +91,9 @@ const StatCard: FC<{
   className: string
 }> = ({ label, value, subtext }) => (
     <div className="sh-card flex h-full min-w-0 flex-col p-4">
-      <div className="text-[13px] text-[#64748B] truncate">{label}</div>
-      <div className="mt-1 text-[22px] font-semibold tabular-nums text-[#1E293B]">{(value ?? 0).toLocaleString()}</div>
-      <div className="text-[12px] text-[#64748B] mt-1">{subtext}</div>
+      <div className="text-[13px] text-[#57534E] truncate">{label}</div>
+      <div className="mt-1 text-[22px] font-semibold tabular-nums text-[#1C1917]">{(value ?? 0).toLocaleString()}</div>
+      <div className="text-[12px] text-[#57534E] mt-1">{subtext}</div>
     </div>
 )
 
@@ -280,7 +280,7 @@ const AuditPage: FC = () => {
         />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5 mb-6">
-          <StatCard icon={ScrollText} label="Events Today" value={summary.events_today} subtext="recorded today" className="bg-[#CCFBF1] text-[#0F766E]" />
+          <StatCard icon={ScrollText} label="Events Today" value={summary.events_today} subtext="recorded today" className="bg-[#F3E4DA] text-[#7C341A]" />
           <StatCard icon={UserCheck} label="Active Users" value={summary.active_users_today} subtext="users active today" className="bg-[#EFF6FF] text-[#1D4ED8]" />
           <StatCard icon={ShieldAlert} label="Destructive Actions" value={summary.destructive_actions} subtext="delete events in retained logs" className="bg-[#FEF2F2] text-[#B91C1C]" />
           <StatCard icon={Lock} label="Failed Logins" value={summary.failed_logins} subtext="authentication failures" className="bg-[#FEF3C7] text-[#B45309]" />
@@ -331,11 +331,11 @@ const AuditPage: FC = () => {
         <div className="sh-card overflow-hidden">
           <div className="sh-table-toolbar">
             <div className="relative w-full sm:max-w-md">
-              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
+              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B6560]" />
               <Input className="w-full pl-9" placeholder="Search user, resource or IP..." value={search} onChange={(e) => setSearch(e.target.value)} />
-              {search && <button onClick={() => setSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-[#475569]"><X size={15} /></button>}
+              {search && <button onClick={() => setSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6B6560] hover:text-[#44403C]"><X size={15} /></button>}
             </div>
-            <div className="text-xs text-[#64748B]">{total.toLocaleString()} event{total === 1 ? '' : 's'}</div>
+            <div className="text-xs text-[#57534E]">{total.toLocaleString()} event{total === 1 ? '' : 's'}</div>
           </div>
           {loading ? (
               <div className="flex h-56 items-center justify-center"><Loader2 size={28} className="animate-spin text-accent" /></div>
@@ -354,7 +354,7 @@ const AuditPage: FC = () => {
                         ['ip_address', 'IP Address'],
                       ].map(([key, label]) => (
                           <th key={key}>
-                            <button onClick={() => toggleSort(key as SortKey)} className="inline-flex items-center gap-1 hover:text-[#1E293B]">
+                            <button onClick={() => toggleSort(key as SortKey)} className="inline-flex items-center gap-1 hover:text-[#1C1917]">
                               {label}<SortIcon column={key as SortKey} />
                             </button>
                           </th>
@@ -367,38 +367,38 @@ const AuditPage: FC = () => {
                         <FragmentRow key={log.id}>
                           <tr>
                             <td>
-                              <button onClick={() => toggleExpanded(log.id)} className="rounded p-1 text-[#64748B] hover:bg-[#E2E8F0]">
+                              <button onClick={() => toggleExpanded(log.id)} className="rounded p-1 text-[#57534E] hover:bg-[#E7E3DC]">
                                 {expanded.has(log.id) ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
                               </button>
                             </td>
                             <td className="whitespace-nowrap text-[#334155]">{formatTimestamp(log.created_at)}</td>
                             <td className="max-w-[230px] truncate" title={log.user_email || 'System'}>{log.user_email || 'System'}</td>
                             <td><span className={`inline-flex rounded-md border px-2 py-1 text-xs font-medium ${actionTone(log.action)}`}>{humanize(log.action)}</span></td>
-                            <td className="text-[#475569]">{humanize(log.resource_type)}</td>
+                            <td className="text-[#44403C]">{humanize(log.resource_type)}</td>
                             <td className="text-[#334155]">{log.ip_address || '-'}</td>
-                            <td className="max-w-[220px] truncate text-[#475569]" title={log.resource_id || ''}>{log.resource_id || '-'}</td>
+                            <td className="max-w-[220px] truncate text-[#44403C]" title={log.resource_id || ''}>{log.resource_id || '-'}</td>
                           </tr>
                           {expanded.has(log.id) && (
-                              <tr className="border-b border-[#E2E8F0] bg-[#FAFBFC]">
+                              <tr className="border-b border-[#E7E3DC] bg-[#FAFBFC]">
                                 <td colSpan={7} className="p-0">
                                   <div className="p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-2 gap-4">
                                     <div className="min-w-0">
-                                      <div className="text-overline text-[#64748B] mb-2">Event metadata</div>
+                                      <div className="text-overline text-[#57534E] mb-2">Event metadata</div>
                                       <dl className="grid grid-cols-[120px_1fr] gap-x-3 gap-y-2 text-xs">
-                                        <dt className="text-[#64748B]">Event ID</dt><dd className="text-[#334155]">{log.id}</dd>
-                                        <dt className="text-[#64748B]">User ID</dt><dd className="text-[#334155] break-all">{log.user_id || '-'}</dd>
-                                        <dt className="text-[#64748B]">Tenant ID</dt><dd className="text-[#334155] break-all">{log.tenant_id || '-'}</dd>
+                                        <dt className="text-[#57534E]">Event ID</dt><dd className="text-[#334155]">{log.id}</dd>
+                                        <dt className="text-[#57534E]">User ID</dt><dd className="text-[#334155] break-all">{log.user_id || '-'}</dd>
+                                        <dt className="text-[#57534E]">Tenant ID</dt><dd className="text-[#334155] break-all">{log.tenant_id || '-'}</dd>
                                       </dl>
                                     </div>
                                     <div className="min-w-0">
                                       <div className="flex items-center justify-between gap-3 mb-2">
-                                        <div className="text-overline text-[#64748B]">Details</div>
-                                        <button onClick={() => void copyJson(log)} className="text-xs text-[#64748B] hover:text-[#1E293B] flex items-center gap-1">
+                                        <div className="text-overline text-[#57534E]">Details</div>
+                                        <button onClick={() => void copyJson(log)} className="text-xs text-[#57534E] hover:text-[#1C1917] flex items-center gap-1">
                                           {copiedId === log.id ? <Check size={13} className="text-[#10B981]" /> : <Copy size={13} />}
                                           {copiedId === log.id ? 'Copied' : 'Copy JSON'}
                                         </button>
                                       </div>
-                                      <pre className="max-h-56 overflow-auto rounded-lg border border-[#E2E8F0] bg-white p-3 text-xs text-[#334155] whitespace-pre-wrap break-words">{JSON.stringify(log.details || {}, null, 2)}</pre>
+                                      <pre className="max-h-56 overflow-auto rounded-lg border border-[#E7E3DC] bg-white p-3 text-xs text-[#334155] whitespace-pre-wrap break-words">{JSON.stringify(log.details || {}, null, 2)}</pre>
                                     </div>
                                   </div>
                                 </td>
@@ -407,14 +407,14 @@ const AuditPage: FC = () => {
                         </FragmentRow>
                     ))}
                     {!displayedLogs.length && (
-                        <tr><td colSpan={7} className="px-6 py-14 text-center text-sm text-[#94A3B8]">No audit events match the current filters.</td></tr>
+                        <tr><td colSpan={7} className="px-6 py-14 text-center text-sm text-[#6B6560]">No audit events match the current filters.</td></tr>
                     )}
                     </tbody>
                   </table>
                 </div>
 
                 <div className="sh-table-footer">
-                  <div className="text-xs text-[#64748B]">Page {page} of {pages}</div>
+                  <div className="text-xs text-[#57534E]">Page {page} of {pages}</div>
                   <div className="flex items-center gap-2">
                     <Button disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))} className="px-3 py-2 disabled:opacity-40 flex items-center gap-1" variant="outline"><ChevronLeft size={15} /> Previous</Button>
                     <Button disabled={page >= pages} onClick={() => setPage((p) => Math.min(pages, p + 1))} className="px-3 py-2 disabled:opacity-40 flex items-center gap-1" variant="outline">Next <ChevronRight size={15} /></Button>

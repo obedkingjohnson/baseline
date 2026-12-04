@@ -12,11 +12,13 @@ interface EmptyStateProps {
 
 const EmptyState: FC<EmptyStateProps> = ({ title, message, action, className = '' }) => {
   return (
-    <div className={`flex flex-col items-center justify-center py-10 px-4 ${className}`}>
-      <Inbox size={16} className="mb-2 text-[#94A3B8]" aria-hidden />
-      <p className="text-[13px] font-medium text-[#1E293B] text-center">{title}</p>
+    <div className={`flex flex-col items-start justify-center py-16 px-1 ${className}`}>
+      <div className="mb-4 flex h-9 w-9 items-center justify-center rounded-[6px] border border-[#E6E1D6] text-[#57534E]">
+        <Inbox size={16} aria-hidden />
+      </div>
+      <p className="font-serif text-[22px] leading-tight text-[#1C1917] text-balance">{title}</p>
       {message && message !== title && (
-        <p className="mt-1 text-[13px] text-[#64748B] text-center">{message}</p>
+        <p className="mt-2 max-w-md text-[14px] leading-6 text-[#44403C]">{message}</p>
       )}
       {action && (
         <Button onClick={action.onClick} className="mt-3">

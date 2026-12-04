@@ -17,7 +17,7 @@ export const BrandWordmark: FC<{ onDark?: boolean; className?: string; name?: st
 
 /** Full-screen branded loading state. */
 export const BrandLoading: FC<{ label?: string }> = ({ label = 'Loading...' }) => (
-  <div role="status" aria-live="polite" className="flex flex-col items-center justify-center gap-3 py-24 text-sm text-[#64748B]">
+  <div role="status" aria-live="polite" className="flex flex-col items-center justify-center gap-3 py-24 text-sm text-[#57534E]">
     <BrandSymbol className="w-10 h-10 animate-pulse" alt="" />
     <span>{label}</span>
   </div>

@@ -71,13 +71,13 @@ function statusBadge(status: string) {
     const tone = rulebookGradeTone(status)
     if (tone) return tone.badge
     const raw = String(status || '').toLowerCase()
-    if (raw === 'not_assessed' || raw === 'unknown') return 'bg-[#F1F5F9] text-[#64748B]'
+    if (raw === 'not_assessed' || raw === 'unknown') return 'bg-[#EFEBE4] text-[#57534E]'
     const grade = healthGrade(status)
     if (grade === 'critical') return 'bg-[#FEF2F2] text-[#B91C1C]'
     if (grade === 'moderate') return 'bg-[#FEF3C7] text-[#92400E]'
     if (grade === 'low') return 'bg-[#EFF6FF] text-[#1D4ED8]'
     if (grade === 'pass') return 'bg-[#ECFDF5] text-[#047857]'
-    return 'bg-[#F1F5F9] text-[#64748B]'
+    return 'bg-[#EFEBE4] text-[#57534E]'
 }
 
 function statusIcon(status: string) {
@@ -85,16 +85,16 @@ function statusIcon(status: string) {
     if (tone?.label === 'Critical') return <XCircle size={16} className="text-red-500 flex-shrink-0" />
     if (tone?.label === 'Moderate') return <AlertTriangle size={16} className="text-amber-500 flex-shrink-0" />
     if (tone?.label === 'Low') return <AlertTriangle size={16} className="text-blue-600 flex-shrink-0" />
-    if (tone?.label === 'Info') return <AlertCircle size={16} className="text-[#94A3B8] flex-shrink-0" />
+    if (tone?.label === 'Info') return <AlertCircle size={16} className="text-[#6B6560] flex-shrink-0" />
     if (tone?.label === 'Pass') return <CheckCircle size={16} className="text-emerald-500 flex-shrink-0" />
     const raw = String(status || '').toLowerCase()
-    if (raw === 'not_assessed' || raw === 'unknown') return <CheckCircle size={16} className="text-[#94A3B8] flex-shrink-0" />
+    if (raw === 'not_assessed' || raw === 'unknown') return <CheckCircle size={16} className="text-[#6B6560] flex-shrink-0" />
     const grade = healthGrade(status)
     if (grade === 'critical') return <XCircle size={16} className="text-red-500 flex-shrink-0" />
     if (grade === 'moderate') return <AlertTriangle size={16} className="text-amber-500 flex-shrink-0" />
     if (grade === 'low') return <AlertTriangle size={16} className="text-blue-600 flex-shrink-0" />
     if (grade === 'pass') return <CheckCircle size={16} className="text-emerald-500 flex-shrink-0" />
-    return <CheckCircle size={16} className="text-[#94A3B8] flex-shrink-0" />
+    return <CheckCircle size={16} className="text-[#6B6560] flex-shrink-0" />
 }
 
 function displayHealthStatus(status: string): string {
@@ -126,9 +126,9 @@ function timeAgo(ts: string): string {
 // ─── Stat Box ─────────────────────────────────────────────────────
 
 const StatBox: FC<{ label: string; value: string; mono?: boolean }> = ({ label, value, mono }) => (
-    <div className="bg-[#F8FAFC] rounded-lg p-4">
-        <div className="text-caption text-[#64748B] mb-1">{label}</div>
-        <div className={`text-sm font-semibold text-[#1E293B] ${mono ? 'font-mono' : ''}`}>{value || '-'}</div>
+    <div className="bg-[#F7F5F2] rounded-lg p-4">
+        <div className="text-caption text-[#57534E] mb-1">{label}</div>
+        <div className={`text-sm font-semibold text-[#1C1917] ${mono ? 'font-mono' : ''}`}>{value || '-'}</div>
     </div>
 )
 
@@ -175,20 +175,20 @@ const MetricGroupCard: FC<{ group: MetricGroup }> = ({ group }) => {
     return (
         <div className="sh-card overflow-hidden">
             <button onClick={() => setExpanded(!expanded)}
-                    className="flex items-center justify-between w-full px-5 py-4 border-b border-[#F1F5F9] hover:bg-[#F8FAFC] transition-colors">
-                <h3 className="text-sm font-semibold text-[#1E293B]">
+                    className="flex items-center justify-between w-full px-5 py-4 border-b border-[#EFEBE4] hover:bg-[#F7F5F2] transition-colors">
+                <h3 className="text-sm font-semibold text-[#1C1917]">
                     {categoryTitle(group.group_name)}
                 </h3>
-                {expanded ? <ChevronUp size={16} className="text-[#94A3B8]" /> : <ChevronDown size={16} className="text-[#94A3B8]" />}
+                {expanded ? <ChevronUp size={16} className="text-[#6B6560]" /> : <ChevronDown size={16} className="text-[#6B6560]" />}
             </button>
             {expanded && (
                 <div className="p-5">
                     {hasMetrics && (
                         <div className="grid grid-cols-3 gap-3">
                             {visibleMetrics.map((m, i) => (
-                                <div key={i} className="bg-[#F8FAFC] rounded-lg p-3">
-                                    <div className="text-caption text-[#64748B] mb-1">{categoryTitle(m.name)}</div>
-                                    <div className="text-sm font-semibold text-[#1E293B] tabular-nums">
+                                <div key={i} className="bg-[#F7F5F2] rounded-lg p-3">
+                                    <div className="text-caption text-[#57534E] mb-1">{categoryTitle(m.name)}</div>
+                                    <div className="text-sm font-semibold text-[#1C1917] tabular-nums">
                                         {formatMeasured(m.value, m.unit)}
                                     </div>
                                 </div>
@@ -199,7 +199,7 @@ const MetricGroupCard: FC<{ group: MetricGroup }> = ({ group }) => {
                         <RawDataRenderer data={group.raw_data!} />
                     )}
                     {!hasMetrics && !hasRawData && (
-                        <p className="text-body text-[#94A3B8] text-sm">No data available for this group.</p>
+                        <p className="text-body text-[#6B6560] text-sm">No data available for this group.</p>
                     )}
                 </div>
             )}
@@ -265,14 +265,14 @@ const RawDataRenderer: FC<{ data: Record<string, unknown> }> = ({ data }) => {
                     <span className={`px-2 py-1 rounded-md text-xs font-medium ${statusBadge(status)}`}>
                         {prettyLabel(status)}
                     </span>
-                    <span className="px-2 py-1 rounded-md bg-[#F1F5F9] text-xs font-medium text-[#64748B]">
+                    <span className="px-2 py-1 rounded-md bg-[#EFEBE4] text-xs font-medium text-[#57534E]">
                         {prettyLabel(coverage)} coverage
                     </span>
                 </div>
 
                 {Object.keys(metrics).length > 0 && (
                     <div>
-                        <div className="text-xs font-semibold text-[#475569] mb-2">Observed metrics</div>
+                        <div className="text-xs font-semibold text-[#44403C] mb-2">Observed metrics</div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
                             {Object.entries(metrics).map(([key, raw]) => {
                                 const metric = raw && typeof raw === 'object' && !Array.isArray(raw)
@@ -282,12 +282,12 @@ const RawDataRenderer: FC<{ data: Record<string, unknown> }> = ({ data }) => {
                                 const unit = metric.unit ? String(metric.unit) : ''
                                 const severity = metric.severity ? String(metric.severity) : ''
                                 return (
-                                    <div key={key} className="bg-[#F8FAFC] rounded-lg p-3 border border-[#F1F5F9]">
+                                    <div key={key} className="bg-[#F7F5F2] rounded-lg p-3 border border-[#EFEBE4]">
                                         <div className="flex items-start justify-between gap-2">
                                             <div className="min-w-0">
-                                                <div className="text-caption text-[#64748B] mb-1">{prettyLabel(key)}</div>
-                                                <div className="text-sm font-semibold text-[#1E293B] break-words">
-                                                    {String(value)}{unit && <span className="text-caption text-[#94A3B8] ml-1">{unit}</span>}
+                                                <div className="text-caption text-[#57534E] mb-1">{prettyLabel(key)}</div>
+                                                <div className="text-sm font-semibold text-[#1C1917] break-words">
+                                                    {String(value)}{unit && <span className="text-caption text-[#6B6560] ml-1">{unit}</span>}
                                                 </div>
                                             </div>
                                             {severity && (
@@ -305,14 +305,14 @@ const RawDataRenderer: FC<{ data: Record<string, unknown> }> = ({ data }) => {
 
                 {Object.keys(inventory).length > 0 && (
                     <div>
-                        <div className="text-xs font-semibold text-[#475569] mb-2">Detected inventory</div>
+                        <div className="text-xs font-semibold text-[#44403C] mb-2">Detected inventory</div>
                         <RawDataRenderer data={inventory} />
                     </div>
                 )}
 
                 {findings.length > 0 && (
                     <div>
-                        <div className="text-xs font-semibold text-[#475569] mb-2">Findings</div>
+                        <div className="text-xs font-semibold text-[#44403C] mb-2">Findings</div>
                         <div className="space-y-2">
                             {findings.map((finding, i) => {
                                 const f = finding && typeof finding === 'object' ? finding as Record<string, unknown> : null
@@ -320,9 +320,9 @@ const RawDataRenderer: FC<{ data: Record<string, unknown> }> = ({ data }) => {
                                 const details = f?.details && typeof f.details === 'object' ? f.details as Record<string, unknown> : null
                                 const severity = details?.grade ? String(details.grade) : f?.severity ? String(f.severity) : f?.status ? String(f.status) : ''
                                 return (
-                                    <div key={i} className="flex items-start gap-2 rounded-lg bg-[#F8FAFC] border border-[#F1F5F9] px-3 py-2.5">
-                                        {severity ? statusIcon(severity) : <ChevronRight size={15} className="text-[#94A3B8] mt-0.5 flex-shrink-0" />}
-                                        <span className="text-xs text-[#475569]">{String(message)}</span>
+                                    <div key={i} className="flex items-start gap-2 rounded-lg bg-[#F7F5F2] border border-[#EFEBE4] px-3 py-2.5">
+                                        {severity ? statusIcon(severity) : <ChevronRight size={15} className="text-[#6B6560] mt-0.5 flex-shrink-0" />}
+                                        <span className="text-xs text-[#44403C]">{String(message)}</span>
                                     </div>
                                 )
                             })}
@@ -332,10 +332,10 @@ const RawDataRenderer: FC<{ data: Record<string, unknown> }> = ({ data }) => {
 
                 {sources.length > 0 && (
                     <div>
-                        <div className="text-xs font-semibold text-[#475569] mb-2">Collected from</div>
+                        <div className="text-xs font-semibold text-[#44403C] mb-2">Collected from</div>
                         <div className="flex flex-wrap gap-2">
                             {sources.map((source, i) => (
-                                <span key={i} className="px-2 py-1 rounded-md bg-[#F1F5F9] text-xs text-[#64748B]">
+                                <span key={i} className="px-2 py-1 rounded-md bg-[#EFEBE4] text-xs text-[#57534E]">
                                     {String(source)}
                                 </span>
                             ))}
@@ -344,9 +344,9 @@ const RawDataRenderer: FC<{ data: Record<string, unknown> }> = ({ data }) => {
                 )}
 
                 {missingMetrics.length > 0 && (
-                    <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3">
-                        <div className="text-xs font-semibold text-[#475569]">Additional data not collected</div>
-                        <p className="text-caption text-[#94A3B8] mt-1">
+                    <div className="rounded-lg border border-[#E7E3DC] bg-[#F7F5F2] px-4 py-3">
+                        <div className="text-xs font-semibold text-[#44403C]">Additional data not collected</div>
+                        <p className="text-caption text-[#6B6560] mt-1">
                             {missingMetrics.map(item => prettyLabel(String(item))).join(', ')}
                         </p>
                     </div>
@@ -371,7 +371,7 @@ const RawDataRenderer: FC<{ data: Record<string, unknown> }> = ({ data }) => {
     }
 
     if (arrayEntries.length === 0 && objectEntries.length === 0 && scalarEntries.length === 0) {
-        return <p className="text-body text-[#94A3B8] text-sm">No additional data available.</p>
+        return <p className="text-body text-[#6B6560] text-sm">No additional data available.</p>
     }
 
     return (
@@ -379,9 +379,9 @@ const RawDataRenderer: FC<{ data: Record<string, unknown> }> = ({ data }) => {
             {scalarEntries.length > 0 && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
                     {scalarEntries.map(([key, val]) => (
-                        <div key={key} className="bg-[#F8FAFC] rounded-lg p-3">
-                            <div className="text-caption text-[#64748B] mb-1">{prettyLabel(key)}</div>
-                            <div className="text-sm font-semibold text-[#1E293B] break-words">{String(val ?? '-')}</div>
+                        <div key={key} className="bg-[#F7F5F2] rounded-lg p-3">
+                            <div className="text-caption text-[#57534E] mb-1">{prettyLabel(key)}</div>
+                            <div className="text-sm font-semibold text-[#1C1917] break-words">{String(val ?? '-')}</div>
                         </div>
                     ))}
                 </div>
@@ -389,17 +389,17 @@ const RawDataRenderer: FC<{ data: Record<string, unknown> }> = ({ data }) => {
 
             {objectEntries.map(([key, val]) => (
                 <div key={key}>
-                    <div className="text-xs font-semibold text-[#475569] mb-2">{prettyLabel(key)}</div>
+                    <div className="text-xs font-semibold text-[#44403C] mb-2">{prettyLabel(key)}</div>
                     <RawDataRenderer data={val} />
                 </div>
             ))}
 
             {arrayEntries.map(([key, val]) => (
                 <div key={key}>
-                    <div className="text-xs font-semibold text-[#475569] mb-2">{prettyLabel(key)}</div>
+                    <div className="text-xs font-semibold text-[#44403C] mb-2">{prettyLabel(key)}</div>
                     <div className="space-y-1 max-h-64 overflow-y-auto">
                         {val.map((item, i) => (
-                            <div key={i} className="text-xs text-[#1E293B] bg-[#F8FAFC] rounded px-3 py-2 border border-[#F1F5F9]">
+                            <div key={i} className="text-xs text-[#1C1917] bg-[#F7F5F2] rounded px-3 py-2 border border-[#EFEBE4]">
                                 {typeof item === 'object' && item !== null
                                     ? Object.entries(item as Record<string, unknown>).map(([k, v]) => `${prettyLabel(k)}: ${v}`).join(' | ')
                                     : String(item)}
@@ -462,8 +462,8 @@ const AnalysisResult: FC = () => {
     if (error) return (
         <div className="sh-card p-8 text-center">
             <AlertCircle size={48} className="mx-auto text-[#EF4444] mb-4" />
-            <h2 className="text-h2 text-[#1E293B] mb-2">Failed to load analysis</h2>
-            <p className="text-body text-[#64748B] mb-4">{error}</p>
+            <h2 className="text-h2 text-[#1C1917] mb-2">Failed to load analysis</h2>
+            <p className="text-body text-[#57534E] mb-4">{error}</p>
             <Button onClick={() => navigate(-1)} variant="ghost">← Go Back</Button>
         </div>
     )
@@ -508,7 +508,7 @@ const AnalysisResult: FC = () => {
             <div className="flex items-start justify-between gap-4">
                 <div>
                     <button onClick={() => navigate(-1)}
-                            className="flex items-center gap-1 text-sm text-[#64748B] hover:text-[#1E293B] mb-3 transition-colors">
+                            className="flex items-center gap-1 text-sm text-[#57534E] hover:text-[#1C1917] mb-3 transition-colors">
                         <ArrowLeft size={16} /> Back
                     </button>
                     <div className="flex items-center gap-3">
@@ -516,9 +516,9 @@ const AnalysisResult: FC = () => {
                             <FileBarChart size={20} className="text-[#3B82F6]" />
                         </div>
                         <div>
-                            <h1 className="text-h1 text-[#1E293B]">Analysis Results</h1>
-                            <p className="text-caption text-[#64748B] mt-0.5">{fileName}</p>
-                            <p className="text-caption text-[#94A3B8] flex items-center gap-1.5 flex-wrap">
+                            <h1 className="text-h1 text-[#1C1917]">Analysis Results</h1>
+                            <p className="text-caption text-[#57534E] mt-0.5">{fileName}</p>
+                            <p className="text-caption text-[#6B6560] flex items-center gap-1.5 flex-wrap">
                                 <span>Generated: {metrics.date ? new Date(metrics.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : 'unknown'}</span>
                                 <span>·</span>
                                 <span>Analysed: {data.completed_at ? new Date(data.completed_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '-'}</span>
@@ -572,8 +572,8 @@ const AnalysisResult: FC = () => {
             {/* Health Checks */}
             {(rulebook ? ruleChecks.length > 0 : healthChecks.length > 0) && (
                 <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
-                    <h2 className="text-h2 text-[#1E293B] mb-1">Health Checks</h2>
-                    <p className="text-sm text-[#64748B] mb-3">{legacyScoring ? 'Legacy threshold scoring. These cards come from metric thresholds, not the rulebook.' : 'Graded rules. Metrics below are the raw figures behind these checks.'}{legacyScoring && <span className="ml-2 inline-flex px-2 py-0.5 text-xs font-medium rounded-md bg-[#F1F5F9] text-[#475569]">Legacy threshold scoring</span>}</p>
+                    <h2 className="text-h2 text-[#1C1917] mb-1">Health Checks</h2>
+                    <p className="text-sm text-[#57534E] mb-3">{legacyScoring ? 'Legacy threshold scoring. These cards come from metric thresholds, not the rulebook.' : 'Graded rules. Metrics below are the raw figures behind these checks.'}{legacyScoring && <span className="ml-2 inline-flex px-2 py-0.5 text-xs font-medium rounded-md bg-[#EFEBE4] text-[#44403C]">Legacy threshold scoring</span>}</p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                         {rulebook ? ruleChecks.map((check) => {
                             const tone = rulebookGradeTone(check.grade)
@@ -589,12 +589,12 @@ const AnalysisResult: FC = () => {
                             <div key={check.check_id} className="sh-card p-4">
                                 <div className="flex items-center gap-2 mb-2">
                                     {statusIcon(check.grade)}
-                                    <span className="text-sm font-semibold text-[#1E293B]">{check.check_id} {check.title || categoryTitle(check.check_id)}</span>
+                                    <span className="text-sm font-semibold text-[#1C1917]">{check.check_id} {check.title || categoryTitle(check.check_id)}</span>
                                     <span className={`ml-auto text-xs font-medium px-1.5 py-0.5 rounded ${tone?.badge || statusBadge(check.grade)}`}>
                                         {tone?.label || check.grade}
                                     </span>
                                 </div>
-                                {reason && <p className="text-caption text-[#64748B]">{reason}</p>}
+                                {reason && <p className="text-caption text-[#57534E]">{reason}</p>}
                             </div>
                             )
                         }) : healthChecks.map((check, i) => {
@@ -604,13 +604,13 @@ const AnalysisResult: FC = () => {
                             <div key={i} className="sh-card p-4">
                                 <div className="flex items-center gap-2 mb-2">
                                     {statusIcon(grade)}
-                                    <span className="text-sm font-semibold text-[#1E293B]">{check.check_name.replace(/_/g, ' ')}</span>
+                                    <span className="text-sm font-semibold text-[#1C1917]">{check.check_name.replace(/_/g, ' ')}</span>
                                     <span className={`ml-auto text-xs font-medium px-1.5 py-0.5 rounded ${tone?.badge || statusBadge(check.status)}`}>
                     {tone?.label || displayHealthStatus(check.status)}
                   </span>
                                 </div>
                                 {typeof check.score === 'number' && (
-                                <div className="w-full h-1.5 rounded-full bg-[#F1F5F9] mb-2">
+                                <div className="w-full h-1.5 rounded-full bg-[#EFEBE4] mb-2">
                                     <div className={`h-full rounded-full ${tone?.bar || (
                                         healthGrade(check.status) === 'critical' ? 'bg-red-500' :
                                             healthGrade(check.status) === 'moderate' ? 'bg-amber-500' :
@@ -619,7 +619,7 @@ const AnalysisResult: FC = () => {
                                     )}`} style={{ width: `${Math.max(0, Math.min(100, check.score))}%` }} />
                                 </div>
                                 )}
-                                <p className="text-caption text-[#64748B]">{check.message}</p>
+                                <p className="text-caption text-[#57534E]">{check.message}</p>
                             </div>
                             )
                         })}
@@ -630,8 +630,8 @@ const AnalysisResult: FC = () => {
             {/* Metric Groups */}
             {groups.length > 0 && (
                 <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
-                    <h2 className="text-h2 text-[#1E293B] mb-1">Metrics</h2>
-                    <p className="text-sm text-[#64748B] mb-3">Raw collected figures. They do not replace the graded rules above.</p>
+                    <h2 className="text-h2 text-[#1C1917] mb-1">Metrics</h2>
+                    <p className="text-sm text-[#57534E] mb-3">Raw collected figures. They do not replace the graded rules above.</p>
                     <div className="space-y-4">
                         {groups.map((group, i) => (
                             <MetricGroupCard key={i} group={group} />
@@ -643,16 +643,16 @@ const AnalysisResult: FC = () => {
             {/* Raw Command Output */}
             {data.raw_sections && Object.keys(data.raw_sections).length > 0 && (
                 <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
-                    <h2 className="text-h2 text-[#1E293B] mb-3">Raw Command Output</h2>
+                    <h2 className="text-h2 text-[#1C1917] mb-3">Raw Command Output</h2>
                     <div className="sh-card p-5 space-y-2">
                         {Object.entries(data.raw_sections).map(([name, content_]) =>
                             content_ ? (
                                 <details key={name} className="group">
-                                    <summary className="cursor-pointer text-sm text-[#0D9488] hover:underline font-medium list-none flex items-center gap-1">
+                                    <summary className="cursor-pointer text-sm text-[#9C4221] hover:underline font-medium list-none flex items-center gap-1">
                                         <ChevronRight size={14} className="group-open:rotate-90 transition-transform" />
                                         {name}
                                     </summary>
-                                    <pre className="mt-2 text-xs text-[#1E293B] bg-[#F1F5F9] rounded-md p-3 max-h-64 overflow-auto whitespace-pre-wrap">{content_}</pre>
+                                    <pre className="mt-2 text-xs text-[#1C1917] bg-[#EFEBE4] rounded-md p-3 max-h-64 overflow-auto whitespace-pre-wrap">{content_}</pre>
                                 </details>
                             ) : null
                         )}
@@ -665,7 +665,7 @@ const AnalysisResult: FC = () => {
                 <div className="sh-card p-5">
                     <div className="flex items-center gap-2 mb-2">
                         <XCircle size={18} className="text-red-500" />
-                        <h3 className="text-sm font-semibold text-[#1E293B]">Analysis Error</h3>
+                        <h3 className="text-sm font-semibold text-[#1C1917]">Analysis Error</h3>
                     </div>
                     <p className="text-sm text-[#EF4444]">{data.error_message}</p>
                 </div>

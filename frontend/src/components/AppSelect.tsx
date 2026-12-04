@@ -53,13 +53,13 @@ export const AppSelect: FC<AppSelectProps> = ({
   size = 'default',
   emptyText = 'No options available',
   avoidCollisions = true,
-  align = 'center',
+  align = 'start',
   contentClassName,
   itemClassName,
 }) => {
   const longest = Math.max(
     placeholder.length,
-    ...options.map((o) => o.label.length),
+    ...options.map((o) => String(o.label ?? '').length),
   )
   // ch units track the longest label; +2.75rem covers equal padding and chevron.
   const minWidth = `calc(${Math.max(longest, 6)}ch + 2.75rem)`
@@ -84,9 +84,9 @@ export const AppSelect: FC<AppSelectProps> = ({
         style={fill ? undefined : { minWidth }}
         className={cn(
           // Match .sh-input: white field, slate border, equal padding, no shadow.
-          'sh-input !h-8 !shadow-none bg-white text-[#1E293B] justify-between gap-2 px-3',
+          'sh-input !h-8 !shadow-none bg-white text-[#1C1917] justify-between gap-2 px-3',
           'data-[size=sm]:!h-8 data-[size=sm]:text-xs data-[size=sm]:px-3',
-          '[&_svg]:text-[#94A3B8] [&_svg]:opacity-100',
+          '[&_svg]:text-[#6B6560] [&_svg]:opacity-100',
           fill
             ? 'w-full min-w-0 max-w-full overflow-hidden *:data-[slot=select-value]:min-w-0 *:data-[slot=select-value]:truncate'
             : 'w-auto max-w-full *:data-[slot=select-value]:line-clamp-none *:data-[slot=select-value]:whitespace-nowrap',
@@ -106,7 +106,7 @@ export const AppSelect: FC<AppSelectProps> = ({
           // Portalled to <body>; popups use the top layer of the z-index scale
           // (see index.css) so no modal, drawer or toast can cover them.
           '!z-[9999]',
-          'bg-white text-[#1E293B] border border-[#E2E8F0] shadow-none rounded-input',
+          'bg-white text-[#1C1917] border border-[#E7E3DC] shadow-none rounded-input',
           'min-w-[var(--radix-select-trigger-width)] w-[var(--radix-select-trigger-width)]',
           avoidCollisions
             ? 'max-h-[min(20rem,var(--radix-select-content-available-height))]'
@@ -120,7 +120,7 @@ export const AppSelect: FC<AppSelectProps> = ({
           </SelectItem>
         )}
         {options.length === 0 && (
-          <SelectItem value="__app_select_none__" disabled className="whitespace-nowrap text-[#94A3B8]">
+          <SelectItem value="__app_select_none__" disabled className="whitespace-nowrap text-[#6B6560]">
             {emptyText}
           </SelectItem>
         )}
@@ -130,7 +130,7 @@ export const AppSelect: FC<AppSelectProps> = ({
             value={toInternal(o.value)}
             disabled={o.disabled}
             className={cn(
-              'whitespace-nowrap cursor-pointer focus:bg-[#F8FAFC] focus:text-[#1E293B]',
+              'whitespace-nowrap cursor-pointer focus:bg-[#F7F5F2] focus:text-[#1C1917]',
               itemClassName,
             )}
           >

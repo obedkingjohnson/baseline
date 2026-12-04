@@ -56,7 +56,7 @@ const TopBar: FC = () => {
 
   return (
       <>
-        <header className="sticky top-0 z-40 h-topbar bg-white border-b border-[#E2E8F0] flex items-center px-8">
+        <header className="sticky top-0 z-40 h-topbar bg-white border-b border-[#E7E3DC] flex items-center px-8">
           <div className="flex-1 min-w-0" />
           <div className="flex items-center gap-4">
             <CommandMenu />
@@ -67,7 +67,7 @@ const TopBar: FC = () => {
               localStorage.setItem('baseline-theme', next)
             }}>Theme</button>
             <button onClick={() => setNotificationsOpen(true)}
-                    className={`relative size-8 flex items-center justify-center rounded-md border transition-colors ${notificationsOpen ? 'bg-[#F8FAFC] border-[#E2E8F0] text-[#1E293B]' : 'bg-white border-[#E2E8F0] text-[#64748B] hover:bg-[#F8FAFC] hover:text-[#1E293B]'}`}
+                    className={`relative size-8 flex items-center justify-center rounded-md border transition-colors ${notificationsOpen ? 'bg-[#F7F5F2] border-[#E7E3DC] text-[#1C1917]' : 'bg-white border-[#E7E3DC] text-[#57534E] hover:bg-[#F7F5F2] hover:text-[#1C1917]'}`}
                     title="Notifications" aria-label="Open notifications">
               <Bell size={16} />
               {notificationCount > 0 && (
@@ -78,19 +78,19 @@ const TopBar: FC = () => {
             </button>
 
             <div className="relative" ref={menuRef}>
-              <button onClick={() => setShowUserMenu((v) => !v)} className="flex items-center gap-2 p-1 rounded-lg hover:bg-[#F1F5F9] transition-colors">
-                <img src={user?.avatar || '/avatar-default.svg'} alt="" className="w-8 h-8 rounded-full bg-[#F1F5F9]" />
-                <ChevronDown size={14} className="text-[#94A3B8]" />
+              <button onClick={() => setShowUserMenu((v) => !v)} className="flex items-center gap-2 p-1 rounded-lg hover:bg-[#EFEBE4] transition-colors">
+                <img src={user?.avatar || '/avatar-default.svg'} alt="" className="w-8 h-8 rounded-full bg-[#EFEBE4]" />
+                <ChevronDown size={14} className="text-[#6B6560]" />
               </button>
               {showUserMenu && (
-                  <div className="absolute right-0 top-full mt-2 w-48 bg-white rounded-lg border border-[#E2E8F0] shadow-dropdown py-1 animate-slide-in-right origin-top-right">
-                    <div className="px-3 py-2 border-b border-[#F1F5F9]" title={`${user?.name || ''} · ${user?.email || ''}`}>
-                      <div className="text-sm font-medium text-[#1E293B] truncate">{user?.name}</div>
-                      <div className="text-xs text-[#94A3B8] truncate">{user?.email}</div>
+                  <div className="absolute right-0 top-full mt-2 w-48 bg-white rounded-lg border border-[#E7E3DC] shadow-dropdown py-1 animate-slide-in-right origin-top-right">
+                    <div className="px-3 py-2 border-b border-[#EFEBE4]" title={`${user?.name || ''} · ${user?.email || ''}`}>
+                      <div className="text-sm font-medium text-[#1C1917] truncate">{user?.name}</div>
+                      <div className="text-xs text-[#6B6560] truncate">{user?.email}</div>
                     </div>
-                    <button onClick={() => { navigate('/settings'); setShowUserMenu(false) }} className="flex items-center gap-2 w-full px-3 py-2 text-sm text-[#1E293B] hover:bg-[#F8FAFC] transition-colors"><User size={14}/>Profile</button>
-                    <button onClick={() => { navigate('/settings'); setShowUserMenu(false) }} className="flex items-center gap-2 w-full px-3 py-2 text-sm text-[#1E293B] hover:bg-[#F8FAFC] transition-colors"><Settings size={14}/>Settings</button>
-                    <div className="border-t border-[#F1F5F9] mt-1 pt-1">
+                    <button onClick={() => { navigate('/settings'); setShowUserMenu(false) }} className="flex items-center gap-2 w-full px-3 py-2 text-sm text-[#1C1917] hover:bg-[#F7F5F2] transition-colors"><User size={14}/>Profile</button>
+                    <button onClick={() => { navigate('/settings'); setShowUserMenu(false) }} className="flex items-center gap-2 w-full px-3 py-2 text-sm text-[#1C1917] hover:bg-[#F7F5F2] transition-colors"><Settings size={14}/>Settings</button>
+                    <div className="border-t border-[#EFEBE4] mt-1 pt-1">
                       <button onClick={() => { logout(); setShowUserMenu(false) }} className="flex items-center gap-2 w-full px-3 py-2 text-sm text-[#EF4444] hover:bg-[#FEF2F2] transition-colors"><LogOut size={14}/>Sign Out</button>
                     </div>
                   </div>
@@ -101,34 +101,34 @@ const TopBar: FC = () => {
 
         <Sheet open={notificationsOpen} onOpenChange={setNotificationsOpen}>
           <SheetContent side="right" className="sm:max-w-[430px] w-full p-0 gap-0 bg-white">
-            <SheetHeader className="px-6 py-5 border-b border-[#E2E8F0]">
+            <SheetHeader className="px-6 py-5 border-b border-[#E7E3DC]">
               <div className="flex items-center gap-3 pr-8">
-                <div className="w-10 h-10 rounded-xl bg-teal-50 text-[#0D9488] flex items-center justify-center"><Bell size={19}/></div>
+                <div className="w-10 h-10 rounded-xl bg-teal-50 text-[#9C4221] flex items-center justify-center"><Bell size={19}/></div>
                 <div>
-                  <SheetTitle className="text-[#1E293B] text-left">Notifications</SheetTitle>
-                  <p className="text-xs text-[#64748B] mt-0.5">{notificationCount} active alert{notificationCount !== 1 ? 's' : ''} requiring attention</p>
+                  <SheetTitle className="text-[#1C1917] text-left">Notifications</SheetTitle>
+                  <p className="text-xs text-[#57534E] mt-0.5">{notificationCount} active alert{notificationCount !== 1 ? 's' : ''} requiring attention</p>
                 </div>
               </div>
             </SheetHeader>
             <div className="flex-1 overflow-y-auto">
               {notificationsLoading ? (
-                  <div className="h-48 flex items-center justify-center"><Loader2 size={22} className="animate-spin text-[#0D9488]"/></div>
+                  <div className="h-48 flex items-center justify-center"><Loader2 size={22} className="animate-spin text-[#9C4221]"/></div>
               ) : notifications.length === 0 ? (
-                  <div className="px-6 py-16 text-center"><CheckCircle2 size={40} className="mx-auto text-emerald-500 mb-3"/><div className="font-semibold text-[#1E293B]">You're all caught up</div><p className="text-sm text-[#64748B] mt-1">There are no active alert notifications.</p></div>
+                  <div className="px-6 py-16 text-center"><CheckCircle2 size={40} className="mx-auto text-emerald-500 mb-3"/><div className="font-semibold text-[#1C1917]">You're all caught up</div><p className="text-sm text-[#57534E] mt-1">There are no active alert notifications.</p></div>
               ) : notifications.map((n) => (
-                  <button key={n.id} onClick={() => { setNotificationsOpen(false); navigate(`/alerts?event=${n.id}`) }} className="w-full text-left px-6 py-4 border-b border-[#F1F5F9] hover:bg-[#F8FAFC] transition-colors">
+                  <button key={n.id} onClick={() => { setNotificationsOpen(false); navigate(`/alerts?event=${n.id}`) }} className="w-full text-left px-6 py-4 border-b border-[#EFEBE4] hover:bg-[#F7F5F2] transition-colors">
                     <div className="flex items-start gap-3">
                       <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${n.severity === 'critical' ? 'bg-red-50 text-red-500' : n.severity === 'warning' ? 'bg-amber-50 text-amber-500' : 'bg-blue-50 text-blue-500'}`}><AlertTriangle size={17}/></div>
                       <div className="min-w-0 flex-1">
-                        <div className="flex items-center justify-between gap-2"><p className="text-sm font-semibold text-[#1E293B] truncate">{n.title}</p><StatusBadge severity={n.severity}/></div>
-                        <p className="text-xs text-[#64748B] mt-1 line-clamp-2">{n.description || 'Health threshold alert'}</p>
-                        <div className="flex items-center gap-1 text-[11px] text-[#94A3B8] mt-2"><Clock3 size={11}/>{rel(n.created_at)}{n.source_filename ? ` · ${n.source_filename}` : ''}</div>
+                        <div className="flex items-center justify-between gap-2"><p className="text-sm font-semibold text-[#1C1917] truncate">{n.title}</p><StatusBadge severity={n.severity}/></div>
+                        <p className="text-xs text-[#57534E] mt-1 line-clamp-2">{n.description || 'Health threshold alert'}</p>
+                        <div className="flex items-center gap-1 text-[11px] text-[#6B6560] mt-2"><Clock3 size={11}/>{rel(n.created_at)}{n.source_filename ? ` · ${n.source_filename}` : ''}</div>
                       </div>
                     </div>
                   </button>
               ))}
             </div>
-            <div className="p-4 border-t border-[#E2E8F0] bg-[#F8FAFC]">
+            <div className="p-4 border-t border-[#E7E3DC] bg-[#F7F5F2]">
               <Button onClick={() => { setNotificationsOpen(false); navigate('/alerts') }} className="w-full flex items-center justify-center gap-2" variant="default">Open Alerts & Notifications <ArrowRight size={14}/></Button>
             </div>
           </SheetContent>

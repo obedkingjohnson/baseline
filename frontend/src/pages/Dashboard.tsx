@@ -4,21 +4,18 @@ import type { FC } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import {
-  Server, Activity, AlertTriangle, RefreshCw, Clock, ChevronRight,
-  Upload, Building2, FileText, Bell, Loader2, CheckCircle2, X,
+  RefreshCw, Clock, ChevronRight, Loader2, X,
 } from 'lucide-react'
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  PieChart, Pie, Cell, AreaChart, Area, Legend,
+  AreaChart, Area, Legend,
 } from 'recharts'
-import MetricCard from '@/components/MetricCard'
 import ContentCard from '@/components/ContentCard'
 import DataTable from '@/components/DataTable'
 import type { Column } from '@/components/DataTable'
 import StatusBadge from '@/components/StatusBadge'
 import PageHeader from '@/components/PageHeader'
 import AppSelect from '@/components/AppSelect'
-import { useAuth } from '@/contexts/AuthContext'
 import { AIX_HEALTH_CATEGORIES, normalizeCategoryKey } from '@/config/healthCatalog'
 import { displayedHealthScore, estateHealth, healthGradeFrom, HEALTH_GRADE_LABEL, worstScoreByDay } from '@/utils/healthSeverity'
 import { Button } from '@/components/ui/button'
@@ -57,10 +54,10 @@ function trendTimestamp(analysis: any): string | null {
 const CustomTooltip = ({ active, payload, label }: any) => {
   if (!active || !payload?.length) return null
   return (
-    <div className="bg-white rounded-lg shadow-dropdown border border-[#E2E8F0] px-3 py-2">
-      {label && <p className="text-caption text-[#64748B] mb-1">{label}</p>}
+    <div className="bg-white rounded-lg shadow-dropdown border border-[#E7E3DC] px-3 py-2">
+      {label && <p className="text-caption text-[#57534E] mb-1">{label}</p>}
       {payload.map((entry: any, idx: number) => (
-        <p key={idx} className="text-body-sm text-[#1E293B] font-medium">
+        <p key={idx} className="text-body-sm text-[#1C1917] font-medium">
           <span className="inline-block w-2 h-2 rounded-full mr-2" style={{ background: entry.color }} />
           {entry.name}: {Number(entry.value || 0).toLocaleString()}
         </p>
@@ -154,7 +151,6 @@ function useAutoRefresh(intervalSeconds = 30, onRefresh?: () => void) {
 
 const Dashboard: FC = () => {
   const navigate = useNavigate()
-  const { user } = useAuth()
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [clients, setClients] = useState<ClientRecord[]>([])
@@ -356,35 +352,44 @@ const Dashboard: FC = () => {
   }, [filteredAlerts, enrichedAssets])
 
   const clientColumns: Column<ClientRow>[] = [
-    { key: 'name', header: 'Client', sortable: true, render: row => <span className="font-semibold text-[#1E293B]">{row.name}</span> },
+    { key: 'name', header: 'Client', sortable: true, render: row => <span className="font-semibold text-[#1C1917]">{row.name}</span> },
     { key: 'systems', header: 'Systems', sortable: true, width: '100px', render: row => <span className="tabular-nums">{row.systems}</span> },
-    { key: 'healthScore', header: 'Worst score', sortable: true, width: '150px', render: row => row.healthScore === null ? <span className="text-[#94A3B8]">No data</span> : <div className="flex items-center gap-2"><span className="font-semibold tabular-nums">{row.healthScore}</span>{row.sparkline.length > 1 && <MiniSparkline data={row.sparkline} />}</div> },
-    { key: 'criticalCount', header: 'Critical', sortable: true, width: '105px', render: row => row.criticalCount > 0 ? <button onClick={e => { e.stopPropagation(); openAlertBucket('severity=critical', row.id) }} className="inline-flex px-2 py-0.5 rounded-md bg-[#FEF2F2] text-[#B91C1C] text-xs font-medium border border-[#FECACA] hover:underline" title="View critical events">{row.criticalCount}</button> : <span className="text-[#94A3B8] text-xs">-</span> },
-    { key: 'warningCount', header: 'Moderate', sortable: true, width: '120px', render: row => row.warningCount > 0 ? <button onClick={e => { e.stopPropagation(); openAlertBucket('severity=warning', row.id) }} className="inline-flex px-2 py-0.5 rounded-md bg-[#FEF3C7] text-[#92400E] text-xs font-medium border border-[#FDE68A] hover:underline" title="View moderate events">{row.warningCount}</button> : <span className="text-[#94A3B8] text-xs">-</span> },
-    { key: 'lastCheck', header: 'Last Check', sortable: true, width: '125px', render: row => <span className="text-[#64748B] text-caption">{row.lastCheck ? timeAgo(row.lastCheck) : 'Never'}</span> },
-    { key: 'actions', header: '', width: '90px', render: row => <Button onClick={e => { e.stopPropagation(); navigate(`/clients/${row.id}`) }} className="text-xs px-3 py-1" variant="outline">View</Button> },
+    { key: 'healthScore', header: 'Worst score', sortable: true, width: '150px', render: row => row.healthScore === null ? <span className="text-[#6B6560]">No data</span> : <div className="flex items-center gap-2"><span className="font-semibold tabular-nums">{row.healthScore}</span>{row.sparkline.length > 1 && <MiniSparkline data={row.sparkline} />}</div> },
+    { key: 'criticalCount', header: 'Critical', sortable: true, width: '105px', render: row => row.criticalCount > 0 ? <button onClick={e => { e.stopPropagation(); openAlertBucket('severity=critical', row.id) }} className="inline-flex px-2 py-0.5 rounded-md bg-[#FEF2F2] text-[#B91C1C] text-xs font-medium border border-[#FECACA] hover:underline" title="View critical events">{row.criticalCount}</button> : <span className="text-[#6B6560] text-xs">-</span> },
+    { key: 'warningCount', header: 'Moderate', sortable: true, width: '120px', render: row => row.warningCount > 0 ? <button onClick={e => { e.stopPropagation(); openAlertBucket('severity=warning', row.id) }} className="inline-flex px-2 py-0.5 rounded-md bg-[#FEF3C7] text-[#92400E] text-xs font-medium border border-[#FDE68A] hover:underline" title="View moderate events">{row.warningCount}</button> : <span className="text-[#6B6560] text-xs">-</span> },
+    { key: 'lastCheck', header: 'Last Check', sortable: true, width: '125px', render: row => <span className="text-[#57534E] text-caption">{row.lastCheck ? timeAgo(row.lastCheck) : 'Never'}</span> },
+    { key: 'actions', header: 'Actions', width: '90px', render: row => <div className="flex justify-start"><Button onClick={e => { e.stopPropagation(); navigate(`/clients/${row.id}`) }} className="h-8 text-xs px-3" variant="outline">View</Button></div> },
   ]
   const alertColumns: Column<typeof alertRows[number]>[] = [
     { key: 'severity', header: 'Severity', sortable: true, width: '115px', render: row => <StatusBadge severity={normalizedAlertSeverity(row.severity)} size="sm" /> },
-    { key: 'title', header: 'Event', sortable: true, render: row => <button onClick={() => navigate(`/alerts?event=${row.id}`)} className="text-left text-[#1E293B] hover:text-[#0D9488] hover:underline truncate max-w-[280px] block" title={row.title}>{row.title}</button> },
-    { key: 'clientName', header: 'Client', sortable: true, width: '150px', render: row => <span className="text-[#64748B]">{row.clientName}</span> },
-    { key: 'assetName', header: 'System', sortable: true, width: '145px', render: row => <span className="text-[#1E293B]">{row.assetName}</span> },
-    { key: 'created_at', header: 'Time', sortable: true, width: '115px', render: row => <span className="text-[#64748B] text-caption">{timeAgo(row.created_at)}</span> },
+    { key: 'title', header: 'Event', sortable: true, render: row => <button onClick={() => navigate(`/alerts?event=${row.id}`)} className="text-left text-[#1C1917] hover:text-[#9C4221] hover:underline truncate max-w-[280px] block" title={row.title}>{row.title}</button> },
+    { key: 'clientName', header: 'Client', sortable: true, width: '150px', render: row => <span className="text-[#57534E]">{row.clientName}</span> },
+    { key: 'assetName', header: 'System', sortable: true, width: '145px', render: row => <span className="text-[#1C1917]">{row.assetName}</span> },
+    { key: 'created_at', header: 'Time', sortable: true, width: '115px', render: row => <span className="text-[#57534E] text-caption">{timeAgo(row.created_at)}</span> },
     { key: 'status', header: 'Status', sortable: true, width: '120px', render: row => <StatusBadge severity={row.status} size="sm" /> },
   ]
+
+  const rankedSystems = [...filteredAssets].sort((a, b) => (a.overall_score ?? 101) - (b.overall_score ?? 101))
+  const worstSystem = rankedSystems.find((asset) => asset.overall_score !== null)
+  const gradeMix = (['critical', 'moderate', 'low', 'pass'] as const).map((key) => ({
+    key,
+    label: key === 'critical' ? 'Critical' : key === 'moderate' ? 'Moderate' : key === 'low' ? 'Low' : 'Pass',
+    value: filteredAssets.filter((asset) => String(asset.overall_status || '').toLowerCase() === key || (key === 'pass' && String(asset.overall_status || '').toLowerCase() === 'healthy')).length,
+  }))
+  const gradeTotal = gradeMix.reduce((sum, item) => sum + item.value, 0) || 1
 
   if (loading) return <div className="flex items-center justify-center h-64"><Loader2 size={32} className="animate-spin text-accent" /></div>
 
   return (
     <div>
-      <PageHeader title="Dashboard" subtitle={`System health overview · ${selectionLabel}`} actions={
+      <PageHeader title="Overview" subtitle={worstSystem ? `${worstSystem.hostname} is the worst system in ${selectionLabel}, at ${worstSystem.overall_score}.` : `No analysed system in ${selectionLabel}.`} actions={
         <div className="flex items-center gap-2">
-          <button onClick={() => setEnabled(!enabled)} className={`h-[38px] flex items-center px-3 rounded-button text-caption font-medium border ${enabled ? 'bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]' : 'bg-[#F1F5F9] text-[#64748B] border-[#E2E8F0]'}`}>Auto</button>
-          <div className="h-[38px] flex items-center gap-2 px-3 bg-white rounded-button border border-[#E2E8F0] text-caption text-[#64748B]">
-            {isRefreshing ? <RefreshCw size={14} className="text-accent animate-spin-slow" /> : <Clock size={14} className="text-[#94A3B8]" />}
+          <button onClick={() => setEnabled(!enabled)} className={`h-8 flex items-center px-3 rounded-[6px] text-[13px] font-medium border ${enabled ? 'bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]' : 'bg-white text-[#44403C] border-[#E6E1D6]'}`}>Auto</button>
+          <div className="h-8 flex items-center gap-2 px-3 bg-white rounded-[6px] border border-[#E6E1D6] text-[13px] text-[#44403C]">
+            {isRefreshing ? <RefreshCw size={14} className="text-accent animate-spin-slow" /> : <Clock size={14} className="text-[#6B6560]" />}
             <span>{isRefreshing ? 'Refreshing...' : `${countdown}s`}</span>
           </div>
-          <Button onClick={triggerRefresh} className="h-[38px] flex items-center gap-2" variant="outline">
+          <Button onClick={triggerRefresh} className="h-8 flex items-center gap-2" variant="outline">
             <RefreshCw size={16} className={isRefreshing ? 'animate-spin-slow' : ''} />
             Refresh
           </Button>
@@ -396,16 +401,16 @@ const Dashboard: FC = () => {
       <div className="mb-8 flex flex-col">
         <div className="flex flex-col lg:flex-row lg:items-end gap-4 min-w-0">
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-semibold text-[#1E293B]">Dashboard scope</p>
-            <p className="text-xs text-[#64748B] mt-1">Filter every score, chart, event and table by client and, optionally, a specific system.</p>
+            <p className="text-sm font-semibold text-[#1C1917]">Dashboard scope</p>
+            <p className="text-xs text-[#57534E] mt-1">Filter every score, chart, event and table by client and, optionally, a specific system.</p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0 w-full lg:w-[560px] lg:max-w-full">
-            <label className="block min-w-0 text-xs text-[#64748B]">Client
+            <label className="block min-w-0 text-xs text-[#57534E]">Client
               <AppSelect className="w-full mt-1" triggerClassName="!w-full" aria-label="Client" value={selectedClientId}
                 onValueChange={(v) => { setSelectedClientId(v); setSelectedAssetId('all'); setSelectedCategory(null) }}
                 options={[{ value: 'all', label: 'All clients' }, ...clients.map(c => ({ value: c.id, label: c.name }))]} />
             </label>
-            <label className="block min-w-0 text-xs text-[#64748B]">System
+            <label className="block min-w-0 text-xs text-[#57534E]">System
               <AppSelect className="w-full mt-1" triggerClassName="!w-full" aria-label="System" value={selectedAssetId}
                 onValueChange={(v) => { setSelectedAssetId(v); setSelectedCategory(null) }}
                 options={[{ value: 'all', label: 'All systems' }, ...clientAssets.map(a => ({ value: a.id, label: a.hostname }))]} />
@@ -414,40 +419,74 @@ const Dashboard: FC = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-6 items-stretch">
-        <motion.div custom={0} variants={cardVariants} initial="hidden" animate="visible" className="h-full"><MetricCard className="h-full" label="Total systems" value={totalSystems} icon={Server} iconBgColor="bg-[#ECFDF5]" iconColor="#10B981" /></motion.div>
-        <motion.div custom={1} variants={cardVariants} initial="hidden" animate="visible" className="h-full"><MetricCard className="h-full" label="Worst health score" value={worstHealthScore ?? '-'} hint={avgHealthScore === null ? 'No analysed systems' : `Average of ${estate.count} systems: ${avgHealthScore}`} icon={Activity} iconBgColor="bg-[#CCFBF1]" iconColor="#0D9488" /></motion.div>
-        <motion.div custom={2} variants={cardVariants} initial="hidden" animate="visible" className="h-full"><MetricCard className="h-full" label="Critical alerts" value={criticalAlerts} icon={AlertTriangle} iconBgColor="bg-[#FEF2F2]" iconColor="#EF4444" /></motion.div>
-        <motion.div custom={3} variants={cardVariants} initial="hidden" animate="visible" className="h-full"><MetricCard className="h-full" label="Systems analysed" value={`${scoredAssets.length} / ${totalSystems}`} icon={CheckCircle2} iconBgColor="bg-[#EFF6FF]" iconColor="#3B82F6" /></motion.div>
-      </div>
-
-      <div className={`grid grid-cols-1 ${user?.role !== 'READ_ONLY' ? 'lg:grid-cols-2' : ''} gap-5 mb-5 items-stretch`}>
-        <motion.div custom={5} variants={cardVariants} initial="hidden" animate="visible" className="h-full flex">
-          <ContentCard className="h-full w-full" title="Alert breakdown" actions={<button onClick={() => navigate('/alerts')} className="text-xs text-[#0D9488] hover:underline">View all events</button>}>
-            <div className="flex h-[280px] items-center gap-6">
-              <div className="relative h-full min-w-0 flex-1">
-                <ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={alertPieData} cx="50%" cy="50%" innerRadius="62%" outerRadius="82%" paddingAngle={alertTotal === 0 ? 0 : 2} dataKey="value" startAngle={90} endAngle={-270} isAnimationActive={false} label={false} labelLine={false}>{alertPieData.map((entry, i) => <Cell key={i} fill={entry.color} stroke="none" />)}</Pie><Tooltip content={<CustomTooltip />} /></PieChart></ResponsiveContainer>
-                <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center"><div className="text-[22px] leading-none font-semibold text-[#171717]">{alertTotal}</div><div className="mt-1 text-xs text-[#44403C]">Total</div></div>
-              </div>
-              <div className="flex w-[200px] shrink-0 flex-col justify-center gap-1">
-                {alertBreakdownData.map(item => <button key={item.name} onClick={() => openAlertBucket(item.query)} className="group w-full flex items-center gap-2 rounded-md px-2 py-1.5 hover:bg-[#F8FAFC] text-left" title={`View ${item.name.toLowerCase()} events`}><span className="h-2.5 w-2.5 rounded-full shrink-0" style={{ backgroundColor: item.color }} /><span className="text-body-sm text-[#1E293B] flex-1">{item.name}</span><span className="text-xs font-semibold text-[#64748B]">{item.value}</span><ChevronRight size={16} className="text-[#94A3B8] group-hover:text-[#1E293B]" /></button>)}
-              </div>
+      <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1.6fr)_minmax(280px,0.8fr)] gap-10 mb-10 items-start">
+        <section className="min-w-0">
+          <div className="mb-3 flex items-end justify-between gap-3">
+            <h2 className="text-[15px] font-medium text-[#1C1917] text-balance">Systems that need a person</h2>
+            <button type="button" onClick={() => navigate('/assets')} className="group inline-flex items-center gap-1 text-[13px] text-[#57534E] hover:text-[#1C1917]">All systems <ChevronRight size={14} className="text-[#6B6560] group-hover:text-[#1C1917]" /></button>
+          </div>
+          {rankedSystems.length === 0 ? (
+            <p className="border-y border-[#E6E1D6] py-8 text-[14px] text-[#44403C]">No systems in this scope yet. Upload a capture to score the first one.</p>
+          ) : (
+            <ul className="divide-y divide-[#E6E1D6] border-y border-[#E6E1D6]">
+              {rankedSystems.slice(0, 8).map((asset) => (
+                <li key={asset.id}>
+                  <button type="button" onClick={() => navigate(`/assets/${asset.id}`)} className="group flex w-full items-center gap-4 py-3 text-left">
+                    <span className="w-16 shrink-0 font-serif text-[22px] leading-none text-[#1C1917] tabular-nums">{asset.overall_score ?? '-'}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[14px] text-[#1C1917]">{asset.hostname}</span>
+                      <span className="block truncate text-[13px] text-[#44403C]">{asset.client_name}</span>
+                    </span>
+                    <StatusBadge severity={asset.overall_status || 'not_assessed'} size="sm" />
+                    <ChevronRight size={16} className="text-[#6B6560] group-hover:text-[#1C1917]" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+        <section className="grid grid-cols-2 gap-px overflow-hidden rounded-[6px] border border-[#E6E1D6] bg-[#E6E1D6] h-fit">
+          {[
+            ['Systems', String(totalSystems)],
+            ['Analysed', `${scoredAssets.length}`],
+            ['Worst score', worstHealthScore === null || worstHealthScore === undefined ? '-' : String(worstHealthScore)],
+            ['Critical alerts', String(criticalAlerts)],
+          ].map(([label, value]) => (
+            <div key={label} className="bg-[#F6F4EF] px-4 py-4">
+              <p className="text-[12px] text-[#44403C]">{label}</p>
+              <p className="mt-1 font-serif text-[28px] leading-none text-[#1C1917] tabular-nums">{value}</p>
             </div>
-          </ContentCard>
-        </motion.div>
-        {user?.role !== 'READ_ONLY' && <motion.div custom={7} variants={cardVariants} initial="hidden" animate="visible" className="h-full flex"><ContentCard className="h-full w-full" title="Quick actions"><div className="flex flex-col gap-3">{user?.role !== 'AUDITOR' && <QuickActionButton icon={Upload} label="Upload diagnostic output" sublabel="Upload a new output file for analysis" onClick={() => navigate('/upload')} delay={0} />}{user?.role !== 'OPERATOR' && user?.role !== 'AUDITOR' && <QuickActionButton icon={Building2} label="Add new client" sublabel="Register a new client organization" onClick={() => navigate('/clients')} delay={1} />}<QuickActionButton icon={FileText} label="View analytics" sublabel="See detailed health check results" onClick={() => navigate('/analytics')} delay={2} /><QuickActionButton icon={Bell} label="Manage alerts" sublabel="Review and acknowledge active alerts" onClick={() => navigate('/alerts')} delay={3} /></div></ContentCard></motion.div>}
+          ))}
+          <div className="col-span-2 bg-[#F6F4EF] px-4 py-4">
+            <p className="text-[12px] text-[#44403C]">Grade mix{avgHealthScore === null ? '' : `, average ${avgHealthScore}`}</p>
+            <div className="mt-3 flex h-2 w-full overflow-hidden rounded-[2px] bg-[#E6E1D6]">
+              {gradeMix.map((item) => (
+                <div key={item.key} style={{ width: `${(item.value / gradeTotal) * 100}%`, background: item.key === 'critical' ? '#9B2C2C' : item.key === 'moderate' ? '#8A5A12' : item.key === 'low' ? '#3D5278' : '#1F6B45' }} />
+              ))}
+            </div>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              {alertBreakdownData.map((item) => (
+                <button key={item.name} type="button" onClick={() => openAlertBucket(item.query)} className="group flex items-center justify-between text-left text-[13px] text-[#1C1917]">
+                  <span>{item.name}</span>
+                  <span className="tabular-nums text-[#44403C]">{item.value}</span>
+                </button>
+              ))}
+            </div>
+            {alertPieData.length === 0 && <p className="mt-2 text-[13px] text-[#44403C]">{alertTotal} open alerts</p>}
+          </div>
+        </section>
       </div>
 
       <motion.div custom={4} variants={cardVariants} initial="hidden" animate="visible" className="mb-5">
-        <ContentCard title="System Performance Events" actions={<span className="text-body-sm text-[#64748B]">Latest category status, all 16 categories</span>}>
+        <ContentCard title="System Performance Events" actions={<span className="text-body-sm text-[#57534E]">Latest category status, all 16 categories</span>}>
           <div className="h-[250px] mb-5">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={categoryChartData} margin={{ top: 10, right: 8, left: -10, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
-                <XAxis dataKey="category" interval={0} tick={{ fontSize: 12, fill: '#64748B' }} axisLine={{ stroke: '#E2E8F0' }} tickLine={false} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: '#64748B' }} axisLine={false} tickLine={false} />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#EFEBE4" />
+                <XAxis dataKey="category" interval={0} tick={{ fontSize: 12, fill: '#57534E' }} axisLine={{ stroke: '#E7E3DC' }} tickLine={false} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: '#57534E' }} axisLine={false} tickLine={false} />
                 <Tooltip content={<CustomTooltip />} />
-                <Legend iconType="circle" iconSize={8} wrapperStyle={{ paddingTop: 14 }} formatter={(value) => <span className="text-body-sm text-[#1E293B]">{value}</span>} />
+                <Legend iconType="circle" iconSize={8} wrapperStyle={{ paddingTop: 14 }} formatter={(value) => <span className="text-body-sm text-[#1C1917]">{value}</span>} />
                 <Bar dataKey="Critical" stackId="events" fill="#EF4444" />
                 <Bar dataKey="Moderate" stackId="events" fill="#F59E0B" />
                 <Bar dataKey="Low" stackId="events" fill="#3B82F6" />
@@ -456,11 +495,10 @@ const Dashboard: FC = () => {
               </BarChart>
             </ResponsiveContainer>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-8 gap-2 mt-4">
+          <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2">
             {PERFORMANCE_CATEGORIES.map(category => (
-              <button key={category.key} onClick={() => setSelectedCategory(category.key)} className={`text-left rounded-lg border p-2 transition-colors ${selectedCategory === category.key ? 'border-[#0D9488] bg-[#F0FDFA]' : 'border-[#E2E8F0] hover:border-[#99F6E4] hover:bg-[#F8FAFC]'}`}>
-                <span className="block text-xs font-semibold text-[#1E293B] whitespace-nowrap">{category.label}</span>
-                <p className="text-[10px] text-[#64748B] mt-0.5 whitespace-nowrap">View metrics</p>
+              <button key={category.key} type="button" onClick={() => setSelectedCategory(category.key)} className={`text-[13px] ${selectedCategory === category.key ? 'text-[#1C1917] font-medium' : 'text-[#44403C] hover:text-[#1C1917]'}`}>
+                {category.label}
               </button>
             ))}
           </div>
@@ -470,15 +508,15 @@ const Dashboard: FC = () => {
       {selectedCategory && (
         <div className="sh-card p-5 mb-5">
           <div className="flex items-start justify-between gap-4 mb-4">
-            <div><p className="text-base font-semibold text-[#1E293B]">{PERFORMANCE_CATEGORIES.find(c => c.key === selectedCategory)?.label} details</p><p className="text-xs text-[#64748B] mt-1">Latest collected metrics and referenced events for {selectionLabel}.</p></div>
-            <button onClick={() => setSelectedCategory(null)} className="p-1.5 rounded-md hover:bg-[#F1F5F9] text-[#64748B]"><X size={16} /></button>
+            <div><p className="text-base font-semibold text-[#1C1917]">{PERFORMANCE_CATEGORIES.find(c => c.key === selectedCategory)?.label} details</p><p className="text-xs text-[#57534E] mt-1">Latest collected metrics and referenced events for {selectionLabel}.</p></div>
+            <button onClick={() => setSelectedCategory(null)} className="p-1.5 rounded-md hover:bg-[#EFEBE4] text-[#57534E]"><X size={16} /></button>
           </div>
           <div className="space-y-4">
             {categoryDetails.map(({ asset, category, metrics, relatedAlerts }) => (
-              <div key={asset.id} className="rounded-lg border border-[#E2E8F0] p-4">
-                <div className="flex flex-wrap items-center justify-between gap-3 mb-3"><div><button onClick={() => navigate(`/assets/${asset.id}`)} className="text-sm font-semibold text-[#1E293B] hover:text-[#0D9488]">{asset.hostname}</button><p className="text-[11px] text-[#64748B]">{category?.coverage ? `${category.coverage} coverage` : 'No data collected for this category'}</p></div>{asset.latest_upload_id && <Button onClick={() => navigate(`/upload/${asset.latest_upload_id}/results`)} className="text-xs" variant="ghost">Open analysis</Button>}</div>
-                {metrics.length > 0 ? <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2">{metrics.map(metric => <div key={metric.key} className="rounded-md bg-[#F8FAFC] px-3 py-2"><div className="flex items-center justify-between gap-2"><span className="text-xs text-[#64748B]">{metric.label}</span><StatusBadge severity={metric.severity} size="sm" /></div><p className="mt-1 text-sm text-[#1E293B]">{metric.value ?? '-'} {metric.unit}</p></div>)}</div> : <p className="text-xs text-[#94A3B8]">No metric logs were collected for this category in the active analysis.</p>}
-                {relatedAlerts.length > 0 && <div className="mt-3 pt-3 border-t border-[#F1F5F9]"><p className="text-xs font-semibold text-[#475569] mb-2">Referenced events</p><div className="space-y-1">{relatedAlerts.map(a => <button key={a.id} onClick={() => navigate(`/alerts?event=${a.id}`)} className="w-full text-left text-xs text-[#64748B] hover:text-[#0D9488] hover:bg-[#F8FAFC] rounded px-2 py-1.5"><StatusBadge severity={normalizedAlertSeverity(a.severity)} size="sm" /> <span className="ml-2">{a.title}</span></button>)}</div></div>}
+              <div key={asset.id} className="rounded-lg border border-[#E7E3DC] p-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-3"><div><button onClick={() => navigate(`/assets/${asset.id}`)} className="text-sm font-semibold text-[#1C1917] hover:text-[#9C4221]">{asset.hostname}</button><p className="text-[11px] text-[#57534E]">{category?.coverage ? `${category.coverage} coverage` : 'No data collected for this category'}</p></div>{asset.latest_upload_id && <Button onClick={() => navigate(`/upload/${asset.latest_upload_id}/results`)} className="text-xs" variant="ghost">Open analysis</Button>}</div>
+                {metrics.length > 0 ? <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2">{metrics.map(metric => <div key={metric.key} className="rounded-md bg-[#F7F5F2] px-3 py-2"><div className="flex items-center justify-between gap-2"><span className="text-xs text-[#57534E]">{metric.label}</span><StatusBadge severity={metric.severity} size="sm" /></div><p className="mt-1 text-sm text-[#1C1917]">{metric.value ?? '-'} {metric.unit}</p></div>)}</div> : <p className="text-xs text-[#6B6560]">No metric logs were collected for this category in the active analysis.</p>}
+                {relatedAlerts.length > 0 && <div className="mt-3 pt-3 border-t border-[#EFEBE4]"><p className="text-xs font-semibold text-[#44403C] mb-2">Referenced events</p><div className="space-y-1">{relatedAlerts.map(a => <button key={a.id} onClick={() => navigate(`/alerts?event=${a.id}`)} className="w-full text-left text-xs text-[#57534E] hover:text-[#9C4221] hover:bg-[#F7F5F2] rounded px-2 py-1.5"><StatusBadge severity={normalizedAlertSeverity(a.severity)} size="sm" /> <span className="ml-2">{a.title}</span></button>)}</div></div>}
               </div>
             ))}
           </div>
@@ -486,16 +524,16 @@ const Dashboard: FC = () => {
       )}
 
       <motion.div custom={6} variants={cardVariants} initial="hidden" animate="visible" className="mb-8">
-        <ContentCard title="Health Trend" actions={<span className="text-body-sm text-[#64748B]">Worst score per day · {selectionLabel}</span>}>
-          <div className="h-[285px]">{healthTrendData.length === 0 ? <div className="h-full flex items-center justify-center text-body-sm text-[#64748B]">No active analysed output files yet to build a trend.</div> : <ResponsiveContainer width="100%" height="100%"><AreaChart data={healthTrendData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}><defs><linearGradient id="areaGradient" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#0D9488" stopOpacity={0.15} /><stop offset="100%" stopColor="#0D9488" stopOpacity={0} /></linearGradient></defs><CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" /><XAxis dataKey="date" tick={{ fontSize: 12, fill: '#64748B' }} axisLine={{ stroke: '#E2E8F0' }} tickLine={false} tickFormatter={(v: string) => { const d = new Date(v); return `${d.getMonth() + 1}/${d.getDate()}` }} /><YAxis domain={[0, 100]} tick={{ fontSize: 12, fill: '#64748B' }} axisLine={false} tickLine={false} /><Tooltip content={<CustomTooltip />} /><Area type="monotone" dataKey="score" name="Health Score" stroke="#0D9488" strokeWidth={2} fill="url(#areaGradient)" connectNulls dot={{ r: 4, fill: '#FFFFFF', stroke: '#0D9488', strokeWidth: 2 }} /></AreaChart></ResponsiveContainer>}</div>
+        <ContentCard title="Health trend" actions={<span className="text-body-sm text-[#57534E]">Worst score per day, {selectionLabel}</span>}>
+          <div className="h-[285px]">{healthTrendData.length === 0 ? <div className="h-full flex items-center justify-center text-body-sm text-[#44403C]">No analysed output files yet, so there is no trend to draw.</div> : <ResponsiveContainer width="100%" height="100%"><AreaChart data={healthTrendData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}><CartesianGrid stroke="#E6E1D6" vertical={false} /><XAxis dataKey="date" tick={{ fontSize: 12, fill: '#44403C' }} axisLine={{ stroke: '#E6E1D6' }} tickLine={false} tickFormatter={(v: string) => { const d = new Date(v); return `${d.getMonth() + 1}/${d.getDate()}` }} /><YAxis domain={[0, 100]} tick={{ fontSize: 12, fill: '#44403C' }} axisLine={false} tickLine={false} /><Tooltip content={<CustomTooltip />} /><Area type="monotone" dataKey="score" name="Worst score" stroke="#1C1917" strokeWidth={1.5} fill="transparent" connectNulls dot={false} /></AreaChart></ResponsiveContainer>}</div>
         </ContentCard>
       </motion.div>
 
       <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
-        <DataTable columns={clientColumns} data={clientRows} keyExtractor={row => row.id} pageSize={8} sortable toolbar={<><h2 className="text-h3 font-semibold text-[#1E293B]">Client Systems Overview</h2><Button onClick={() => navigate('/clients')} className="text-xs flex items-center gap-1" variant="ghost">View All Clients<ChevronRight size={14} /></Button></>} />
+        <DataTable columns={clientColumns} data={clientRows} keyExtractor={row => row.id} pageSize={8} sortable toolbar={<><h2 className="text-h3 font-semibold text-[#1C1917]">Client Systems Overview</h2><Button onClick={() => navigate('/clients')} className="text-xs flex items-center gap-1" variant="ghost">View All Clients<ChevronRight size={14} /></Button></>} />
       </motion.div>
       <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
-        <DataTable columns={alertColumns} data={alertRows} keyExtractor={row => row.id} pageSize={6} sortable toolbar={<><h2 className="text-h3 font-semibold text-[#1E293B]">Recent Events</h2><Button onClick={() => navigate('/alerts')} className="text-xs flex items-center gap-1" variant="ghost">View All<ChevronRight size={14} /></Button></>} />
+        <DataTable columns={alertColumns} data={alertRows} keyExtractor={row => row.id} pageSize={6} sortable toolbar={<><h2 className="text-h3 font-semibold text-[#1C1917]">Recent Events</h2><Button onClick={() => navigate('/alerts')} className="text-xs flex items-center gap-1" variant="ghost">View All<ChevronRight size={14} /></Button></>} />
       </motion.div>
     </div>
   )
@@ -504,14 +542,7 @@ const Dashboard: FC = () => {
 const MiniSparkline: FC<{ data: number[] }> = ({ data }) => {
   const min = Math.min(...data) - 2, max = Math.max(...data) + 2, range = max - min || 1, width = 60, height = 20
   const points = data.map((v, i) => `${(i / (data.length - 1 || 1)) * width},${height - ((v - min) / range) * height}`).join(' ')
-  return <svg width={width} height={height} className="overflow-visible"><polyline points={points} fill="none" stroke="#0D9488" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" /></svg>
+  return <svg width={width} height={height} className="overflow-visible"><polyline points={points} fill="none" stroke="#9C4221" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" /></svg>
 }
-
-interface QuickActionProps { icon: typeof Upload; label: string; sublabel: string; onClick: () => void; delay: number }
-const QuickActionButton: FC<QuickActionProps> = ({ icon: Icon, label, sublabel, onClick, delay }) => (
-  <motion.button initial={{ opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.4 + delay * 0.06, duration: 0.25 }} onClick={onClick} className="group flex items-center gap-3 w-full px-4 py-3 rounded-lg text-left hover:bg-[#F8FAFC]">
-    <Icon size={16} className="flex-shrink-0 text-[#64748B]" /><div className="flex-1 min-w-0"><div className="text-body text-[#1E293B] font-medium">{label}</div><div className="text-caption text-[#94A3B8]">{sublabel}</div></div><ChevronRight size={16} className="text-[#94A3B8]" />
-  </motion.button>
-)
 
 export default Dashboard

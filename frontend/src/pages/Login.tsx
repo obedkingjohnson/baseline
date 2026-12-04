@@ -77,10 +77,10 @@ const TOTPInput: FC<{
                   opacity: { duration: 0.2, delay: i * 0.04 },
                   scale: { duration: 0.15 },
                 }}
-                className={`w-14 h-16 text-center text-[28px] font-semibold text-[#1E293B] border-2 rounded-xl bg-white transition-all duration-150 outline-none ${
+                className={`w-14 h-16 text-center text-[28px] font-semibold text-[#1C1917] border-2 rounded-xl bg-white transition-all duration-150 outline-none ${
                     error
                         ? 'border-[#EF4444] focus:border-[#EF4444] focus:ring-[3px] focus:ring-[rgba(239,68,68,0.12)]'
-                        : 'border-[#E2E8F0] focus:border-accent focus:ring-[3px] focus:ring-[rgba(13,148,136,0.12)]'
+                        : 'border-[#E7E3DC] focus:border-accent focus:ring-[3px] focus:ring-[rgba(156,66,33,0.12)]'
                 }`}
             />
         ))}
@@ -329,7 +329,7 @@ const Login: FC = () => {
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.4, delay: 0.2, ease: easeOutExpo }}
-                        className="text-h1 text-[#0F172A] mb-2"
+                        className="text-h1 text-[#1C1917] mb-2"
                     >
                       {brand.login_title || 'Welcome back'}
                     </motion.h1>
@@ -337,7 +337,7 @@ const Login: FC = () => {
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.4, delay: 0.28, ease: easeOutExpo }}
-                        className="text-body-lg text-[#64748B] mb-8"
+                        className="text-body-lg text-[#57534E] mb-8"
                     >
                       {brand.login_text || 'Sign in to your account'}
                     </motion.p>
@@ -353,10 +353,10 @@ const Login: FC = () => {
                           type="button"
                           onClick={handleMicrosoftSSO}
                           disabled={ssoLoading || loading}
-                          className="w-full h-12 flex items-center justify-center gap-3 border border-[#E2E8F0] rounded-xl bg-white hover:bg-[#F8FAFC] hover:border-[#CBD5E1] transition-all duration-150 font-semibold text-[#0F172A] text-sm disabled:opacity-60 disabled:cursor-not-allowed"
+                          className="w-full h-12 flex items-center justify-center gap-3 border border-[#E7E3DC] rounded-xl bg-white hover:bg-[#F7F5F2] hover:border-[#CBD5E1] transition-all duration-150 font-semibold text-[#1C1917] text-sm disabled:opacity-60 disabled:cursor-not-allowed"
                       >
                         {ssoLoading ? (
-                            <span className="w-5 h-5 border-2 border-[#CBD5E1] border-t-[#1E293B] rounded-full animate-spin-slow" />
+                            <span className="w-5 h-5 border-2 border-[#CBD5E1] border-t-[#1C1917] rounded-full animate-spin-slow" />
                         ) : (
                             <>
                               <MicrosoftLogo />
@@ -373,9 +373,9 @@ const Login: FC = () => {
                         transition={{ duration: 0.4, delay: 0.36, ease: easeOutExpo }}
                         className="flex items-center gap-3 mb-6"
                     >
-                      <div className="flex-1 h-px bg-[#E2E8F0]" />
-                      <span className="text-xs text-[#94A3B8] font-medium">or sign in with credentials</span>
-                      <div className="flex-1 h-px bg-[#E2E8F0]" />
+                      <div className="flex-1 h-px bg-[#E7E3DC]" />
+                      <span className="text-xs text-[#6B6560] font-medium">or sign in with credentials</span>
+                      <div className="flex-1 h-px bg-[#E7E3DC]" />
                     </motion.div>
 
                     <form ref={formRef} onSubmit={handleLogin}>
@@ -402,7 +402,7 @@ const Login: FC = () => {
                           className="mb-5"
                       >
                         <div className="relative">
-                          <Mail size={20} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
+                          <Mail size={20} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B6560]" />
                           <Input
                               type="email"
                               placeholder="you@company.com"
@@ -422,7 +422,7 @@ const Login: FC = () => {
                           className="mb-6"
                       >
                         <div className="relative">
-                          <Lock size={20} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
+                          <Lock size={20} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B6560]" />
                           <Input
                               type={showPassword ? 'text' : 'password'}
                               placeholder="Enter your password"
@@ -434,7 +434,7 @@ const Login: FC = () => {
                           <button
                               type="button"
                               onClick={() => setShowPassword((v) => !v)}
-                              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-[#64748B]"
+                              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6B6560] hover:text-[#57534E]"
                           >
                             {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                           </button>
@@ -476,7 +476,7 @@ const Login: FC = () => {
                           transition={{ duration: 0.3, delay: 0.1 }}
                           type="button"
                           onClick={handleBackToLogin}
-                          className="flex items-center gap-1.5 text-sm text-[#64748B] hover:text-[#1E293B] mb-8 transition-colors"
+                          className="flex items-center gap-1.5 text-sm text-[#57534E] hover:text-[#1C1917] mb-8 transition-colors"
                       >
                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
@@ -489,9 +489,9 @@ const Login: FC = () => {
                           initial={{ opacity: 0, scale: 0.8 }}
                           animate={{ opacity: 1, scale: 1 }}
                           transition={{ duration: 0.4, delay: 0.15, ease: easeOutExpo }}
-                          className="w-14 h-14 rounded-2xl bg-[#F0FDF9] border border-[#CCFBF1] flex items-center justify-center mb-6"
+                          className="w-14 h-14 rounded-2xl bg-[#F0FDF9] border border-[#F3E4DA] flex items-center justify-center mb-6"
                       >
-                        <svg className="w-7 h-7 text-[#0D9488]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg className="w-7 h-7 text-[#9C4221]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                         </svg>
                       </motion.div>
@@ -500,7 +500,7 @@ const Login: FC = () => {
                           initial={{ opacity: 0, y: 20 }}
                           animate={{ opacity: 1, y: 0 }}
                           transition={{ duration: 0.4, delay: 0.2, ease: easeOutExpo }}
-                          className="text-h1 text-[#0F172A] mb-2"
+                          className="text-h1 text-[#1C1917] mb-2"
                       >
                         Two-Factor Authentication
                       </motion.h1>
@@ -509,10 +509,10 @@ const Login: FC = () => {
                           initial={{ opacity: 0, y: 20 }}
                           animate={{ opacity: 1, y: 0 }}
                           transition={{ duration: 0.4, delay: 0.28, ease: easeOutExpo }}
-                          className="text-body-lg text-[#64748B] mb-1"
+                          className="text-body-lg text-[#57534E] mb-1"
                       >
                         Open{' '}
-                        <span className="font-semibold text-[#1E293B]">Microsoft Authenticator</span>
+                        <span className="font-semibold text-[#1C1917]">Microsoft Authenticator</span>
                         {' '}and enter the 6-digit code for Baseline
                       </motion.p>
 
@@ -520,10 +520,10 @@ const Login: FC = () => {
                           initial={{ opacity: 0, y: 20 }}
                           animate={{ opacity: 1, y: 0 }}
                           transition={{ duration: 0.4, delay: 0.34, ease: easeOutExpo }}
-                          className="text-body-sm text-[#94A3B8] mb-8"
+                          className="text-body-sm text-[#6B6560] mb-8"
                       >
                         Signing in as{' '}
-                        <span className="font-medium text-[#64748B]">{email}</span>
+                        <span className="font-medium text-[#57534E]">{email}</span>
                       </motion.p>
 
                       {/* Error */}
@@ -569,7 +569,7 @@ const Login: FC = () => {
                           transition={{ duration: 0.4, delay: 0.6 }}
                           className="mt-4 text-center"
                       >
-                        <p className="text-[12px] text-[#94A3B8]">
+                        <p className="text-[12px] text-[#6B6560]">
                           {"Don't have Microsoft Authenticator? "}
 
                           <a href="https://www.microsoft.com/en-us/security/mobile-authenticator-app"
@@ -595,8 +595,8 @@ const Login: FC = () => {
                       exit={{ opacity: 0, x: -20 }}
                       transition={{ duration: 0.2, ease: easeDefault }}
                   >
-                    <h1 className="text-h1 text-[#0F172A] mb-2">Set Your Password</h1>
-                    <p className="text-body-lg text-[#64748B] mb-8">
+                    <h1 className="text-h1 text-[#1C1917] mb-2">Set Your Password</h1>
+                    <p className="text-body-lg text-[#57534E] mb-8">
                       For security, please create a password for your account before continuing.
                     </p>
 
@@ -609,7 +609,7 @@ const Login: FC = () => {
 
                       <div className="mb-5">
                         <div className="relative">
-                          <Lock size={20} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
+                          <Lock size={20} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B6560]" />
                           <Input
                               type={showNewPassword ? 'text' : 'password'}
                               placeholder={`New password (min. ${minLength} characters)`}
@@ -620,7 +620,7 @@ const Login: FC = () => {
                               minLength={minLength}
                           />
                           <button type="button" onClick={() => setShowNewPassword(!showNewPassword)}
-                                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-[#64748B]">
+                                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6B6560] hover:text-[#57534E]">
                             {showNewPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                           </button>
                         </div>
@@ -628,7 +628,7 @@ const Login: FC = () => {
 
                       <div className="mb-6">
                         <div className="relative">
-                          <Lock size={20} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
+                          <Lock size={20} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B6560]" />
                           <Input
                               type={showNewPassword ? 'text' : 'password'}
                               placeholder="Confirm password"
@@ -661,10 +661,10 @@ const Login: FC = () => {
                       exit={{ opacity: 0, x: -20 }}
                       transition={{ duration: 0.2, ease: easeDefault }}
                   >
-                    <h1 className="text-h1 text-[#0F172A] mb-2">Set Up Two-Factor Authentication</h1>
-                    <p className="text-body-lg text-[#64748B] mb-6">
+                    <h1 className="text-h1 text-[#1C1917] mb-2">Set Up Two-Factor Authentication</h1>
+                    <p className="text-body-lg text-[#57534E] mb-6">
                       Required before you can access Baseline. Open{' '}
-                      <span className="font-semibold text-[#1E293B]">Microsoft Authenticator</span>{' '}
+                      <span className="font-semibold text-[#1C1917]">Microsoft Authenticator</span>{' '}
                       (or any TOTP app) and scan the QR code below, or enter the setup key manually.
                     </p>
 
@@ -674,10 +674,10 @@ const Login: FC = () => {
                         </div>
                     )}
 
-                    <div className="mb-6 p-4 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl">
-                      <p className="text-caption text-[#94A3B8] mb-1">Setup key</p>
+                    <div className="mb-6 p-4 bg-[#F7F5F2] border border-[#E7E3DC] rounded-xl">
+                      <p className="text-caption text-[#6B6560] mb-1">Setup key</p>
                       <div className="flex items-center justify-between gap-3">
-                        <span className="text-sm text-[#1E293B] break-all">{mfaSecret}</span>
+                        <span className="text-sm text-[#1C1917] break-all">{mfaSecret}</span>
                         <button type="button" onClick={handleCopySecret}
                                 className="flex-shrink-0 text-xs font-medium text-accent hover:underline">
                           {secretCopied ? 'Copied!' : 'Copy'}
@@ -692,7 +692,7 @@ const Login: FC = () => {
                           </div>
                       )}
 
-                      <p className="text-body-sm text-[#64748B] mb-3 text-center">Enter the 6-digit code from your app</p>
+                      <p className="text-body-sm text-[#57534E] mb-3 text-center">Enter the 6-digit code from your app</p>
                       <TOTPInput value={setupTotp} onChange={setSetupTotp} error={setupTotpError} />
 
                       <Button type="submit" disabled={loading || setupTotp.some((d) => !d)}
@@ -711,21 +711,21 @@ const Login: FC = () => {
           </div>
         </motion.div>
 
-        <div
-            className="hidden md:flex w-[45%] flex-col justify-between px-10 lg:px-16 py-16 text-white"
-            style={{ backgroundColor: brand.primary_color || '#171717' }}
-        >
-          <div className="flex items-center gap-3">
-            {brand.logo_dark_data_uri
-              ? <img src={brand.logo_dark_data_uri} alt="" className="h-8 w-auto" />
-              : <span className="text-lg font-semibold tracking-tight">{brand.product_name || 'Baseline'}</span>}
-          </div>
+        <div className="hidden md:flex w-[45%] flex-col justify-between bg-[#F6F4EF] px-10 lg:px-14 py-12 text-[#1C1917] border-l border-[#E6E1D6]">
+          <p className="text-[13px] text-[#44403C]">{brand.product_name || 'Baseline'}</p>
           <div className="max-w-[420px]">
-            <p className="text-sm mb-3" style={{ color: brand.accent_color || '#E7E5E4' }}>{brand.product_name || 'Baseline'}</p>
-            <h2 className="text-[32px] leading-tight font-semibold tracking-tight text-balance">{brand.login_title || 'Welcome back'}</h2>
-            <p className="mt-4 text-base text-white/90">{brand.login_text || 'Sign in to your account'}</p>
+            <h2 className="font-serif text-[40px] leading-[1.15] text-balance">AIX health, written as an audit.</h2>
+            <p className="mt-4 text-[15px] leading-6 text-[#44403C]">Each capture is scored. Critical and moderate checks keep the recorded value, the threshold, and the command that fixes them. Passing checks sit in a short appendix.</p>
+            <div className="mt-8 border-y border-[#E6E1D6]">
+              {[['Critical', 'Paging space 94%, threshold 90%'], ['Moderate', 'Read latency 28 ms, threshold 15 ms'], ['Pass', 'Listed once, after the findings']].map(([grade, detail]) => (
+                <div key={grade} className="flex items-baseline justify-between gap-4 border-b border-[#E6E1D6] py-3 last:border-b-0">
+                  <span className="font-serif text-[20px]">{grade}</span>
+                  <span className="text-[13px] text-[#44403C]">{detail}</span>
+                </div>
+              ))}
+            </div>
           </div>
-          <div className="h-1 w-16" style={{ backgroundColor: brand.accent_color || '#FFFFFF' }} />
+          <p className="text-[13px] text-[#44403C]">White label. Your name, your logo, your colours.</p>
         </div>
 
         <style>{`

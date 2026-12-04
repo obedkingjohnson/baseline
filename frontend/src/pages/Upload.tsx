@@ -99,36 +99,36 @@ const AssetMatchModal: FC<AssetMatchModalProps> = ({
             <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
                         className="relative bg-white rounded-card shadow-modal w-full max-w-[520px] z-10 mx-4 overflow-visible">
 
-                <div className="px-6 py-5 border-b border-[#F1F5F9]">
-                    <h2 className="text-h2 text-[#1E293B]">Asset Detection</h2>
-                    <p className="text-body-sm text-[#64748B] mt-1">We parsed the output file and found the following system info</p>
+                <div className="px-6 py-5 border-b border-[#EFEBE4]">
+                    <h2 className="text-h2 text-[#1C1917]">Asset Detection</h2>
+                    <p className="text-body-sm text-[#57534E] mt-1">We parsed the output file and found the following system info</p>
                 </div>
 
                 <div className="p-6 space-y-4 overflow-visible">
-                    {(parsed.date || parsed.uname || parsed.hostname || parsed.machine_id) && <div className="bg-[#F8FAFC] rounded-lg p-4 space-y-2">
-                        <p className="text-xs font-semibold text-[#64748B]  mb-2">Detected from file{sourceLabel ? ` · ${sourceLabel}` : ''}</p>
+                    {(parsed.date || parsed.uname || parsed.hostname || parsed.machine_id) && <div className="bg-[#F7F5F2] rounded-lg p-4 space-y-2">
+                        <p className="text-xs font-semibold text-[#57534E]  mb-2">Detected from file{sourceLabel ? ` · ${sourceLabel}` : ''}</p>
                         {parsed.date && (
                             <div className="flex items-center gap-2">
-                                <span className="text-caption text-[#94A3B8] w-24">Date</span>
-                                <span className="text-body-sm text-[#1E293B]">{parsed.date}</span>
+                                <span className="text-caption text-[#6B6560] w-24">Date</span>
+                                <span className="text-body-sm text-[#1C1917]">{parsed.date}</span>
                             </div>
                         )}
                         {parsed.uname && (
                             <div className="flex items-center gap-2">
-                                <span className="text-caption text-[#94A3B8] w-24">uname -a</span>
-                                <span className="text-body-sm text-[#1E293B] truncate">{parsed.uname}</span>
+                                <span className="text-caption text-[#6B6560] w-24">uname -a</span>
+                                <span className="text-body-sm text-[#1C1917] truncate">{parsed.uname}</span>
                             </div>
                         )}
                         {parsed.hostname && (
                             <div className="flex items-center gap-2">
-                                <span className="text-caption text-[#94A3B8] w-24">Hostname</span>
-                                <span className="text-body-sm text-[#1E293B]">{parsed.hostname}</span>
+                                <span className="text-caption text-[#6B6560] w-24">Hostname</span>
+                                <span className="text-body-sm text-[#1C1917]">{parsed.hostname}</span>
                             </div>
                         )}
                         {parsed.machine_id && (
                             <div className="flex items-center gap-2">
-                                <span className="text-caption text-[#94A3B8] w-24">Machine ID</span>
-                                <span className="text-body-sm text-[#1E293B] font-semibold">{parsed.machine_id}</span>
+                                <span className="text-caption text-[#6B6560] w-24">Machine ID</span>
+                                <span className="text-body-sm text-[#1C1917] font-semibold">{parsed.machine_id}</span>
                             </div>
                         )}
                     </div>}
@@ -141,29 +141,29 @@ const AssetMatchModal: FC<AssetMatchModalProps> = ({
                             </div>
                             <div className="space-y-1.5">
                                 <div className="flex items-center gap-2">
-                                    <span className="text-caption text-[#64748B] w-28">Asset</span>
-                                    <span className="text-body-sm text-[#1E293B] font-semibold">{matchedAsset.hostname}</span>
+                                    <span className="text-caption text-[#57534E] w-28">Asset</span>
+                                    <span className="text-body-sm text-[#1C1917] font-semibold">{matchedAsset.hostname}</span>
                                 </div>
                                 <div className="flex items-center gap-2">
-                                    <span className="text-caption text-[#64748B] w-28">Machine ID</span>
-                                    <span className="text-body-sm text-[#1E293B]">{matchedAsset.machine_id}</span>
+                                    <span className="text-caption text-[#57534E] w-28">Machine ID</span>
+                                    <span className="text-body-sm text-[#1C1917]">{matchedAsset.machine_id}</span>
                                 </div>
                                 {matchedAsset.system_group_name && (
                                     <div className="flex items-center gap-2">
-                                        <span className="text-caption text-[#64748B] w-28">System Group</span>
-                                        <span className="text-body-sm text-[#1E293B]">{matchedAsset.system_group_name}</span>
+                                        <span className="text-caption text-[#57534E] w-28">System Group</span>
+                                        <span className="text-body-sm text-[#1C1917]">{matchedAsset.system_group_name}</span>
                                     </div>
                                 )}
                                 {matchedAsset.business_unit_name && (
                                     <div className="flex items-center gap-2">
-                                        <span className="text-caption text-[#64748B] w-28">Business Unit</span>
-                                        <span className="text-body-sm text-[#1E293B]">{matchedAsset.business_unit_name}</span>
+                                        <span className="text-caption text-[#57534E] w-28">Business Unit</span>
+                                        <span className="text-body-sm text-[#1C1917]">{matchedAsset.business_unit_name}</span>
                                     </div>
                                 )}
                                 {matchedAsset.client_name && (
                                     <div className="flex items-center gap-2">
-                                        <span className="text-caption text-[#64748B] w-28">Client</span>
-                                        <span className="text-body-sm text-[#1E293B]">{matchedAsset.client_name}</span>
+                                        <span className="text-caption text-[#57534E] w-28">Client</span>
+                                        <span className="text-body-sm text-[#1C1917]">{matchedAsset.client_name}</span>
                                     </div>
                                 )}
                             </div>
@@ -172,13 +172,13 @@ const AssetMatchModal: FC<AssetMatchModalProps> = ({
                     )}
 
                     {!matchedAsset && (
-                        <div className="border border-[#E2E8F0] rounded-lg p-4 space-y-3">
-                            <p className="text-sm font-semibold text-[#1E293B]">Choose the asset</p>
-                            <p className="text-body-sm text-[#64748B]">
+                        <div className="border border-[#E7E3DC] rounded-lg p-4 space-y-3">
+                            <p className="text-sm font-semibold text-[#1C1917]">Choose the asset</p>
+                            <p className="text-body-sm text-[#57534E]">
                                 {noMatch
                                     ? 'That asset is not the one this file belongs to. Choose the right one.'
                                     : parsed.machine_id || parsed.hostname
-                                    ? <>Nothing in the inventory matches {parsed.hostname ? <span className="text-[#1E293B]">{parsed.hostname}</span> : null}{parsed.hostname && parsed.machine_id ? ' / ' : null}{parsed.machine_id ? <span className="text-[#1E293B]">{parsed.machine_id}</span> : null}. Choose the asset this capture belongs to.</>
+                                    ? <>Nothing in the inventory matches {parsed.hostname ? <span className="text-[#1C1917]">{parsed.hostname}</span> : null}{parsed.hostname && parsed.machine_id ? ' / ' : null}{parsed.machine_id ? <span className="text-[#1C1917]">{parsed.machine_id}</span> : null}. Choose the asset this capture belongs to.</>
                                     : <>The output has no hostname or machine ID, and the file name is not <span className="font-mono">machine-id-YYYYMMDDTHHMMSSZ</span>. Choose the asset this capture belongs to.</>}
                             </p>
                             <AppSelect
@@ -200,7 +200,7 @@ const AssetMatchModal: FC<AssetMatchModalProps> = ({
                     )}
                 </div>
 
-                <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-[#F1F5F9]">
+                <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-[#EFEBE4]">
                     <Button onClick={onCancel} variant="ghost">Cancel</Button>
                     {matchedAsset && (
                         <>
@@ -305,12 +305,12 @@ const UploadModal: FC<UploadModalProps> = ({ isOpen, onClose, onProceed }) => {
                         transition={{ duration: 0.2, ease: 'easeOut' }}
                         className="relative bg-white rounded-card shadow-modal w-full max-w-[480px] overflow-hidden z-10 mx-4">
 
-                <div className="flex items-center justify-between px-6 py-4 border-b border-[#F1F5F9]">
+                <div className="flex items-center justify-between px-6 py-4 border-b border-[#EFEBE4]">
                     <div>
-                        <h2 className="text-h2 text-[#1E293B]">Upload Diagnostic Output</h2>
-                        <p className="text-caption text-[#64748B] mt-0.5">We will automatically detect the asset from the file</p>
+                        <h2 className="text-h2 text-[#1C1917]">Upload Diagnostic Output</h2>
+                        <p className="text-caption text-[#57534E] mt-0.5">We will automatically detect the asset from the file</p>
                     </div>
-                    <button onClick={onClose} className="p-1.5 rounded-md text-[#94A3B8] hover:bg-[#F1F5F9]"><X size={18} /></button>
+                    <button onClick={onClose} className="p-1.5 rounded-md text-[#6B6560] hover:bg-[#EFEBE4]"><X size={18} /></button>
                 </div>
 
                 <div className="p-6">
@@ -329,30 +329,30 @@ const UploadModal: FC<UploadModalProps> = ({ isOpen, onClose, onProceed }) => {
                         onClick={() => fileRef.current?.click()}
                         className={`border-2 border-dashed rounded-xl h-[160px] flex flex-col items-center justify-center cursor-pointer transition-all ${
                             fileInvalid ? 'border-[#EF4444]' :
-                                isDragging ? 'border-accent bg-[rgba(13,148,136,0.04)]' :
-                                    file ? 'border-[#A7F3D0] bg-[#ECFDF5]' : 'border-[#E2E8F0] hover:border-[#94A3B8]'
+                                isDragging ? 'border-accent bg-[rgba(156,66,33,0.04)]' :
+                                    file ? 'border-[#A7F3D0] bg-[#ECFDF5]' : 'border-[#E7E3DC] hover:border-[#6B6560]'
                         }`}>
                         <input ref={fileRef} type="file" className="hidden" accept={inputKind === 'archive' ? '.tar.gz,.tgz,application/gzip' : undefined}
                                onChange={(e) => { const f = e.target.files?.[0]; if (f) handleFile(f) }} />
                         {file ? (
                             <div className="text-center">
-                                <FileText size={32} className="mx-auto mb-2 text-[#0D9488]" />
-                                <p className="text-sm font-medium text-[#1E293B]">{file.name || 'output file'}</p>
-                                <p className="text-caption text-[#64748B]">{formatFileSize(file.size)}</p>
-                                <p className="text-caption text-[#0D9488] mt-1">Ready to upload</p>
+                                <FileText size={32} className="mx-auto mb-2 text-[#9C4221]" />
+                                <p className="text-sm font-medium text-[#1C1917]">{file.name || 'output file'}</p>
+                                <p className="text-caption text-[#57534E]">{formatFileSize(file.size)}</p>
+                                <p className="text-caption text-[#9C4221] mt-1">Ready to upload</p>
                             </div>
                         ) : (
                             <>
-                                <CloudUpload size={36} className={`mb-3 ${fileInvalid ? 'text-[#EF4444]' : isDragging ? 'text-accent' : 'text-[#94A3B8]'}`} />
-                                <p className={`text-sm font-medium ${fileInvalid ? 'text-[#EF4444]' : 'text-[#1E293B]'}`}>
+                                <CloudUpload size={36} className={`mb-3 ${fileInvalid ? 'text-[#EF4444]' : isDragging ? 'text-accent' : 'text-[#6B6560]'}`} />
+                                <p className={`text-sm font-medium ${fileInvalid ? 'text-[#EF4444]' : 'text-[#1C1917]'}`}>
                                     {fileTypeError || (submitted && !file ? 'Please select a file' : 'Drag & drop or click to browse')}
                                 </p>
-                                <p className="text-caption text-[#64748B] mt-1 text-center px-6">A collector .tar.gz, or raw command output under any file name. Up to 500 MB.</p>
+                                <p className="text-caption text-[#57534E] mt-1 text-center px-6">A collector .tar.gz, or raw command output under any file name. Up to 500 MB.</p>
                             </>
                         )}
                     </div>
                     {file && (
-                        <p className="text-caption text-[#64748B] mt-3 text-center">
+                        <p className="text-caption text-[#57534E] mt-3 text-center">
                             {inputKind === 'archive'
                                 ? <>A collector archive is matched from its file name (<span className="font-mono">machine-id-YYYYMMDDTHHMMSSZ.tar.gz</span>).</>
                                 : <>A raw capture is matched from the hostname and machine ID in the output (uname, hostname, or lsattr), and from the collection time when the output includes one. The <span className="font-mono">machine-id-YYYYMMDDTHHMMSSZ</span> file name is used only when the output has neither. Otherwise you choose the asset.</>}
@@ -360,7 +360,7 @@ const UploadModal: FC<UploadModalProps> = ({ isOpen, onClose, onProceed }) => {
                     )}
                 </div>
 
-                <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-[#F1F5F9]">
+                <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-[#EFEBE4]">
                     <Button onClick={onClose} variant="ghost">Cancel</Button>
                     <Button onClick={handleSubmit} disabled={parsing || !file} className="flex items-center gap-2" variant="default">
                         {parsing ? <><Loader2 size={14} className="animate-spin" /> Reading file...</> : <>Next &rarr;</>}
@@ -385,29 +385,29 @@ interface QueueItemData {
 
 const QueueItem: FC<{ item: QueueItemData; onRemove: (id: string) => void }> = ({ item, onRemove }) => (
     <motion.div layout initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}
-                className="flex items-center gap-4 px-5 py-3 border-b border-[#F1F5F9] last:border-b-0">
+                className="flex items-center gap-4 px-5 py-3 border-b border-[#EFEBE4] last:border-b-0">
         <div className="w-9 h-9 rounded-full bg-[#E0F2FE] flex items-center justify-center flex-shrink-0">
             <FileText size={16} className="text-[#0284C7]" />
         </div>
         <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2">
-                <span className="text-sm font-medium text-[#1E293B] truncate">{item.file.name || 'output file'}</span>
-                <span className="text-caption text-[#94A3B8]">{formatFileSize(item.file.size)}</span>
+                <span className="text-sm font-medium text-[#1C1917] truncate">{item.file.name || 'output file'}</span>
+                <span className="text-caption text-[#6B6560]">{formatFileSize(item.file.size)}</span>
             </div>
-            <div className="mt-1.5 w-full h-1.5 bg-[#F1F5F9] rounded-full overflow-hidden">
+            <div className="mt-1.5 w-full h-1.5 bg-[#EFEBE4] rounded-full overflow-hidden">
                 <motion.div
                     className={`h-full rounded-full ${item.status === 'error' ? 'bg-[#EF4444]' : item.status === 'done' ? 'bg-emerald-500' : 'bg-accent'}`}
                     initial={{ width: 0 }} animate={{ width: `${item.progress}%` }} transition={{ duration: 0.3 }} />
             </div>
             {item.error && <p className="text-xs text-[#EF4444] mt-1">{item.error}</p>}
-            {item.asset_id && <p className="text-caption text-[#0D9488] mt-0.5">Anchored to asset</p>}
-            {!item.asset_id && !item.client_id && <p className="text-caption text-[#94A3B8] mt-0.5">Unanchored upload</p>}
+            {item.asset_id && <p className="text-caption text-[#9C4221] mt-0.5">Anchored to asset</p>}
+            {!item.asset_id && !item.client_id && <p className="text-caption text-[#6B6560] mt-0.5">Unanchored upload</p>}
         </div>
         <div className="flex items-center gap-1 flex-shrink-0">
             {item.status === 'done' && <CheckCircle size={18} className="text-emerald-500" />}
             {item.status === 'error' && <AlertTriangle size={16} className="text-[#EF4444]" />}
             {item.status === 'uploading' && <Loader2 size={16} className="animate-spin text-accent" />}
-            <button onClick={() => onRemove(item.id)} className="p-1.5 rounded-md text-[#94A3B8] hover:bg-[#FEF2F2] hover:text-[#EF4444]">
+            <button onClick={() => onRemove(item.id)} className="p-1.5 rounded-md text-[#6B6560] hover:bg-[#FEF2F2] hover:text-[#EF4444]">
                 <Trash2 size={14} />
             </button>
         </div>
@@ -499,7 +499,7 @@ const AnalysisModal: FC<AnalysisModalProps> = ({ isOpen, uploadId, fileName, onC
                         transition={{ type: 'spring', damping: 25, stiffness: 300 }}>
                 {state !== 'analyzing' && (
                     <button onClick={onClose}
-                            className="absolute top-3 right-3 p-1.5 rounded-lg text-[#94A3B8] hover:text-[#1E293B] hover:bg-[#F1F5F9] z-10"><X size={18} /></button>
+                            className="absolute top-3 right-3 p-1.5 rounded-lg text-[#6B6560] hover:text-[#1C1917] hover:bg-[#EFEBE4] z-10"><X size={18} /></button>
                 )}
 
                 {/* ANALYZING */}
@@ -509,14 +509,14 @@ const AnalysisModal: FC<AnalysisModalProps> = ({ isOpen, uploadId, fileName, onC
                                     animate={{ rotate: 360 }} transition={{ duration: 2, repeat: Infinity, ease: 'linear' }}>
                             <Activity size={36} className="text-[#0284C7]" />
                         </motion.div>
-                        <h3 className="text-h2 text-[#1E293B] mb-2">Analysing{dots}</h3>
-                        <p className="text-body text-[#64748B] mb-1">Parsing diagnostic output for</p>
-                        <p className="text-body-sm text-[#0D9488] bg-[#F0FDFA] rounded-md px-3 py-1 inline-block max-w-full truncate">{fileName}</p>
-                        <div className="mt-6 flex items-center justify-center gap-2 text-caption text-[#94A3B8]">
-                            <Loader2 size={14} className="animate-spin text-[#0D9488]" /> Extracting metrics
+                        <h3 className="text-h2 text-[#1C1917] mb-2">Analysing{dots}</h3>
+                        <p className="text-body text-[#57534E] mb-1">Parsing diagnostic output for</p>
+                        <p className="text-body-sm text-[#9C4221] bg-[#FBF6F2] rounded-md px-3 py-1 inline-block max-w-full truncate">{fileName}</p>
+                        <div className="mt-6 flex items-center justify-center gap-2 text-caption text-[#6B6560]">
+                            <Loader2 size={14} className="animate-spin text-[#9C4221]" /> Extracting metrics
                         </div>
-                        <div className="mt-4 h-1.5 bg-[#F1F5F9] rounded-full overflow-hidden">
-                            <motion.div className="h-full bg-gradient-to-r from-[#0D9488] to-[#14B8A6] rounded-full"
+                        <div className="mt-4 h-1.5 bg-[#EFEBE4] rounded-full overflow-hidden">
+                            <motion.div className="h-full bg-gradient-to-r from-[#9C4221] to-[#B85A32] rounded-full"
                                         initial={{ width: '0%' }} animate={{ width: ['0%', '60%', '80%', '95%'] }}
                                         transition={{ duration: 8, times: [0, 0.3, 0.6, 1], ease: 'easeInOut' }} />
                         </div>
@@ -530,34 +530,34 @@ const AnalysisModal: FC<AnalysisModalProps> = ({ isOpen, uploadId, fileName, onC
                                     initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', damping: 12 }}>
                             <CheckCircle2 size={40} className="text-[#16A34A]" />
                         </motion.div>
-                        <h3 className="text-h2 text-[#1E293B] mb-2">Analysis Complete</h3>
-                        <p className="text-body text-[#64748B] mb-4">Successfully parsed diagnostic output</p>
+                        <h3 className="text-h2 text-[#1C1917] mb-2">Analysis Complete</h3>
+                        <p className="text-body text-[#57534E] mb-4">Successfully parsed diagnostic output</p>
                         {result && (
-                            <div className="bg-[#F8FAFC] rounded-lg p-4 mb-5">
+                            <div className="bg-[#F7F5F2] rounded-lg p-4 mb-5">
                                 <div className="flex items-center justify-center gap-4">
                                     <div className="text-center">
                                         <div className={`text-3xl font-bold ${healthSeverityTextClass(result.overall_status)}`}>
                                             {result.overall_health_score}
                                         </div>
-                                        <div className="text-caption text-[#64748B] mt-0.5">Health Score</div>
+                                        <div className="text-caption text-[#57534E] mt-0.5">Health Score</div>
                                     </div>
-                                    <div className="w-px h-10 bg-[#E2E8F0]" />
+                                    <div className="w-px h-10 bg-[#E7E3DC]" />
                                     <div className="text-center">
                                         <div className={`text-lg font-semibold capitalize ${healthSeverityTextClass(result.overall_status)}`}>
                                             {healthGradeLabel(result.overall_status)}
                                         </div>
-                                        <div className="text-caption text-[#64748B] mt-0.5">Health Status</div>
+                                        <div className="text-caption text-[#57534E] mt-0.5">Health Status</div>
                                     </div>
                                 </div>
                             </div>
                         )}
                         <div className="flex flex-col gap-2">
                             <button onClick={() => { onClose(); navigate(`/upload/${uploadId}/results`) }}
-                                    className="w-full py-2.5 px-4 rounded-button bg-[#0D9488] text-white font-medium text-sm flex items-center justify-center gap-2 hover:bg-[#0F766E]">
+                                    className="w-full py-2.5 px-4 rounded-button bg-[#9C4221] text-white font-medium text-sm flex items-center justify-center gap-2 hover:bg-[#7C341A]">
                                 View Results
                             </button>
                             <button onClick={onClose}
-                                    className="w-full py-2.5 px-4 rounded-button border border-[#E2E8F0] text-[#64748B] font-medium text-sm hover:bg-[#F8FAFC]">
+                                    className="w-full py-2.5 px-4 rounded-button border border-[#E7E3DC] text-[#57534E] font-medium text-sm hover:bg-[#F7F5F2]">
                                 Close
                             </button>
                         </div>
@@ -571,8 +571,8 @@ const AnalysisModal: FC<AnalysisModalProps> = ({ isOpen, uploadId, fileName, onC
                                     initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', damping: 12 }}>
                             <XCircle size={40} className="text-[#DC2626]" />
                         </motion.div>
-                        <h3 className="text-h2 text-[#1E293B] mb-2">Analysis Failed</h3>
-                        <p className="text-body text-[#64748B] mb-3">Could not parse the diagnostic output</p>
+                        <h3 className="text-h2 text-[#1C1917] mb-2">Analysis Failed</h3>
+                        <p className="text-body text-[#57534E] mb-3">Could not parse the diagnostic output</p>
                         {error && (
                             <div className="bg-[#FEF2F2] border border-[#FECACA] rounded-lg p-3 mb-5 text-left">
                                 <p className="text-sm text-[#B91C1C]">{error}</p>
@@ -580,11 +580,11 @@ const AnalysisModal: FC<AnalysisModalProps> = ({ isOpen, uploadId, fileName, onC
                         )}
                         <div className="flex flex-col gap-2">
                             <button onClick={handleTryAgain}
-                                    className="w-full py-2.5 px-4 rounded-button bg-[#0D9488] text-white font-medium text-sm flex items-center justify-center gap-2 hover:bg-[#0F766E]">
+                                    className="w-full py-2.5 px-4 rounded-button bg-[#9C4221] text-white font-medium text-sm flex items-center justify-center gap-2 hover:bg-[#7C341A]">
                                 <RefreshCw size={16} /> Try Again
                             </button>
                             <button onClick={onClose}
-                                    className="w-full py-2.5 px-4 rounded-button border border-[#E2E8F0] text-[#64748B] font-medium text-sm hover:bg-[#F8FAFC]">
+                                    className="w-full py-2.5 px-4 rounded-button border border-[#E7E3DC] text-[#57534E] font-medium text-sm hover:bg-[#F7F5F2]">
                                 Cancel
                             </button>
                         </div>
@@ -831,7 +831,7 @@ const Upload: FC = () => {
             failed: 'bg-[#FEF2F2] text-[#B91C1C]',
         }
         return (
-            <span className={`inline-block px-2 py-0.5 text-caption rounded-md font-medium ${map[s] || 'bg-[#F1F5F9] text-[#64748B]'}`}>
+            <span className={`inline-block px-2 py-0.5 text-caption rounded-md font-medium ${map[s] || 'bg-[#EFEBE4] text-[#57534E]'}`}>
                 {s.charAt(0).toUpperCase() + s.slice(1)}
             </span>
         )
@@ -848,8 +848,8 @@ const Upload: FC = () => {
             <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
                         className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
-                    <h1 className="text-h1 text-[#1E293B]">File Upload</h1>
-                    <p className="text-body text-[#64748B] mt-1">Upload diagnostic output files for analysis</p>
+                    <h1 className="text-h1 text-[#1C1917]">File Upload</h1>
+                    <p className="text-body text-[#57534E] mt-1">Upload diagnostic output files for analysis</p>
                 </div>
                 <div className="flex flex-wrap gap-2">
                     <Button onClick={() => setShowModal(true)} className="flex items-center gap-2" variant="default">
@@ -860,9 +860,9 @@ const Upload: FC = () => {
 
             <div className="sh-card p-5">
                 <div className="flex flex-col lg:flex-row lg:items-center gap-4">
-                    <div className="lg:w-[210px]"><h2 className="text-sm font-semibold text-[#1E293B]">How diagnostic analysis works</h2><p className="text-xs text-[#64748B] mt-1">Three steps from output file to health result.</p></div>
+                    <div className="lg:w-[210px]"><h2 className="text-sm font-semibold text-[#1C1917]">How diagnostic analysis works</h2><p className="text-xs text-[#57534E] mt-1">Three steps from output file to health result.</p></div>
                     <div className="grid sm:grid-cols-3 gap-3 flex-1">
-                        {[['1','Upload','Choose the diagnostic output file. Baseline reads its machine identity.'],['2','Match asset','Confirm the detected asset, or register it if it does not exist.'],['3','Analyse','Processing runs automatically. When status is Completed, use View to open the analysis result.']].map(([n,t,d]) => <div key={n} className="rounded-lg border border-[#E2E8F0] p-3 flex gap-3"><span className="w-7 h-7 shrink-0 rounded-full bg-teal-50 text-teal-700 flex items-center justify-center text-xs font-bold">{n}</span><div><div className="text-sm font-semibold text-[#1E293B]">{t}</div><div className="text-xs text-[#64748B] mt-0.5">{d}</div></div></div>)}
+                        {[['1','Upload','Choose the diagnostic output file. Baseline reads its machine identity.'],['2','Match asset','Confirm the detected asset, or register it if it does not exist.'],['3','Analyse','Processing runs automatically. When status is Completed, use View to open the analysis result.']].map(([n,t,d]) => <div key={n} className="rounded-lg border border-[#E7E3DC] p-3 flex gap-3"><span className="w-7 h-7 shrink-0 rounded-full bg-teal-50 text-teal-700 flex items-center justify-center text-xs font-bold">{n}</span><div><div className="text-sm font-semibold text-[#1C1917]">{t}</div><div className="text-xs text-[#57534E] mt-0.5">{d}</div></div></div>)}
                     </div>
                 </div>
             </div>
@@ -870,19 +870,19 @@ const Upload: FC = () => {
             {/* Stats */}
             <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
                 <div className="sh-card flex h-full flex-col p-4">
-                    <div className="text-[13px] text-[#64748B]">Total uploads</div>
-                    <div className="mt-1 text-[22px] font-semibold tabular-nums text-[#1E293B]">{totalCount}</div>
+                    <div className="text-[13px] text-[#57534E]">Total uploads</div>
+                    <div className="mt-1 text-[22px] font-semibold tabular-nums text-[#1C1917]">{totalCount}</div>
                 </div>
                 <div className="sh-card flex h-full flex-col p-4">
-                    <div className="text-[13px] text-[#64748B]">Pending analysis</div>
+                    <div className="text-[13px] text-[#57534E]">Pending analysis</div>
                     <div className="mt-1 text-[22px] font-semibold tabular-nums text-[#D97706]">{pendingCount}</div>
                 </div>
                 <div className="sh-card flex h-full flex-col p-4">
-                    <div className="text-[13px] text-[#64748B]">Analysed</div>
+                    <div className="text-[13px] text-[#57534E]">Analysed</div>
                     <div className="mt-1 text-[22px] font-semibold tabular-nums text-[#059669]">{analysedCount}</div>
                 </div>
                 <div className="sh-card flex h-full flex-col p-4">
-                    <div className="text-[13px] text-[#64748B]">Failed</div>
+                    <div className="text-[13px] text-[#57534E]">Failed</div>
                     <div className="mt-1 text-[22px] font-semibold tabular-nums text-[#DC2626]">{failedCount}</div>
                 </div>
             </div>
@@ -898,8 +898,8 @@ const Upload: FC = () => {
                 {queue.length > 0 && (
                     <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }}
                                 exit={{ opacity: 0, height: 0 }} className="sh-card overflow-hidden">
-                        <div className="flex items-center justify-between px-5 py-3 bg-[#F8FAFC] border-b border-[#F1F5F9]">
-                            <span className="text-sm font-medium text-[#1E293B]">Upload Queue ({queue.length})</span>
+                        <div className="flex items-center justify-between px-5 py-3 bg-[#F7F5F2] border-b border-[#EFEBE4]">
+                            <span className="text-sm font-medium text-[#1C1917]">Upload Queue ({queue.length})</span>
                             <button onClick={() => setQueue([])} className="text-caption text-[#EF4444] hover:underline">Clear all</button>
                         </div>
                         <AnimatePresence mode="popLayout">
@@ -914,8 +914,8 @@ const Upload: FC = () => {
             {/* Upload History */}
             <div className="sh-card overflow-hidden">
                 <div className="sh-table-toolbar">
-                    <h2 className="text-h2 text-[#1E293B]">Upload history</h2>
-                    <button onClick={loadHistory} className="p-1.5 rounded-md text-[#64748B] hover:bg-[#F1F5F9]">
+                    <h2 className="text-h2 text-[#1C1917]">Upload history</h2>
+                    <button onClick={loadHistory} className="p-1.5 rounded-md text-[#57534E] hover:bg-[#EFEBE4]">
                         <RefreshCw size={15} />
                     </button>
                 </div>
@@ -927,8 +927,8 @@ const Upload: FC = () => {
                 ) : history.length === 0 ? (
                     <div className="text-center py-16">
                         <CloudUpload size={48} className="mx-auto text-[#CBD5E1] mb-4" />
-                        <h3 className="text-h3 text-[#1E293B] mb-2">No uploads yet</h3>
-                        <p className="text-body text-[#64748B] mb-4">Upload your first diagnostic output file to get started</p>
+                        <h3 className="text-h3 text-[#1C1917] mb-2">No uploads yet</h3>
+                        <p className="text-body text-[#57534E] mb-4">Upload your first diagnostic output file to get started</p>
                         <Button onClick={() => setShowModal(true)} className="inline-flex items-center gap-2" variant="default">
                             <Plus size={16} /> Upload Output File
                         </Button>
@@ -948,46 +948,46 @@ const Upload: FC = () => {
                             <tr key={record.upload_id}>
                                 <td>
                                     <div className="flex items-center gap-2">
-                                        <FileText size={14} className="shrink-0 text-[#94A3B8]" />
-                                        <span className="text-[#1E293B] text-xs truncate max-w-[180px]">
+                                        <FileText size={14} className="shrink-0 text-[#6B6560]" />
+                                        <span className="text-[#1C1917] text-xs truncate max-w-[180px]">
                                             {record.original_name || 'output file'}
                                         </span>
                                     </div>
                                 </td>
-                                <td className="text-[#64748B]">{formatFileSize(record.file_size)}</td>
+                                <td className="text-[#57534E]">{formatFileSize(record.file_size)}</td>
                                 <td>{getStatusBadge(record.status)}</td>
-                                <td className="text-[#64748B]">
+                                <td className="text-[#57534E]">
                                     {record.asset_hostname ? (
                                         <button onClick={() => navigate(`/assets/${record.asset_id}`)}
-                                                className="text-[#0D9488] hover:underline flex items-center gap-1">
+                                                className="text-[#9C4221] hover:underline flex items-center gap-1">
                                             <Server size={11} /> {record.asset_hostname}
                                         </button>
                                     ) : (
-                                        <button type="button" onClick={() => openAssign(record)} className="text-xs font-medium text-[#0D9488] hover:underline">Match asset</button>
+                                        <button type="button" onClick={() => openAssign(record)} className="text-xs font-medium text-[#9C4221] hover:underline">Match asset</button>
                                     )}
                                 </td>
-                                <td className="text-[#64748B]">
+                                <td className="text-[#57534E]">
                                     {record.client_name ? (
-                                        <span className="font-medium text-[#1E293B]">{record.client_name}</span>
+                                        <span className="font-medium text-[#1C1917]">{record.client_name}</span>
                                     ) : (
-                                        <span className="text-[#94A3B8]">-</span>
+                                        <span className="text-[#6B6560]">-</span>
                                     )}
                                 </td>
-                                <td className="whitespace-nowrap text-[#94A3B8]">{timeAgo(record.created_at)}</td>
+                                <td className="whitespace-nowrap text-[#6B6560]">{timeAgo(record.created_at)}</td>
                                 <td className="whitespace-nowrap">
                                     <div className="flex items-center gap-1">
                                         <button onClick={() => handleView(record.upload_id, record.original_name)}
-                                                title="View file" className="p-1.5 rounded-md text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#1E293B]">
+                                                title="View file" className="p-1.5 rounded-md text-[#57534E] hover:bg-[#EFEBE4] hover:text-[#1C1917]">
                                             <Eye size={14} />
                                         </button>
                                         <button onClick={() => handleDownload(record.upload_id, record.original_name)}
-                                                title="Download file" className="p-1.5 rounded-md text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#1E293B]">
+                                                title="Download file" className="p-1.5 rounded-md text-[#57534E] hover:bg-[#EFEBE4] hover:text-[#1C1917]">
                                             <Download size={14} />
                                         </button>
                                         {/* Run Analysis for pending/processing files */}
                                         {(record.status === 'pending' || record.status === 'processing') && (
                                             <button onClick={() => handleRunCheck(record.upload_id, record.original_name)}
-                                                    title="Run Analysis" className="flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium text-white bg-[#0D9488] hover:bg-[#0F766E] transition-colors">
+                                                    title="Run Analysis" className="flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium text-white bg-[#9C4221] hover:bg-[#7C341A] transition-colors">
                                                 <Activity size={12} /> Run Analysis
                                             </button>
                                         )}
@@ -1001,12 +1001,12 @@ const Upload: FC = () => {
                                         {/* Report button for analysed files */}
                                         {record.status === 'completed' && (
                                             <button onClick={() => navigate(`/upload/${record.upload_id}/results`)}
-                                                    title="View report" className="p-1.5 rounded-md text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#1E293B]">
+                                                    title="View report" className="p-1.5 rounded-md text-[#57534E] hover:bg-[#EFEBE4] hover:text-[#1C1917]">
                                                 <FileText size={14} />
                                             </button>
                                         )}
                                         <button onClick={() => setDeleteTarget(record)}
-                                                title="Delete" className="p-1.5 rounded-md text-[#64748B] hover:bg-[#FEF2F2] hover:text-[#EF4444]">
+                                                title="Delete" className="p-1.5 rounded-md text-[#57534E] hover:bg-[#FEF2F2] hover:text-[#EF4444]">
                                             <Trash2 size={14} />
                                         </button>
                                     </div>
@@ -1026,12 +1026,12 @@ const Upload: FC = () => {
                         <div className="fixed bg-black/50 " style={{ top: 0, left: 0, right: 0, bottom: 0 }} onClick={() => setViewContent(null)} />
                         <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
                                     className="relative bg-white rounded-card shadow-modal w-full max-w-[800px] max-h-[80vh] overflow-hidden z-10">
-                            <div className="flex items-center justify-between px-6 py-4 border-b border-[#F1F5F9]">
-                                <h2 className="text-h2 text-[#1E293B] truncate">{viewContent.name}</h2>
-                                <button onClick={() => setViewContent(null)} className="p-1.5 rounded-md text-[#94A3B8] hover:bg-[#F1F5F9]"><X size={18} /></button>
+                            <div className="flex items-center justify-between px-6 py-4 border-b border-[#EFEBE4]">
+                                <h2 className="text-h2 text-[#1C1917] truncate">{viewContent.name}</h2>
+                                <button onClick={() => setViewContent(null)} className="p-1.5 rounded-md text-[#6B6560] hover:bg-[#EFEBE4]"><X size={18} /></button>
                             </div>
                             <div className="overflow-auto max-h-[calc(80vh-70px)] p-6">
-                                <pre data-testid="upload-file-preview" className="max-w-full font-mono text-xs text-[#1E293B] whitespace-pre-wrap break-words leading-relaxed">{viewContent.content}</pre>
+                                <pre data-testid="upload-file-preview" className="max-w-full font-mono text-xs text-[#1C1917] whitespace-pre-wrap break-words leading-relaxed">{viewContent.content}</pre>
                             </div>
                         </motion.div>
                     </div>
@@ -1062,9 +1062,9 @@ const Upload: FC = () => {
                                 <div className="w-10 h-10 rounded-full bg-[#FEF2F2] flex items-center justify-center flex-shrink-0">
                                     <Trash2 size={18} className="text-[#EF4444]" />
                                 </div>
-                                <h2 className="text-h2 text-[#1E293B]">Delete Upload</h2>
+                                <h2 className="text-h2 text-[#1C1917]">Delete Upload</h2>
                             </div>
-                            <p className="text-body text-[#64748B] mb-5">This will permanently delete the output file, its stored analysis, and all alerts generated from that file. The asset health summary will be recalculated from the remaining evidence. This action cannot be undone.</p>
+                            <p className="text-body text-[#57534E] mb-5">This will permanently delete the output file, its stored analysis, and all alerts generated from that file. The asset health summary will be recalculated from the remaining evidence. This action cannot be undone.</p>
                             <div className="space-y-3 p-4 bg-[#FEF2F2] border border-[#FECACA] rounded-lg mb-5">
                                 <div>
                                     <label className="text-xs font-medium text-[#B91C1C] mb-1 block">Type the file name <strong>{deleteTarget.original_name}</strong> to confirm</label>
@@ -1095,8 +1095,8 @@ const Upload: FC = () => {
                 <div className="fixed z-[520] flex items-center justify-center" style={{ top: 0, left: 0, right: 0, bottom: 0 }}>
                     <div className="fixed bg-black/50" style={{ top: 0, left: 0, right: 0, bottom: 0 }} onClick={() => setAssignTarget(null)} />
                     <div className="relative z-10 mx-4 w-full max-w-[480px] rounded-card bg-white p-6">
-                        <h2 className="text-h2 text-[#1E293B]">Match asset</h2>
-                        <p className="mt-1 text-sm text-[#64748B]">Choose the asset for {assignTarget.original_name}. A completed analysis updates that asset and its client score immediately.</p>
+                        <h2 className="text-h2 text-[#1C1917]">Match asset</h2>
+                        <p className="mt-1 text-sm text-[#57534E]">Choose the asset for {assignTarget.original_name}. A completed analysis updates that asset and its client score immediately.</p>
                         <div className="mt-4">
                             <AppSelect className="w-full" triggerClassName="!w-full" aria-label="Asset" value={assignAssetId} onValueChange={setAssignAssetId} placeholder={inventoryLoading ? 'Loading assets...' : 'Select asset'} options={inventory.map((asset) => ({ value: asset.id, label: asset.machine_id ? `${asset.hostname} · ${asset.machine_id}` : asset.hostname }))} />
                         </div>

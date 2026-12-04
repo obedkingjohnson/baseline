@@ -94,10 +94,10 @@ function outputGeneratedTime(analysis: any): number {
 // Nil-state ring, same footprint as HealthRing, shown when the asset has no completed analysis yet
 const NilHealthRing: FC<{ size?: number; strokeWidth?: number }> = ({ size = 72, strokeWidth = 6 }) => (
     <div
-        className="rounded-full border-4 border-[#F1F5F9] flex items-center justify-center flex-shrink-0 mx-auto"
+        className="rounded-full border-4 border-[#EFEBE4] flex items-center justify-center flex-shrink-0 mx-auto"
         style={{ width: size, height: size, borderWidth: strokeWidth }}
     >
-      <span className="text-h2 text-[#94A3B8]">-</span>
+      <span className="text-h2 text-[#6B6560]">-</span>
     </div>
 )
 // ─── Danger Confirm Modal ─────────────────────────────────────────
@@ -120,9 +120,9 @@ const DangerConfirmModal: FC<{
             <div className="w-10 h-10 rounded-full bg-[#FEF2F2] flex items-center justify-center flex-shrink-0">
               <Trash2 size={18} className="text-[#EF4444]" />
             </div>
-            <h2 className="text-h2 text-[#1E293B]">{title}</h2>
+            <h2 className="text-h2 text-[#1C1917]">{title}</h2>
           </div>
-          <p className="text-body text-[#64748B] mb-5">{description}</p>
+          <p className="text-body text-[#57534E] mb-5">{description}</p>
           <div className="space-y-3 p-4 bg-[#FEF2F2] border border-[#FECACA] rounded-lg mb-5">
             <div>
               <label className="text-xs font-medium text-[#B91C1C] mb-1 block">Type the name <strong>{nameToType}</strong> to confirm</label>
@@ -164,7 +164,7 @@ const InlineEdit: FC<{ value: string; onSave: (v: string) => Promise<void>; onCa
         <button onClick={handleSave} disabled={saving || !val.trim()} className="p-1.5 rounded-md text-[#047857] hover:bg-[#ECFDF5]">
           {saving ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
         </button>
-        <button onClick={onCancel} className="p-1.5 rounded-md text-[#94A3B8] hover:bg-[#F1F5F9]"><X size={14} /></button>
+        <button onClick={onCancel} className="p-1.5 rounded-md text-[#6B6560] hover:bg-[#EFEBE4]"><X size={14} /></button>
       </div>
   )
 }
@@ -261,8 +261,8 @@ const ClientDetail: FC = () => {
   if (error || !client) return (
       <div className="sh-card py-16 text-center">
         <AlertCircle size={48} className="mx-auto text-[#CBD5E1] mb-4" />
-        <h3 className="text-h3 text-[#1E293B] mb-2">Client not found</h3>
-        <p className="text-body text-[#64748B] mb-4">The client you are looking for does not exist.</p>
+        <h3 className="text-h3 text-[#1C1917] mb-2">Client not found</h3>
+        <p className="text-body text-[#57534E] mb-4">The client you are looking for does not exist.</p>
         <Button onClick={() => navigate('/clients')} variant="default">Back to Clients</Button>
       </div>
   )
@@ -282,13 +282,13 @@ const ClientDetail: FC = () => {
   return (
       <div className="space-y-6">
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
-          <Button onClick={() => navigate('/clients')} className="text-[#64748B] text-sm flex items-center gap-1 mb-3 px-2 -ml-2" variant="ghost">
+          <Button onClick={() => navigate('/clients')} className="text-[#57534E] text-sm flex items-center gap-1 mb-3 px-2 -ml-2" variant="ghost">
             <ArrowLeft size={14} /> Clients
           </Button>
-          <div className="flex items-center gap-2 text-caption text-[#64748B] mb-2">
-            <span className="cursor-pointer hover:text-[#0D9488]" onClick={() => navigate('/clients')}>Client Management</span>
+          <div className="flex items-center gap-2 text-caption text-[#57534E] mb-2">
+            <span className="cursor-pointer hover:text-[#9C4221]" onClick={() => navigate('/clients')}>Client Management</span>
             <ChevronRight size={12} />
-            <span className="text-[#1E293B] font-medium">{client.name}</span>
+            <span className="text-[#1C1917] font-medium">{client.name}</span>
           </div>
         </motion.div>
 
@@ -297,10 +297,10 @@ const ClientDetail: FC = () => {
           <div className="flex flex-col lg:flex-row gap-6">
             <div className="flex-1">
               <div className="flex items-center gap-3 mb-2">
-                <h1 className="text-h1 text-[#1E293B]">{client.name}</h1>
+                <h1 className="text-h1 text-[#1C1917]">{client.name}</h1>
                 <StatusBadge severity={client.is_active ? 'active' : 'offline'} />
               </div>
-              {client.industry && <span className="inline-block px-2 py-0.5 text-caption bg-[#F1F5F9] text-[#64748B] rounded-md mb-4">{client.industry}</span>}
+              {client.industry && <span className="inline-block px-2 py-0.5 text-caption bg-[#EFEBE4] text-[#57534E] rounded-md mb-4">{client.industry}</span>}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
                 {(client.contact_name || client.contact_email || client.contact_phone) && (
                     <div className="flex items-start gap-3">
@@ -308,10 +308,10 @@ const ClientDetail: FC = () => {
                         <Monitor size={14} className="text-teal-600" />
                       </div>
                       <div>
-                        <p className="text-caption text-[#64748B]">Contact</p>
-                        {client.contact_name && <p className="text-body-sm text-[#1E293B] font-medium">{client.contact_name}</p>}
-                        {client.contact_email && <div className="flex items-center gap-1 mt-1"><Mail size={11} className="text-[#94A3B8]" /><span className="text-caption text-[#0D9488]">{client.contact_email}</span></div>}
-                        {client.contact_phone && <div className="flex items-center gap-1 mt-0.5"><Phone size={11} className="text-[#94A3B8]" /><span className="text-caption text-[#64748B]">{client.contact_phone}</span></div>}
+                        <p className="text-caption text-[#57534E]">Contact</p>
+                        {client.contact_name && <p className="text-body-sm text-[#1C1917] font-medium">{client.contact_name}</p>}
+                        {client.contact_email && <div className="flex items-center gap-1 mt-1"><Mail size={11} className="text-[#6B6560]" /><span className="text-caption text-[#9C4221]">{client.contact_email}</span></div>}
+                        {client.contact_phone && <div className="flex items-center gap-1 mt-0.5"><Phone size={11} className="text-[#6B6560]" /><span className="text-caption text-[#57534E]">{client.contact_phone}</span></div>}
                       </div>
                     </div>
                 )}
@@ -321,35 +321,35 @@ const ClientDetail: FC = () => {
                         <MapPin size={14} className="text-blue-600" />
                       </div>
                       <div>
-                        <p className="text-caption text-[#64748B]">Address</p>
-                        {address.street && <p className="text-body-sm text-[#1E293B]">{address.street}</p>}
-                        {(address.city || address.state) && <p className="text-caption text-[#64748B]">{[address.city, address.state].filter(Boolean).join(', ')}</p>}
-                        {address.country && <p className="text-caption text-[#64748B]">{address.country}</p>}
+                        <p className="text-caption text-[#57534E]">Address</p>
+                        {address.street && <p className="text-body-sm text-[#1C1917]">{address.street}</p>}
+                        {(address.city || address.state) && <p className="text-caption text-[#57534E]">{[address.city, address.state].filter(Boolean).join(', ')}</p>}
+                        {address.country && <p className="text-caption text-[#57534E]">{address.country}</p>}
                       </div>
                     </div>
                 )}
               </div>
             </div>
             <div className="lg:w-[300px] flex-shrink-0 grid grid-cols-2 gap-4">
-              <div className="bg-[#F8FAFC] rounded-lg p-4 text-center">
+              <div className="bg-[#F7F5F2] rounded-lg p-4 text-center">
                 {overallHealth === null ? (
                     <NilHealthRing size={72} strokeWidth={6} />
                 ) : (
                     <HealthRing score={overallHealth} severity={overallSeverity} size={72} strokeWidth={6} />
                 )}
-                <p className="text-caption text-[#64748B] mt-2">Worst system score</p>
+                <p className="text-caption text-[#57534E] mt-2">Worst system score</p>
               </div>
-              <div className="bg-[#F8FAFC] rounded-lg p-4 text-center flex flex-col justify-center">
-                <div className="text-mono-lg text-[#1E293B]">{assets.length}</div>
-                <p className="text-caption text-[#64748B] mt-1">Assets</p>
+              <div className="bg-[#F7F5F2] rounded-lg p-4 text-center flex flex-col justify-center">
+                <div className="text-mono-lg text-[#1C1917]">{assets.length}</div>
+                <p className="text-caption text-[#57534E] mt-1">Assets</p>
               </div>
-              <div className="bg-[#F8FAFC] rounded-lg p-4 text-center">
-                <div className="text-mono-lg text-[#1E293B]">{businessUnits.length}</div>
-                <p className="text-caption text-[#64748B] mt-1">Business Units</p>
+              <div className="bg-[#F7F5F2] rounded-lg p-4 text-center">
+                <div className="text-mono-lg text-[#1C1917]">{businessUnits.length}</div>
+                <p className="text-caption text-[#57534E] mt-1">Business Units</p>
               </div>
-              <div className="bg-[#F8FAFC] rounded-lg p-4 text-center">
-                <div className="text-mono-lg text-[#1E293B]">{systemGroups.length}</div>
-                <p className="text-caption text-[#64748B] mt-1">System Groups</p>
+              <div className="bg-[#F7F5F2] rounded-lg p-4 text-center">
+                <div className="text-mono-lg text-[#1C1917]">{systemGroups.length}</div>
+                <p className="text-caption text-[#57534E] mt-1">System Groups</p>
               </div>
             </div>
           </div>
@@ -358,7 +358,7 @@ const ClientDetail: FC = () => {
         {/* Tabs */}
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
           <Tabs value={activeTab} onValueChange={setActiveTab}>
-            <TabsList className="bg-transparent border-b border-[#E2E8F0] rounded-none w-full h-auto p-0 gap-0">
+            <TabsList className="bg-transparent border-b border-[#E7E3DC] rounded-none w-full h-auto p-0 gap-0">
               {[
                 { value: 'business-units', label: 'Business Units', icon: FolderTree },
                 { value: 'system-groups', label: 'System Groups', icon: Layers },
@@ -366,7 +366,7 @@ const ClientDetail: FC = () => {
                 { value: 'activity', label: 'Activity', icon: Activity },
               ].map((tab) => (
                   <TabsTrigger key={tab.value} value={tab.value}
-                               className="rounded-none border-b-2 border-transparent data-[state=active]:border-b-accent data-[state=active]:text-accent data-[state=active]:shadow-none px-5 py-3 text-[#64748B] text-sm font-medium gap-2">
+                               className="rounded-none border-b-2 border-transparent data-[state=active]:border-b-accent data-[state=active]:text-accent data-[state=active]:shadow-none px-5 py-3 text-[#57534E] text-sm font-medium gap-2">
                     <tab.icon size={16} />{tab.label}
                   </TabsTrigger>
               ))}
@@ -470,8 +470,8 @@ const BusinessUnitsTab: FC<{ clientId: string; businessUnits: BusinessUnit[]; on
         {businessUnits.length === 0 && !adding ? (
             <div className="sh-card py-12 text-center">
               <FolderTree size={40} className="mx-auto text-[#CBD5E1] mb-3" />
-              <p className="text-h3 text-[#1E293B] mb-1">No business units</p>
-              <p className="text-body text-[#64748B]">Add business units to organise this client's systems.</p>
+              <p className="text-h3 text-[#1C1917] mb-1">No business units</p>
+              <p className="text-body text-[#57534E]">Add business units to organise this client's systems.</p>
             </div>
         ) : (
             <div className="sh-card overflow-hidden">
@@ -490,16 +490,16 @@ const BusinessUnitsTab: FC<{ clientId: string; businessUnits: BusinessUnit[]; on
                         {editId === bu.id ? (
                             <InlineEdit value={bu.name} onSave={(v) => handleEdit(bu, v)} onCancel={() => setEditId(null)} />
                         ) : (
-                            <p className="text-body-sm font-medium text-[#1E293B]">{bu.name}</p>
+                            <p className="text-body-sm font-medium text-[#1C1917]">{bu.name}</p>
                         )}
                       </td>
-                      <td className="text-[#64748B]">{bu.description || '-'}</td>
-                      <td className="text-[#64748B]">{formatDate(bu.created_at)}</td>
+                      <td className="text-[#57534E]">{bu.description || '-'}</td>
+                      <td className="text-[#57534E]">{formatDate(bu.created_at)}</td>
                       {canManage && (
                         <td>
                           <div className="flex items-center gap-1">
-                            <button onClick={() => setEditId(bu.id)} className="p-1.5 rounded-md text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#0D9488]"><Pencil size={14} /></button>
-                            <button onClick={() => setDeleteTarget(bu)} className="p-1.5 rounded-md text-[#64748B] hover:bg-[#FEF2F2] hover:text-[#EF4444]"><Trash2 size={14} /></button>
+                            <button onClick={() => setEditId(bu.id)} className="p-1.5 rounded-md text-[#57534E] hover:bg-[#EFEBE4] hover:text-[#9C4221]"><Pencil size={14} /></button>
+                            <button onClick={() => setDeleteTarget(bu)} className="p-1.5 rounded-md text-[#57534E] hover:bg-[#FEF2F2] hover:text-[#EF4444]"><Trash2 size={14} /></button>
                           </div>
                         </td>
                       )}
@@ -572,8 +572,8 @@ const SystemGroupsTab: FC<{
   if (businessUnits.length === 0) return (
       <div className="sh-card py-12 text-center">
         <Layers size={40} className="mx-auto text-[#CBD5E1] mb-3" />
-        <p className="text-h3 text-[#1E293B] mb-1">No business units yet</p>
-        <p className="text-body text-[#64748B]">Add at least one business unit before creating system groups.</p>
+        <p className="text-h3 text-[#1C1917] mb-1">No business units yet</p>
+        <p className="text-body text-[#57534E]">Add at least one business unit before creating system groups.</p>
       </div>
   )
 
@@ -619,8 +619,8 @@ const SystemGroupsTab: FC<{
         {systemGroups.length === 0 && !showForm ? (
             <div className="sh-card py-12 text-center">
               <Layers size={40} className="mx-auto text-[#CBD5E1] mb-3" />
-              <p className="text-h3 text-[#1E293B] mb-1">No system groups</p>
-              <p className="text-body text-[#64748B]">Create system groups under your business units.</p>
+              <p className="text-h3 text-[#1C1917] mb-1">No system groups</p>
+              <p className="text-body text-[#57534E]">Create system groups under your business units.</p>
             </div>
         ) : (
             <div className="sh-card overflow-hidden">
@@ -639,18 +639,18 @@ const SystemGroupsTab: FC<{
                         {editId === sg.id ? (
                             <InlineEdit value={sg.name} onSave={(v) => handleEdit(sg, v)} onCancel={() => setEditId(null)} />
                         ) : (
-                            <p className="text-body-sm font-medium text-[#1E293B]">{sg.name}</p>
+                            <p className="text-body-sm font-medium text-[#1C1917]">{sg.name}</p>
                         )}
                       </td>
                       <td>
-                        <span className="text-caption px-2 py-0.5 bg-[#F1F5F9] text-[#64748B] rounded-md">{getBuName(sg.business_unit_id)}</span>
+                        <span className="text-caption px-2 py-0.5 bg-[#EFEBE4] text-[#57534E] rounded-md">{getBuName(sg.business_unit_id)}</span>
                       </td>
-                      <td className="text-[#64748B]">{sg.description || '-'}</td>
+                      <td className="text-[#57534E]">{sg.description || '-'}</td>
                       {canManage && (
                         <td>
                           <div className="flex items-center gap-1">
-                            <button onClick={() => setEditId(sg.id)} className="p-1.5 rounded-md text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#0D9488]"><Pencil size={14} /></button>
-                            <button onClick={() => setDeleteTarget(sg)} className="p-1.5 rounded-md text-[#64748B] hover:bg-[#FEF2F2] hover:text-[#EF4444]"><Trash2 size={14} /></button>
+                            <button onClick={() => setEditId(sg.id)} className="p-1.5 rounded-md text-[#57534E] hover:bg-[#EFEBE4] hover:text-[#9C4221]"><Pencil size={14} /></button>
+                            <button onClick={() => setDeleteTarget(sg)} className="p-1.5 rounded-md text-[#57534E] hover:bg-[#FEF2F2] hover:text-[#EF4444]"><Trash2 size={14} /></button>
                           </div>
                         </td>
                       )}
@@ -785,16 +785,16 @@ const AssetsTab: FC<{
   if (businessUnits.length === 0) return (
       <div className="sh-card py-12 text-center">
         <Monitor size={40} className="mx-auto text-[#CBD5E1] mb-3" />
-        <p className="text-h3 text-[#1E293B] mb-1">No business units yet</p>
-        <p className="text-body text-[#64748B]">Add at least one business unit and system group before registering assets.</p>
+        <p className="text-h3 text-[#1C1917] mb-1">No business units yet</p>
+        <p className="text-body text-[#57534E]">Add at least one business unit and system group before registering assets.</p>
       </div>
   )
 
   if (systemGroups.length === 0) return (
       <div className="sh-card py-12 text-center">
         <Monitor size={40} className="mx-auto text-[#CBD5E1] mb-3" />
-        <p className="text-h3 text-[#1E293B] mb-1">No system groups yet</p>
-        <p className="text-body text-[#64748B]">Add at least one system group before registering assets.</p>
+        <p className="text-h3 text-[#1C1917] mb-1">No system groups yet</p>
+        <p className="text-body text-[#57534E]">Add at least one system group before registering assets.</p>
       </div>
   )
 
@@ -811,10 +811,10 @@ const AssetsTab: FC<{
 
         {showForm && (
             <div className="sh-card p-5 space-y-4 border-l-4 border-l-accent">
-              <h3 className="text-h3 text-[#1E293B]">{editTarget ? 'Edit Asset' : 'Register New Asset'}</h3>
+              <h3 className="text-h3 text-[#1C1917]">{editTarget ? 'Edit Asset' : 'Register New Asset'}</h3>
 
               <div>
-                <p className="text-xs font-semibold text-[#64748B]  mb-3">Location</p>
+                <p className="text-xs font-semibold text-[#57534E]  mb-3">Location</p>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className="sh-label">Business Unit <span className="text-[#EF4444]">*</span></label>
@@ -839,7 +839,7 @@ const AssetsTab: FC<{
               </div>
 
               <div>
-                <p className="text-xs font-semibold text-[#64748B] mb-3">System information</p>
+                <p className="text-xs font-semibold text-[#57534E] mb-3">System information</p>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className="sh-label">Hostname <span className="text-[#EF4444]">*</span></label>
@@ -889,8 +889,8 @@ const AssetsTab: FC<{
         {assets.length === 0 && !showForm ? (
             <div className="sh-card py-12 text-center">
               <Monitor size={40} className="mx-auto text-[#CBD5E1] mb-3" />
-              <p className="text-h3 text-[#1E293B] mb-1">No assets registered</p>
-              <p className="text-body text-[#64748B]">Register assets under system groups.</p>
+              <p className="text-h3 text-[#1C1917] mb-1">No assets registered</p>
+              <p className="text-body text-[#57534E]">Register assets under system groups.</p>
             </div>
         ) : assets.length > 0 && (
             <div className="sh-card overflow-hidden">
@@ -907,14 +907,14 @@ const AssetsTab: FC<{
                 {assets.map((asset) => (
                     <tr key={asset.id}>
                       <td>{asset.hostname}</td>
-                      <td className="text-[#64748B]">{asset.machine_id || '-'}</td>
-                      <td className="text-[#64748B]">{getSystemTypeLabel(asset.os_version, systemTypeMap)}</td>
-                      <td className="text-[#64748B]">{asset.os_version || '-'}</td>
-                      <td className="text-[#64748B]">{getBUName(asset.system_group_id)}</td>
-                      <td className="text-[#64748B]">{getSGName(asset.system_group_id)}</td>
+                      <td className="text-[#57534E]">{asset.machine_id || '-'}</td>
+                      <td className="text-[#57534E]">{getSystemTypeLabel(asset.os_version, systemTypeMap)}</td>
+                      <td className="text-[#57534E]">{asset.os_version || '-'}</td>
+                      <td className="text-[#57534E]">{getBUName(asset.system_group_id)}</td>
+                      <td className="text-[#57534E]">{getSGName(asset.system_group_id)}</td>
                       <td>
                         {!asset.has_analysis ? (
-                            <span className="inline-block px-2 py-0.5 text-caption rounded-md font-medium bg-[#F1F5F9] text-[#64748B]">No data</span>
+                            <span className="inline-block px-2 py-0.5 text-caption rounded-md font-medium bg-[#EFEBE4] text-[#57534E]">No data</span>
                         ) : (
                             <span className={`inline-block px-2 py-0.5 text-caption rounded-md font-medium ${getAnalysisStatusClass(asset.analysis_status, asset.analysis_grade)}`}>
                           {getAnalysisStatusLabel(asset.analysis_status, asset.analysis_grade)}
@@ -923,12 +923,12 @@ const AssetsTab: FC<{
                       </td>
                       <td>
                         <div className="flex items-center gap-1">
-                          <button onClick={() => navigate(`/assets/${asset.id}`)} className="p-1.5 rounded-md text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#0D9488]" title="View"><Eye size={14} /></button>
+                          <button onClick={() => navigate(`/assets/${asset.id}`)} className="p-1.5 rounded-md text-[#57534E] hover:bg-[#EFEBE4] hover:text-[#9C4221]" title="View"><Eye size={14} /></button>
                           {canAddAsset && (
-                            <button onClick={() => openEdit(asset)} className="p-1.5 rounded-md text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#0D9488]" title="Edit"><Pencil size={14} /></button>
+                            <button onClick={() => openEdit(asset)} className="p-1.5 rounded-md text-[#57534E] hover:bg-[#EFEBE4] hover:text-[#9C4221]" title="Edit"><Pencil size={14} /></button>
                           )}
                           {canDelete && (
-                            <button onClick={() => setDeleteTarget(asset)} className="p-1.5 rounded-md text-[#64748B] hover:bg-[#FEF2F2] hover:text-[#EF4444]" title="Delete"><Trash2 size={14} /></button>
+                            <button onClick={() => setDeleteTarget(asset)} className="p-1.5 rounded-md text-[#57534E] hover:bg-[#FEF2F2] hover:text-[#EF4444]" title="Delete"><Trash2 size={14} /></button>
                           )}
                         </div>
                       </td>
@@ -1031,7 +1031,7 @@ const ActivityTab: FC<{
     .filter((e, index, all) => all.findIndex(x => x.id === e.id) === index)
     .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
 
-  const getColor = (type: string) => ({ CREATE: 'bg-emerald-500', PASS: 'bg-emerald-500', HEALTHY: 'bg-emerald-500', LOW: 'bg-blue-500', MODERATE: 'bg-amber-500', WARNING: 'bg-amber-500', UPDATE: 'bg-amber-500', CRITICAL: 'bg-red-500', DELETE: 'bg-red-500', LOGIN: 'bg-blue-500' }[type] || 'bg-[#64748B]')
+  const getColor = (type: string) => ({ CREATE: 'bg-emerald-500', PASS: 'bg-emerald-500', HEALTHY: 'bg-emerald-500', LOW: 'bg-blue-500', MODERATE: 'bg-amber-500', WARNING: 'bg-amber-500', UPDATE: 'bg-amber-500', CRITICAL: 'bg-red-500', DELETE: 'bg-red-500', LOGIN: 'bg-blue-500' }[type] || 'bg-[#57534E]')
   const getIcon = (type: string) => type === 'CREATE' ? <CheckCircle size={12} /> : type === 'DELETE' ? <XCircle size={12} /> : <Activity size={12} />
 
   return (
@@ -1039,21 +1039,21 @@ const ActivityTab: FC<{
         {events.length === 0 ? (
             <div className="text-center py-12">
               <Activity size={48} className="mx-auto text-[#CBD5E1] mb-4" />
-              <p className="text-h3 text-[#1E293B] mb-2">No activity yet</p>
+              <p className="text-h3 text-[#1C1917] mb-2">No activity yet</p>
             </div>
         ) : (
-            <div className="relative space-y-0 before:absolute before:left-[13px] before:top-3 before:bottom-3 before:w-[2px] before:bg-[#E2E8F0]">
+            <div className="relative space-y-0 before:absolute before:left-[13px] before:top-3 before:bottom-3 before:w-[2px] before:bg-[#E7E3DC]">
               {events.map((event) => (
                   <div key={event.id} className="relative flex items-start gap-4 py-3">
                     <div className={`relative z-10 w-7 h-7 rounded-full ${getColor(event.type)} flex items-center justify-center text-white flex-shrink-0`}>
                       {getIcon(event.type)}
                     </div>
                     <div className="flex-1">
-                      <p className="text-body-sm text-[#1E293B]">{event.description}</p>
+                      <p className="text-body-sm text-[#1C1917]">{event.description}</p>
                       <div className="flex items-center gap-2 mt-1">
-                        <span className="text-caption text-[#64748B]">{event.user}</span>
-                        <span className="text-caption text-[#94A3B8]">·</span>
-                        <span className="text-caption text-[#94A3B8]">{formatRelativeTime(event.timestamp)}</span>
+                        <span className="text-caption text-[#57534E]">{event.user}</span>
+                        <span className="text-caption text-[#6B6560]">·</span>
+                        <span className="text-caption text-[#6B6560]">{formatRelativeTime(event.timestamp)}</span>
                       </div>
                     </div>
                   </div>

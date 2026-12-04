@@ -74,8 +74,8 @@ function getSystemTypeStyle(type: string) {
   if (type === 'CentOS') return { bg: 'bg-[#FEF3C7]', text: 'text-[#B45309]', border: 'border-[#FDE68A]' }
   if (type === 'Debian') return { bg: 'bg-[#F3E8FF]', text: 'text-[#7C3AED]', border: 'border-[#E9D5FF]' }
   if (type === 'SUSE') return { bg: 'bg-[#ECFDF5]', text: 'text-[#065F46]', border: 'border-[#6EE7B7]' }
-  if (type?.startsWith('SAN')) return { bg: 'bg-[#CCFBF1]', text: 'text-[#0F766E]', border: 'border-[#99F6E4]' }
-  return { bg: 'bg-[#F1F5F9]', text: 'text-[#475569]', border: 'border-[#CBD5E1]' }
+  if (type?.startsWith('SAN')) return { bg: 'bg-[#F3E4DA]', text: 'text-[#7C341A]', border: 'border-[#E7CDB8]' }
+  return { bg: 'bg-[#EFEBE4]', text: 'text-[#44403C]', border: 'border-[#CBD5E1]' }
 }
 
 function formatDate(dateStr: string): string {
@@ -114,9 +114,9 @@ const StatCard: FC<{ icon: typeof FileCode; iconBg: string; iconColor: string; v
     ({ value, label, subtext, index }) => (
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: index * 0.08, duration: 0.25, ease: easeOutExpo }} className="sh-card flex h-full flex-col p-4">
-          <div className="text-[13px] text-[#64748B]">{label}</div>
-          <div className="mt-1 text-[22px] font-semibold tabular-nums text-[#1E293B]">{value}</div>
-          {subtext && <div className="text-[12px] text-[#94A3B8] mt-1">{subtext}</div>}
+          <div className="text-[13px] text-[#57534E]">{label}</div>
+          <div className="mt-1 text-[22px] font-semibold tabular-nums text-[#1C1917]">{value}</div>
+          {subtext && <div className="text-[12px] text-[#6B6560] mt-1">{subtext}</div>}
         </motion.div>
     )
 
@@ -256,19 +256,19 @@ const UploadModal: FC<UploadModalProps> = ({ isOpen, onClose, onSuccess, clients
                     className="relative bg-white rounded-card shadow-modal w-full max-w-[660px] max-h-[85vh] overflow-hidden z-10">
 
           {/* Header */}
-          <div className="flex items-center justify-between px-6 py-4 border-b border-[#F1F5F9]">
+          <div className="flex items-center justify-between px-6 py-4 border-b border-[#EFEBE4]">
             <div>
-              <h2 className="text-h2 text-[#1E293B]">
+              <h2 className="text-h2 text-[#1C1917]">
                 {mode === 'new' ? 'Upload New Script' : 'Upload New Version'}
               </h2>
               {mode === 'version' && existingGroup && (
-                  <p className="text-body-sm text-[#64748B] mt-0.5">
+                  <p className="text-body-sm text-[#57534E] mt-0.5">
                     {existingGroup.name}, current: <span className="font-mono">v{baseVersion}</span>
                     {' → '}next: <span className="text-accent">v{computedVersion}</span>
                   </p>
               )}
             </div>
-            <button onClick={onClose} className="p-1.5 rounded-md text-[#94A3B8] hover:bg-[#F1F5F9]"><X size={18} /></button>
+            <button onClick={onClose} className="p-1.5 rounded-md text-[#6B6560] hover:bg-[#EFEBE4]"><X size={18} /></button>
           </div>
 
           {/* Body */}
@@ -278,7 +278,7 @@ const UploadModal: FC<UploadModalProps> = ({ isOpen, onClose, onSuccess, clients
             <div>
               <label className="sh-label">Script Name <span className="text-[#EF4444]">*</span></label>
               <input type="text"
-                     className={`sh-input w-full ${mode === 'version' ? 'bg-[#F8FAFC] text-[#64748B] cursor-not-allowed' : fieldBorder(nameInvalid)}`}
+                     className={`sh-input w-full ${mode === 'version' ? 'bg-[#F7F5F2] text-[#57534E] cursor-not-allowed' : fieldBorder(nameInvalid)}`}
                      placeholder="e.g. AIX-CPU-Diagnostic" value={name}
                      onChange={mode === 'new' ? (e) => setName(e.target.value) : undefined}
                      readOnly={mode === 'version'} />
@@ -289,28 +289,28 @@ const UploadModal: FC<UploadModalProps> = ({ isOpen, onClose, onSuccess, clients
             {mode === 'new' ? (
                 <div>
                   <label className="sh-label">Initial Version</label>
-                  <Input type="text" className="w-full bg-[#F8FAFC] text-[#64748B] cursor-not-allowed" value="1.0.0" readOnly />
+                  <Input type="text" className="w-full bg-[#F7F5F2] text-[#57534E] cursor-not-allowed" value="1.0.0" readOnly />
                 </div>
             ) : (
                 <div>
                   <label className="sh-label">Update Type <span className="text-[#EF4444]">*</span></label>
                   <div className="grid grid-cols-3 gap-3">
                     <button onClick={() => setVersionBump('patch')}
-                            className={`p-3 rounded-lg border text-left transition-all ${versionBump === 'patch' ? 'border-accent bg-[rgba(13,148,136,0.06)]' : 'border-[#E2E8F0] hover:bg-[#F8FAFC]'}`}>
-                      <div className="text-sm font-semibold text-[#1E293B]">Patch</div>
-                      <div className="text-caption text-[#64748B]">Bug fixes</div>
+                            className={`p-3 rounded-lg border text-left transition-all ${versionBump === 'patch' ? 'border-accent bg-[rgba(156,66,33,0.06)]' : 'border-[#E7E3DC] hover:bg-[#F7F5F2]'}`}>
+                      <div className="text-sm font-semibold text-[#1C1917]">Patch</div>
+                      <div className="text-caption text-[#57534E]">Bug fixes</div>
                       <div className="text-mono text-xs text-accent mt-1">v{bumpVersion(baseVersion, 'patch')}</div>
                     </button>
                     <button onClick={() => setVersionBump('minor')}
-                            className={`p-3 rounded-lg border text-left transition-all ${versionBump === 'minor' ? 'border-accent bg-[rgba(13,148,136,0.06)]' : 'border-[#E2E8F0] hover:bg-[#F8FAFC]'}`}>
-                      <div className="text-sm font-semibold text-[#1E293B]">Minor</div>
-                      <div className="text-caption text-[#64748B]">New features</div>
+                            className={`p-3 rounded-lg border text-left transition-all ${versionBump === 'minor' ? 'border-accent bg-[rgba(156,66,33,0.06)]' : 'border-[#E7E3DC] hover:bg-[#F7F5F2]'}`}>
+                      <div className="text-sm font-semibold text-[#1C1917]">Minor</div>
+                      <div className="text-caption text-[#57534E]">New features</div>
                       <div className="text-mono text-xs text-accent mt-1">v{bumpVersion(baseVersion, 'minor')}</div>
                     </button>
                     <button onClick={() => setVersionBump('major')}
-                            className={`p-3 rounded-lg border text-left transition-all ${versionBump === 'major' ? 'border-accent bg-[rgba(13,148,136,0.06)]' : 'border-[#E2E8F0] hover:bg-[#F8FAFC]'}`}>
-                      <div className="text-sm font-semibold text-[#1E293B]">Major</div>
-                      <div className="text-caption text-[#64748B]">Breaking changes</div>
+                            className={`p-3 rounded-lg border text-left transition-all ${versionBump === 'major' ? 'border-accent bg-[rgba(156,66,33,0.06)]' : 'border-[#E7E3DC] hover:bg-[#F7F5F2]'}`}>
+                      <div className="text-sm font-semibold text-[#1C1917]">Major</div>
+                      <div className="text-caption text-[#57534E]">Breaking changes</div>
                       <div className="text-mono text-xs text-accent mt-1">v{bumpVersion(baseVersion, 'major')}</div>
                     </button>
                   </div>
@@ -322,7 +322,7 @@ const UploadModal: FC<UploadModalProps> = ({ isOpen, onClose, onSuccess, clients
               <div>
                 <label className="sh-label">System Type <span className="text-[#EF4444]">*</span></label>
                 <AppSelect
-                  className={`w-full ${mode === 'version' ? 'bg-[#F8FAFC] text-[#64748B]' : ''} ${systemTypeInvalid ? 'border-[#EF4444]' : ''}`}
+                  className={`w-full ${mode === 'version' ? 'bg-[#F7F5F2] text-[#57534E]' : ''} ${systemTypeInvalid ? 'border-[#EF4444]' : ''}`}
                   aria-label="System type"
                   value={systemType}
                   onValueChange={(v) => { setSystemType(v); setSystemVersion('') }}
@@ -346,7 +346,7 @@ const UploadModal: FC<UploadModalProps> = ({ isOpen, onClose, onSuccess, clients
                     />
                 ) : (
                     <Input
-                        className="w-full bg-[#F8FAFC] text-[#64748B]"
+                        className="w-full bg-[#F7F5F2] text-[#57534E]"
                         value={existingGroup?.current.system_version || 'None'}
                         disabled
                     />
@@ -358,7 +358,7 @@ const UploadModal: FC<UploadModalProps> = ({ isOpen, onClose, onSuccess, clients
             <div>
               <label className="sh-label">Client Assignment <span className="text-[#EF4444]">*</span></label>
               <AppSelect
-                className={`w-full ${mode === 'version' ? 'bg-[#F8FAFC] text-[#64748B]' : ''} ${clientInvalid ? 'border-[#EF4444]' : ''}`}
+                className={`w-full ${mode === 'version' ? 'bg-[#F7F5F2] text-[#57534E]' : ''} ${clientInvalid ? 'border-[#EF4444]' : ''}`}
                 aria-label="Client"
                 value={clientId}
                 onValueChange={setClientId}
@@ -389,23 +389,23 @@ const UploadModal: FC<UploadModalProps> = ({ isOpen, onClose, onSuccess, clients
                   onDragLeave={() => setIsDragging(false)}
                   onClick={() => fileInputRef.current?.click()}
                   className={`border-2 border-dashed rounded-xl h-[110px] flex flex-col items-center justify-center cursor-pointer transition-all duration-200 ${
-                      fileInvalid ? 'border-[#EF4444]' : isDragging ? 'border-accent bg-[rgba(13,148,136,0.04)]' : file ? 'border-[#A7F3D0] bg-[#ECFDF5]' : 'border-[#E2E8F0] hover:border-[#94A3B8]'
+                      fileInvalid ? 'border-[#EF4444]' : isDragging ? 'border-accent bg-[rgba(156,66,33,0.04)]' : file ? 'border-[#A7F3D0] bg-[#ECFDF5]' : 'border-[#E7E3DC] hover:border-[#6B6560]'
                   }`}
               >
                 <input ref={fileInputRef} type="file" className="hidden" accept=".zip,application/zip,application/x-zip-compressed" onChange={handleFileSelect} />
                 {file ? (
                     <div className="text-center">
-                      <FileCode size={26} className="mx-auto mb-1 text-[#0D9488]" />
-                      <p className="text-sm font-medium text-[#1E293B]">{file.name}</p>
-                      <p className="text-caption text-[#64748B]">{(file.size / 1024).toFixed(1)} KB</p>
+                      <FileCode size={26} className="mx-auto mb-1 text-[#9C4221]" />
+                      <p className="text-sm font-medium text-[#1C1917]">{file.name}</p>
+                      <p className="text-caption text-[#57534E]">{(file.size / 1024).toFixed(1)} KB</p>
                     </div>
                 ) : (
                     <>
-                      <Upload size={28} className={`mb-2 ${fileInvalid ? 'text-[#EF4444]' : isDragging ? 'text-accent' : 'text-[#94A3B8]'}`} />
-                      <p className={`text-sm font-medium ${fileInvalid ? 'text-[#EF4444]' : 'text-[#1E293B]'}`}>
+                      <Upload size={28} className={`mb-2 ${fileInvalid ? 'text-[#EF4444]' : isDragging ? 'text-accent' : 'text-[#6B6560]'}`} />
+                      <p className={`text-sm font-medium ${fileInvalid ? 'text-[#EF4444]' : 'text-[#1C1917]'}`}>
                         {fileInvalid ? 'Please select a .zip file' : 'Drag & drop or click to browse'}
                       </p>
-                      <p className="text-caption text-[#64748B]">Only .zip files, max 25MB</p>
+                      <p className="text-caption text-[#57534E]">Only .zip files, max 25MB</p>
                     </>
                 )}
               </div>
@@ -414,7 +414,7 @@ const UploadModal: FC<UploadModalProps> = ({ isOpen, onClose, onSuccess, clients
           </div>
 
           {/* Footer */}
-          <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-[#F1F5F9]">
+          <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-[#EFEBE4]">
             {error && (
               <p role="alert" className="mr-auto flex items-center gap-1.5 text-sm text-[#B91C1C]">
                 <AlertCircle size={14} className="flex-shrink-0" /> {error}
@@ -443,35 +443,35 @@ const VersionHistoryModal: FC<{
         <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
                     transition={{ duration: 0.2, ease: easeOutExpo }}
                     className="relative bg-white rounded-card shadow-modal w-full max-w-[560px] max-h-[80vh] overflow-hidden z-10">
-          <div className="flex items-center justify-between px-6 py-4 border-b border-[#F1F5F9]">
+          <div className="flex items-center justify-between px-6 py-4 border-b border-[#EFEBE4]">
             <div>
-              <h2 className="text-h2 text-[#1E293B]">Version History</h2>
-              <p className="text-body-sm text-[#64748B] mt-0.5">{group.name}, {group.versions.length} version{group.versions.length !== 1 ? 's' : ''}</p>
+              <h2 className="text-h2 text-[#1C1917]">Version History</h2>
+              <p className="text-body-sm text-[#57534E] mt-0.5">{group.name}, {group.versions.length} version{group.versions.length !== 1 ? 's' : ''}</p>
             </div>
-            <button onClick={onClose} className="p-1.5 rounded-md text-[#94A3B8] hover:bg-[#F1F5F9]"><X size={18} /></button>
+            <button onClick={onClose} className="p-1.5 rounded-md text-[#6B6560] hover:bg-[#EFEBE4]"><X size={18} /></button>
           </div>
           <div className="overflow-y-auto max-h-[calc(80vh-145px)] p-6">
             <div className="relative">
-              <div className="absolute left-[18px] top-2 bottom-2 w-px bg-[#E2E8F0]" />
+              <div className="absolute left-[18px] top-2 bottom-2 w-px bg-[#E7E3DC]" />
               <div className="space-y-5">
                 {group.versions.map((v, i) => (
                     <div key={v.id} className="relative flex items-start gap-4 pl-1">
                       <div className="w-9 h-9 rounded-full bg-[#ECFDF5] border-2 border-white flex items-center justify-center flex-shrink-0 relative z-10">
-                        <Tag size={14} className="text-[#0D9488]" />
+                        <Tag size={14} className="text-[#9C4221]" />
                       </div>
                       <div className="flex-1 min-w-0 pt-0.5">
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2">
-                            <span className="text-sm font-semibold text-[#1E293B]">v{v.version}</span>
-                            {i === 0 && <span className="text-[10px] font-semibold  bg-[#ECFDF5] text-[#0F766E] px-2 py-0.5 rounded-full">Latest</span>}
+                            <span className="text-sm font-semibold text-[#1C1917]">v{v.version}</span>
+                            {i === 0 && <span className="text-[10px] font-semibold  bg-[#ECFDF5] text-[#7C341A] px-2 py-0.5 rounded-full">Latest</span>}
                           </div>
                           <button onClick={() => onDownload(v)} title="Download this version"
-                                  className="p-1.5 rounded-md text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#0D9488] transition-colors">
+                                  className="p-1.5 rounded-md text-[#57534E] hover:bg-[#EFEBE4] hover:text-[#9C4221] transition-colors">
                             <Download size={14} />
                           </button>
                         </div>
-                        {v.description && <p className="text-body-sm text-[#64748B] mt-1">{v.description}</p>}
-                        <div className="flex items-center gap-3 mt-1 text-caption text-[#94A3B8]">
+                        {v.description && <p className="text-body-sm text-[#57534E] mt-1">{v.description}</p>}
+                        <div className="flex items-center gap-3 mt-1 text-caption text-[#6B6560]">
                           <span>{formatDate(v.created_at)}</span>
                           {v.checksum && <span className="font-mono">MD5: {v.checksum.slice(0, 8)}...</span>}
                         </div>
@@ -481,7 +481,7 @@ const VersionHistoryModal: FC<{
               </div>
             </div>
           </div>
-          <div className="flex items-center justify-between px-6 py-4 border-t border-[#F1F5F9]">
+          <div className="flex items-center justify-between px-6 py-4 border-t border-[#EFEBE4]">
             <Button onClick={() => { onClose(); onUploadVersion(group) }} className="text-sm flex items-center gap-2" variant="default">
               <Upload size={14} /> Upload New Version
             </Button>
@@ -503,9 +503,9 @@ const ConfirmDeleteDialog: FC<{ isOpen: boolean; scriptName: string; onConfirm: 
             <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
                         transition={{ duration: 0.2, ease: easeOutExpo }}
                         className="relative bg-white rounded-card shadow-modal w-full max-w-[400px] p-6 z-10">
-              <h3 className="text-h3 text-[#1E293B] mb-2">Deprecate Script</h3>
-              <p className="text-body text-[#64748B] mb-6">
-                Are you sure you want to deprecate <strong className="text-[#1E293B]">{scriptName}</strong>? It will be marked inactive but history is preserved.
+              <h3 className="text-h3 text-[#1C1917] mb-2">Deprecate Script</h3>
+              <p className="text-body text-[#57534E] mb-6">
+                Are you sure you want to deprecate <strong className="text-[#1C1917]">{scriptName}</strong>? It will be marked inactive but history is preserved.
               </p>
               <div className="flex items-center justify-end gap-3">
                 <Button onClick={onCancel} variant="ghost">Cancel</Button>
@@ -614,10 +614,10 @@ const Scripts: FC = () => {
       key: 'name', header: 'Script Name', sortable: true,
       render: (row) => (
           <div className="flex items-center gap-2">
-            <FileCode size={16} className="text-[#0D9488] flex-shrink-0" />
+            <FileCode size={16} className="text-[#9C4221] flex-shrink-0" />
             <div>
-              <div className="text-sm font-medium text-[#1E293B]">{row.name}</div>
-              {row.current.description && <div className="text-caption text-[#94A3B8] truncate max-w-[200px]">{row.current.description}</div>}
+              <div className="text-sm font-medium text-[#1C1917]">{row.name}</div>
+              {row.current.description && <div className="text-caption text-[#6B6560] truncate max-w-[200px]">{row.current.description}</div>}
             </div>
           </div>
       ),
@@ -631,20 +631,20 @@ const Scripts: FC = () => {
     },
     {
       key: 'client_name', header: 'Client', sortable: true, width: '140px',
-      render: (row) => <span className="text-sm text-[#1E293B]">{row.client_name}</span>,
+      render: (row) => <span className="text-sm text-[#1C1917]">{row.client_name}</span>,
     },
     {
       key: 'version', header: 'Version', sortable: true, width: '120px',
       render: (row) => (
           <div>
-            <span className="text-mono text-[#0D9488] font-medium">v{row.current.version}</span>
-            <div className="text-caption text-[#94A3B8]">{row.versions.length} version{row.versions.length !== 1 ? 's' : ''}</div>
+            <span className="text-mono text-[#9C4221] font-medium">v{row.current.version}</span>
+            <div className="text-caption text-[#6B6560]">{row.versions.length} version{row.versions.length !== 1 ? 's' : ''}</div>
           </div>
       ),
     },
     {
       key: 'created_at', header: 'Last Updated', sortable: true, width: '130px',
-      render: (row) => <span className="text-caption text-[#64748B]">{formatDate(row.current.created_at)}</span>,
+      render: (row) => <span className="text-caption text-[#57534E]">{formatDate(row.current.created_at)}</span>,
     },
     {
       key: 'is_active', header: 'Status', sortable: true, width: '100px',
@@ -654,19 +654,19 @@ const Scripts: FC = () => {
       key: 'actions', header: 'Actions', sortable: false, width: '140px',
       render: (row) => (
           <div className="flex items-center gap-1">
-            <button title="Version history" className="p-1.5 rounded-md text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#0D9488] transition-colors"
+            <button title="Version history" className="p-1.5 rounded-md text-[#57534E] hover:bg-[#EFEBE4] hover:text-[#9C4221] transition-colors"
                     onClick={(e) => { e.stopPropagation(); setHistoryGroup(row); setHistoryOpen(true) }}>
               <History size={15} />
             </button>
-            <button title="Upload new version" className="p-1.5 rounded-md text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#3B82F6] transition-colors"
+            <button title="Upload new version" className="p-1.5 rounded-md text-[#57534E] hover:bg-[#EFEBE4] hover:text-[#3B82F6] transition-colors"
                     onClick={(e) => { e.stopPropagation(); openVersionUpload(row) }}>
               <Upload size={15} />
             </button>
-            <button title="Download latest" className="p-1.5 rounded-md text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#1E293B] transition-colors"
+            <button title="Download latest" className="p-1.5 rounded-md text-[#57534E] hover:bg-[#EFEBE4] hover:text-[#1C1917] transition-colors"
                     onClick={(e) => { e.stopPropagation(); handleDownload(row.current) }}>
               <Download size={15} />
             </button>
-            <button title="Deprecate" className="p-1.5 rounded-md text-[#64748B] hover:bg-[#FEF2F2] hover:text-[#EF4444] transition-colors"
+            <button title="Deprecate" className="p-1.5 rounded-md text-[#57534E] hover:bg-[#FEF2F2] hover:text-[#EF4444] transition-colors"
                     onClick={(e) => { e.stopPropagation(); setDeleteTarget(row) }}>
               <Trash2 size={15} />
             </button>
@@ -701,9 +701,9 @@ const Scripts: FC = () => {
         </motion.div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-          <StatCard index={0} icon={FileCode} iconBg="bg-[#ECFDF5]" iconColor="text-[#0D9488]"
+          <StatCard index={0} icon={FileCode} iconBg="bg-[#ECFDF5]" iconColor="text-[#9C4221]"
                     value={String(groups.length)} label="Total Scripts" subtext={systemTypes.slice(0, 3).join(' · ') || 'No scripts yet'} />
-          <StatCard index={1} icon={Clock} iconBg="bg-[#CCFBF1]" iconColor="text-[#0D9488]"
+          <StatCard index={1} icon={Clock} iconBg="bg-[#F3E4DA]" iconColor="text-[#9C4221]"
                     value={String(activeCount)} label="Active Scripts"
                     subtext={groups.length > 0 ? `${((activeCount / groups.length) * 100).toFixed(0)}% of all scripts` : '-'} />
           <StatCard index={2} icon={Monitor} iconBg="bg-[#EFF6FF]" iconColor="text-[#3B82F6]"
@@ -729,8 +729,8 @@ const Scripts: FC = () => {
               emptyAction={{ label: 'Upload Script', onClick: openNewUpload }}
               toolbar={
                 <>
-                  <h2 className="text-h2 text-[#1E293B]">Script History</h2>
-                  <button onClick={loadData} className="rounded-md p-1.5 text-[#64748B] hover:bg-[#F1F5F9]">
+                  <h2 className="text-h2 text-[#1C1917]">Script History</h2>
+                  <button onClick={loadData} className="rounded-md p-1.5 text-[#57534E] hover:bg-[#EFEBE4]">
                     <RefreshCw size={15} />
                   </button>
                 </>

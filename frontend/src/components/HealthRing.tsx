@@ -9,6 +9,17 @@ interface HealthRingProps {
   severity?: 'healthy' | 'warning' | 'critical' | string | null
 }
 
+export function healthScoreExplanation(score: number, severity?: string | null): string {
+  const shown = Math.round(Number(score) || 0)
+  const normalizedSeverity = String(severity || '').trim().toLowerCase().replace(/[\s_-]+/g, '')
+  const statusLabel = !normalizedSeverity
+    ? 'Not assessed'
+    : normalizedSeverity === 'online'
+      ? 'Pass'
+      : healthGradeLabel(normalizedSeverity)
+  return `Health score ${shown}/100. Status: ${statusLabel}.`
+}
+
 const HealthRing: FC<HealthRingProps> = ({ score, size = 80, strokeWidth = 8, className = '', severity }) => {
   const shown = Math.round(Number(score) || 0)
   const radius = (size - strokeWidth) / 2
@@ -16,6 +27,7 @@ const HealthRing: FC<HealthRingProps> = ({ score, size = 80, strokeWidth = 8, cl
   const offset = circumference - (shown / 100) * circumference
 
   const normalizedSeverity = String(severity || '').trim().toLowerCase().replace(/[\s_-]+/g, '')
+  const explanation = healthScoreExplanation(shown, severity)
   const strokeColor = normalizedSeverity === 'critical' || normalizedSeverity === 'failed'
     ? '#EF4444'
     : normalizedSeverity === 'moderate' || normalizedSeverity === 'warning' || normalizedSeverity === 'high'
@@ -31,13 +43,6 @@ const HealthRing: FC<HealthRingProps> = ({ score, size = 80, strokeWidth = 8, cl
               : score >= 40
                 ? '#F59E0B'
                 : '#EF4444'
-
-  const statusLabel = !normalizedSeverity
-    ? 'Not assessed'
-    : normalizedSeverity === 'online'
-      ? 'Pass'
-      : healthGradeLabel(normalizedSeverity)
-  const explanation = `Health score ${shown}/100. Status: ${statusLabel}.`
 
   return (
     <div
@@ -59,7 +64,7 @@ const HealthRing: FC<HealthRingProps> = ({ score, size = 80, strokeWidth = 8, cl
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="#F1F5F9"
+          stroke="#EFEBE4"
           strokeWidth={strokeWidth}
         />
         {/* Fill */}
@@ -77,10 +82,10 @@ const HealthRing: FC<HealthRingProps> = ({ score, size = 80, strokeWidth = 8, cl
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-[22px] font-bold text-[#1E293B]" style={{ lineHeight: 1.1 }}>
+        <span className="text-[22px] font-bold text-[#1C1917]" style={{ lineHeight: 1.1 }}>
           {shown}
         </span>
-        <span className="text-[11px] text-[#64748B]" style={{ lineHeight: 0.5 }}>
+        <span className="text-[11px] text-[#57534E]" style={{ lineHeight: 0.5 }}>
           Health
         </span>
       </div>

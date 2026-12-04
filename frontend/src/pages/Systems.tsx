@@ -39,8 +39,8 @@ const CATEGORIES = [
 
 function getCategoryStyle(category: string) {
     if (category === 'linux') return { bg: 'bg-[#EFF6FF]', text: 'text-[#1D4ED8]', border: 'border-[#BFDBFE]' }
-    if (category === 'network') return { bg: 'bg-[#F1F5F9]', text: 'text-[#475569]', border: 'border-[#E2E8F0]' }
-    return { bg: 'bg-[#CCFBF1]', text: 'text-[#0F766E]', border: 'border-[#99F6E4]' }
+    if (category === 'network') return { bg: 'bg-[#EFEBE4]', text: 'text-[#44403C]', border: 'border-[#E7E3DC]' }
+    return { bg: 'bg-[#F3E4DA]', text: 'text-[#7C341A]', border: 'border-[#E7CDB8]' }
 }
 
 const easeOutExpo = [0.16, 1, 0.3, 1] as [number, number, number, number]
@@ -137,7 +137,7 @@ const SystemTypeModal: FC<{
         <Dialog open={open} onOpenChange={o => !o && onClose()}>
             <DialogContent className="max-w-[560px] max-h-[85vh] overflow-y-auto">
                 <DialogHeader>
-                    <DialogTitle className="text-h2 text-[#1E293B]">
+                    <DialogTitle className="text-h2 text-[#1C1917]">
                         {editTarget ? 'Edit System Type' : 'Add System Type'}
                     </DialogTitle>
                 </DialogHeader>
@@ -159,7 +159,7 @@ const SystemTypeModal: FC<{
                             placeholder="e.g. RHEL"
                             className="w-full"
                         />
-                        <p className="text-caption text-[#94A3B8] mt-1">
+                        <p className="text-caption text-[#6B6560] mt-1">
                             Stable identifier, stored on scripts and assets. Avoid changing once in use.
                         </p>
                     </div>
@@ -182,12 +182,12 @@ const SystemTypeModal: FC<{
                     </div>
 
                     <div className="flex items-center justify-between py-1">
-                        <label className="text-body-sm font-medium text-[#1E293B]">Active</label>
+                        <label className="text-body-sm font-medium text-[#1C1917]">Active</label>
                         <input
                             type="checkbox"
                             checked={isActive}
                             onChange={e => setIsActive(e.target.checked)}
-                            className="rounded border-[#E2E8F0] w-4 h-4 accent-[#0D9488]"
+                            className="rounded border-[#E7E3DC] w-4 h-4 accent-[#9C4221]"
                         />
                     </div>
 
@@ -196,11 +196,11 @@ const SystemTypeModal: FC<{
                             <label className="sh-label">Versions</label>
                             <div className="space-y-1.5 mb-2">
                                 {versions.length === 0 && (
-                                    <p className="text-caption text-[#94A3B8]">No versions yet, add one below.</p>
+                                    <p className="text-caption text-[#6B6560]">No versions yet, add one below.</p>
                                 )}
                                 {versions.map(v => (
-                                    <div key={v.id} className="flex items-center justify-between bg-[#F8FAFC] rounded-lg px-3 py-2">
-                                        <span className="text-body-sm text-[#1E293B]">{v.label}</span>
+                                    <div key={v.id} className="flex items-center justify-between bg-[#F7F5F2] rounded-lg px-3 py-2">
+                                        <span className="text-body-sm text-[#1C1917]">{v.label}</span>
                                         <button onClick={() => handleDeleteVersion(v.id)} className="text-[#EF4444] hover:text-[#B91C1C]">
                                             <Trash2 size={14} />
                                         </button>
@@ -227,7 +227,7 @@ const SystemTypeModal: FC<{
                         </div>
                     )}
                     {!editTarget && (
-                        <p className="text-caption text-[#94A3B8]">
+                        <p className="text-caption text-[#6B6560]">
                             Save the system type first, then reopen it to add versions.
                         </p>
                     )}
@@ -260,11 +260,11 @@ const DeleteModal: FC<{
     <Dialog open={!!target} onOpenChange={o => !o && onCancel()}>
         <DialogContent className="max-w-[440px]">
             <DialogHeader>
-                <DialogTitle className="text-h2 text-[#1E293B]">Delete System Type</DialogTitle>
+                <DialogTitle className="text-h2 text-[#1C1917]">Delete System Type</DialogTitle>
             </DialogHeader>
             {target && (
-                <p className="text-body-sm text-[#64748B] mt-2">
-                    Delete <span className="font-medium text-[#1E293B]">{target.label}</span> and all
+                <p className="text-body-sm text-[#57534E] mt-2">
+                    Delete <span className="font-medium text-[#1C1917]">{target.label}</span> and all
                     {' '}{target.versions.length} of its version{target.versions.length === 1 ? '' : 's'}?
                     Existing scripts or assets already tagged with this type will keep their stored value,
                     but it will no longer appear in dropdowns. This cannot be undone.
@@ -348,8 +348,8 @@ const Systems: FC = () => {
             key: 'label', header: 'System Type', sortable: true,
             render: t => (
                 <div>
-                    <div className="text-body text-[#1E293B] font-medium">{t.label}</div>
-                    <div className="text-caption text-[#94A3B8]">{t.code}</div>
+                    <div className="text-body text-[#1C1917] font-medium">{t.label}</div>
+                    <div className="text-caption text-[#6B6560]">{t.code}</div>
                 </div>
             ),
         },
@@ -368,13 +368,13 @@ const Systems: FC = () => {
             key: 'versions', header: 'Versions', width: '260px',
             render: t => (
                 t.versions.length === 0
-                    ? <span className="text-caption text-[#94A3B8]">None</span>
+                    ? <span className="text-caption text-[#6B6560]">None</span>
                     : <div className="flex flex-wrap gap-1">
                         {t.versions.slice(0, 4).map(v => (
-                            <span key={v.id} className="px-1.5 py-0.5 text-caption bg-[#F1F5F9] text-[#64748B] rounded">{v.label}</span>
+                            <span key={v.id} className="px-1.5 py-0.5 text-caption bg-[#EFEBE4] text-[#57534E] rounded">{v.label}</span>
                         ))}
                         {t.versions.length > 4 && (
-                            <span className="px-1.5 py-0.5 text-caption text-[#94A3B8]">+{t.versions.length - 4} more</span>
+                            <span className="px-1.5 py-0.5 text-caption text-[#6B6560]">+{t.versions.length - 4} more</span>
                         )}
                     </div>
             ),
@@ -383,14 +383,14 @@ const Systems: FC = () => {
             key: 'is_active', header: 'Status', width: '110px',
             render: t => (
                 <span className={`inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium border rounded-md ${
-                    t.is_active ? 'bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]' : 'bg-[#F1F5F9] text-[#64748B] border-[#E2E8F0]'
+                    t.is_active ? 'bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]' : 'bg-[#EFEBE4] text-[#57534E] border-[#E7E3DC]'
                 }`}>
           {t.is_active ? 'Active' : 'Inactive'}
         </span>
             ),
         },
         {
-            key: 'actions', header: '', width: '100px',
+            key: 'actions', header: 'Actions', width: '100px',
             render: t => (
                 <div className="flex items-center justify-end gap-1">
                     <Button onClick={() => { setEditTarget(t); setModalOpen(true) }} className="p-1.5" title="Edit" variant="ghost">
@@ -405,7 +405,7 @@ const Systems: FC = () => {
     ]
 
     const statCards = [
-        { icon: Layers, label: 'System Types', value: stats.types, color: '#0D9488', bg: 'bg-[#CCFBF1]' },
+        { icon: Layers, label: 'System Types', value: stats.types, color: '#9C4221', bg: 'bg-[#F3E4DA]' },
         { icon: Cpu, label: 'Total Versions', value: stats.versions, color: '#3B82F6', bg: 'bg-[#EFF6FF]' },
         { icon: CheckCircle2, label: 'Active Types', value: stats.active, color: '#10B981', bg: 'bg-[#ECFDF5]' },
     ]
@@ -414,8 +414,8 @@ const Systems: FC = () => {
         <div className="space-y-6">
             <div className="flex items-center justify-between">
                 <div>
-                    <h1 className="text-h1 text-[#1E293B]">Systems</h1>
-                    <p className="text-body-sm text-[#64748B] mt-1">
+                    <h1 className="text-h1 text-[#1C1917]">Systems</h1>
+                    <p className="text-body-sm text-[#57534E] mt-1">
                         Manage system types and versions used across scripts and assets
                     </p>
                 </div>
@@ -441,15 +441,15 @@ const Systems: FC = () => {
                             <stat.icon size={20} style={{ color: stat.color }} />
                         </div>
                         <div>
-                            <div className="text-mono-lg text-[#1E293B]">{stat.value}</div>
-                            <div className="text-body-sm text-[#64748B]">{stat.label}</div>
+                            <div className="text-mono-lg text-[#1C1917]">{stat.value}</div>
+                            <div className="text-body-sm text-[#57534E]">{stat.label}</div>
                         </div>
                     </motion.div>
                 ))}
             </div>
 
             <div className="relative max-w-md">
-                <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
+                <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B6560]" />
                 <Input
                     type="text"
                     placeholder="Search system types or versions..."
@@ -458,7 +458,7 @@ const Systems: FC = () => {
                     className="w-full pl-9"
                 />
                 {searchQuery && (
-                    <button onClick={() => setSearchQuery('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-[#1E293B]">
+                    <button onClick={() => setSearchQuery('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6B6560] hover:text-[#1C1917]">
                         <X size={14} />
                     </button>
                 )}

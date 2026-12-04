@@ -11,12 +11,12 @@ from __future__ import annotations
 import os
 from html import escape
 
-NAVY = "#0F172A"
-TEAL = "#0D9488"
-SLATE_800 = "#1E293B"
-SLATE_500 = "#64748B"
-SLATE_200 = "#E2E8F0"
-SLATE_50 = "#F8FAFC"
+NAVY = "#1C1917"
+TEAL = "#9C4221"
+SLATE_800 = "#1C1917"
+SLATE_500 = "#57534E"
+SLATE_200 = "#E7E3DC"
+SLATE_50 = "#F7F5F2"
 FONT = "Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
 DEFAULT_ORIGIN = "https://baseline.example.com"
 
@@ -53,7 +53,7 @@ def wrap_html(title: str, inner_html: str, preheader: str = "") -> str:
 <tr><td style="padding:28px 32px;font-family:{FONT};font-size:15px;line-height:1.6;color:{SLATE_800};">
 {inner_html}
 </td></tr>
-<tr><td style="padding:18px 32px;background:{NAVY};border-radius:0 0 11px 11px;font-family:{FONT};font-size:12px;line-height:1.5;color:#94A3B8;">
+<tr><td style="padding:18px 32px;background:{NAVY};border-radius:0 0 11px 11px;font-family:{FONT};font-size:12px;line-height:1.5;color:#E7E3DC;">
 <strong style="color:#FFFFFF;">Baseline</strong>, Server health checks<br>
 This message was sent automatically. Please do not reply.
 </td></tr>

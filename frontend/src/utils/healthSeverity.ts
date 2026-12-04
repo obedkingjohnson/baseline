@@ -73,7 +73,7 @@ export function healthGradeBadgeClass(status?: string | null, rulebookGrade?: st
   if (grade === 'moderate') return 'bg-[#FEF3C7] text-[#92400E]'
   if (grade === 'low') return 'bg-[#EFF6FF] text-[#1D4ED8]'
   if (grade === 'pass') return 'bg-[#ECFDF5] text-[#047857]'
-  return 'bg-[#F1F5F9] text-[#64748B]'
+  return 'bg-[#EFEBE4] text-[#57534E]'
 }
 
 export function worstHealthGrade(values: Array<string | null | undefined>): HealthGrade {
@@ -104,7 +104,7 @@ export function healthSeverityLabel(value?: string | null): 'Critical' | 'Modera
 
 export function healthSeverityColor(value?: string | null): string {
   const grade = healthGrade(value)
-  if (grade === 'not_assessed') return '#94A3B8'
+  if (grade === 'not_assessed') return '#6B6560'
   return HEALTH_GRADE_COLOR[grade]
 }
 
@@ -303,7 +303,7 @@ export function rulebookGradeTone(value: unknown): { label: RulebookGradeName; b
   if (label === 'Critical') return { label, badge: 'bg-[#FEF2F2] text-[#B91C1C]', bar: 'bg-red-500' }
   if (label === 'Moderate') return { label, badge: 'bg-[#FEF3C7] text-[#92400E]', bar: 'bg-amber-500' }
   if (label === 'Low') return { label, badge: 'bg-[#EFF6FF] text-[#1D4ED8]', bar: 'bg-blue-500' }
-  if (label === 'Info') return { label, badge: 'bg-[#F1F5F9] text-[#64748B]', bar: 'bg-slate-300' }
+  if (label === 'Info') return { label, badge: 'bg-[#EFEBE4] text-[#57534E]', bar: 'bg-slate-300' }
   return { label, badge: 'bg-[#ECFDF5] text-[#047857]', bar: 'bg-emerald-500' }
 }
 

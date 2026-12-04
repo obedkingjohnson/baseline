@@ -35,8 +35,8 @@ const Layout: FC<LayoutProps> = ({ children }) => {
       >
         <TopBar />
         <OnboardingChecklist />
-        <main className="min-w-0 flex-1 bg-background p-8 pb-12 overflow-x-visible">
-          <div className="min-w-0 w-full max-w-[1440px] mx-auto">
+        <main className="min-w-0 flex-1 bg-[#F6F4EF] px-8 py-6 pb-12 overflow-x-visible">
+          <div className="min-w-0 w-full">
             {children}
           </div>
         </main>

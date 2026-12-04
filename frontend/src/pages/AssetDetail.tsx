@@ -9,7 +9,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import {
   ArrowLeft, ChevronRight, Monitor, Server, Cpu, MemoryStick,
   HardDrive, Wifi, Trash2, Activity, 
-  AlertTriangle, Clock, FileText,
+  AlertTriangle, FileText,
   BarChart3, Loader2, FolderOpen, ChevronDown, 
   RefreshCw, Eye, Download, Zap, X, SlidersHorizontal, RotateCcw, Save, Check,
 } from 'lucide-react'
@@ -19,10 +19,10 @@ import {
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import AppSelect from '@/components/AppSelect'
 import SiteInputsCard from '@/components/assets/SiteInputsCard'
-import HealthRing from '@/components/HealthRing'
 import StatusBadge from '@/components/StatusBadge'
+import { healthScoreExplanation } from '@/components/HealthRing'
 import { useAuth } from '@/contexts/AuthContext'
-import { displayedHealthScore, healthGrade, healthGradeLabelFrom, healthSeverityLabel, healthSeverityTextClass, matchingHealthScore, normalizeHealthSeverity, scoreWithExclusions } from '@/utils/healthSeverity'
+import { displayedHealthScore, healthGrade, healthGradeLabelFrom, healthSeverityLabel, matchingHealthScore, normalizeHealthSeverity, scoreWithExclusions } from '@/utils/healthSeverity'
 import { collectPerformanceChecks, performanceStatusLabel, resolvePerformanceSeverity, scoreableMetricKeys } from '@/utils/performanceMetrics'
 import { resolvePlatformLabel } from '@/utils/platformLabel'
 import { analysisHasRawCapture, categoryInclusion, groupInclusion, type InclusionState } from '@/utils/scoreExclusions'
@@ -89,16 +89,26 @@ function getSpecificSystemType(osVersion?: string): string {
   return match || '-'
 }
 
-// ─── Nil-state ring, consistent with Assets.tsx / Clients.tsx ───
-
-const NilHealthRing: FC<{ size?: number; strokeWidth?: number }> = ({ size = 120, strokeWidth = 8 }) => (
-    <div
-        className="rounded-full border-4 border-[#F1F5F9] flex items-center justify-center flex-shrink-0"
-        style={{ width: size, height: size, borderWidth: strokeWidth }}
-    >
-      <span className="text-h2 text-[#94A3B8]">-</span>
-    </div>
-)
+function ScoreSparkline({ points }: { points: { score: number; severity: string }[] }) {
+  if (points.length < 2) {
+    return <p className="mt-3 text-[13px] text-[#44403C]">{points.length === 0 ? 'No health history yet.' : 'One capture so far. History starts with the next one.'}</p>
+  }
+  const w = 240
+  const h = 36
+  const min = Math.min(...points.map((point) => point.score))
+  const max = Math.max(...points.map((point) => point.score))
+  const span = max - min || 1
+  const d = points.map((point, index) => {
+    const x = (index / (points.length - 1)) * w
+    const y = h - ((point.score - min) / span) * (h - 4) - 2
+    return `${index === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`
+  }).join(' ')
+  return (
+    <svg viewBox={`0 0 ${w} ${h}`} className="mt-3 h-9 w-full" role="img" aria-label="Health history">
+      <path d={d} fill="none" stroke="#1C1917" strokeWidth="1.25" />
+    </svg>
+  )
+}
 
 // ─── Types ───────────────────────────────────────────────────────
 
@@ -210,7 +220,7 @@ function getUploadStatusBadgeClass(s: string): string {
     pending: 'bg-[#FEF3C7] text-[#92400E]',
     failed: 'bg-[#FEF2F2] text-[#B91C1C]',
   }
-  return map[s] || 'bg-[#F1F5F9] text-[#64748B]'
+  return map[s] || 'bg-[#EFEBE4] text-[#57534E]'
 }
 
 const containerVariants = {
@@ -248,13 +258,13 @@ const ViosPairField: FC<{ asset: AssetDetailData; canEdit: boolean; onSaved: (pa
   }
   return (
     <div className="flex min-w-0 flex-col">
-      <span className="text-caption text-[#64748B]">VIOS redundant pair</span>
+      <span className="text-caption text-[#57534E]">VIOS redundant pair</span>
       {canEdit ? (
         <div className="mt-1 w-[240px] max-w-full">
           <AppSelect aria-label="VIOS redundant pair" className="w-full" triggerClassName="!w-full" align="start" value={value} onValueChange={save} options={options} disabled={saving} />
         </div>
       ) : (
-        <span className="text-body-sm font-medium text-[#1E293B]">{options.find((o) => o.value === value)?.label || 'No pair'}</span>
+        <span className="text-body-sm font-medium text-[#1C1917]">{options.find((o) => o.value === value)?.label || 'No pair'}</span>
       )}
     </div>
   )
@@ -542,7 +552,7 @@ const AssetDetail: FC = () => {
     return (
         <div className="sh-card py-16 text-center">
           <AlertTriangle size={48} className="mx-auto text-[#CBD5E1] mb-4" />
-          <h3 className="text-h3 text-[#1E293B] mb-2">{assetError || 'Asset not found'}</h3>
+          <h3 className="text-h3 text-[#1C1917] mb-2">{assetError || 'Asset not found'}</h3>
           <Button onClick={() => navigate('/assets')} className="mt-4" variant="default">Back to Assets</Button>
         </div>
     )
@@ -602,13 +612,13 @@ const AssetDetail: FC = () => {
         )}
         {/* Breadcrumb */}
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}>
-          <Button onClick={() => navigate('/assets')} className="text-[#64748B] text-sm flex items-center gap-1 mb-3 px-2 -ml-2" variant="ghost">
+          <Button onClick={() => navigate('/assets')} className="text-[#57534E] text-sm flex items-center gap-1 mb-3 px-2 -ml-2" variant="ghost">
             <ArrowLeft size={14} /> Assets
           </Button>
-          <div className="flex items-center gap-2 text-caption text-[#64748B] mb-2">
-            <span className="cursor-pointer hover:text-[#0D9488]" onClick={() => navigate('/assets')}>Assets</span>
+          <div className="flex items-center gap-2 text-caption text-[#57534E] mb-2">
+            <span className="cursor-pointer hover:text-[#9C4221]" onClick={() => navigate('/assets')}>Assets</span>
             <ChevronRight size={12} />
-            <span className="text-[#1E293B] font-medium">{asset.hostname}</span>
+            <span className="text-[#1C1917] font-medium">{asset.hostname}</span>
           </div>
         </motion.div>
 
@@ -616,7 +626,7 @@ const AssetDetail: FC = () => {
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25, delay: 0.05 }}
                     className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="flex items-center gap-3 flex-wrap">
-            <h1 className="text-h1 text-[#1E293B]">{asset.hostname}</h1>
+            <h1 className="text-h1 text-[#1C1917]">{asset.hostname}</h1>
             {uploads[0] && fileAnalysis[uploads[0].upload_id]?.parsed_metrics?.assessment?.input_kind === 'raw_command_output' && (
               <span className="px-2 py-0.5 text-xs font-medium rounded-md bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE]">Raw command output</span>
             )}
@@ -638,7 +648,7 @@ const AssetDetail: FC = () => {
                   Reassess
                 </Button>
                 {!hasRawCapture && (
-                  <span id="reassess-disabled" role="tooltip" className="pointer-events-none absolute right-0 top-full z-20 mt-2 hidden w-64 rounded-md border border-[#E2E8F0] bg-white px-3 py-2 text-left text-xs leading-5 text-[#475569] group-hover:block group-focus-within:block">
+                  <span id="reassess-disabled" role="tooltip" className="pointer-events-none absolute right-0 top-full z-20 mt-2 hidden w-64 rounded-md border border-[#E7E3DC] bg-white px-3 py-2 text-left text-xs leading-5 text-[#44403C] group-hover:block group-focus-within:block">
                     This asset only has a JSON archive, so there is no raw capture to reassess.
                   </span>
                 )}
@@ -654,7 +664,7 @@ const AssetDetail: FC = () => {
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }} className="sh-card p-6">
           <div className="flex flex-col lg:flex-row gap-6">
             <div className="flex-1">
-              <h3 className="text-h3 text-[#1E293B] mb-4">System information</h3>
+              <h3 className="text-h3 text-[#1C1917] mb-4">System information</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3 min-w-0">
                 <InfoRow label="Hostname" value={asset.hostname} />
                 <InfoRow label="Machine ID" value={asset.machine_id || '-'} />
@@ -667,39 +677,16 @@ const AssetDetail: FC = () => {
                 <ViosPairField asset={asset} canEdit={user?.role === 'PLATFORM_ADMIN' || user?.role === 'CLIENT_ADMIN'} onSaved={(partner) => setAsset({ ...asset, vios_partner_id: partner })} />
               </div>
             </div>
-            <div className="lg:w-[240px] flex-shrink-0 flex flex-col items-center">
-              {headerScore === null ? (
-                  <NilHealthRing size={120} strokeWidth={8} />
-              ) : (
-                  <HealthRing score={headerScore} severity={headerSeverity} size={120} strokeWidth={8} />
-              )}
-              <div className="w-full mt-4">
-                {sparklineData.length === 0 ? (
-                    <p className="text-caption text-[#64748B] text-center">No analysed uploads yet</p>
-                ) : (
-                    <>
-                      <div className="h-10 flex items-end gap-0.5 justify-center">
-                        {sparklineData.map((point, i) => (
-                            <div key={i}
-                                 className={`w-3 rounded-sm ${point.severity === 'critical' ? 'bg-red-400' : point.severity === 'warning' ? 'bg-amber-400' : point.severity === 'healthy' ? 'bg-emerald-400' : 'bg-slate-300'}`}
-                                 style={{ height: `${Math.max(6, Math.min(100, point.score))}%` }}
-                                 title={`${Math.round(point.score)} · ${severityLabel(point.severity)}`} />
-                        ))}
-                      </div>
-                      <p className="text-caption text-[#64748B] text-center mt-1">{sparklineData.length === 1 ? 'Score from the latest upload' : 'Score history from uploads'}</p>
-                    </>
-                )}
+            <div className="lg:w-[280px] flex-shrink-0 border-t border-[#E6E1D6] pt-4 lg:border-t-0 lg:border-l lg:pl-6 lg:pt-0">
+              <p className="text-[13px] text-[#44403C]">Score and grade</p>
+              <div className="mt-1 flex items-baseline gap-3">
+                <span aria-label={headerScore === null ? undefined : healthScoreExplanation(headerScore, headerSeverity)} className="font-serif text-[40px] leading-none text-[#1C1917] tabular-nums">{headerScore === null ? '-' : headerScore}</span>
+                <span className="text-[14px] text-[#1C1917]">{severityLabel(headerSeverity)}</span>
               </div>
-              <div className="flex items-center gap-1 mt-3 text-caption text-[#64748B]">
-                <Clock size={12} />
-                {lastChecked ? `Last checked ${formatRelativeTime(lastChecked)}` : 'Never checked'}
-              </div>
-              {uploads.length > 0 && (
-                  <div className="flex items-center gap-1 mt-1 text-caption text-[#0D9488]">
-                    <FolderOpen size={12} />
-                    {uploads.length} diagnostic file{uploads.length !== 1 ? 's' : ''} uploaded
-                  </div>
-              )}
+              <ScoreSparkline points={sparklineData} />
+              {sparklineData.length === 1 && <p className="mt-2 text-[13px] text-[#44403C]">Score from the latest upload</p>}
+              {sparklineData.length > 1 && <p className="mt-2 text-[13px] text-[#44403C]">Score history from uploads</p>}
+              <p className="mt-1 text-[13px] text-[#44403C]">{lastChecked ? `Last checked ${formatRelativeTime(lastChecked)}` : 'Never checked'}</p>
             </div>
           </div>
         </motion.div>
@@ -711,10 +698,10 @@ const AssetDetail: FC = () => {
         {/* Tabs */}
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25, delay: 0.1 }}>
           <Tabs value={activeTab} onValueChange={setActiveTab}>
-            <TabsList className="bg-transparent border-b border-[#E2E8F0] rounded-none w-full h-auto p-0 gap-0 flex-wrap">
+            <TabsList className="bg-transparent border-b border-[#E7E3DC] rounded-none w-full h-auto p-0 gap-0 flex-wrap">
               {tabs.map((tab) => (
                   <TabsTrigger key={tab.value} value={tab.value}
-                               className="rounded-none border-b-2 border-transparent data-[state=active]:border-b-accent data-[state=active]:text-accent data-[state=active]:shadow-none px-4 py-3 text-[#64748B] text-sm font-medium gap-1.5">
+                               className="rounded-none border-b-2 border-transparent data-[state=active]:border-b-accent data-[state=active]:text-accent data-[state=active]:shadow-none px-4 py-3 text-[#57534E] text-sm font-medium gap-1.5">
                     <tab.icon size={15} />
                     {tab.label}
                   </TabsTrigger>
@@ -764,12 +751,12 @@ const AssetDetail: FC = () => {
                 <div className="fixed bg-black/50 " style={{ top: 0, left: 0, right: 0, bottom: 0 }} onClick={() => setViewContent(null)} />
                 <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
                             className="relative bg-white rounded-card shadow-modal w-full max-w-[800px] max-h-[80vh] overflow-hidden z-10">
-                  <div className="flex items-center justify-between px-6 py-4 border-b border-[#F1F5F9]">
-                    <h2 className="text-h2 text-[#1E293B] truncate">{viewContent.name}</h2>
-                    <button onClick={() => setViewContent(null)} className="p-1.5 rounded-md text-[#94A3B8] hover:bg-[#F1F5F9]"><X size={18} /></button>
+                  <div className="flex items-center justify-between px-6 py-4 border-b border-[#EFEBE4]">
+                    <h2 className="text-h2 text-[#1C1917] truncate">{viewContent.name}</h2>
+                    <button onClick={() => setViewContent(null)} className="p-1.5 rounded-md text-[#6B6560] hover:bg-[#EFEBE4]"><X size={18} /></button>
                   </div>
                   <div className="overflow-auto max-h-[calc(80vh-70px)] p-6">
-                    <pre data-testid="upload-file-preview" className="max-w-full font-mono text-xs text-[#1E293B] whitespace-pre-wrap break-words leading-relaxed">{viewContent.content}</pre>
+                    <pre data-testid="upload-file-preview" className="max-w-full font-mono text-xs text-[#1C1917] whitespace-pre-wrap break-words leading-relaxed">{viewContent.content}</pre>
                   </div>
                 </motion.div>
               </div>
@@ -787,9 +774,9 @@ const AssetDetail: FC = () => {
                     <div className="w-10 h-10 rounded-full bg-[#FEF2F2] flex items-center justify-center flex-shrink-0">
                       <Trash2 size={18} className="text-[#EF4444]" />
                     </div>
-                    <h2 className="text-h2 text-[#1E293B]">Delete Upload</h2>
+                    <h2 className="text-h2 text-[#1C1917]">Delete Upload</h2>
                   </div>
-                  <p className="text-body text-[#64748B] mb-5">This will permanently delete the output file, its stored analysis, and every alert generated from that file. The asset health summary will be recalculated from the remaining evidence. This action cannot be undone.</p>
+                  <p className="text-body text-[#57534E] mb-5">This will permanently delete the output file, its stored analysis, and every alert generated from that file. The asset health summary will be recalculated from the remaining evidence. This action cannot be undone.</p>
                   <div className="space-y-3 p-4 bg-[#FEF2F2] border border-[#FECACA] rounded-lg mb-5">
                     <div>
                       <label className="text-xs font-medium text-[#B91C1C] mb-1 block">Type the file name <strong>{deleteTarget.original_name}</strong> to confirm</label>
@@ -850,15 +837,15 @@ function UploadedFilesTab({
     return (
         <div className="sh-card py-16 text-center">
           <FolderOpen size={48} className="mx-auto text-[#CBD5E1] mb-4" />
-          <h3 className="text-h3 text-[#1E293B] mb-2">No uploaded files</h3>
-          <p className="text-body text-[#64748B] mb-4">Upload diagnostic output files for this asset from the Upload page.</p>
+          <h3 className="text-h3 text-[#1C1917] mb-2">No uploaded files</h3>
+          <p className="text-body text-[#57534E] mb-4">Upload diagnostic output files for this asset from the Upload page.</p>
         </div>
     )
   }
 
   return (
       <div className="space-y-4">
-        <p className="text-body-sm text-[#64748B]">
+        <p className="text-body-sm text-[#57534E]">
           {uploads.length} diagnostic output file{uploads.length !== 1 ? 's' : ''} for this asset.
         </p>
 
@@ -876,44 +863,39 @@ function UploadedFilesTab({
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="text-sm text-[#1E293B] font-medium truncate">{file.original_name}</span>
-                    <span className="text-caption text-[#94A3B8]">{formatFileSize(file.file_size)}</span>
+                    <span className="text-sm text-[#1C1917] font-medium truncate">{file.original_name}</span>
+                    <span className="text-caption text-[#6B6560]">{formatFileSize(file.file_size)}</span>
                   </div>
                   <div className="flex items-center gap-3 mt-0.5">
                     <span className={`inline-block px-2 py-0.5 text-caption rounded-md font-medium ${getUploadStatusBadgeClass(file.status)}`}>
                       {file.status.charAt(0).toUpperCase() + file.status.slice(1)}
                     </span>
-                    <span className="text-caption text-[#94A3B8]">{formatGenerated(file.generated_at, file.created_at)}</span>
-                    <span className="text-caption text-[#94A3B8]">Uploaded {formatRelativeTime(file.created_at)}</span>
+                    <span className="text-caption text-[#6B6560]">{formatGenerated(file.generated_at, file.created_at)}</span>
+                    <span className="text-caption text-[#6B6560]">Uploaded {formatRelativeTime(file.created_at)}</span>
                   </div>
                 </div>
 
-                {/* Ring + label, consistent nil-state style, size 64 to match Assets/Clients pages */}
-                <div className="flex items-center gap-2 flex-shrink-0">
-                  {file.has_analysis && displayedHealthScore(headline.score, headline.severity) !== null ? (
-                      <>
-                        <HealthRing score={displayedHealthScore(headline.score, headline.severity) as number} severity={fileGrade || headline.severity} size={64} strokeWidth={6} />
-                        <span className={`text-xs font-medium ${healthSeverityTextClass(fileGrade || headline.severity)}`}>
-                          {healthGradeLabelFrom(headline.severity, fileGrade)}
-                        </span>
-                      </>
-                  ) : (
-                      <NilHealthRing size={64} strokeWidth={6} />
-                  )}
+                <div className="flex items-baseline gap-2 flex-shrink-0">
+                  <span
+                    aria-label={file.has_analysis && displayedHealthScore(headline.score, headline.severity) !== null ? healthScoreExplanation(displayedHealthScore(headline.score, headline.severity) as number, fileGrade || headline.severity) : undefined}
+                    className="font-serif text-[22px] leading-none tabular-nums text-[#1C1917]">
+                    {file.has_analysis && displayedHealthScore(headline.score, headline.severity) !== null ? displayedHealthScore(headline.score, headline.severity) : '-'}
+                  </span>
+                  <span className="text-[13px] text-[#44403C]">{file.has_analysis ? healthGradeLabelFrom(headline.severity, fileGrade) : 'Not scored'}</span>
                 </div>
 
                 {/* Actions */}
                 <div className="flex items-center gap-1 flex-shrink-0">
                   <button onClick={() => onView(file.upload_id, file.original_name)} title="View file"
-                          className="p-1.5 rounded-md text-[#64748B] hover:bg-[#F1F5F9]"><Eye size={14} /></button>
+                          className="p-1.5 rounded-md text-[#57534E] hover:bg-[#EFEBE4]"><Eye size={14} /></button>
                   {canDownload && (
                     <button onClick={() => onDownload(file.upload_id, file.original_name)} title="Download file"
-                            className="p-1.5 rounded-md text-[#64748B] hover:bg-[#F1F5F9]"><Download size={14} /></button>
+                            className="p-1.5 rounded-md text-[#57534E] hover:bg-[#EFEBE4]"><Download size={14} /></button>
                   )}
 
                   {(file.status === 'pending' || file.status === 'processing') && (
                       <button onClick={() => onRunCheck(file.upload_id, false)} disabled={isAnalyzing}
-                              className="flex items-center gap-1.5 px-3 py-1.5 rounded-button text-xs font-medium text-white bg-[#0D9488] hover:bg-[#0F766E] disabled:opacity-50 transition-colors">
+                              className="flex items-center gap-1.5 px-3 py-1.5 rounded-button text-xs font-medium text-white bg-[#9C4221] hover:bg-[#7C341A] disabled:opacity-50 transition-colors">
                         {isAnalyzing ? <Loader2 size={12} className="animate-spin" /> : <Zap size={12} />}
                         {isAnalyzing ? 'Running...' : 'Run Check'}
                       </button>
@@ -927,13 +909,13 @@ function UploadedFilesTab({
                   )}
                   {file.status === 'completed' && (
                       <button onClick={() => onViewReport(file.upload_id)}
-                              className="flex items-center gap-1 px-2 py-1.5 rounded-md text-xs font-medium text-[#0D9488] bg-[#ECFDF5] hover:bg-[#D1FAE5] transition-colors">
+                              className="flex items-center gap-1 px-2 py-1.5 rounded-md text-xs font-medium text-[#9C4221] bg-[#ECFDF5] hover:bg-[#D1FAE5] transition-colors">
                         <FileText size={12} /> Report
                       </button>
                   )}
                   {canDelete && (
                     <button onClick={() => onDelete(file)} title="Delete"
-                            className="p-1.5 rounded-md text-[#64748B] hover:bg-[#FEF2F2] hover:text-[#EF4444]"><Trash2 size={14} /></button>
+                            className="p-1.5 rounded-md text-[#57534E] hover:bg-[#FEF2F2] hover:text-[#EF4444]"><Trash2 size={14} /></button>
                   )}
                 </div>
               </motion.div>
@@ -998,7 +980,7 @@ function OverviewTab({ asset, latestAnalysis }: { asset: AssetDetailData; latest
       <motion.div variants={containerVariants} initial="hidden" animate="show" className="space-y-6">
         <motion.div variants={itemVariants} className="sh-card p-6">
           <div className="flex items-center justify-between mb-4">
-            <div><h3 className="text-h3 text-[#1E293B]">Hardware Specifications</h3><p className="text-caption text-[#64748B] mt-1">Inventory is refreshed from the most recent analysed output file.</p></div>
+            <div><h3 className="text-h3 text-[#1C1917]">Hardware Specifications</h3><p className="text-caption text-[#57534E] mt-1">Inventory is refreshed from the most recent analysed output file.</p></div>
             {latestAnalysis && <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-semibold border border-emerald-200">Analysis-backed</span>}
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -1009,9 +991,92 @@ function OverviewTab({ asset, latestAnalysis }: { asset: AssetDetailData; latest
             <SpecCard icon={<Server size={20} />} label="MAC Address" value={macText} sub={macText !== 'No data' && macText !== asset.mac_address ? 'From latest analysis' : 'From asset record'} />
             <SpecCard icon={<Monitor size={20} />} label="OS" value={osText} sub={latestAnalysis?.os_type || getSpecificSystemType(asset.os_version)} />
           </div>
-          {!latestAnalysis && <p className="text-caption text-[#94A3B8] mt-4 text-center">Hardware inventory will be enriched automatically after the first successful analysis.</p>}
+          {!latestAnalysis && <p className="mt-4 text-[13px] text-[#44403C]">Hardware inventory appears after the first successful analysis.</p>}
         </motion.div>
+        <FindingsBoard parsed={parsed} checks={latestAnalysis?.health_checks || []} />
       </motion.div>
+  )
+}
+
+function whyLine(name: string): string {
+  const lines: Record<string, string> = {
+    paging_space_used_percent: 'Paging space this full can stall the LPAR on the next spike.',
+    capacity_percent: 'A filesystem this full fails the next write that needs the space.',
+    utilization_percent: 'CPU this busy leaves no headroom for a batch window or a failover.',
+    memory_used_percent: 'Memory this full starts paging and slows every workload on the LPAR.',
+    read_latency_ms: 'Reads this slow show up as application timeouts.',
+    failed_paths: 'A failed path leaves the disk one fault away from going offline.',
+    error_percent: 'Interface errors at this rate drop sessions.',
+  }
+  return lines[name] || 'The recorded value is past the threshold for this grade.'
+}
+
+function FindingsBoard({ parsed, checks }: { parsed: any; checks: HealthCheckItem[] }) {
+  const rows: { grade: string; check: string; value: string; threshold: string; why: string }[] = []
+  const rank: Record<string, number> = { critical: 0, moderate: 1, low: 2, pass: 3 }
+  Object.entries(parsed?.categories || {}).forEach(([category, raw]) => {
+    const metrics = (raw as any)?.metrics
+    if (!metrics || typeof metrics !== 'object') return
+    Object.entries(metrics).forEach(([name, metric]) => {
+      if (!metric || typeof metric !== 'object') return
+      const grade = String((metric as any).severity || (metric as any).grade || 'not_assessed').toLowerCase()
+      if (!(grade in rank) && grade !== 'warning' && grade !== 'healthy') return
+      const mapped = grade === 'warning' ? 'moderate' : grade === 'healthy' ? 'pass' : grade
+      if (!(mapped in rank)) return
+      const value = (metric as any).value
+      const unit = (metric as any).unit ? ` ${(metric as any).unit}` : ''
+      const threshold = mapped === 'critical' ? (metric as any).threshold_critical : (metric as any).threshold_warning
+      rows.push({
+        grade: mapped,
+        check: `${String(name).replace(/_/g, ' ')} (${String(category).replace(/_/g, ' ')})`,
+        value: value === undefined || value === null ? '-' : `${value}${unit}`,
+        threshold: threshold === undefined || threshold === null ? '-' : String(threshold),
+        why: String((metric as any).message || checks.find((item) => item.check_name === name)?.message || whyLine(name)),
+      })
+    })
+  })
+  rows.sort((a, b) => rank[a.grade] - rank[b.grade])
+  const drift = rows.filter((row) => row.grade !== 'pass').slice(0, 4)
+  const groups = ['critical', 'moderate', 'low', 'pass'].filter((grade) => rows.some((row) => row.grade === grade))
+  if (!rows.length) {
+    return <p className="text-[14px] text-[#44403C]">No checks on the latest capture yet.</p>
+  }
+  return (
+    <div className="space-y-8">
+      {drift.length > 0 && (
+        <div>
+          <h3 className="text-[15px] font-medium text-[#1C1917] text-balance">Drift flags</h3>
+          <ul className="mt-3 divide-y divide-[#E6E1D6] border-y border-[#E6E1D6]">
+            {drift.map((row) => (
+              <li key={`${row.grade}-${row.check}`} className="flex items-baseline justify-between gap-4 py-2 text-[14px]">
+                <span className="text-[#1C1917]">{row.check}</span>
+                <span className="shrink-0 text-[#44403C]">{row.grade} at {row.value}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {groups.map((grade) => (
+        <div key={grade}>
+          <h3 className="mb-2 text-[15px] font-medium capitalize text-[#1C1917]">{grade}</h3>
+          <table className="sh-table">
+            <thead>
+              <tr><th>Check</th><th>Recorded value</th><th>Threshold</th><th>Why it matters</th></tr>
+            </thead>
+            <tbody>
+              {rows.filter((row) => row.grade === grade).map((row) => (
+                <tr key={`${grade}-${row.check}`}>
+                  <td>{row.check}</td>
+                  <td className="tabular-nums">{row.value}</td>
+                  <td className="tabular-nums">{row.threshold}</td>
+                  <td>{row.why}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ))}
+    </div>
   )
 }
 
@@ -1060,7 +1125,7 @@ function InclusionBox({ state, disabled, onChange, label, strong }: {
   strong?: boolean
 }) {
   return (
-    <label className={`flex items-center gap-2 ${strong ? 'text-sm font-semibold text-[#1E293B]' : 'text-xs text-[#475569]'}`}>
+    <label className={`flex items-center gap-2 ${strong ? 'text-sm font-semibold text-[#1C1917]' : 'text-xs text-[#44403C]'}`}>
       <input
         type="checkbox"
         data-state={state === 'on' ? 'checked' : state === 'some' ? 'mixed' : 'unchecked'}
@@ -1134,7 +1199,7 @@ function PerformanceTab({ uploads, fileAnalysis, asset, canEditScore, onScoresSa
     if (score === null || score === undefined) return []
     return [{ file: formatCaptureStamp(u.generated_at, u.created_at) || 'Time unavailable', score: Number(score) }]
   })
-  if (!latest) return <div className="sh-card py-16 text-center"><BarChart3 size={48} className="mx-auto text-[#CBD5E1] mb-4"/><h3 className="text-h3 text-[#1E293B] mb-2">No performance data yet</h3><p className="text-body text-[#64748B]">Run an analysis to populate metric values and trends.</p></div>
+  if (!latest) return <div className="sh-card py-16 text-center"><BarChart3 size={48} className="mx-auto text-[#CBD5E1] mb-4"/><h3 className="text-h3 text-[#1C1917] mb-2">No performance data yet</h3><p className="text-body text-[#57534E]">Run an analysis to populate metric values and trends.</p></div>
 
   const persistExclusions = async (categories: string[], checks: string[]) => {
     if (!canEditScore) return
@@ -1202,46 +1267,46 @@ function PerformanceTab({ uploads, fileAnalysis, asset, canEditScore, onScoresSa
 
   return <div className="space-y-6">
     <div className="grid grid-cols-1 xl:grid-cols-[1.4fr_.6fr] gap-6">
-      <div className="sh-card p-6"><div className="flex items-start justify-between gap-4 mb-5"><div><h3 className="text-h3 text-[#1E293B]">Health Score Trend</h3><p className="text-xs text-[#64748B] mt-1">One point per analysed output file, ordered by the file's generated time.</p></div><span className="text-xs text-[#94A3B8]">{scoreTrend.length} analysis{scoreTrend.length!==1?'es':''}</span></div><div className="h-[230px]"><ResponsiveContainer width="100%" height="100%"><LineChart data={scoreTrend} margin={{ top: 16, right: 12, left: 0, bottom: 0 }}><CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9"/><XAxis dataKey="file" padding={{ left: 36, right: 36 }} tick={{fontSize:11,fill:'#64748B'}} axisLine={false} tickLine={false}/><YAxis domain={[0,100]} width={32} tick={{fontSize:11,fill:'#64748B'}} axisLine={false} tickLine={false}/><Tooltip/><Line type="linear" dataKey="score" stroke="#0D9488" strokeWidth={2} dot={{ r: 6, fill: '#0D9488', stroke: '#fff', strokeWidth: 2 }} activeDot={{ r: 7 }} isAnimationActive={false} name="Health score"/></LineChart></ResponsiveContainer></div></div>
-      <div className="sh-card p-6"><h3 className="text-h3 text-[#1E293B]">Latest Evaluation</h3><p className="text-xs text-[#64748B] mt-1 mb-5">{rulebook ? 'Health is the share of collected, enabled checks that pass. Low and Pass count as passing. Info and checks that were not collected are excluded. Severity is the worst enabled collected grade.' : 'The score is the worst included metric on the latest generated file. Pass, Low, Moderate and Critical compare that number with the health score gates, so changing a gate re-grades the same number.'}</p><div className="flex items-center gap-4">{shownScore === null ? <NilHealthRing size={92} strokeWidth={7} /> : <HealthRing score={shownScore} severity={shownGrade || headline.severity} size={92} strokeWidth={7}/>}<div><StatusBadge severity={shownGrade || headline.severity}/></div></div>{rulebook && live ? <div className="mt-5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] p-3 text-xs text-[#64748B]"><div className="flex justify-between"><span>Checks passed</span><strong className="text-[#1E293B]">{live.passed}</strong></div><div className="flex justify-between mt-1"><span>Failing Critical</span><strong className="text-[#1E293B]">{live.critical}</strong></div><div className="flex justify-between mt-1"><span>Failing Moderate</span><strong className="text-[#1E293B]">{live.moderate}</strong></div></div> : latest?.overall_score_evaluation && <div className="mt-5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] p-3 text-xs text-[#64748B]"><div className="flex justify-between"><span>Low below</span><strong className="text-[#1E293B]">{latest.overall_score_evaluation.low_below ?? 85}</strong></div><div className="flex justify-between mt-1"><span>Moderate below</span><strong className="text-[#1E293B]">{latest.overall_score_evaluation.warning_below}</strong></div><div className="flex justify-between mt-1"><span>Critical below</span><strong className="text-[#1E293B]">{latest.overall_score_evaluation.critical_below}</strong></div></div>}</div>
+      <div className="sh-card p-6"><div className="flex items-start justify-between gap-4 mb-5"><div><h3 className="text-h3 text-[#1C1917]">Health Score Trend</h3><p className="text-xs text-[#57534E] mt-1">One point per analysed output file, ordered by the file's generated time.</p></div><span className="text-xs text-[#6B6560]">{scoreTrend.length} analysis{scoreTrend.length!==1?'es':''}</span></div><div className="h-[230px]"><ResponsiveContainer width="100%" height="100%"><LineChart data={scoreTrend} margin={{ top: 16, right: 12, left: 0, bottom: 0 }}><CartesianGrid strokeDasharray="3 3" stroke="#EFEBE4"/><XAxis dataKey="file" padding={{ left: 36, right: 36 }} tick={{fontSize:11,fill:'#57534E'}} axisLine={false} tickLine={false}/><YAxis domain={[0,100]} width={32} tick={{fontSize:11,fill:'#57534E'}} axisLine={false} tickLine={false}/><Tooltip/><Line type="linear" dataKey="score" stroke="#9C4221" strokeWidth={2} dot={{ r: 6, fill: '#9C4221', stroke: '#fff', strokeWidth: 2 }} activeDot={{ r: 7 }} isAnimationActive={false} name="Health score"/></LineChart></ResponsiveContainer></div></div>
+      <div className="sh-card p-6"><h3 className="text-h3 text-[#1C1917]">Latest Evaluation</h3><p className="text-xs text-[#57534E] mt-1 mb-5">{rulebook ? 'Health is the share of collected, enabled checks that pass. Low and Pass count as passing. Info and checks that were not collected are excluded. Severity is the worst enabled collected grade.' : 'The score is the worst included metric on the latest generated file. Pass, Low, Moderate and Critical compare that number with the health score gates, so changing a gate re-grades the same number.'}</p><div className="flex items-baseline gap-3"><span aria-label={shownScore === null ? undefined : healthScoreExplanation(shownScore, shownGrade || headline.severity)} className="font-serif text-[40px] leading-none tabular-nums text-[#1C1917]">{shownScore === null ? '-' : shownScore}</span><StatusBadge severity={shownGrade || headline.severity}/></div>{rulebook && live ? <div className="mt-5 rounded-lg bg-[#F7F5F2] border border-[#E7E3DC] p-3 text-xs text-[#57534E]"><div className="flex justify-between"><span>Checks passed</span><strong className="text-[#1C1917]">{live.passed}</strong></div><div className="flex justify-between mt-1"><span>Failing Critical</span><strong className="text-[#1C1917]">{live.critical}</strong></div><div className="flex justify-between mt-1"><span>Failing Moderate</span><strong className="text-[#1C1917]">{live.moderate}</strong></div></div> : latest?.overall_score_evaluation && <div className="mt-5 rounded-lg bg-[#F7F5F2] border border-[#E7E3DC] p-3 text-xs text-[#57534E]"><div className="flex justify-between"><span>Low below</span><strong className="text-[#1C1917]">{latest.overall_score_evaluation.low_below ?? 85}</strong></div><div className="flex justify-between mt-1"><span>Moderate below</span><strong className="text-[#1C1917]">{latest.overall_score_evaluation.warning_below}</strong></div><div className="flex justify-between mt-1"><span>Critical below</span><strong className="text-[#1C1917]">{latest.overall_score_evaluation.critical_below}</strong></div></div>}</div>
     </div>
-    <div className="sh-card p-5"><p className="text-xs text-[#64748B] mb-3">Unticked categories are left out of this asset's score.</p><div className="flex flex-wrap items-center gap-3"><InclusionBox state={allState} disabled={!canEditScore || savingScore} strong label="All metrics" onChange={() => { if (allState === 'on') void persistExclusions(availableCategories.map((category) => category.key), []); else void persistExclusions([], []) }} />{availableCategories.map((category) => <InclusionBox key={category.key} state={categoryState(category.key)} disabled={!canEditScore || savingScore} label={category.label} onChange={() => toggle(category.key)} />)}</div></div>
+    <div className="sh-card p-5"><p className="text-xs text-[#57534E] mb-3">Unticked categories are left out of this asset's score.</p><div className="flex flex-wrap items-center gap-3"><InclusionBox state={allState} disabled={!canEditScore || savingScore} strong label="All metrics" onChange={() => { if (allState === 'on') void persistExclusions(availableCategories.map((category) => category.key), []); else void persistExclusions([], []) }} />{availableCategories.map((category) => <InclusionBox key={category.key} state={categoryState(category.key)} disabled={!canEditScore || savingScore} label={category.label} onChange={() => toggle(category.key)} />)}</div></div>
     {visible.map(meta => {
       const selected = categories[meta.key] || {}
       const rows = Object.entries(selected.metrics || {}).map(([key, raw]: any) => ({ key, ...(typeof raw === 'object' ? raw : { value: raw }) }))
       return (
         <div key={meta.key} className="sh-card overflow-hidden">
-          <div className="p-6 border-b border-[#E2E8F0]">
-            <h3 className="text-h3 text-[#1E293B]">{meta.label}</h3>
-            <p className="text-xs text-[#64748B] mt-1">{meta.description}</p>
+          <div className="p-6 border-b border-[#E7E3DC]">
+            <h3 className="text-h3 text-[#1C1917]">{meta.label}</h3>
+            <p className="text-xs text-[#57534E] mt-1">{meta.description}</p>
           </div>
           {excludedCategorySet.has(meta.key) && <p className="px-6 pt-4 text-xs font-medium text-[#92400E]">Excluded from score</p>}
-          {rows.length === 0 ? <div className="py-12 text-center text-sm text-[#94A3B8]">No data collected for this category.</div> : (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 p-6 bg-[#F8FAFC]/60">
+          {rows.length === 0 ? <div className="py-12 text-center text-sm text-[#6B6560]">No data collected for this category.</div> : (
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 p-6 bg-[#F7F5F2]/60">
               {rows.map((m: any) => {
                 const assessment = resolvePerformanceSeverity(m, evidence, meta.key, m.key)
                 const metricOff = assessment.scored && (excludedCategorySet.has(meta.key) || excludedChecks.includes(`${meta.key}:${m.key}`))
                 return (
-                  <div key={m.key} className={`bg-white rounded-xl border border-[#E2E8F0] p-4 ${metricOff ? 'opacity-70' : ''}`}>
+                  <div key={m.key} className={`bg-white rounded-xl border border-[#E7E3DC] p-4 ${metricOff ? 'opacity-70' : ''}`}>
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         {assessment.scored ? (
-                          <label className="mb-2 flex items-center gap-2 text-xs text-[#475569]">
+                          <label className="mb-2 flex items-center gap-2 text-xs text-[#44403C]">
                             <input type="checkbox" disabled={!canEditScore || savingScore} checked={!metricOff} onChange={() => toggleMetric(meta.key, m.key)} />
                             Include in score
                           </label>
                         ) : (
-                          <p className="mb-2 text-xs text-[#94A3B8]">Not scored</p>
+                          <p className="mb-2 text-xs text-[#6B6560]">Not scored</p>
                         )}
                         {metricOff && <p className="mb-2 text-xs font-medium text-[#92400E]">Excluded from score</p>}
-                        <p className="text-xs text-[#64748B]">{m.key.replaceAll('_', ' ').replace(/\b\w/g, (c: string) => c.toUpperCase())}</p>
-                        <p className="text-xl font-semibold text-[#1E293B] mt-1">{String(m.value)} <span className="text-xs font-normal text-[#94A3B8]">{m.unit || ''}</span></p>
+                        <p className="text-xs text-[#57534E]">{m.key.replaceAll('_', ' ').replace(/\b\w/g, (c: string) => c.toUpperCase())}</p>
+                        <p className="text-xl font-semibold text-[#1C1917] mt-1">{String(m.value)} <span className="text-xs font-normal text-[#6B6560]">{m.unit || ''}</span></p>
                       </div>
                       <StatusBadge severity={assessment.severity} />
                     </div>
                     {(m.score != null || m.threshold_warning != null || m.threshold_critical != null) && (
                       <div className="mt-4 grid grid-cols-2 gap-2 text-center sm:grid-cols-4">
-                        <div className="rounded-lg bg-slate-50 p-2"><div className="text-[10px] uppercase text-[#94A3B8]">Score</div><div className="text-sm font-semibold">{m.score ?? '-'}</div></div>
+                        <div className="rounded-lg bg-slate-50 p-2"><div className="text-[10px] uppercase text-[#6B6560]">Score</div><div className="text-sm font-semibold">{m.score ?? '-'}</div></div>
                         <div className="rounded-lg bg-blue-50 p-2"><div className="text-[10px] uppercase text-blue-700">Low</div><div className="text-sm font-semibold text-blue-800">{m.threshold_low ?? '-'}</div></div>
                         <div className="rounded-lg bg-amber-50 p-2"><div className="text-[10px] uppercase text-amber-700">Moderate</div><div className="text-sm font-semibold text-amber-800">{m.threshold_warning ?? '-'}</div></div>
                         <div className="rounded-lg bg-red-50 p-2"><div className="text-[10px] uppercase text-red-700">Critical</div><div className="text-sm font-semibold text-red-800">{m.threshold_critical ?? '-'}</div></div>
@@ -1255,7 +1320,7 @@ function PerformanceTab({ uploads, fileAnalysis, asset, canEditScore, onScoresSa
         </div>
       )
     })}
-    <div className="sh-card p-6"><h3 className="text-h3 text-[#1E293B]">Recommendations</h3>{issues.length?<div className="mt-3 space-y-2">{issues.map((m:any)=><div key={`${m.category}-${m.key}`} className="text-sm text-[#475569]"><strong className="text-[#1E293B]">{m.category}:</strong> {m.recommendation || m.remediation || `${m.key.replaceAll('_',' ')} is ${m.value}${m.unit?` ${m.unit}`:''} (${m.severity}).`}</div>)}</div>:<p className="text-sm text-[#64748B] mt-2">No threshold-based performance issues are identified in the selected metrics.</p>}{visible.some(c => (categories[c.key]?.findings || []).length) && <div className="mt-4 space-y-2">{visible.flatMap(c => (categories[c.key]?.findings || []).map((f:any, i:number) => <div key={`${c.key}-${i}`} className="text-sm text-[#475569]"><strong className="text-[#1E293B]">{c.label}:</strong> {f.message}</div>))}</div>}</div>
+    <div className="sh-card p-6"><h3 className="text-h3 text-[#1C1917]">Recommendations</h3>{issues.length?<div className="mt-3 space-y-2">{issues.map((m:any)=><div key={`${m.category}-${m.key}`} className="text-sm text-[#44403C]"><strong className="text-[#1C1917]">{m.category}:</strong> {m.recommendation || m.remediation || `${m.key.replaceAll('_',' ')} is ${m.value}${m.unit?` ${m.unit}`:''} (${m.severity}).`}</div>)}</div>:<p className="text-sm text-[#57534E] mt-2">No threshold-based performance issues are identified in the selected metrics.</p>}{visible.some(c => (categories[c.key]?.findings || []).length) && <div className="mt-4 space-y-2">{visible.flatMap(c => (categories[c.key]?.findings || []).map((f:any, i:number) => <div key={`${c.key}-${i}`} className="text-sm text-[#44403C]"><strong className="text-[#1C1917]">{c.label}:</strong> {f.message}</div>))}</div>}</div>
   </div>
 }
 
@@ -1268,24 +1333,24 @@ function AlertsTab({ alerts, uploads }: { alerts: any[]; uploads: AssetUploadRow
       <div className="overflow-x-auto">
       <table className="sh-table min-w-[760px]">
         <thead><tr>{['Alert','Metric evidence','Analysed file','Severity','Status','Created'].map(h => <th key={h}>{h}</th>)}</tr></thead>
-        <tbody>{rows.map((a: any) => <tr key={a.id}><td><p className="font-medium text-[#1E293B]">{a.title}</p><p className="mt-0.5 max-w-[240px] truncate text-[#64748B]">{a.description}</p></td><td><div>{a.metric_key ? a.metric_key.replaceAll('_',' ') : '-'}</div>{a.metric_value !== null && a.metric_value !== undefined && <div className="mt-1 text-[#64748B]">Value {a.metric_value}{a.metric_unit ? ` ${a.metric_unit}` : ''}{a.metric_score !== null && a.metric_score !== undefined ? ` · score ${a.metric_score}` : ''}</div>}</td><td><div className="max-w-[220px] truncate text-[#475569]" title={fileName(a)}>{fileName(a)}</div></td><td><StatusBadge severity={a.severity}/></td><td><StatusBadge severity={a.status}/></td><td className="whitespace-nowrap text-[#64748B]">{formatRelativeTime(a.created_at)}</td></tr>)}</tbody>
+        <tbody>{rows.map((a: any) => <tr key={a.id}><td><p className="font-medium text-[#1C1917]">{a.title}</p><p className="mt-0.5 max-w-[240px] truncate text-[#57534E]">{a.description}</p></td><td><div>{a.metric_key ? a.metric_key.replaceAll('_',' ') : '-'}</div>{a.metric_value !== null && a.metric_value !== undefined && <div className="mt-1 text-[#57534E]">Value {a.metric_value}{a.metric_unit ? ` ${a.metric_unit}` : ''}{a.metric_score !== null && a.metric_score !== undefined ? ` · score ${a.metric_score}` : ''}</div>}</td><td><div className="max-w-[220px] truncate text-[#44403C]" title={fileName(a)}>{fileName(a)}</div></td><td><StatusBadge severity={a.severity}/></td><td><StatusBadge severity={a.status}/></td><td className="whitespace-nowrap text-[#57534E]">{formatRelativeTime(a.created_at)}</td></tr>)}</tbody>
       </table>
       </div>
     </div>
   )
   if (current.length === 0 && superseded.length === 0) {
-    return <div className="sh-card py-16 text-center"><AlertTriangle size={48} className="mx-auto text-[#CBD5E1] mb-4"/><h3 className="text-h3 text-[#1E293B] mb-2">No alerts</h3><p className="text-body text-[#64748B]">This asset has no open alerts from its latest generated output file.</p></div>
+    return <div className="sh-card py-16 text-center"><AlertTriangle size={48} className="mx-auto text-[#CBD5E1] mb-4"/><h3 className="text-h3 text-[#1C1917] mb-2">No alerts</h3><p className="text-body text-[#57534E]">This asset has no open alerts from its latest generated output file.</p></div>
   }
   return (
     <div className="space-y-6">
       {current.length === 0 ? (
-        <div className="sh-card py-12 text-center"><h3 className="text-h3 text-[#1E293B] mb-2">No open alerts</h3><p className="text-body text-[#64748B]">The latest generated output file did not report a breach. Earlier alerts are superseded.</p></div>
+        <div className="sh-card py-12 text-center"><h3 className="text-h3 text-[#1C1917] mb-2">No open alerts</h3><p className="text-body text-[#57534E]">The latest generated output file did not report a breach. Earlier alerts are superseded.</p></div>
       ) : table(current)}
       {superseded.length > 0 && (
         <div className="space-y-3">
           <div>
-            <h3 className="text-h3 text-[#1E293B]">Superseded</h3>
-            <p className="text-xs text-[#64748B] mt-1">Kept from earlier generated files. These are removed only when that uploaded file is deleted.</p>
+            <h3 className="text-h3 text-[#1C1917]">Superseded</h3>
+            <p className="text-xs text-[#57534E] mt-1">Kept from earlier generated files. These are removed only when that uploaded file is deleted.</p>
           </div>
           {table(superseded)}
         </div>
@@ -1296,8 +1361,8 @@ function AlertsTab({ alerts, uploads }: { alerts: any[]; uploads: AssetUploadRow
 
 function AnalysisHistoryTab({ uploads, alerts, fileAnalysis }: { uploads: AssetUploadRow[]; alerts: any[]; fileAnalysis: Record<string, FileAnalysis> }) {
   const rows = [...uploads].sort((a,b) => outputGeneratedTime(b)-outputGeneratedTime(a))
-  if (!rows.length) return <div className="sh-card py-16 text-center"><Activity size={48} className="mx-auto text-[#CBD5E1] mb-4"/><h3 className="text-h3 text-[#1E293B] mb-2">No analysis history</h3><p className="text-body text-[#64748B]">Uploaded output files and their health changes will appear here.</p></div>
-  return <div className="sh-card p-6"><div className="mb-5"><h3 className="text-h3 text-[#1E293B]">Analysis History</h3><p className="text-xs text-[#64748B] mt-1">A chronological evidence trail of output files, scores and alerts generated from each analysis.</p></div><div className="space-y-0">{rows.map((u,i)=>{const fileAlerts=alerts.filter(a=>a.source_upload_id===u.upload_id); const openCount=fileAlerts.filter(a=>a.status!=='superseded'&&a.status!=='resolved').length; const supersededCount=fileAlerts.filter(a=>a.status==='superseded').length; const headline=matchingHealthScore(u.analysis_score,u.analysis_status,fileAnalysis[u.upload_id]?.parsed_metrics); return <div key={u.upload_id} className="relative flex gap-4 pb-6 last:pb-0"><div className="flex flex-col items-center"><div className={`w-9 h-9 rounded-full flex items-center justify-center border-4 border-white shadow-sm ${u.has_analysis ? (headline.severity==='critical'?'bg-red-100 text-red-600':headline.severity==='warning'?'bg-amber-100 text-amber-600':headline.severity==='healthy'?'bg-emerald-100 text-emerald-600':'bg-slate-100 text-slate-500'):'bg-slate-100 text-slate-500'}`}><FileText size={15}/></div>{i<rows.length-1&&<div className="w-px flex-1 bg-[#E2E8F0] mt-1"/>}</div><div className="flex-1 min-w-0 pt-1"><div className="flex flex-col md:flex-row md:items-start md:justify-between gap-2"><div><p className="text-sm font-medium text-[#1E293B] truncate">{u.original_name}</p><p className="text-xs text-[#64748B] mt-1">{formatGenerated(u.generated_at, u.created_at)} · uploaded {formatRelativeTime(u.created_at)}{u.uploaded_by_email ? ` by ${u.uploaded_by_email}` : u.uploaded_by ? ` by ${u.uploaded_by}` : ''}</p></div><div className="flex items-center gap-2">{u.has_analysis?<><span className="text-xs font-semibold text-[#1E293B]">Score {headline.score ?? '-'}</span><StatusBadge severity={headline.severity}/></>:<span className="text-xs text-[#94A3B8]">Not analysed</span>}</div></div>{u.has_analysis&&<div className="mt-2 text-xs text-[#64748B]">{openCount} open alert{openCount!==1?'s':''}{supersededCount?` · ${supersededCount} superseded`:''}</div>}</div></div>})}</div></div>
+  if (!rows.length) return <div className="sh-card py-16 text-center"><Activity size={48} className="mx-auto text-[#CBD5E1] mb-4"/><h3 className="text-h3 text-[#1C1917] mb-2">No analysis history</h3><p className="text-body text-[#57534E]">Uploaded output files and their health changes will appear here.</p></div>
+  return <div className="sh-card p-6"><div className="mb-5"><h3 className="text-h3 text-[#1C1917]">Analysis History</h3><p className="text-xs text-[#57534E] mt-1">A chronological evidence trail of output files, scores and alerts generated from each analysis.</p></div><div className="space-y-0">{rows.map((u,i)=>{const fileAlerts=alerts.filter(a=>a.source_upload_id===u.upload_id); const openCount=fileAlerts.filter(a=>a.status!=='superseded'&&a.status!=='resolved').length; const supersededCount=fileAlerts.filter(a=>a.status==='superseded').length; const headline=matchingHealthScore(u.analysis_score,u.analysis_status,fileAnalysis[u.upload_id]?.parsed_metrics); return <div key={u.upload_id} className="relative flex gap-4 pb-6 last:pb-0"><div className="flex flex-col items-center"><div className={`w-9 h-9 rounded-full flex items-center justify-center border-4 border-white shadow-sm ${u.has_analysis ? (headline.severity==='critical'?'bg-red-100 text-red-600':headline.severity==='warning'?'bg-amber-100 text-amber-600':headline.severity==='healthy'?'bg-emerald-100 text-emerald-600':'bg-slate-100 text-slate-500'):'bg-slate-100 text-slate-500'}`}><FileText size={15}/></div>{i<rows.length-1&&<div className="w-px flex-1 bg-[#E7E3DC] mt-1"/>}</div><div className="flex-1 min-w-0 pt-1"><div className="flex flex-col md:flex-row md:items-start md:justify-between gap-2"><div><p className="text-sm font-medium text-[#1C1917] truncate">{u.original_name}</p><p className="text-xs text-[#57534E] mt-1">{formatGenerated(u.generated_at, u.created_at)} · uploaded {formatRelativeTime(u.created_at)}{u.uploaded_by_email ? ` by ${u.uploaded_by_email}` : u.uploaded_by ? ` by ${u.uploaded_by}` : ''}</p></div><div className="flex items-center gap-2">{u.has_analysis?<><span className="text-xs font-semibold text-[#1C1917]">Score {headline.score ?? '-'}</span><StatusBadge severity={headline.severity}/></>:<span className="text-xs text-[#6B6560]">Not analysed</span>}</div></div>{u.has_analysis&&<div className="mt-2 text-xs text-[#57534E]">{openCount} open alert{openCount!==1?'s':''}{supersededCount?` · ${supersededCount} superseded`:''}</div>}</div></div>})}</div></div>
 }
 
 // ─── Shared Helpers ──────────────────────────────────────────────
@@ -1305,18 +1370,18 @@ function AnalysisHistoryTab({ uploads, alerts, fileAnalysis }: { uploads: AssetU
 function InfoRow({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
   return (
       <div className="flex flex-col">
-        <span className="text-caption text-[#64748B]">{label}</span>
-        <span className={`text-body-sm text-[#1E293B] font-medium ${mono ? 'font-mono' : ''}`}>{value}</span>
+        <span className="text-caption text-[#57534E]">{label}</span>
+        <span className={`text-body-sm text-[#1C1917] font-medium ${mono ? 'font-mono' : ''}`}>{value}</span>
       </div>
   )
 }
 
 function SpecCard({ icon, label, value, sub }: { icon: React.ReactNode; label: string; value: string; sub: string }) {
   return (
-      <div className="bg-[#F8FAFC] rounded-lg p-4">
-        <div className="flex items-center gap-2 text-[#64748B] mb-2">{icon}<span className="text-caption">{label}</span></div>
-        <p className="text-body-sm font-semibold text-[#1E293B]">{value}</p>
-        <p className="text-caption text-[#94A3B8]">{sub}</p>
+      <div className="bg-[#F7F5F2] rounded-lg p-4">
+        <div className="flex items-center gap-2 text-[#57534E] mb-2">{icon}<span className="text-caption">{label}</span></div>
+        <p className="text-body-sm font-semibold text-[#1C1917]">{value}</p>
+        <p className="text-caption text-[#6B6560]">{sub}</p>
       </div>
   )
 }
@@ -1549,16 +1614,16 @@ function AssetThresholdsTab({ asset, latestAnalysis, systemGroupName, onSaved }:
   return <div className="space-y-5">
     <div className="sh-card p-5 flex flex-col lg:flex-row lg:items-center gap-4">
       <div className="w-11 h-11 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center"><SlidersHorizontal size={20}/></div>
-      <div className="flex-1"><div className="flex items-center gap-2 flex-wrap"><h3 className="text-h3 text-[#1E293B]">Metric Thresholds</h3><span className={`px-2 py-0.5 rounded-full text-[11px] font-semibold border ${source==='asset_override'?'bg-indigo-50 text-indigo-700 border-indigo-200':'bg-emerald-50 text-emerald-700 border-emerald-200'}`}>{source==='asset_override'?'Asset override':source==='tenant_default'?'Client default':source==='global_default'?'Global default':'No saved default'}</span></div><p className="text-sm text-[#64748B] mt-1">{systemType} metrics are populated from this asset's latest analysis where available. Override only what this server needs; otherwise it inherits the {systemType} defaults configured in Settings.</p></div>
+      <div className="flex-1"><div className="flex items-center gap-2 flex-wrap"><h3 className="text-h3 text-[#1C1917]">Metric Thresholds</h3><span className={`px-2 py-0.5 rounded-full text-[11px] font-semibold border ${source==='asset_override'?'bg-indigo-50 text-indigo-700 border-indigo-200':'bg-emerald-50 text-emerald-700 border-emerald-200'}`}>{source==='asset_override'?'Asset override':source==='tenant_default'?'Client default':source==='global_default'?'Global default':'No saved default'}</span></div><p className="text-sm text-[#57534E] mt-1">{systemType} metrics are populated from this asset's latest analysis where available. Override only what this server needs; otherwise it inherits the {systemType} defaults configured in Settings.</p></div>
       {canEdit && <div className="flex gap-2"><Button onClick={reset} disabled={saving} className="flex items-center gap-2" variant="ghost"><RotateCcw size={14}/>Use Defaults</Button><Button onClick={save} disabled={saving} className="flex items-center gap-2" variant="default">{saving?<Loader2 size={14} className="animate-spin"/>:<Save size={14}/>}Save Overrides</Button></div>}
     </div>
     {message && <div className={`rounded-lg border px-4 py-3 text-sm ${message.type==='success'?'bg-emerald-50 border-emerald-200 text-emerald-700':'bg-red-50 border-red-200 text-red-700'}`}>{message.text}</div>}
 
     <div className="sh-card p-5">
-      <div className="flex flex-col lg:flex-row lg:items-center gap-5"><div className="flex-1"><h4 className="font-semibold text-[#1E293B]">Overall health score gate</h4><p className="text-xs text-[#64748B] mt-1">The overall score uses the default rulebook grades. Below Low is Low, below Moderate is Moderate, and below Critical is Critical. Pass is at or above the Low gate.</p></div><div className="grid grid-cols-3 gap-4 min-w-0 w-full lg:w-[420px] lg:max-w-full"><label className="text-xs text-slate-500">Low below<Input type="number" disabled={!canEdit} value={overallLowScore} onChange={e=>setOverallLowScore(Number(e.target.value))} className="w-full mt-1 h-9"/></label><label className="text-xs text-slate-500">Moderate below<Input type="number" disabled={!canEdit} value={overallWarningScore} onChange={e=>setOverallWarningScore(Number(e.target.value))} className="w-full mt-1 h-9"/></label><label className="text-xs text-slate-500">Critical below<Input type="number" disabled={!canEdit} value={overallCriticalScore} onChange={e=>setOverallCriticalScore(Number(e.target.value))} className="w-full mt-1 h-9"/></label></div></div>
+      <div className="flex flex-col lg:flex-row lg:items-center gap-5"><div className="flex-1"><h4 className="font-semibold text-[#1C1917]">Overall health score gate</h4><p className="text-xs text-[#57534E] mt-1">The overall score uses the default rulebook grades. Below Low is Low, below Moderate is Moderate, and below Critical is Critical. Pass is at or above the Low gate.</p></div><div className="grid grid-cols-3 gap-4 min-w-0 w-full lg:w-[420px] lg:max-w-full"><label className="text-xs text-slate-500">Low below<Input type="number" disabled={!canEdit} value={overallLowScore} onChange={e=>setOverallLowScore(Number(e.target.value))} className="w-full mt-1 h-9"/></label><label className="text-xs text-slate-500">Moderate below<Input type="number" disabled={!canEdit} value={overallWarningScore} onChange={e=>setOverallWarningScore(Number(e.target.value))} className="w-full mt-1 h-9"/></label><label className="text-xs text-slate-500">Critical below<Input type="number" disabled={!canEdit} value={overallCriticalScore} onChange={e=>setOverallCriticalScore(Number(e.target.value))} className="w-full mt-1 h-9"/></label></div></div>
     </div>
 
-    {systemType !== 'AIX' && categories.length === 0 ? <div className="sh-card py-14 px-6 text-center"><SlidersHorizontal size={38} className="mx-auto text-[#CBD5E1] mb-3"/><h3 className="text-h3 text-[#1E293B]">No {systemType} metric catalogue yet</h3><p className="text-sm text-[#64748B] mt-2 max-w-xl mx-auto">Baseline will not borrow AIX metrics for this system type. Thresholdable metrics will appear here only after a {systemType} collector/parser defines them or an analysis reports them.</p></div> : <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+    {systemType !== 'AIX' && categories.length === 0 ? <div className="sh-card py-14 px-6 text-center"><SlidersHorizontal size={38} className="mx-auto text-[#CBD5E1] mb-3"/><h3 className="text-h3 text-[#1C1917]">No {systemType} metric catalogue yet</h3><p className="text-sm text-[#57534E] mt-2 max-w-xl mx-auto">Baseline will not borrow AIX metrics for this system type. Thresholdable metrics will appear here only after a {systemType} collector/parser defines them or an analysis reports them.</p></div> : <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
       {categoryDefinitions.map(meta => {
         const cat = categories.find(c => c.category === meta.key) || {category:meta.key,metrics:[]}
         const open = openCategory === meta.key
@@ -1577,11 +1642,11 @@ function AssetThresholdsTab({ asset, latestAnalysis, systemGroupName, onSaved }:
 
 function OSBadge({ os }: { os: string }) {
   const o = os.toLowerCase()
-  let bg = 'bg-[#F1F5F9] text-[#64748B]'
+  let bg = 'bg-[#EFEBE4] text-[#57534E]'
   if (o.includes('aix')) bg = 'bg-[#EFF6FF] text-[#1D4ED8]'
   else if (o.includes('rhel') || o.includes('red hat')) bg = 'bg-[#FEF2F2] text-[#B91C1C]'
   else if (o.includes('linux') || o.includes('ubuntu') || o.includes('centos') || o.includes('debian')) bg = 'bg-[#F3E8FF] text-[#7C3AED]'
-  else if (o.includes('san') || o.includes('netapp') || o.includes('emc')) bg = 'bg-[#CCFBF1] text-[#0F766E]'
+  else if (o.includes('san') || o.includes('netapp') || o.includes('emc')) bg = 'bg-[#F3E4DA] text-[#7C341A]'
 
   return (
       <span className={`inline-block px-2 py-0.5 text-caption rounded-md ${bg}`}>

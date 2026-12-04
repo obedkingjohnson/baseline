@@ -7,8 +7,7 @@ import {
   LayoutGrid, List, Monitor, X, Trash2, ChevronDown,
   Eye, Loader2, AlertCircle, CheckCircle2, XCircle,
 } from 'lucide-react'
-import HealthRing from '@/components/HealthRing'
-
+import { healthScoreExplanation } from '@/components/HealthRing'
 import DataTable from '@/components/DataTable'
 import type { Column } from '@/components/DataTable'
 import { useAuth } from '@/contexts/AuthContext'
@@ -81,14 +80,14 @@ function getStatusDotColor(status: string): string {
 }
 
 function getOSBadgeClass(os?: string): string {
-  if (!os) return 'bg-[#F1F5F9] text-[#64748B]'
+  if (!os) return 'bg-[#EFEBE4] text-[#57534E]'
   const o = os.toLowerCase()
   if (o.includes('aix')) return 'bg-[#EFF6FF] text-[#1D4ED8]'
   if (o.includes('rhel')) return 'bg-[#FEF2F2] text-[#B91C1C]'
   if (o.includes('ubuntu') || o.includes('centos') || o.includes('debian') || o.includes('suse')) return 'bg-[#F3E8FF] text-[#7C3AED]'
-  if (o.includes('san') || o.includes('netapp') || o.includes('emc') || o.includes('hpe') || o.includes('ibm')) return 'bg-[#CCFBF1] text-[#0F766E]'
-  if (o.includes('cisco') || o.includes('juniper') || o.includes('fortinet') || o.includes('palo')) return 'bg-[#F1F5F9] text-[#475569]'
-  return 'bg-[#F1F5F9] text-[#64748B]'
+  if (o.includes('san') || o.includes('netapp') || o.includes('emc') || o.includes('hpe') || o.includes('ibm')) return 'bg-[#F3E4DA] text-[#7C341A]'
+  if (o.includes('cisco') || o.includes('juniper') || o.includes('fortinet') || o.includes('palo')) return 'bg-[#EFEBE4] text-[#44403C]'
+  return 'bg-[#EFEBE4] text-[#57534E]'
 }
 
 function getAnalysisStatusLabel(status?: string | null, grade?: string | null): string {
@@ -109,16 +108,6 @@ function matchSystemCategory(osVersion: string | undefined, typeMap: SystemTypeM
       typeMap[k].versions.some((v) => osVersion.includes(v.split(' ')[0]))
   ) || ''
 }
-
-// Nil-state ring, same footprint as HealthRing, shown when the asset has no completed analysis yet
-const NilHealthRing: FC<{ size?: number; strokeWidth?: number }> = ({ size = 64, strokeWidth = 6 }) => (
-    <div
-        className="rounded-full border-4 border-[#F1F5F9] flex items-center justify-center flex-shrink-0"
-        style={{ width: size, height: size, borderWidth: strokeWidth }}
-    >
-      <span className="text-h3 text-[#94A3B8]">-</span>
-    </div>
-)
 
 // The output file's own GENERATED timestamp, as returned by the backend's
 // `generated_at` field (derived from parsed_metrics.date server-side).
@@ -154,9 +143,9 @@ const DeleteModal: FC<{
             <div className="w-10 h-10 rounded-full bg-[#FEF2F2] flex items-center justify-center flex-shrink-0">
               <Trash2 size={18} className="text-[#EF4444]" />
             </div>
-            <h2 className="text-h2 text-[#1E293B]">Delete Asset</h2>
+            <h2 className="text-h2 text-[#1C1917]">Delete Asset</h2>
           </div>
-          <p className="text-body text-[#64748B] mb-5">
+          <p className="text-body text-[#57534E] mb-5">
             This will permanently delete asset <strong>{asset.hostname}</strong> and all associated data. This action cannot be undone.
           </p>
           <div className="space-y-3 p-4 bg-[#FEF2F2] border border-[#FECACA] rounded-lg mb-5">
@@ -200,7 +189,7 @@ const Assets: FC = () => {
   const [systemTypeMap, setSystemTypeMap] = useState<SystemTypeMap>({})
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid')
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>('list')
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedStatus, setSelectedStatus] = useState('all')
   const [selectedOS, setSelectedOS] = useState('all')
@@ -342,7 +331,7 @@ const Assets: FC = () => {
   const statCards = [
     { label: 'Total Assets', value: stats.total, sub: `across ${clients.length} clients`, icon: Server, color: 'text-teal-600', bg: 'bg-teal-50' },
     { label: 'Online', value: stats.online, sub: 'has analysis data', icon: Wifi, color: 'text-emerald-600', bg: 'bg-emerald-50' },
-    { label: 'Offline', value: stats.offline, sub: 'no analysis yet', icon: WifiOff, color: 'text-[#64748B]', bg: 'bg-[#F1F5F9]' },
+    { label: 'Offline', value: stats.offline, sub: 'no analysis yet', icon: WifiOff, color: 'text-[#57534E]', bg: 'bg-[#EFEBE4]' },
     { label: 'Acknowledged', value: stats.maintenance, sub: 'manually acknowledged', icon: Wrench, color: 'text-blue-600', bg: 'bg-blue-50' },
     { label: 'Pass', value: stats.pass, sub: 'within range', icon: CheckCircle2, color: 'text-emerald-600', bg: 'bg-emerald-50' },
     { label: 'Low', value: stats.low, sub: 'passing, low grade', icon: AlertTriangle, color: 'text-blue-600', bg: 'bg-blue-50' },
@@ -353,15 +342,15 @@ const Assets: FC = () => {
   const listColumns: Column<Asset>[] = [
     {
       key: 'hostname', header: 'Hostname', sortable: true,
-      render: (row) => <span className="font-medium text-[#1E293B]">{row.hostname}</span>,
+      render: (row) => <span className="font-medium text-[#1C1917]">{row.hostname}</span>,
     },
     {
       key: 'machine_id', header: 'Machine ID', sortable: true,
-      render: (row) => <span className="text-xs tabular-nums text-[#64748B]">{row.machine_id || '-'}</span>,
+      render: (row) => <span className="text-xs tabular-nums text-[#57534E]">{row.machine_id || '-'}</span>,
     },
     {
       key: 'client_name', header: 'Client', sortable: true,
-      render: (row) => <span className="text-body-sm text-[#1E293B]">{row.client_name || '-'}</span>,
+      render: (row) => <span className="text-body-sm text-[#1C1917]">{row.client_name || '-'}</span>,
     },
     {
       key: 'os_version', header: 'OS Version', sortable: true,
@@ -374,39 +363,33 @@ const Assets: FC = () => {
     {
       key: 'health_score', header: 'Health', sortable: true,
       render: (row) => {
-        const score = row.analysis_score
-        if (score === null || score === undefined) return <span className="text-body-sm text-[#94A3B8]">-</span>
+        const score = displayedHealthScore(row.analysis_score, row.analysis_status)
+        if (score === null || score === undefined) return <span className="text-body-sm text-[#6B6560]">-</span>
         return (
-            <div className="flex items-center gap-2">
-              <div className="w-16 h-1.5 rounded-full bg-[#F1F5F9] overflow-hidden">
-                <div className={`h-full rounded-full ${healthGradeFrom(row.analysis_status, row.analysis_grade) === 'critical' ? 'bg-red-500' : healthGradeFrom(row.analysis_status, row.analysis_grade) === 'moderate' ? 'bg-amber-500' : healthGradeFrom(row.analysis_status, row.analysis_grade) === 'low' ? 'bg-blue-500' : healthGradeFrom(row.analysis_status, row.analysis_grade) === 'pass' ? 'bg-emerald-500' : 'bg-slate-300'}`}
-                     style={{ width: `${score}%` }} />
-              </div>
-              <span className="text-body-sm font-medium text-[#1E293B] w-8">{score}</span>
-            </div>
+            <span aria-label={healthScoreExplanation(score, healthGradeFrom(row.analysis_status, row.analysis_grade))} className="font-serif text-[18px] leading-none tabular-nums text-[#1C1917]">{score}</span>
         )
       },
     },
     {
       key: 'status', header: 'Status', sortable: true,
       render: (row) => {
-        if (!row.has_analysis) return <span className="text-caption text-[#94A3B8]">No data</span>
+        if (!row.has_analysis) return <span className="text-caption text-[#6B6560]">No data</span>
         return <span className={`inline-block px-2 py-0.5 text-caption rounded-md font-medium ${getAnalysisStatusBadgeClass(row.analysis_status, row.analysis_grade)}`}>{getAnalysisStatusLabel(row.analysis_status, row.analysis_grade)}</span>
       },
     },
     {
       key: 'last_check', header: 'Last Check', sortable: true,
-      render: (row) => <span className="text-caption text-[#64748B]">{row.analysis_last_run ? formatRelativeTime(row.analysis_last_run) : 'Never'}</span>,
+      render: (row) => <span className="text-caption text-[#57534E]">{row.analysis_last_run ? formatRelativeTime(row.analysis_last_run) : 'Never'}</span>,
     },
     {
-      key: 'actions', header: '', sortable: false, width: '80px',
+      key: 'actions', header: 'Actions', sortable: false, width: '96px',
       render: (row) => (
           <div className="flex items-center gap-1">
             <button onClick={(e) => { e.stopPropagation(); navigate(`/assets/${row.id}`) }}
-                    className="p-1.5 rounded-md text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#0D9488]"><Eye size={14} /></button>
+                    className="p-1.5 rounded-md text-[#57534E] hover:bg-[#EFEBE4] hover:text-[#9C4221]"><Eye size={14} /></button>
             {canDelete && (
                 <button onClick={(e) => { e.stopPropagation(); setDeleteTarget(row) }}
-                        className="p-1.5 rounded-md text-[#64748B] hover:bg-[#FEF2F2] hover:text-[#EF4444]"><Trash2 size={14} /></button>
+                        className="p-1.5 rounded-md text-[#57534E] hover:bg-[#FEF2F2] hover:text-[#EF4444]"><Trash2 size={14} /></button>
             )}
           </div>
       ),
@@ -419,17 +402,17 @@ const Assets: FC = () => {
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
                     className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h1 className="text-h1 text-[#1E293B]">Asset Inventory</h1>
-            <p className="text-body text-[#64748B] mt-1">All monitored systems across clients</p>
+            <h1 className="text-h1 text-[#1C1917]">Asset Inventory</h1>
+            <p className="text-body text-[#57534E] mt-1">All monitored systems across clients</p>
           </div>
           <div className="flex items-center gap-2">
-            <div className="flex items-center border border-[#E2E8F0] rounded-md overflow-hidden">
+            <div className="flex items-center border border-[#E7E3DC] rounded-md overflow-hidden">
               <button onClick={() => setViewMode('grid')}
-                      className={`p-2 transition-colors ${viewMode === 'grid' ? 'bg-[#0F172A] text-white' : 'bg-white text-[#64748B] hover:bg-[#F1F5F9]'}`}>
+                      className={`p-2 transition-colors ${viewMode === 'grid' ? 'bg-[#1C1917] text-white' : 'bg-white text-[#57534E] hover:bg-[#EFEBE4]'}`}>
                 <LayoutGrid size={16} />
               </button>
               <button onClick={() => setViewMode('list')}
-                      className={`p-2 transition-colors ${viewMode === 'list' ? 'bg-[#0F172A] text-white' : 'bg-white text-[#64748B] hover:bg-[#F1F5F9]'}`}>
+                      className={`p-2 transition-colors ${viewMode === 'list' ? 'bg-[#1C1917] text-white' : 'bg-white text-[#57534E] hover:bg-[#EFEBE4]'}`}>
                 <List size={16} />
               </button>
             </div>
@@ -446,9 +429,9 @@ const Assets: FC = () => {
                     className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6">
           {statCards.map((stat) => (
               <motion.div key={stat.label} variants={itemVariants} className="sh-card flex h-full flex-col p-4">
-                <div className="text-[13px] text-[#64748B]">{stat.label}</div>
+                <div className="text-[13px] text-[#57534E]">{stat.label}</div>
                 <div className={`mt-1 text-[22px] font-semibold tabular-nums ${stat.color}`}>{stat.value}</div>
-                <div className="text-[12px] text-[#94A3B8]">{stat.sub}</div>
+                <div className="text-[12px] text-[#6B6560]">{stat.sub}</div>
               </motion.div>
           ))}
         </motion.div>
@@ -458,11 +441,11 @@ const Assets: FC = () => {
                     transition={{ duration: 0.25, delay: 0.15 }} className="space-y-3">
           <div className="flex flex-col sm:flex-row gap-3">
             <div className="relative flex-1 max-w-md">
-              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
+              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B6560]" />
               <Input type="text" placeholder="Search hostname, machine ID, client..." value={searchQuery}
                      onChange={(e) => setSearchQuery(e.target.value)} className="w-full pl-9" />
               {searchQuery && (
-                  <button onClick={() => setSearchQuery('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-[#1E293B]">
+                  <button onClick={() => setSearchQuery('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6B6560] hover:text-[#1C1917]">
                     <X size={14} />
                   </button>
               )}
@@ -524,44 +507,44 @@ const Assets: FC = () => {
                                     className="sh-card sh-card-hover p-5 cursor-pointer relative group"
                                     onClick={() => navigate(`/assets/${asset.id}`)}>
                           <div className={`absolute top-4 right-4 w-3 h-3 rounded-full ${getStatusDotColor(asset.status)}`} />
-                          <div className="w-12 h-12 rounded-full bg-[#F1F5F9] flex items-center justify-center mb-3">
-                            <Monitor size={20} className="text-[#64748B]" />
+                          <div className="w-12 h-12 rounded-full bg-[#EFEBE4] flex items-center justify-center mb-3">
+                            <Monitor size={20} className="text-[#57534E]" />
                           </div>
-                          <h3 className="text-body text-[#1E293B] font-semibold truncate" title={asset.hostname}>{asset.hostname}</h3>
-                          <p className="text-caption tabular-nums text-[#64748B] mt-0.5">{asset.machine_id || '-'}</p>
+                          <h3 className="text-body text-[#1C1917] font-semibold truncate" title={asset.hostname}>{asset.hostname}</h3>
+                          <p className="text-caption tabular-nums text-[#57534E] mt-0.5">{asset.machine_id || '-'}</p>
                           {asset.client_name && (
-                              <p className="text-caption text-[#0D9488] mt-0.5">{asset.client_name}</p>
+                              <p className="text-caption text-[#9C4221] mt-0.5">{asset.client_name}</p>
                           )}
                           {asset.os_version && (
                               <span className={`inline-block mt-2 px-2 py-0.5 text-caption rounded-md ${getOSBadgeClass(asset.os_version)}`}>
                       {asset.os_version}
                     </span>
                           )}
-                          <div className="flex justify-center my-4">
-                            {asset.has_analysis && displayedHealthScore(asset.analysis_score, asset.analysis_status) !== null ? (
-                                <HealthRing score={displayedHealthScore(asset.analysis_score, asset.analysis_status) as number} severity={healthGradeFrom(asset.analysis_status, asset.analysis_grade)} size={64} strokeWidth={6} />
-                            ) : (
-                                <NilHealthRing size={64} strokeWidth={6} />
-                            )}
+                          <div className="my-4 text-center">
+                            <span
+                              aria-label={asset.has_analysis && displayedHealthScore(asset.analysis_score, asset.analysis_status) !== null ? healthScoreExplanation(displayedHealthScore(asset.analysis_score, asset.analysis_status) as number, healthGradeFrom(asset.analysis_status, asset.analysis_grade)) : undefined}
+                              className="font-serif text-[32px] leading-none tabular-nums text-[#1C1917]">
+                              {asset.has_analysis && displayedHealthScore(asset.analysis_score, asset.analysis_status) !== null ? displayedHealthScore(asset.analysis_score, asset.analysis_status) : '-'}
+                            </span>
                           </div>
                           <div className="flex items-center justify-between mt-2">
                             {!asset.has_analysis ? (
-                                <span className="text-caption text-[#94A3B8]">No data</span>
+                                <span className="text-caption text-[#6B6560]">No data</span>
                             ) : (
                                 <span className={`inline-block px-2 py-0.5 text-caption rounded-md font-medium ${getAnalysisStatusBadgeClass(asset.analysis_status, asset.analysis_grade)}`}>
                                   {getAnalysisStatusLabel(asset.analysis_status, asset.analysis_grade)}
                                 </span>
                             )}
-                            <span className="text-caption text-[#94A3B8]">
+                            <span className="text-caption text-[#6B6560]">
                               {asset.analysis_last_run ? formatRelativeTime(asset.analysis_last_run) : 'Never'}
                             </span>
                           </div>
-                          <div className="flex items-center gap-1 mt-4 pt-3 border-t border-[#F1F5F9]">
+                          <div className="flex items-center gap-1 mt-4 pt-3 border-t border-[#EFEBE4]">
                             <Button onClick={(e) => { e.stopPropagation(); navigate(`/assets/${asset.id}`) }}
                                     className="text-xs p-1.5" title="View" variant="ghost"><Eye size={14} /></Button>
                             {canDelete && (
                                 <Button onClick={(e) => { e.stopPropagation(); setDeleteTarget(asset) }}
-                                        className="text-xs p-1.5 text-[#64748B] hover:text-[#EF4444]" title="Delete" variant="ghost"><Trash2 size={14} /></Button>
+                                        className="text-xs p-1.5 text-[#57534E] hover:text-[#EF4444]" title="Delete" variant="ghost"><Trash2 size={14} /></Button>
                             )}
                           </div>
                         </motion.div>
@@ -570,8 +553,8 @@ const Assets: FC = () => {
                     {filteredAssets.length === 0 && (
                         <div className="col-span-full sh-card py-16 text-center">
                           <Search size={48} className="mx-auto text-[#CBD5E1] mb-4" />
-                          <h3 className="text-h3 text-[#1E293B] mb-2">No assets found</h3>
-                          <p className="text-body text-[#64748B]">
+                          <h3 className="text-h3 text-[#1C1917] mb-2">No assets found</h3>
+                          <p className="text-body text-[#57534E]">
                             {searchQuery ? 'Try adjusting your search or filters' : 'Assets are registered from the Client detail page'}
                           </p>
                           {!searchQuery && (

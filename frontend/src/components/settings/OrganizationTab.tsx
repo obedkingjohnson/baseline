@@ -60,10 +60,10 @@ const OrganizationTab: FC<{ onSave: (m: string) => void; onError: (m: string) =>
         } catch (e: any) { onError(e?.message || 'Could not save organisation details') } finally { setSaving(false) }
     }
 
-    if (loading) return <p className="text-sm text-[#64748B] flex items-center gap-2"><Loader2 size={14} className="animate-spin" /> Loading</p>
+    if (loading) return <p className="text-sm text-[#57534E] flex items-center gap-2"><Loader2 size={14} className="animate-spin" /> Loading</p>
     return (
         <div className="space-y-6">
-            <h3 className="text-h3 text-[#1E293B]">Organisation details</h3>
+            <h3 className="text-h3 text-[#1C1917]">Organisation details</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <Field id="name" label="Organisation name" org={org} set={setOrg} />
                 <Field id="industry" label="Industry" org={org} set={setOrg} />
@@ -74,22 +74,22 @@ const OrganizationTab: FC<{ onSave: (m: string) => void; onError: (m: string) =>
                     <textarea id="org-description" rows={3} className="sh-input w-full" value={org.description} onChange={(e) => setOrg({ ...org, description: e.target.value })} />
                 </div>
             </div>
-            <h3 className="text-h3 text-[#1E293B]">Contacts</h3>
+            <h3 className="text-h3 text-[#1C1917]">Contacts</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <Field id="contact_name" label="Primary contact" org={org} set={setOrg} />
                 <Field id="contact_email" label="Contact email" type="email" org={org} set={setOrg} />
                 <Field id="contact_phone" label="Contact phone" org={org} set={setOrg} />
                 <Field id="support_email" label="Support email" type="email" org={org} set={setOrg} />
             </div>
-            <h3 className="text-h3 text-[#1E293B]">Address</h3>
+            <h3 className="text-h3 text-[#1C1917]">Address</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <Field id="street" label="Street" org={org} set={setOrg} wide />
                 <Field id="city" label="City" org={org} set={setOrg} />
                 <Field id="state" label="State or region" org={org} set={setOrg} />
                 <Field id="zip" label="Postcode" org={org} set={setOrg} />
             </div>
-            <p className="text-xs text-[#64748B]">Data retention is set by the platform administrator under Security.</p>
-            <div className="flex justify-end pt-4 border-t border-[#F1F5F9]">
+            <p className="text-xs text-[#57534E]">Data retention is set by the platform administrator under Security.</p>
+            <div className="flex justify-end pt-4 border-t border-[#EFEBE4]">
                 <Button onClick={save} disabled={saving} className="flex items-center gap-2" variant="default">
                     {saving ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />} Save organisation details
                 </Button>
@@ -128,8 +128,8 @@ const WorkspaceLocale: FC<{ onSave: (m: string) => void; onError: (m: string) =>
         }
     }
     return (
-        <div className="space-y-4 pt-2 border-t border-[#F1F5F9]">
-            <h3 className="text-h3 text-[#1E293B]">Workspace</h3>
+        <div className="space-y-4 pt-2 border-t border-[#EFEBE4]">
+            <h3 className="text-h3 text-[#1C1917]">Workspace</h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <label className="text-sm">Timezone
                     <Input className="mt-1" aria-label="Timezone" value={form.timezone} onChange={(event) => setForm({ ...form, timezone: event.target.value })} />
@@ -151,8 +151,8 @@ const WorkspaceLocale: FC<{ onSave: (m: string) => void; onError: (m: string) =>
     )
 }
 
-const DEFAULT_PRIMARY = '#0F172A'
-const DEFAULT_ACCENT = '#0D9488'
+const DEFAULT_PRIMARY = '#1C1917'
+const DEFAULT_ACCENT = '#9C4221'
 
 /** Per-client logo and colours for report PDFs. Until a logo is saved, reports keep the current header. */
 const ReportBranding: FC<{ onSave: (m: string) => void; onError: (m: string) => void }> = ({ onSave, onError }) => {
@@ -205,25 +205,25 @@ const ReportBranding: FC<{ onSave: (m: string) => void; onError: (m: string) => 
     }
 
     return (
-        <div className="space-y-3 pt-2 border-t border-[#F1F5F9]">
-            <h3 className="text-h3 text-[#1E293B]">Report branding</h3>
-            <p className="text-xs text-[#64748B]">Optional logo and colours for this client's PDF reports. Leave this unset and the reports stay exactly as they are now.</p>
+        <div className="space-y-3 pt-2 border-t border-[#EFEBE4]">
+            <h3 className="text-h3 text-[#1C1917]">Report branding</h3>
+            <p className="text-xs text-[#57534E]">Optional logo and colours for this client's PDF reports. Leave this unset and the reports stay exactly as they are now.</p>
             {needsClient && (
                 <label className="block text-sm">Client
                     <AppSelect className="mt-1 w-full" triggerClassName="w-full" aria-label="Client" value={clientId} placeholder="Select a client" onValueChange={(v) => { setClientId(v); if (v) load(v) }} options={clients.map((c) => ({ value: c.id, label: c.name }))} />
                 </label>
             )}
             <div className="flex flex-wrap gap-4 items-end">
-                <label className="text-xs text-[#64748B]">Primary
+                <label className="text-xs text-[#57534E]">Primary
                     <input type="color" aria-label="Primary colour" className="block mt-1 h-9 w-16" value={primary} onChange={(e) => setPrimary(e.target.value)} />
                 </label>
-                <label className="text-xs text-[#64748B]">Accent
+                <label className="text-xs text-[#57534E]">Accent
                     <input type="color" aria-label="Accent colour" className="block mt-1 h-9 w-16" value={accent} onChange={(e) => setAccent(e.target.value)} />
                 </label>
-                <label className="text-xs text-[#64748B]">Logo
+                <label className="text-xs text-[#57534E]">Logo
                     <input type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" className="block mt-1 text-xs" onChange={(e) => onFile(e.target.files?.[0])} />
                 </label>
-                {logo && <img src={logo} alt="" className="h-10 bg-[#0F172A] rounded p-1" />}
+                {logo && <img src={logo} alt="" className="h-10 bg-[#1C1917] rounded p-1" />}
             </div>
             <div className="flex gap-2">
                 <Button onClick={save} disabled={busy || (needsClient && !clientId)} className="text-xs" variant="outline">{busy ? 'Saving...' : 'Save report branding'}</Button>

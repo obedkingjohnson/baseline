@@ -140,7 +140,7 @@ const ReportBuilder: FC = () => {
       onDragOver={(e) => onDragOverSlot(e, index)}
       onDragLeave={() => setDropIndex(null)}
       onDrop={(e) => onDrop(e, index)}
-      className={`transition-all rounded ${dropIndex === index ? 'h-10 border-2 border-dashed border-[#0D9488] bg-[#F0FDFA]' : 'h-2'}`}
+      className={`transition-all rounded ${dropIndex === index ? 'h-10 border-2 border-dashed border-[#9C4221] bg-[#FBF6F2]' : 'h-2'}`}
     />
   )
 
@@ -273,7 +273,7 @@ const ReportBuilder: FC = () => {
           </div>
         <div className="space-y-3 border-t border-[#E7E5E4] pt-4" aria-label="Block settings">
           <h3 className="text-sm font-medium text-[#171717]">Block settings</h3>
-          {!current && <p className="text-sm text-[#64748B]">Select a block to change it.</p>}
+          {!current && <p className="text-sm text-[#57534E]">Select a block to change it.</p>}
           {current && (
             <>
               <label className="flex flex-col gap-1"><span className="sh-label">Heading</span>
@@ -333,7 +333,7 @@ const ReportBuilder: FC = () => {
                 <label className="flex flex-col gap-1"><span className="sh-label">Text</span>
                   <textarea aria-label="Text" className="sh-input min-h-[140px]" maxLength={4000} value={current.options.body}
                             onChange={(e) => setBlocks((bs) => update(bs, current.id, { options: { body: e.target.value } }))} />
-                  <span className="text-xs text-[#64748B]">Leave a blank line between paragraphs.</span>
+                  <span className="text-xs text-[#57534E]">Leave a blank line between paragraphs.</span>
                 </label>
               )}
             </>
@@ -377,16 +377,16 @@ function summary(b: Block, catalog: Catalog | null): string {
 }
 
 export const PreviewBody: FC<{ block: any }> = ({ block }) => {
-  if (block.type === 'kpi') return <div className="mt-2 text-2xl font-bold text-[#0F172A]" data-testid="preview-kpi">{String(block.value)}</div>
+  if (block.type === 'kpi') return <div className="mt-2 text-2xl font-bold text-[#1C1917]" data-testid="preview-kpi">{String(block.value)}</div>
   if (block.type === 'text') return <div className="mt-2 text-sm text-[#334155] whitespace-pre-line">{block.body}</div>
   if (block.type === 'chart') {
     return (
       <div className="mt-2 space-y-1">
-        {block.points.length === 0 && <p className="text-xs text-[#94A3B8]">No data in this period.</p>}
+        {block.points.length === 0 && <p className="text-xs text-[#6B6560]">No data in this period.</p>}
         {block.points.map((p: any) => (
           <div key={p.label} className="text-xs">
             <div className="flex justify-between"><span>{p.label}</span><strong>{p.value}</strong></div>
-            <div className="h-1.5 bg-[#F1F5F9] rounded"><div className="h-full bg-[#0D9488] rounded" style={{ width: `${p.pct}%` }} /></div>
+            <div className="h-1.5 bg-[#EFEBE4] rounded"><div className="h-full bg-[#9C4221] rounded" style={{ width: `${p.pct}%` }} /></div>
           </div>
         ))}
       </div>
@@ -398,18 +398,18 @@ export const PreviewBody: FC<{ block: any }> = ({ block }) => {
         <table className="sh-table">
           <thead><tr>{block.columns.map((c: string) => <th key={c}>{humanise(c)}</th>)}</tr></thead>
           <tbody>
-            {block.rows.length === 0 && <tr><td colSpan={block.columns.length} className="text-[#94A3B8]">No data in this period.</td></tr>}
+            {block.rows.length === 0 && <tr><td colSpan={block.columns.length} className="text-[#6B6560]">No data in this period.</td></tr>}
             {block.rows.slice(0, 10).map((r: any[], i: number) => <tr key={i}>{r.map((v, j) => <td key={j}>{v ?? '-'}</td>)}</tr>)}
           </tbody>
         </table>
-        {block.rows.length > 10 && <p className="text-xs text-[#64748B] mt-1">Showing 10 of {block.rows.length} rows. The PDF includes them all.</p>}
+        {block.rows.length > 10 && <p className="text-xs text-[#57534E] mt-1">Showing 10 of {block.rows.length} rows. The PDF includes them all.</p>}
       </div>
     )
   }
   const entries: any[] = block.entries || []
   return (
     <ul className="mt-2 text-xs space-y-1">
-      {entries.length === 0 && <li className="text-[#94A3B8]">Nothing to show.</li>}
+      {entries.length === 0 && <li className="text-[#6B6560]">Nothing to show.</li>}
       {entries.map((f, i) => <li key={i}>{typeof f === 'string' ? f : `${f.asset}: ${f.message}`}</li>)}
     </ul>
   )

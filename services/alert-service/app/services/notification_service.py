@@ -26,14 +26,14 @@ settings = get_settings()
 
 # Inner part only; services.shared.email_brand adds the branded header and footer.
 _ALERT_EMAIL_HTML = """\
-<p style="margin:0 0 12px;"><span style="display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.4px;color:#FFFFFF;background:{% if severity == 'critical' %}#DC2626{% elif severity == 'warning' %}#D97706{% else %}#0D9488{% endif %};">{{ severity.upper() }} ALERT</span></p>
-<h1 style="margin:0 0 8px;font-size:20px;line-height:1.3;font-weight:700;color:#0F172A;">{{ title }}</h1>
-<p style="margin:0 0 20px;color:#64748B;">{{ description or "No description provided." }}</p>
-<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:100%;font-size:14px;color:#1E293B;border-top:1px solid #E2E8F0;">
-  <tr><td style="padding:8px 12px 8px 0;font-weight:600;color:#64748B;width:110px;">Status</td><td style="padding:8px 0;">{{ status }}</td></tr>
-  <tr><td style="padding:8px 12px 8px 0;font-weight:600;color:#64748B;">Asset</td><td style="padding:8px 0;">{{ asset_id }}</td></tr>
-  <tr><td style="padding:8px 12px 8px 0;font-weight:600;color:#64748B;">Created</td><td style="padding:8px 0;">{{ created_at }}</td></tr>
-  <tr><td style="padding:8px 12px 8px 0;font-weight:600;color:#64748B;">Alert ID</td><td style="padding:8px 0;">{{ alert_id }}</td></tr>
+<p style="margin:0 0 12px;"><span style="display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.4px;color:#FFFFFF;background:{% if severity == 'critical' %}#DC2626{% elif severity == 'warning' %}#D97706{% else %}#9C4221{% endif %};">{{ severity.upper() }} ALERT</span></p>
+<h1 style="margin:0 0 8px;font-size:20px;line-height:1.3;font-weight:700;color:#1C1917;">{{ title }}</h1>
+<p style="margin:0 0 20px;color:#57534E;">{{ description or "No description provided." }}</p>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:100%;font-size:14px;color:#1C1917;border-top:1px solid #E7E3DC;">
+  <tr><td style="padding:8px 12px 8px 0;font-weight:600;color:#57534E;width:110px;">Status</td><td style="padding:8px 0;">{{ status }}</td></tr>
+  <tr><td style="padding:8px 12px 8px 0;font-weight:600;color:#57534E;">Asset</td><td style="padding:8px 0;">{{ asset_id }}</td></tr>
+  <tr><td style="padding:8px 12px 8px 0;font-weight:600;color:#57534E;">Created</td><td style="padding:8px 0;">{{ created_at }}</td></tr>
+  <tr><td style="padding:8px 12px 8px 0;font-weight:600;color:#57534E;">Alert ID</td><td style="padding:8px 0;">{{ alert_id }}</td></tr>
 </table>
 """
 

@@ -40,38 +40,38 @@ const IntegrationsTab: FC<{ onSave: (m: string) => void; onError: (m: string) =>
         } catch (e: any) { onError(e?.message || 'CRM sync failed') } finally { setSyncing(false); load() }
     }
 
-    if (loading) return <p className="text-sm text-[#64748B] flex items-center gap-2"><Loader2 size={14} className="animate-spin" /> Loading</p>
+    if (loading) return <p className="text-sm text-[#57534E] flex items-center gap-2"><Loader2 size={14} className="animate-spin" /> Loading</p>
     const run = crm?.last_run
     return (
         <div className="space-y-6">
             <div>
-                <h3 className="text-h3 text-[#1E293B]">Integrations</h3>
-                {note && <p className="text-xs text-[#64748B] mt-1">{note}</p>}
+                <h3 className="text-h3 text-[#1C1917]">Integrations</h3>
+                {note && <p className="text-xs text-[#57534E] mt-1">{note}</p>}
             </div>
             <div className="grid md:grid-cols-2 gap-3">
                 {items.map((it) => (
-                    <div key={it.id} className="border border-[#E2E8F0] rounded-lg p-4">
+                    <div key={it.id} className="border border-[#E7E3DC] rounded-lg p-4">
                         <div className="flex items-center justify-between">
-                            <span className="font-medium text-sm text-[#1E293B]">{it.name}</span>
+                            <span className="font-medium text-sm text-[#1C1917]">{it.name}</span>
                             {it.configured
                                 ? <span className="text-xs text-[#047857] flex items-center gap-1"><CheckCircle2 size={13} /> Configured</span>
-                                : <span className="text-xs text-[#94A3B8] flex items-center gap-1"><XCircle size={13} /> Not configured</span>}
+                                : <span className="text-xs text-[#6B6560] flex items-center gap-1"><XCircle size={13} /> Not configured</span>}
                         </div>
-                        <p className="text-xs text-[#64748B] mt-1">{it.purpose}{it.detail ? ` (${it.detail})` : ''}</p>
-                        {!it.configured && <p className="text-[11px] text-[#94A3B8] mt-1">{it.env.join(', ')}</p>}
+                        <p className="text-xs text-[#57534E] mt-1">{it.purpose}{it.detail ? ` (${it.detail})` : ''}</p>
+                        {!it.configured && <p className="text-[11px] text-[#6B6560] mt-1">{it.env.join(', ')}</p>}
                     </div>
                 ))}
             </div>
 
-            <div className="border border-[#E2E8F0] rounded-lg p-4 space-y-2">
+            <div className="border border-[#E7E3DC] rounded-lg p-4 space-y-2">
                 <div className="flex items-center justify-between">
-                    <h4 className="font-medium text-sm text-[#1E293B]">Zoho CRM sync</h4>
+                    <h4 className="font-medium text-sm text-[#1C1917]">Zoho CRM sync</h4>
                     <Button onClick={sync} disabled={syncing || !crm?.configured} className="text-xs flex items-center gap-1.5 disabled:opacity-50" variant="outline">
                         {syncing ? <Loader2 size={13} className="animate-spin" /> : <RefreshCw size={13} />} Sync now
                     </Button>
                 </div>
-                {!crm ? <p className="text-xs text-[#64748B]">Status unavailable.</p> : (
-                    <div className="text-xs text-[#64748B] space-y-1">
+                {!crm ? <p className="text-xs text-[#57534E]">Status unavailable.</p> : (
+                    <div className="text-xs text-[#57534E] space-y-1">
                         <p>{crm.configured ? (crm.interval_minutes > 0 ? `Runs every ${crm.interval_minutes} minutes from the ${crm.module} module.` : `Manual only. Automatic sync is off, use Sync now to pull from the ${crm.module} module.`) : 'Not configured. Set the Zoho CRM variables in the server .env file.'}</p>
                         <p>{crm.linked_clients} clients linked to a CRM account.</p>
                         {run ? (

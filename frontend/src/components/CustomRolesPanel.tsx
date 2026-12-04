@@ -59,27 +59,27 @@ const CustomRolesPanel: FC<{ clientName?: (id?: string | null) => string }> = ({
     return (
         <div className="grid lg:grid-cols-5 gap-6">
             <div className="lg:col-span-3 sh-card p-5 space-y-3">
-                <h2 className="text-h3 text-[#1E293B]">Custom roles</h2>
-                <p className="text-xs text-[#64748B]">A custom role limits what a user can do to the permissions ticked here, on top of their built-in role. It never grants more than the built-in role allows.</p>
-                {loading ? <p className="text-sm text-[#64748B] flex items-center gap-2"><Loader2 size={14} className="animate-spin" /> Loading</p>
-                    : roles.length === 0 ? <p className="text-sm text-[#64748B]">No custom roles yet.</p>
+                <h2 className="text-h3 text-[#1C1917]">Custom roles</h2>
+                <p className="text-xs text-[#57534E]">A custom role limits what a user can do to the permissions ticked here, on top of their built-in role. It never grants more than the built-in role allows.</p>
+                {loading ? <p className="text-sm text-[#57534E] flex items-center gap-2"><Loader2 size={14} className="animate-spin" /> Loading</p>
+                    : roles.length === 0 ? <p className="text-sm text-[#57534E]">No custom roles yet.</p>
                         : roles.map((r) => (
-                            <div key={r.id} className="border border-[#E2E8F0] rounded-lg p-3 flex items-start justify-between gap-3">
+                            <div key={r.id} className="border border-[#E7E3DC] rounded-lg p-3 flex items-start justify-between gap-3">
                                 <div>
-                                    <div className="font-medium text-sm text-[#1E293B]">{r.name}
-                                        <span className="ml-2 text-xs font-normal text-[#94A3B8]">{r.client_id ? (clientName?.(r.client_id) || 'Client role') : 'All clients'}</span></div>
-                                    {r.description && <div className="text-xs text-[#64748B]">{r.description}</div>}
-                                    <div className="flex flex-wrap gap-1 mt-1.5">{r.permissions.map((p) => <span key={p} className="text-[11px] px-1.5 py-0.5 rounded bg-[#F1F5F9] text-[#475569]">{p}</span>)}</div>
+                                    <div className="font-medium text-sm text-[#1C1917]">{r.name}
+                                        <span className="ml-2 text-xs font-normal text-[#6B6560]">{r.client_id ? (clientName?.(r.client_id) || 'Client role') : 'All clients'}</span></div>
+                                    {r.description && <div className="text-xs text-[#57534E]">{r.description}</div>}
+                                    <div className="flex flex-wrap gap-1 mt-1.5">{r.permissions.map((p) => <span key={p} className="text-[11px] px-1.5 py-0.5 rounded bg-[#EFEBE4] text-[#44403C]">{p}</span>)}</div>
                                 </div>
                                 <div className="flex gap-1">
-                                    <button aria-label={`Edit ${r.name}`} onClick={() => { setForm({ id: r.id, name: r.name, description: r.description || '', permissions: [...r.permissions] }); setEditing(true) }} className="p-1.5 text-[#64748B] hover:text-[#1E293B]"><Pencil size={14} /></button>
-                                    <button aria-label={`Delete ${r.name}`} onClick={() => remove(r)} className="p-1.5 text-[#94A3B8] hover:text-[#DC2626]"><Trash2 size={14} /></button>
+                                    <button aria-label={`Edit ${r.name}`} onClick={() => { setForm({ id: r.id, name: r.name, description: r.description || '', permissions: [...r.permissions] }); setEditing(true) }} className="p-1.5 text-[#57534E] hover:text-[#1C1917]"><Pencil size={14} /></button>
+                                    <button aria-label={`Delete ${r.name}`} onClick={() => remove(r)} className="p-1.5 text-[#6B6560] hover:text-[#DC2626]"><Trash2 size={14} /></button>
                                 </div>
                             </div>
                         ))}
             </div>
             <div className="lg:col-span-2 sh-card p-5 space-y-3">
-                <h2 className="text-h3 text-[#1E293B]">{editing ? 'Edit role' : 'New role'}</h2>
+                <h2 className="text-h3 text-[#1C1917]">{editing ? 'Edit role' : 'New role'}</h2>
                 <div><label htmlFor="cr-name" className="sh-label">Name</label><Input id="cr-name" className="w-full" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
                 <div><label htmlFor="cr-desc" className="sh-label">Description</label><Input id="cr-desc" className="w-full" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></div>
                 <div className="overflow-x-auto">
