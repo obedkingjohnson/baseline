@@ -256,11 +256,11 @@ const AlertStatCard: FC<{
 
 const AlertStatusBadge: FC<{ status: AlertStatus }> = ({ status }) => {
   const config: Record<AlertStatus, { bg: string; text: string; border: string }> = {
-    open: { bg: 'bg-[#FEF2F2]', text: 'text-[#B91C1C]', border: 'border-[#FECACA]' },
-    acknowledged: { bg: 'bg-[#EFF6FF]', text: 'text-[#1D4ED8]', border: 'border-[#BFDBFE]' },
-    escalated: { bg: 'bg-[#F3E8FF]', text: 'text-[#7C3AED]', border: 'border-[#D8B4FE]' },
-    resolved: { bg: 'bg-[#ECFDF5]', text: 'text-[#047857]', border: 'border-[#A7F3D0]' },
-    superseded: { bg: 'bg-[#EFEBE4]', text: 'text-[#44403C]', border: 'border-[#CBD5E1]' },
+    open: { bg: 'bg-[#F6F4EF]', text: 'text-[#44403C]', border: 'border-[#E6E1D6]' },
+    acknowledged: { bg: 'bg-[#F6F4EF]', text: 'text-[#44403C]', border: 'border-[#E6E1D6]' },
+    escalated: { bg: 'bg-[#E4EAF1]', text: 'text-[#3D5278]', border: 'border-[#D3DCE6]' },
+    resolved: { bg: 'bg-[#F6F4EF]', text: 'text-[#44403C]', border: 'border-[#E6E1D6]' },
+    superseded: { bg: 'bg-[#EFEBE4]', text: 'text-[#57534E]', border: 'border-[#E7E3DC]' },
   }
   const c = config[status] || config.open
   return (
@@ -931,13 +931,13 @@ const AlertsPage: FC = () => {
                       {/* Same-asset severity breakdown, context on what
                           else is happening on this system right now */}
                       <div className="flex items-center gap-2 mt-4">
-                        <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[#FEF2F2] text-[#B91C1C] text-xs font-medium border border-[#FECACA]">
+                        <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[#F3E4E1] text-[#7A534E] text-xs font-medium border border-[#E7D4D0]">
                           {assetSeverityBreakdown.critical} Critical
                         </span>
-                        <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[#FEF3C7] text-[#B45309] text-xs font-medium border border-[#FDE68A]">
+                        <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[#F4EBD7] text-[#7A6848] text-xs font-medium border border-[#E6D7BE]">
                           {assetSeverityBreakdown.warning} Moderate
                         </span>
-                        <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[#ECFDF5] text-[#047857] text-xs font-medium border border-[#A7F3D0]">
+                        <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[#F6F4EF] text-[#44403C] text-xs font-medium border border-[#E6E1D6]">
                           {assetSeverityBreakdown.informational} Informational
                         </span>
                       </div>

@@ -69,10 +69,10 @@ export function healthGradeLabelFrom(status?: string | null, rulebookGrade?: str
 
 export function healthGradeBadgeClass(status?: string | null, rulebookGrade?: string | null): string {
   const grade = healthGradeFrom(status, rulebookGrade)
-  if (grade === 'critical') return 'bg-[#FEF2F2] text-[#B91C1C]'
-  if (grade === 'moderate') return 'bg-[#FEF3C7] text-[#92400E]'
-  if (grade === 'low') return 'bg-[#EFF6FF] text-[#1D4ED8]'
-  if (grade === 'pass') return 'bg-[#ECFDF5] text-[#047857]'
+  if (grade === 'critical') return 'bg-[#F3E4E1] text-[#7A534E]'
+  if (grade === 'moderate') return 'bg-[#F4EBD7] text-[#7A6848]'
+  if (grade === 'low') return 'bg-[#E4EAF1] text-[#3D5278]'
+  if (grade === 'pass') return 'bg-[#E3F0E6] text-[#1F6B45]'
   return 'bg-[#EFEBE4] text-[#57534E]'
 }
 

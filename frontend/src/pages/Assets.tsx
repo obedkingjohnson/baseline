@@ -79,14 +79,7 @@ function getStatusDotColor(status: string): string {
   }
 }
 
-function getOSBadgeClass(os?: string): string {
-  if (!os) return 'bg-[#EFEBE4] text-[#57534E]'
-  const o = os.toLowerCase()
-  if (o.includes('aix')) return 'bg-[#EFF6FF] text-[#1D4ED8]'
-  if (o.includes('rhel')) return 'bg-[#FEF2F2] text-[#B91C1C]'
-  if (o.includes('ubuntu') || o.includes('centos') || o.includes('debian') || o.includes('suse')) return 'bg-[#F3E8FF] text-[#7C3AED]'
-  if (o.includes('san') || o.includes('netapp') || o.includes('emc') || o.includes('hpe') || o.includes('ibm')) return 'bg-[#F3E4DA] text-[#7C341A]'
-  if (o.includes('cisco') || o.includes('juniper') || o.includes('fortinet') || o.includes('palo')) return 'bg-[#EFEBE4] text-[#44403C]'
+function getOSBadgeClass(_os?: string): string {
   return 'bg-[#EFEBE4] text-[#57534E]'
 }
 

@@ -211,10 +211,10 @@ interface MetricValue {
 
 function getUploadStatusBadgeClass(s: string): string {
   const map: Record<string, string> = {
-    completed: 'bg-[#ECFDF5] text-[#047857]',
-    processing: 'bg-[#EFF6FF] text-[#1D4ED8]',
-    pending: 'bg-[#FEF3C7] text-[#92400E]',
-    failed: 'bg-[#FEF2F2] text-[#B91C1C]',
+    completed: 'bg-[#E3F0E6] text-[#1F6B45]',
+    processing: 'bg-[#E4EAF1] text-[#3D5278]',
+    pending: 'bg-[#F6F4EF] text-[#44403C]',
+    failed: 'bg-[#F3E4E1] text-[#7A534E]',
   }
   return map[s] || 'bg-[#EFEBE4] text-[#57534E]'
 }

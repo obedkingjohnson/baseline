@@ -159,10 +159,10 @@ const TEMPLATE_META: Record<
 }
 
 const STATUS_META: Record<ReportStatus, { label: string; bg: string; text: string; border: string; icon: typeof CheckCircle2 }> = {
-    completed: { label: 'Completed', bg: 'bg-[#ECFDF5]', text: 'text-[#047857]', border: 'border-[#A7F3D0]', icon: CheckCircle2 },
-    generating: { label: 'Generating', bg: 'bg-[#EFF6FF]', text: 'text-[#1D4ED8]', border: 'border-[#BFDBFE]', icon: RefreshCw },
-    pending: { label: 'Pending', bg: 'bg-[#FFFBEB]', text: 'text-[#B45309]', border: 'border-[#FDE68A]', icon: Clock },
-    failed: { label: 'Failed', bg: 'bg-[#FEF2F2]', text: 'text-[#B91C1C]', border: 'border-[#FECACA]', icon: X },
+    completed: { label: 'Completed', bg: 'bg-[#E3F0E6]', text: 'text-[#1F6B45]', border: 'border-[#D3E4D8]', icon: CheckCircle2 },
+    generating: { label: 'Generating', bg: 'bg-[#E4EAF1]', text: 'text-[#3D5278]', border: 'border-[#D3DCE6]', icon: RefreshCw },
+    pending: { label: 'Pending', bg: 'bg-[#F6F4EF]', text: 'text-[#44403C]', border: 'border-[#E6E1D6]', icon: Clock },
+    failed: { label: 'Failed', bg: 'bg-[#F3E4E1]', text: 'text-[#7A534E]', border: 'border-[#E7D4D0]', icon: X },
 }
 
 const FREQUENCY_LABELS: Record<ScheduleFrequency, string> = {

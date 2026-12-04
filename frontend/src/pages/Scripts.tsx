@@ -67,15 +67,8 @@ interface ScriptGroup {
 
 const easeOutExpo = [0.16, 1, 0.3, 1] as [number, number, number, number]
 
-function getSystemTypeStyle(type: string) {
-  if (type?.startsWith('AIX')) return { bg: 'bg-[#EFF6FF]', text: 'text-[#1D4ED8]', border: 'border-[#BFDBFE]' }
-  if (type?.startsWith('RHEL')) return { bg: 'bg-[#FEF2F2]', text: 'text-[#B91C1C]', border: 'border-[#FECACA]' }
-  if (type === 'Ubuntu') return { bg: 'bg-[#ECFDF5]', text: 'text-[#047857]', border: 'border-[#A7F3D0]' }
-  if (type === 'CentOS') return { bg: 'bg-[#FEF3C7]', text: 'text-[#B45309]', border: 'border-[#FDE68A]' }
-  if (type === 'Debian') return { bg: 'bg-[#F3E8FF]', text: 'text-[#7C3AED]', border: 'border-[#E9D5FF]' }
-  if (type === 'SUSE') return { bg: 'bg-[#ECFDF5]', text: 'text-[#065F46]', border: 'border-[#6EE7B7]' }
-  if (type?.startsWith('SAN')) return { bg: 'bg-[#F3E4DA]', text: 'text-[#7C341A]', border: 'border-[#E7CDB8]' }
-  return { bg: 'bg-[#EFEBE4]', text: 'text-[#44403C]', border: 'border-[#CBD5E1]' }
+function getSystemTypeStyle(_type: string) {
+  return { bg: 'bg-[#EFEBE4]', text: 'text-[#57534E]', border: 'border-[#E7E3DC]' }
 }
 
 function formatDate(dateStr: string): string {
