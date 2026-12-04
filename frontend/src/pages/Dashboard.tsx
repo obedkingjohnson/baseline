@@ -4,14 +4,13 @@ import type { FC } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import {
-  Server, Activity, AlertTriangle, RefreshCw, Clock, ChevronRight,
-  Upload, Building2, FileText, Bell, Loader2, CheckCircle2, X,
+  RefreshCw, Clock, ChevronRight,
+  Upload, Building2, FileText, Bell, Loader2, X,
 } from 'lucide-react'
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell, AreaChart, Area, Legend,
 } from 'recharts'
-import MetricCard from '@/components/MetricCard'
 import ContentCard from '@/components/ContentCard'
 import DataTable from '@/components/DataTable'
 import type { Column } from '@/components/DataTable'

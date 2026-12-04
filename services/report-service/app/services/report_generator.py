@@ -70,12 +70,18 @@ td { text-align: left; padding: 2mm 3mm 2mm 0; border-bottom: 1px solid #E7E5E4;
 .category-head { display: flex; justify-content: space-between; }
 {{ brand_css|safe }}
 </style></head><body>
+{% block header %}
+<p class="kicker">{{ product_name }}</p>
+<h1>{{ title }}</h1>
+{% if subtitle %}<p class="small">{{ subtitle }}</p>{% endif %}
+<p class="small">{{ client_name }}. {{ generated_at }}.</p>
+{% endblock %}
 {% block content %}{% endblock %}
 <p class="footer">{{ product_name }}. {{ generated_at }}. {{ client_name }}.</p>
 </body></html>
 """
 
-EXECUTIVE = r"""{% extends 'base' %}{% block content %}
+EXECUTIVE = r"""{% extends 'base' %}{% block header %}{% endblock %}{% block content %}
 <section class="cover">
   <p class="kicker">{{ product_name }}</p>
   <h1>Health audit</h1>
