@@ -31,7 +31,7 @@ export const isoToLocal = (iso: string) => {
 
 const Section: FC<{ title: string; children: React.ReactNode; action?: React.ReactNode; flush?: boolean }> = ({ title, children, action, flush = false }) => (
     <div className={flush ? 'sh-card overflow-hidden' : 'sh-card p-5 space-y-4'}>
-        <div className={flush ? 'sh-table-toolbar' : 'flex items-center justify-between'}><h2 className="text-h3 text-[#1E293B]">{title}</h2>{action}</div>
+        <div className={flush ? 'sh-table-toolbar' : 'flex items-center justify-between'}><h2 className="text-h3 text-[#1C1917]">{title}</h2>{action}</div>
         {children}
     </div>
 )
@@ -171,39 +171,39 @@ const Operations: FC = () => {
     return (
         <div className="space-y-6">
             <div>
-                <h1 className="text-h1 text-[#1E293B]">Operations</h1>
-                <p className="text-sm text-[#64748B] mt-1">Pause alerts during planned work, choose who gets paged, and see related alerts grouped together.</p>
+                <h1 className="text-h1 text-[#1C1917]">Operations</h1>
+                <p className="text-sm text-[#57534E] mt-1">Pause alerts during planned work, choose who gets paged, and see related alerts grouped together.</p>
             </div>
-            <div className="flex gap-2 border-b border-[#E2E8F0]" role="tablist">
+            <div className="flex gap-2 border-b border-[#E7E3DC]" role="tablist">
                 {tabs.map(({ key, label, icon: Icon }) => (
                     <button key={key} role="tab" aria-selected={tab === key} onClick={() => { setTab(key); setFormError('') }}
-                            className={`flex items-center gap-2 px-4 py-2 text-sm border-b-2 -mb-px ${tab === key ? 'border-[#0D9488] text-[#0D9488] font-medium' : 'border-transparent text-[#64748B]'}`}>
+                            className={`flex items-center gap-2 px-4 py-2 text-sm border-b-2 -mb-px ${tab === key ? 'border-[#9C4221] text-[#9C4221] font-medium' : 'border-transparent text-[#57534E]'}`}>
                         <Icon size={15} /> {label}
                     </button>
                 ))}
             </div>
             {error && <p role="alert" className="text-sm text-[#DC2626] flex items-center gap-1.5"><AlertTriangle size={14} /> {error}</p>}
-            {loading && <p className="text-sm text-[#64748B] flex items-center gap-2"><Loader2 size={14} className="animate-spin" /> Loading</p>}
+            {loading && <p className="text-sm text-[#57534E] flex items-center gap-2"><Loader2 size={14} className="animate-spin" /> Loading</p>}
 
             {!loading && tab === 'maintenance' && (
                 <div className="grid lg:grid-cols-3 gap-6">
                     <div className="lg:col-span-2">
                         <Section flush title="Windows" action={
-                            <label className="text-xs text-[#64748B] flex items-center gap-1.5">
+                            <label className="text-xs text-[#57534E] flex items-center gap-1.5">
                                 <input type="checkbox" checked={includePast} onChange={(e) => setIncludePast(e.target.checked)} /> Show past windows
                             </label>}>
-                            {windows.length === 0 ? <p className="px-4 py-8 text-sm text-[#64748B]">No maintenance windows.</p> : (
+                            {windows.length === 0 ? <p className="px-4 py-8 text-sm text-[#57534E]">No maintenance windows.</p> : (
                                 <div className="overflow-x-auto"><table className="sh-table min-w-[640px]"><thead><tr>
                                     <th>Name</th><th>Scope</th><th>From</th><th>To</th><th>Status</th><th /></tr></thead>
                                     <tbody>{windows.map((w) => (
                                         <tr key={w.id}>
-                                            <td><div className="font-medium text-[#1E293B]">{w.name}</div>{w.reason && <div className="text-[#64748B]">{w.reason}</div>}</td>
+                                            <td><div className="font-medium text-[#1C1917]">{w.name}</div>{w.reason && <div className="text-[#57534E]">{w.reason}</div>}</td>
                                             <td>{clientName(w.client_id)} / {assetName(w.asset_id)}</td>
                                             <td className="whitespace-nowrap">{fmt(w.starts_at)}</td><td className="whitespace-nowrap">{fmt(w.ends_at)}</td>
-                                            <td>{w.active ? <span className="font-medium text-[#0D9488]">Active</span> : new Date(w.ends_at) < new Date() ? 'Ended' : 'Scheduled'}</td>
+                                            <td>{w.active ? <span className="font-medium text-[#9C4221]">Active</span> : new Date(w.ends_at) < new Date() ? 'Ended' : 'Scheduled'}</td>
                                             <td className="whitespace-nowrap text-right">{canManage && <>
-                                                <button aria-label={`Edit ${w.name}`} title="Edit" onClick={() => startEditWindow(w)} className="p-1.5 text-[#94A3B8] hover:text-[#0D9488]"><Pencil size={14} /></button>
-                                                <button aria-label={`Delete ${w.name}`} title="Delete" onClick={() => setDeleteWindowTarget(w)} className="p-1.5 text-[#94A3B8] hover:text-[#DC2626]"><Trash2 size={14} /></button>
+                                                <button aria-label={`Edit ${w.name}`} title="Edit" onClick={() => startEditWindow(w)} className="p-1.5 text-[#6B6560] hover:text-[#9C4221]"><Pencil size={14} /></button>
+                                                <button aria-label={`Delete ${w.name}`} title="Delete" onClick={() => setDeleteWindowTarget(w)} className="p-1.5 text-[#6B6560] hover:text-[#DC2626]"><Trash2 size={14} /></button>
                                             </>}</td>
                                         </tr>))}</tbody></table></div>
                             )}
@@ -247,21 +247,21 @@ const Operations: FC = () => {
                 <div className="grid lg:grid-cols-3 gap-6">
                     <div className="lg:col-span-2">
                         <Section title="Rotations">
-                            {schedules.length === 0 ? <p className="text-sm text-[#64748B]">No on-call rotations.</p> : schedules.map((s) => (
-                                <div key={s.id} className="border border-[#E2E8F0] rounded-lg p-4 space-y-2">
+                            {schedules.length === 0 ? <p className="text-sm text-[#57534E]">No on-call rotations.</p> : schedules.map((s) => (
+                                <div key={s.id} className="border border-[#E7E3DC] rounded-lg p-4 space-y-2">
                                     <div className="flex items-center justify-between">
-                                        <div><div className="font-medium text-[#1E293B]">{s.name}</div>
-                                            <div className="text-xs text-[#64748B]">{clientName(s.client_id)}, shifts of {s.rotation_hours} hours, {s.members.length} people</div></div>
+                                        <div><div className="font-medium text-[#1C1917]">{s.name}</div>
+                                            <div className="text-xs text-[#57534E]">{clientName(s.client_id)}, shifts of {s.rotation_hours} hours, {s.members.length} people</div></div>
                                         {canManage && <div className="flex gap-2">
                                             <Button onClick={() => toggleSchedule(s)} className="text-xs" variant="ghost">{s.is_active ? 'Pause' : 'Resume'}</Button>
-                                            <button aria-label={`Delete ${s.name}`} onClick={() => remove(`/api/v1/alerts/oncall/${s.id}`, s.name)} className="p-1.5 text-[#94A3B8] hover:text-[#DC2626]"><Trash2 size={14} /></button>
+                                            <button aria-label={`Delete ${s.name}`} onClick={() => remove(`/api/v1/alerts/oncall/${s.id}`, s.name)} className="p-1.5 text-[#6B6560] hover:text-[#DC2626]"><Trash2 size={14} /></button>
                                         </div>}
                                     </div>
                                     {s.is_active ? (
                                         <div className="text-sm">
-                                            <span className="text-[#64748B]">On call now: </span><span className="font-medium">{s.current?.primary?.name || 'Nobody'}</span>
-                                            {s.current?.backup && <span className="text-[#64748B]">, backup {s.current.backup.name}</span>}
-                                            {s.current?.shift_ends_at && <span className="text-xs text-[#94A3B8]"> (until {fmt(s.current.shift_ends_at)})</span>}
+                                            <span className="text-[#57534E]">On call now: </span><span className="font-medium">{s.current?.primary?.name || 'Nobody'}</span>
+                                            {s.current?.backup && <span className="text-[#57534E]">, backup {s.current.backup.name}</span>}
+                                            {s.current?.shift_ends_at && <span className="text-xs text-[#6B6560]"> (until {fmt(s.current.shift_ends_at)})</span>}
                                         </div>
                                     ) : <div className="text-sm text-[#B45309]">Paused</div>}
                                 </div>
@@ -287,13 +287,13 @@ const Operations: FC = () => {
 
             {!loading && tab === 'groups' && (
                 <Section flush title="Open alerts grouped by asset and category">
-                    {groups.length === 0 ? <p className="px-4 py-8 text-sm text-[#64748B]">No open alert groups.</p> : (
+                    {groups.length === 0 ? <p className="px-4 py-8 text-sm text-[#57534E]">No open alert groups.</p> : (
                         <div className="overflow-x-auto"><table className="sh-table min-w-[720px]"><thead><tr>
                             <th>Client</th><th>Asset</th><th>Category</th><th>Alerts</th><th>Worst severity</th><th>First seen</th><th>Last seen</th></tr></thead>
                             <tbody>{groups.map((g) => (
                                 <tr key={`${g.asset_id}-${g.category_key}`}>
                                     <td>{clientName(g.client_id)}</td>
-                                    <td><a className="text-[#0D9488] hover:underline" href={`/alerts?asset=${encodeURIComponent(g.asset_id)}&category=${encodeURIComponent(g.category_key || '')}`}>{assetName(g.asset_id)}</a></td>
+                                    <td><a className="text-[#9C4221] hover:underline" href={`/alerts?asset=${encodeURIComponent(g.asset_id)}&category=${encodeURIComponent(g.category_key || '')}`}>{assetName(g.asset_id)}</a></td>
                                     <td><a className="hover:underline" href={`/alerts?asset=${encodeURIComponent(g.asset_id)}&category=${encodeURIComponent(g.category_key || '')}`}>{g.category_key}</a></td>
                                     <td>{g.count}</td><td className="capitalize">{g.severity}</td>
                                     <td className="whitespace-nowrap">{fmt(g.first_seen)}</td><td className="whitespace-nowrap">{fmt(g.last_seen)}</td>

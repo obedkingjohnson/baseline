@@ -41,14 +41,14 @@ const Toast: FC<{ message: string; type?: 'success' | 'error'; onClose: () => vo
 }
 
 const SectionHeader: FC<{ title: string }> = ({ title }) => (
-    <h3 className="text-sm font-semibold text-[#1E293B] mb-3 pb-2 border-b border-[#F1F5F9]">{title}</h3>
+    <h3 className="text-sm font-semibold text-[#1C1917] mb-3 pb-2 border-b border-[#EFEBE4]">{title}</h3>
 )
 
 const FormInput: FC<{ label: string; value: string; onChange?: (v: string) => void; type?: string; placeholder?: string; readOnly?: boolean }> =
     ({ label, value, onChange, type = 'text', placeholder, readOnly }) => (
         <div className="mb-4">
             <label className="sh-label">{label}</label>
-            <input type={type} className={`sh-input w-full ${readOnly ? 'bg-[#F8FAFC] text-[#64748B] cursor-not-allowed' : ''}`}
+            <input type={type} className={`sh-input w-full ${readOnly ? 'bg-[#F7F5F2] text-[#57534E] cursor-not-allowed' : ''}`}
                    value={value} onChange={onChange ? (e) => onChange(e.target.value) : undefined}
                    placeholder={placeholder} readOnly={readOnly} />
         </div>
@@ -66,8 +66,8 @@ const ToggleField: FC<{ label: string; description?: string; enabled: boolean; o
     ({ label, description, enabled, onChange }) => (
         <div className="flex items-center justify-between py-3">
             <div>
-                <div className="text-sm font-medium text-[#1E293B]">{label}</div>
-                {description && <div className="text-xs text-[#64748B]">{description}</div>}
+                <div className="text-sm font-medium text-[#1C1917]">{label}</div>
+                {description && <div className="text-xs text-[#57534E]">{description}</div>}
             </div>
             <button onClick={onChange}
                     className={`relative w-11 h-6 rounded-full transition-colors duration-150 flex-shrink-0 ${enabled ? 'bg-accent' : 'bg-[#CBD5E1]'}`}>
@@ -78,8 +78,8 @@ const ToggleField: FC<{ label: string; description?: string; enabled: boolean; o
 
 const FieldSkeleton: FC = () => (
     <div className="mb-4 animate-pulse">
-        <div className="h-3 w-24 bg-[#E2E8F0] rounded mb-2" />
-        <div className="h-9 w-full bg-[#F1F5F9] rounded-lg" />
+        <div className="h-3 w-24 bg-[#E7E3DC] rounded mb-2" />
+        <div className="h-9 w-full bg-[#EFEBE4] rounded-lg" />
     </div>
 )
 
@@ -97,14 +97,14 @@ const PasswordStrength: FC<{ password: string }> = ({ password }) => {
     return (
         <div className="mt-2 space-y-2">
             <div className="flex items-center gap-2">
-                <div className="flex-1 h-1.5 bg-[#F1F5F9] rounded-full overflow-hidden">
+                <div className="flex-1 h-1.5 bg-[#EFEBE4] rounded-full overflow-hidden">
                     <div className="h-full rounded-full transition-all duration-300" style={{ width: `${(strength / 5) * 100}%`, backgroundColor: color }} />
                 </div>
                 <span className="text-xs font-medium" style={{ color }}>{label}</span>
             </div>
             <div className="grid grid-cols-2 gap-1">
                 {['8+ characters', 'Uppercase letter', 'Lowercase letter', 'Number', 'Special character'].map((req, i) => (
-                    <div key={req} className={`flex items-center gap-1 text-xs ${checks[i] ? 'text-[#047857]' : 'text-[#94A3B8]'}`}>
+                    <div key={req} className={`flex items-center gap-1 text-xs ${checks[i] ? 'text-[#047857]' : 'text-[#6B6560]'}`}>
                         {checks[i] ? <Check size={10} /> : <X size={10} />} {req}
                     </div>
                 ))}
@@ -196,7 +196,7 @@ const ProfileTab: FC<{ onSave: (msg: string) => void; onError: (msg: string) => 
         <div className="space-y-6">
             <div className="flex items-center gap-4 mb-6">
                 <div className="relative group">
-                    <div className="w-20 h-20 rounded-full bg-[#0D9488] flex items-center justify-center text-white text-2xl font-semibold">
+                    <div className="w-20 h-20 rounded-full bg-[#9C4221] flex items-center justify-center text-white text-2xl font-semibold">
                         {fullName ? fullName.split(' ').map((n) => n[0]).join('').slice(0, 2) : '?'}
                     </div>
                     <div className="absolute inset-0 rounded-full bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
@@ -204,8 +204,8 @@ const ProfileTab: FC<{ onSave: (msg: string) => void; onError: (msg: string) => 
                     </div>
                 </div>
                 <div>
-                    <h2 className="text-h2 text-[#1E293B]">{fullName || 'Loading...'}</h2>
-                    <div className="text-sm text-[#0D9488]">{email}</div>
+                    <h2 className="text-h2 text-[#1C1917]">{fullName || 'Loading...'}</h2>
+                    <div className="text-sm text-[#9C4221]">{email}</div>
                     {user?.role && (
                         <div className="mt-1 inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA]">
                             {roleLabel[user.role] || user.role}
@@ -227,7 +227,7 @@ const ProfileTab: FC<{ onSave: (msg: string) => void; onError: (msg: string) => 
                     <FormInput label="Language" value="English" readOnly />
                 </div>
             )}
-            <div className="flex items-center justify-end pt-2 border-t border-[#F1F5F9]">
+            <div className="flex items-center justify-end pt-2 border-t border-[#EFEBE4]">
                 <SaveButton saving={saving} onClick={handleSave} />
             </div>
 
@@ -237,7 +237,7 @@ const ProfileTab: FC<{ onSave: (msg: string) => void; onError: (msg: string) => 
                     <label className="sh-label">Current Password</label>
                     <Input type={showPassword ? 'text' : 'password'} className="w-full pr-10"
                            value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} placeholder="Enter current password" />
-                    <button onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-8 text-[#94A3B8] hover:text-[#64748B]">
+                    <button onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-8 text-[#6B6560] hover:text-[#57534E]">
                         {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                     </button>
                 </div>
@@ -334,8 +334,8 @@ const NotificationsTab: FC<{ onSave: (msg: string) => void; onError: (msg: strin
     if (loading) return (
         <div className="space-y-4 animate-pulse">
             {[...Array(3)].map((_, i) => (
-                <div key={i} className="bg-[#F8FAFC] rounded-lg p-5 border border-[#E2E8F0]">
-                    <div className="h-4 w-48 bg-[#E2E8F0] rounded mb-2" /><div className="h-3 w-full bg-[#F1F5F9] rounded" />
+                <div key={i} className="bg-[#F7F5F2] rounded-lg p-5 border border-[#E7E3DC]">
+                    <div className="h-4 w-48 bg-[#E7E3DC] rounded mb-2" /><div className="h-3 w-full bg-[#EFEBE4] rounded" />
                 </div>
             ))}
         </div>
@@ -343,14 +343,14 @@ const NotificationsTab: FC<{ onSave: (msg: string) => void; onError: (msg: strin
 
     return (
         <div className="space-y-6">
-            <div className="bg-[#F8FAFC] rounded-lg p-5 border border-[#E2E8F0]">
+            <div className="bg-[#F7F5F2] rounded-lg p-5 border border-[#E7E3DC]">
                 <ToggleField label="In-Platform Notifications" description="Receive notifications within the Baseline dashboard"
                              enabled={inPlatformEnabled} onChange={() => setInPlatformEnabled(!inPlatformEnabled)} />
                 <AnimatePresence>
                     {inPlatformEnabled && (
                         <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }}
                                     exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.25 }} className="overflow-hidden">
-                            <div className="mt-3 pt-3 border-t border-[#E2E8F0] space-y-2">
+                            <div className="mt-3 pt-3 border-t border-[#E7E3DC] space-y-2">
                                 <ToggleField label="Alert Notifications" description="Critical and warning alerts" enabled={alertNotifs} onChange={() => setAlertNotifs(!alertNotifs)} />
                                 <ToggleField label="Health Check Summaries" description="Periodic health status updates" enabled={healthSummaries} onChange={() => setHealthSummaries(!healthSummaries)} />
                                 <ToggleField label="Report Availability" description="When scheduled reports are ready" enabled={reportAvail} onChange={() => setReportAvail(!reportAvail)} />
@@ -361,14 +361,14 @@ const NotificationsTab: FC<{ onSave: (msg: string) => void; onError: (msg: strin
                 </AnimatePresence>
             </div>
 
-            <div className="bg-[#F8FAFC] rounded-lg p-5 border border-[#E2E8F0]">
+            <div className="bg-[#F7F5F2] rounded-lg p-5 border border-[#E7E3DC]">
                 <ToggleField label="Email Notifications" description="Receive notifications via email"
                              enabled={emailEnabled} onChange={() => setEmailEnabled(!emailEnabled)} />
                 <AnimatePresence>
                     {emailEnabled && (
                         <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }}
                                     exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.25 }} className="overflow-hidden">
-                            <div className="mt-3 pt-3 border-t border-[#E2E8F0]">
+                            <div className="mt-3 pt-3 border-t border-[#E7E3DC]">
                                 <FormSelect label="Email Frequency" value={emailFreq} onChange={setEmailFreq} options={[
                                     { value: 'immediate', label: 'Immediate' }, { value: 'hourly', label: 'Hourly Digest' },
                                     { value: 'daily', label: 'Daily Digest' }, { value: 'weekly', label: 'Weekly Digest' },
@@ -379,14 +379,14 @@ const NotificationsTab: FC<{ onSave: (msg: string) => void; onError: (msg: strin
                 </AnimatePresence>
             </div>
 
-            <div className="bg-[#F8FAFC] rounded-lg p-5 border border-[#E2E8F0]">
+            <div className="bg-[#F7F5F2] rounded-lg p-5 border border-[#E7E3DC]">
                 <ToggleField label="Webhook Notifications" description="Send real-time notifications to external systems"
                              enabled={webhookEnabled} onChange={() => setWebhookEnabled(!webhookEnabled)} />
                 <AnimatePresence>
                     {webhookEnabled && (
                         <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }}
                                     exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.25 }} className="overflow-hidden">
-                            <div className="mt-3 pt-3 border-t border-[#E2E8F0] space-y-4">
+                            <div className="mt-3 pt-3 border-t border-[#E7E3DC] space-y-4">
                                 <FormInput label="Webhook URL" value={webhookUrl} onChange={setWebhookUrl} type="url" placeholder="https://hooks.example.com/baseline" />
                                 <Button className="text-sm flex items-center gap-2" variant="outline"><TestTube size={14} /> Test Webhook</Button>
                             </div>
@@ -395,7 +395,7 @@ const NotificationsTab: FC<{ onSave: (msg: string) => void; onError: (msg: strin
                 </AnimatePresence>
             </div>
 
-            <div className="flex items-center justify-end pt-4 border-t border-[#F1F5F9]">
+            <div className="flex items-center justify-end pt-4 border-t border-[#EFEBE4]">
                 <SaveButton saving={saving} onClick={handleSave} label="Save Notification Settings" />
             </div>
         </div>
@@ -511,9 +511,9 @@ const ThresholdsTab: FC<{ onSave: () => void }> = ({ onSave }) => {
               <div>Asset override, then {systemType} default, then parser recommendation</div>
             </div>
         </div>
-        <div className="sh-card p-5"><div className="flex flex-col lg:flex-row lg:items-center gap-5"><div className="flex-1"><div className="font-semibold text-[#1E293B]">Overall health score gate</div><p className="text-xs text-[#64748B] mt-1">The overall score uses the default rulebook grades. Below Low is Low, below Moderate is Moderate, and below Critical is Critical. Pass is at or above the Low gate.</p></div><div className="grid grid-cols-3 gap-4 min-w-0 w-full lg:w-[420px] lg:max-w-full"><label className="text-xs text-slate-500">Low below<Input type="number" value={overallLowScore} onChange={e=>setOverallLowScore(Number(e.target.value))} className="w-full mt-1 h-9"/></label><label className="text-xs text-slate-500">Moderate below<Input type="number" value={overallWarningScore} onChange={e=>setOverallWarningScore(Number(e.target.value))} className="w-full mt-1 h-9"/></label><label className="text-xs text-slate-500">Critical below<Input type="number" value={overallCriticalScore} onChange={e=>setOverallCriticalScore(Number(e.target.value))} className="w-full mt-1 h-9"/></label></div></div></div>
+        <div className="sh-card p-5"><div className="flex flex-col lg:flex-row lg:items-center gap-5"><div className="flex-1"><div className="font-semibold text-[#1C1917]">Overall health score gate</div><p className="text-xs text-[#57534E] mt-1">The overall score uses the default rulebook grades. Below Low is Low, below Moderate is Moderate, and below Critical is Critical. Pass is at or above the Low gate.</p></div><div className="grid grid-cols-3 gap-4 min-w-0 w-full lg:w-[420px] lg:max-w-full"><label className="text-xs text-slate-500">Low below<Input type="number" value={overallLowScore} onChange={e=>setOverallLowScore(Number(e.target.value))} className="w-full mt-1 h-9"/></label><label className="text-xs text-slate-500">Moderate below<Input type="number" value={overallWarningScore} onChange={e=>setOverallWarningScore(Number(e.target.value))} className="w-full mt-1 h-9"/></label><label className="text-xs text-slate-500">Critical below<Input type="number" value={overallCriticalScore} onChange={e=>setOverallCriticalScore(Number(e.target.value))} className="w-full mt-1 h-9"/></label></div></div></div>
         {loading ? <div className="flex items-center justify-center py-14"><Loader2 size={24} className="animate-spin text-accent"/></div> : systemType !== 'AIX' && categories.length === 0 ?
-        <div className="sh-card py-14 px-6 text-center"><SlidersHorizontal size={38} className="mx-auto text-[#CBD5E1] mb-3"/><h3 className="text-h3 text-[#1E293B]">No {systemType} metric catalogue configured</h3><p className="text-sm text-[#64748B] mt-2 max-w-xl mx-auto">AIX thresholds are intentionally not copied to other systems. When the {systemType} collector/parser defines its metrics, those system-specific metrics will be available here.</p></div> :
+        <div className="sh-card py-14 px-6 text-center"><SlidersHorizontal size={38} className="mx-auto text-[#CBD5E1] mb-3"/><h3 className="text-h3 text-[#1C1917]">No {systemType} metric catalogue configured</h3><p className="text-sm text-[#57534E] mt-2 max-w-xl mx-auto">AIX thresholds are intentionally not copied to other systems. When the {systemType} collector/parser defines its metrics, those system-specific metrics will be available here.</p></div> :
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
             {categoryDefinitions.map((meta,index) => {
                 const cat = categories.find(c=>c.category===meta.key) || {category:meta.key,metrics:[]}
@@ -568,7 +568,7 @@ const SettingsPage: FC = () => {
             case 'thresholds': return <ThresholdsTab onSave={() => showToast('Threshold settings saved')} />
             case 'assessment': return <AssessmentTab onSave={showToast} onError={(m) => showToast(m, 'error')} />
             case 'integrations': return <IntegrationsTab onSave={showToast} onError={(m) => showToast(m, 'error')} />
-            case 'privacy': return <div className="sh-card p-6"><h3 className="text-h3 text-[#1E293B] mb-1">Privacy choices</h3><p className="text-sm text-[#64748B] mb-4">Choose how we may contact you and use your data. You can change these at any time.</p><PrivacyConsents onError={(m) => showToast(m, 'error')} /><div className="mt-6"><MyDataExport onError={(m) => showToast(m, 'error')} /></div></div>
+            case 'privacy': return <div className="sh-card p-6"><h3 className="text-h3 text-[#1C1917] mb-1">Privacy choices</h3><p className="text-sm text-[#57534E] mb-4">Choose how we may contact you and use your data. You can change these at any time.</p><PrivacyConsents onError={(m) => showToast(m, 'error')} /><div className="mt-6"><MyDataExport onError={(m) => showToast(m, 'error')} /></div></div>
             case 'security': return <SecurityTab role={userRole} onSave={showToast} onError={(m) => showToast(m, 'error')} />
             default: return <ProfileTab onSave={showToast} onError={(m) => showToast(m, 'error')} />
         }

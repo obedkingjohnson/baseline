@@ -55,11 +55,11 @@ export default function ExportMenu({ label, onExport, onError, disabled, title, 
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" sideOffset={4}
-                                 className="w-[var(--radix-dropdown-menu-trigger-width)] min-w-0 bg-white border border-[#E2E8F0] rounded-lg p-1 shadow-none">
+                                 className="w-[var(--radix-dropdown-menu-trigger-width)] min-w-0 bg-white border border-[#E7E3DC] rounded-lg p-1 shadow-none">
                 {OPTIONS.map(({ format, label: optionLabel, icon: Icon }) => (
                     <DropdownMenuItem key={format} onSelect={() => { void run(format) }}
-                                      className="cursor-pointer text-sm text-[#1E293B] rounded-md px-2.5 py-2 outline-none focus:outline-none focus:bg-[#F1F5F9] focus:text-[#1E293B]">
-                        <Icon size={14} className="text-[#64748B]" />
+                                      className="cursor-pointer text-sm text-[#1C1917] rounded-md px-2.5 py-2 outline-none focus:outline-none focus:bg-[#EFEBE4] focus:text-[#1C1917]">
+                        <Icon size={14} className="text-[#57534E]" />
                         {optionLabel}
                     </DropdownMenuItem>
                 ))}

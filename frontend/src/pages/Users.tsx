@@ -75,7 +75,7 @@ const ROLE_BADGE_STYLES: Record<string, { bg: string; text: string; border: stri
   PLATFORM_ADMIN: { bg: 'bg-[#FEF2F2]', text: 'text-[#B91C1C]', border: 'border-[#FECACA]' },
   CLIENT_ADMIN: { bg: 'bg-[#FEF3C7]', text: 'text-[#B45309]', border: 'border-[#FDE68A]' },
   OPERATOR: { bg: 'bg-[#EFF6FF]', text: 'text-[#1D4ED8]', border: 'border-[#BFDBFE]' },
-  READ_ONLY: { bg: 'bg-[#F1F5F9]', text: 'text-[#64748B]', border: 'border-[#E2E8F0]' },
+  READ_ONLY: { bg: 'bg-[#EFEBE4]', text: 'text-[#57534E]', border: 'border-[#E7E3DC]' },
   AUDITOR: { bg: 'bg-[#F3E8FF]', text: 'text-[#7C3AED]', border: 'border-[#E9D5FF]' },
 }
 
@@ -166,9 +166,9 @@ const Modal: FC<{ open: boolean; onClose: () => void; title: string; children: R
         <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.2 }}
                     style={{ maxWidth, width: '100%' }}
                     className="relative bg-white rounded-card shadow-modal overflow-hidden max-h-[85vh] flex flex-col z-10">
-          <div className="flex items-center justify-between px-6 py-4 border-b border-[#F1F5F9]">
-            <h2 className="text-h2 text-[#1E293B]">{title}</h2>
-            <button onClick={onClose} className="p-1.5 rounded-md text-[#64748B] hover:bg-[#F1F5F9]"><X size={18} /></button>
+          <div className="flex items-center justify-between px-6 py-4 border-b border-[#EFEBE4]">
+            <h2 className="text-h2 text-[#1C1917]">{title}</h2>
+            <button onClick={onClose} className="p-1.5 rounded-md text-[#57534E] hover:bg-[#EFEBE4]"><X size={18} /></button>
           </div>
           <div className="overflow-y-auto flex-1 p-6">{children}</div>
         </motion.div>
@@ -191,13 +191,13 @@ const ConfirmModal: FC<{
                     className="relative bg-white rounded-card shadow-modal w-full max-w-[420px] z-10 p-6">
           <div className="flex items-center gap-3 mb-4">
             {icon}
-            <h2 className="text-h2 text-[#1E293B]">{title}</h2>
+            <h2 className="text-h2 text-[#1C1917]">{title}</h2>
           </div>
-          <p className="text-body text-[#64748B] mb-6">{message}</p>
+          <p className="text-body text-[#57534E] mb-6">{message}</p>
           <div className="flex items-center justify-end gap-3">
             <Button onClick={onCancel} variant="ghost">Cancel</Button>
             <button onClick={onConfirm} disabled={loading}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-button text-sm font-medium text-white transition-colors disabled:opacity-40 ${confirmClass || 'bg-[#0D9488] hover:bg-[#0F766E]'}`}>
+                    className={`flex items-center gap-2 px-4 py-2 rounded-button text-sm font-medium text-white transition-colors disabled:opacity-40 ${confirmClass || 'bg-[#9C4221] hover:bg-[#7C341A]'}`}>
               {loading && <Loader2 size={14} className="animate-spin" />}
               {confirmLabel}
             </button>
@@ -225,9 +225,9 @@ const DeleteModal: FC<{ user: PlatformUser | null; onConfirm: () => void; onCanc
             <div className="w-10 h-10 rounded-full bg-[#FEF2F2] flex items-center justify-center flex-shrink-0">
               <Trash2 size={18} className="text-[#EF4444]" />
             </div>
-            <h2 className="text-h2 text-[#1E293B]">Delete User</h2>
+            <h2 className="text-h2 text-[#1C1917]">Delete User</h2>
           </div>
-          <p className="text-body text-[#64748B] mb-5">
+          <p className="text-body text-[#57534E] mb-5">
             This will permanently deactivate <strong>{displayName}</strong> and revoke all their access. This cannot be undone.
           </p>
           <div className="space-y-3 p-4 bg-[#FEF2F2] border border-[#FECACA] rounded-lg mb-5">
@@ -278,14 +278,14 @@ const TempPasswordModal: FC<{ password: string | null; onClose: () => void }> = 
             <div className="w-10 h-10 rounded-full bg-[#EFF6FF] flex items-center justify-center flex-shrink-0">
               <KeyRound size={18} className="text-[#1D4ED8]" />
             </div>
-            <h2 className="text-h2 text-[#1E293B]">Temporary Password</h2>
+            <h2 className="text-h2 text-[#1C1917]">Temporary Password</h2>
           </div>
-          <p className="text-body text-[#64748B] mb-4">
+          <p className="text-body text-[#57534E] mb-4">
             Share this temporary password with the user. They must change it on next login.
           </p>
-          <div className="flex items-center gap-2 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg p-3 mb-5">
-            <span className="text-[#1E293B] font-semibold flex-1 select-all">{password}</span>
-            <button onClick={copy} className="p-1.5 rounded-md text-[#64748B] hover:bg-[#F1F5F9]">
+          <div className="flex items-center gap-2 bg-[#F7F5F2] border border-[#E7E3DC] rounded-lg p-3 mb-5">
+            <span className="text-[#1C1917] font-semibold flex-1 select-all">{password}</span>
+            <button onClick={copy} className="p-1.5 rounded-md text-[#57534E] hover:bg-[#EFEBE4]">
               {copied ? <Check size={16} className="text-emerald-600" /> : <Copy size={16} />}
             </button>
           </div>
@@ -314,9 +314,9 @@ const RoleBadge: FC<{ role: string; onClick?: () => void }> = ({ role, onClick }
 const StatCard: FC<{ icon: typeof Users; label: string; value: number; subtext: string; iconBg: string; iconColor: string }> =
     ({ label, value, subtext }) => (
         <div className="sh-card flex h-full flex-col p-4">
-          <span className="text-[13px] text-[#64748B]">{label}</span>
-          <div className="mt-1 text-[22px] font-semibold tabular-nums text-[#1E293B]">{value}</div>
-          <span className="text-[12px] text-[#64748B] mt-1 block">{subtext}</span>
+          <span className="text-[13px] text-[#57534E]">{label}</span>
+          <div className="mt-1 text-[22px] font-semibold tabular-nums text-[#1C1917]">{value}</div>
+          <span className="text-[12px] text-[#57534E] mt-1 block">{subtext}</span>
         </div>
     )
 
@@ -328,13 +328,13 @@ const PermissionMatrixModal: FC<{ role: string; open: boolean; onClose: () => vo
   const permColors: Record<string, string> = {
     'View': '#3B82F6', 'Create': '#10B981', 'Upload': '#10B981', 'Edit': '#F59E0B',
     'Delete': '#EF4444', 'Acknowledge': '#8B5CF6', 'Manage': '#8B5CF6',
-    'Export': '#0D9488', 'Schedule': '#F59E0B', 'View Profile': '#3B82F6',
+    'Export': '#9C4221', 'Schedule': '#F59E0B', 'View Profile': '#3B82F6',
     'Manage Org': '#F59E0B', 'Configure Thresholds': '#10B981', 'Manage Integrations': '#8B5CF6',
   }
   return (
       <Modal open={open} onClose={onClose} title={`Permission Matrix, ${ROLE_DISPLAY[role] || role}`} maxWidth="900px">
         <div className="space-y-4">
-          <p className="text-sm text-[#64748B]">Permissions granted to the <strong>{ROLE_DISPLAY[role] || role}</strong> role.</p>
+          <p className="text-sm text-[#57534E]">Permissions granted to the <strong>{ROLE_DISPLAY[role] || role}</strong> role.</p>
           <div className="overflow-x-auto">
             <table className="sh-table">
               <thead>
@@ -346,10 +346,10 @@ const PermissionMatrixModal: FC<{ role: string; open: boolean; onClose: () => vo
               <tbody>
               {FEATURES.map((feature) => (
                   <tr key={feature.name}>
-                    <td className="font-medium text-[#1E293B]">{feature.name}</td>
+                    <td className="font-medium text-[#1C1917]">{feature.name}</td>
                     {allPerms.map((perm) => {
                       const hasPerm = perms[feature.name]?.includes(perm) ?? false
-                      const color = permColors[perm] || '#0D9488'
+                      const color = permColors[perm] || '#9C4221'
                       return (
                           <td key={perm} className="text-center">
                             {hasPerm ? (
@@ -380,17 +380,17 @@ const UserDetailModal: FC<{ user: PlatformUser | null; open: boolean; onClose: (
       <Modal open={open} onClose={onClose} title={user.full_name || user.email} maxWidth="600px">
         <div className="space-y-5">
           <div className="flex items-start gap-4">
-            <div className="w-14 h-14 rounded-full bg-[#0D9488] flex items-center justify-center text-white text-lg font-semibold flex-shrink-0">
+            <div className="w-14 h-14 rounded-full bg-[#9C4221] flex items-center justify-center text-white text-lg font-semibold flex-shrink-0">
               {(user.full_name || user.email).split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase()}
             </div>
             <div className="flex-1">
               <div className="flex items-center gap-2 mb-1 flex-wrap">
-                <h3 className="text-h3 text-[#1E293B]">{user.full_name || '-'}</h3>
-                <span className={`inline-block px-2 py-0.5 text-caption rounded-md font-medium ${user.is_active ? 'bg-[#ECFDF5] text-[#047857]' : 'bg-[#F1F5F9] text-[#64748B]'}`}>
+                <h3 className="text-h3 text-[#1C1917]">{user.full_name || '-'}</h3>
+                <span className={`inline-block px-2 py-0.5 text-caption rounded-md font-medium ${user.is_active ? 'bg-[#ECFDF5] text-[#047857]' : 'bg-[#EFEBE4] text-[#57534E]'}`}>
                 {user.is_active ? 'Active' : 'Deactivated'}
               </span>
               </div>
-              <div className="text-sm text-[#0D9488] mb-1">{user.email}</div>
+              <div className="text-sm text-[#9C4221] mb-1">{user.email}</div>
               <RoleBadge role={user.role} />
             </div>
           </div>
@@ -403,20 +403,20 @@ const UserDetailModal: FC<{ user: PlatformUser | null; open: boolean; onClose: (
               { label: 'Last Login', value: timeAgo(user.last_login) },
               { label: 'Member Since', value: new Date(user.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) },
             ].map(({ label, value, color }) => (
-                <div key={label} className="bg-[#F8FAFC] rounded-lg p-3">
-                  <div className="text-caption text-[#64748B] mb-0.5">{label}</div>
-                  <div className={`font-medium text-[#1E293B] text-sm ${color || ''}`}>{value}</div>
+                <div key={label} className="bg-[#F7F5F2] rounded-lg p-3">
+                  <div className="text-caption text-[#57534E] mb-0.5">{label}</div>
+                  <div className={`font-medium text-[#1C1917] text-sm ${color || ''}`}>{value}</div>
                 </div>
             ))}
           </div>
           <div>
-            <h4 className="text-sm font-semibold text-[#1E293B] mb-3">Permissions</h4>
+            <h4 className="text-sm font-semibold text-[#1C1917] mb-3">Permissions</h4>
             <div className="space-y-2">
               {FEATURES.filter((f) => (userPerms[f.name]?.length ?? 0) > 0).map((feature) => (
                   <div key={feature.name} className="flex items-start gap-2 text-sm">
                     <Check size={14} className="text-[#10B981] flex-shrink-0 mt-0.5" />
-                    <span className="text-[#1E293B] font-medium">{feature.name}:</span>
-                    <span className="text-[#64748B]">{userPerms[feature.name]?.join(', ')}</span>
+                    <span className="text-[#1C1917] font-medium">{feature.name}:</span>
+                    <span className="text-[#57534E]">{userPerms[feature.name]?.join(', ')}</span>
                   </div>
               ))}
             </div>
@@ -454,7 +454,7 @@ const UserForm: FC<{ data: UserFormData; onChange: (d: UserFormData) => void; is
   return (
       <div className="space-y-5">
         <div>
-          <h3 className="text-sm font-semibold text-[#1E293B] mb-3">Basic Information</h3>
+          <h3 className="text-sm font-semibold text-[#1C1917] mb-3">Basic Information</h3>
           <div className="space-y-3">
             <div>
               <label className="sh-label">Full Name</label>
@@ -472,7 +472,7 @@ const UserForm: FC<{ data: UserFormData; onChange: (d: UserFormData) => void; is
                   <label className="sh-label">Password <span className="text-[#EF4444]">*</span></label>
                   <Input className="w-full" type="password" value={data.password}
                          onChange={(e) => onChange({ ...data, password: e.target.value })} placeholder="Temporary password, changed at first sign-in" />
-                  <p className="text-xs text-[#64748B] mt-1">It must meet the password policy in Settings. The user is asked to choose their own password when they first sign in.</p>
+                  <p className="text-xs text-[#57534E] mt-1">It must meet the password policy in Settings. The user is asked to choose their own password when they first sign in.</p>
                 </div>
             )}
             <div className="grid grid-cols-2 gap-3">
@@ -490,20 +490,20 @@ const UserForm: FC<{ data: UserFormData; onChange: (d: UserFormData) => void; is
           </div>
         </div>
 
-        <div className="border-t border-[#F1F5F9] pt-5">
-          <h3 className="text-sm font-semibold text-[#1E293B] mb-3">Role Assignment</h3>
+        <div className="border-t border-[#EFEBE4] pt-5">
+          <h3 className="text-sm font-semibold text-[#1C1917] mb-3">Role Assignment</h3>
           <div className="space-y-2">
             {roleChoices.map((r) => (
                 <button key={r.value} type="button"
                         onClick={() => onChange({ ...data, role: r.value, client_id: actorIsClientAdmin ? data.client_id : '' })}
-                        className={`w-full text-left p-3 rounded-lg border transition-all ${data.role === r.value ? 'border-accent bg-[rgba(13,148,136,0.06)]' : 'border-[#E2E8F0] hover:bg-[#F8FAFC]'}`}>
+                        className={`w-full text-left p-3 rounded-lg border transition-all ${data.role === r.value ? 'border-accent bg-[rgba(156,66,33,0.06)]' : 'border-[#E7E3DC] hover:bg-[#F7F5F2]'}`}>
                   <div className="flex items-center gap-3">
                     <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${data.role === r.value ? 'border-accent' : 'border-[#CBD5E1]'}`}>
                       {data.role === r.value && <div className="w-2 h-2 rounded-full bg-accent" />}
                     </div>
                     <div>
-                      <div className="text-sm font-medium text-[#1E293B]">{r.label}</div>
-                      <div className="text-xs text-[#64748B]">{r.desc}</div>
+                      <div className="text-sm font-medium text-[#1C1917]">{r.label}</div>
+                      <div className="text-xs text-[#57534E]">{r.desc}</div>
                     </div>
                   </div>
                 </button>
@@ -512,8 +512,8 @@ const UserForm: FC<{ data: UserFormData; onChange: (d: UserFormData) => void; is
         </div>
 
         {data.role && !isAllClientsRole && !actorIsClientAdmin && (
-            <div className="border-t border-[#F1F5F9] pt-4">
-              <h3 className="text-sm font-semibold text-[#1E293B] mb-3">Client Assignment</h3>
+            <div className="border-t border-[#EFEBE4] pt-4">
+              <h3 className="text-sm font-semibold text-[#1C1917] mb-3">Client Assignment</h3>
               <AppSelect className="w-full" aria-label="Client" value={data.client_id}
                 onValueChange={(v) => onChange({ ...data, client_id: v })}
                 placeholder="Select a client"
@@ -522,16 +522,16 @@ const UserForm: FC<{ data: UserFormData; onChange: (d: UserFormData) => void; is
         )}
 
         {data.role && isAllClientsRole && (
-            <div className="border-t border-[#F1F5F9] pt-4">
-              <div className="text-sm text-[#64748B] bg-[#F8FAFC] rounded-lg p-3 border border-[#E2E8F0]">
+            <div className="border-t border-[#EFEBE4] pt-4">
+              <div className="text-sm text-[#57534E] bg-[#F7F5F2] rounded-lg p-3 border border-[#E7E3DC]">
                 <Building2 size={14} className="inline mr-1" /> Access to all clients (auto-assigned for this role)
               </div>
             </div>
         )}
 
         {data.role && data.role !== 'PLATFORM_ADMIN' && roleChoicesForClient.length > 0 && (
-            <div className="border-t border-[#F1F5F9] pt-4">
-              <label htmlFor="uf-custom-role" className="text-sm font-semibold text-[#1E293B] mb-2 block">Custom role</label>
+            <div className="border-t border-[#EFEBE4] pt-4">
+              <label htmlFor="uf-custom-role" className="text-sm font-semibold text-[#1C1917] mb-2 block">Custom role</label>
               <AppSelect id="uf-custom-role" className="w-full" aria-label="Custom role" value={data.custom_role_id || ''}
                 onValueChange={(v) => onChange({ ...data, custom_role_id: v })}
                 options={[
@@ -541,13 +541,13 @@ const UserForm: FC<{ data: UserFormData; onChange: (d: UserFormData) => void; is
             </div>
         )}
 
-        <div className="border-t border-[#F1F5F9] pt-5">
-          <h3 className="text-sm font-semibold text-[#1E293B] mb-3">Security</h3>
+        <div className="border-t border-[#EFEBE4] pt-5">
+          <h3 className="text-sm font-semibold text-[#1C1917] mb-3">Security</h3>
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <div>
-                <div className="text-sm font-medium text-[#1E293B]">Microsoft Authenticator MFA</div>
-                <div className="text-xs text-[#64748B]">User must enrol via Microsoft Authenticator on first login</div>
+                <div className="text-sm font-medium text-[#1C1917]">Microsoft Authenticator MFA</div>
+                <div className="text-xs text-[#57534E]">User must enrol via Microsoft Authenticator on first login</div>
               </div>
               <button type="button"
                       onClick={() => onChange({ ...data, mfa_enabled: !data.mfa_enabled })}
@@ -558,8 +558,8 @@ const UserForm: FC<{ data: UserFormData; onChange: (d: UserFormData) => void; is
             {isEdit && (
                 <div className="flex items-center justify-between">
                   <div>
-                    <div className="text-sm font-medium text-[#1E293B]">Account Status</div>
-                    <div className="text-xs text-[#64748B]">Enable or disable this account</div>
+                    <div className="text-sm font-medium text-[#1C1917]">Account Status</div>
+                    <div className="text-xs text-[#57534E]">Enable or disable this account</div>
                   </div>
                   <AppSelect aria-label="Account status" value={data.is_active ? 'active' : 'inactive'}
                     onValueChange={(v) => onChange({ ...data, is_active: v === 'active' })}
@@ -846,12 +846,12 @@ const UsersPage: FC = () => {
       key: 'email', header: 'User', sortable: true, width: '240px',
       render: (u) => (
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-full bg-[#0D9488] flex items-center justify-center text-white text-xs font-semibold flex-shrink-0">
+            <div className="w-8 h-8 rounded-full bg-[#9C4221] flex items-center justify-center text-white text-xs font-semibold flex-shrink-0">
               {(u.full_name || u.email).split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase()}
             </div>
             <div>
-              <div className="text-sm font-medium text-[#1E293B]">{u.full_name || '-'}</div>
-              <div className="text-xs text-[#64748B]">{u.email}</div>
+              <div className="text-sm font-medium text-[#1C1917]">{u.full_name || '-'}</div>
+              <div className="text-xs text-[#57534E]">{u.email}</div>
             </div>
           </div>
       ),
@@ -864,20 +864,20 @@ const UsersPage: FC = () => {
       key: 'client_id', header: 'Client', sortable: false, width: '160px',
       render: (u) => {
         const name = u.client_id ? (clients.find((c) => c.id === u.client_id)?.name || '-') : 'All Clients'
-        return <span className="text-sm text-[#64748B]">{name}</span>
+        return <span className="text-sm text-[#57534E]">{name}</span>
       },
     },
     {
       key: 'is_active', header: 'Status', sortable: true, width: '120px',
       render: (u) => (
-          <span className={`inline-block px-2 py-0.5 text-caption rounded-md font-medium ${u.is_active ? 'bg-[#ECFDF5] text-[#047857]' : 'bg-[#F1F5F9] text-[#64748B]'}`}>
+          <span className={`inline-block px-2 py-0.5 text-caption rounded-md font-medium ${u.is_active ? 'bg-[#ECFDF5] text-[#047857]' : 'bg-[#EFEBE4] text-[#57534E]'}`}>
           {u.is_active ? 'Active' : 'Deactivated'}
         </span>
       ),
     },
     {
       key: 'last_login', header: 'Last Login', sortable: true, width: '130px',
-      render: (u) => <span className="text-sm text-[#64748B]">{timeAgo(u.last_login)}</span>,
+      render: (u) => <span className="text-sm text-[#57534E]">{timeAgo(u.last_login)}</span>,
     },
     {
       key: 'mfa_enabled', header: 'MFA', sortable: true, width: '90px',
@@ -889,28 +889,28 @@ const UsersPage: FC = () => {
       ),
     },
     {
-      key: 'id', header: '', sortable: false, width: '100px',
+      key: 'id', header: 'Actions', sortable: false, width: '120px',
       render: (u) => (
           <div className="flex items-center gap-1 relative">
             <button onClick={(e) => { e.stopPropagation(); openEdit(u) }}
-                    className="p-1.5 rounded-md text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#1E293B]" title="Edit">
+                    className="p-1.5 rounded-md text-[#57534E] hover:bg-[#EFEBE4] hover:text-[#1C1917]" title="Edit">
               <Pencil size={14} />
             </button>
             <button onClick={(e) => { e.stopPropagation(); setResetPasswordTarget(u); setShowDetail(false) }}
-                    className="p-1.5 rounded-md text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#1E293B]" title="Reset Password">
+                    className="p-1.5 rounded-md text-[#57534E] hover:bg-[#EFEBE4] hover:text-[#1C1917]" title="Reset Password">
               <KeyRound size={14} />
             </button>
             <div className="relative">
               <button onClick={(e) => { e.stopPropagation(); setDropdownAnchor(e.currentTarget); setDropdownOpen(dropdownOpen === u.id ? null : u.id) }}
                       aria-label="More actions" aria-haspopup="menu" aria-expanded={dropdownOpen === u.id}
-                      className="p-1.5 rounded-md text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#1E293B]">
+                      className="p-1.5 rounded-md text-[#57534E] hover:bg-[#EFEBE4] hover:text-[#1C1917]">
                 <ChevronDown size={14} />
               </button>
               <AnimatePresence>
                 {dropdownOpen === u.id && dropdownAnchor && (
                     <RowActionsMenu anchor={dropdownAnchor}>
                       <button onClick={(e) => { e.stopPropagation(); setDetailUser(u); setShowDetail(true); setDropdownOpen(null) }}
-                              className="flex items-center gap-2 w-full px-3 py-2 text-sm text-[#1E293B] hover:bg-[#F8FAFC]">
+                              className="flex items-center gap-2 w-full px-3 py-2 text-sm text-[#1C1917] hover:bg-[#F7F5F2]">
                         <Eye size={14} /> View Details
                       </button>
                       {u.is_active && (
@@ -927,19 +927,19 @@ const UsersPage: FC = () => {
                       )}
                       {u.mfa_enabled && u.id !== me?.id && (
                           <button onClick={(e) => { e.stopPropagation(); setMfaResetTarget(u); setDropdownOpen(null) }}
-                                  className="flex items-center gap-2 w-full px-3 py-2 text-sm text-[#1E293B] hover:bg-[#F8FAFC]">
+                                  className="flex items-center gap-2 w-full px-3 py-2 text-sm text-[#1C1917] hover:bg-[#F7F5F2]">
                             <ShieldOff size={14} /> Reset MFA
                           </button>
                       )}
                       <button onClick={(e) => { e.stopPropagation(); handleExport(u); setDropdownOpen(null) }}
-                              className="flex items-center gap-2 w-full px-3 py-2 text-sm text-[#1E293B] hover:bg-[#F8FAFC]">
+                              className="flex items-center gap-2 w-full px-3 py-2 text-sm text-[#1C1917] hover:bg-[#F7F5F2]">
                         <Download size={14} /> Export personal data
                       </button>
                       <button onClick={(e) => { e.stopPropagation(); setConsentTarget(u); setDropdownOpen(null) }}
-                              className="flex items-center gap-2 w-full px-3 py-2 text-sm text-[#1E293B] hover:bg-[#F8FAFC]">
+                              className="flex items-center gap-2 w-full px-3 py-2 text-sm text-[#1C1917] hover:bg-[#F7F5F2]">
                         <FileCheck size={14} /> Privacy choices
                       </button>
-                      <div className="border-t border-[#F1F5F9]" />
+                      <div className="border-t border-[#EFEBE4]" />
                       {u.id !== me?.id && (
                           <button onClick={(e) => { e.stopPropagation(); setEraseTarget(u); setDropdownOpen(null) }}
                                   className="flex items-center gap-2 w-full px-3 py-2 text-sm text-[#B91C1C] hover:bg-[#FEF2F2]">
@@ -1011,7 +1011,7 @@ const UsersPage: FC = () => {
         {/* Add Modal */}
         <Modal open={showAddModal} onClose={() => { setShowAddModal(false); setFormData(emptyForm) }} title="Add New User">
           <UserForm data={formData} onChange={setFormData} clients={clients} actorRole={actorRole} customRoles={customRoles} />
-          <div className="flex items-center justify-end gap-2 mt-6 pt-4 border-t border-[#F1F5F9]">
+          <div className="flex items-center justify-end gap-2 mt-6 pt-4 border-t border-[#EFEBE4]">
             <Button onClick={() => { setShowAddModal(false); setFormData(emptyForm) }} variant="ghost">Cancel</Button>
             <Button onClick={handleAdd} disabled={!formData.email || !formData.password || !formData.role || formLoading}
                     className="flex items-center gap-2" variant="default">
@@ -1024,7 +1024,7 @@ const UsersPage: FC = () => {
         {/* Edit Modal */}
         <Modal open={showEditModal} onClose={() => { setShowEditModal(false); setEditingUser(null) }} title="Edit User">
           {editingUser && <UserForm data={formData} onChange={setFormData} isEdit clients={clients} actorRole={actorRole} customRoles={customRoles} />}
-          <div className="flex items-center justify-end gap-2 mt-6 pt-4 border-t border-[#F1F5F9]">
+          <div className="flex items-center justify-end gap-2 mt-6 pt-4 border-t border-[#EFEBE4]">
             <Button onClick={() => { setShowEditModal(false); setEditingUser(null) }} variant="ghost">Cancel</Button>
             <Button onClick={handleEdit} disabled={formLoading} className="flex items-center gap-2" variant="default">
               {formLoading && <Loader2 size={14} className="animate-spin" />}
@@ -1078,10 +1078,10 @@ const UsersPage: FC = () => {
           </form>
         )}
 
-        <div className="flex gap-2 border-b border-[#E2E8F0] mb-6" role="tablist">
+        <div className="flex gap-2 border-b border-[#E7E3DC] mb-6" role="tablist">
           {([['users', 'Users'], ['roles', 'Custom roles']] as const).map(([key, label]) => (
               <button key={key} role="tab" aria-selected={view === key} onClick={() => setView(key)}
-                      className={`px-4 py-2 text-sm border-b-2 -mb-px ${view === key ? 'border-[#0D9488] text-[#0D9488] font-medium' : 'border-transparent text-[#64748B]'}`}>
+                      className={`px-4 py-2 text-sm border-b-2 -mb-px ${view === key ? 'border-[#9C4221] text-[#9C4221] font-medium' : 'border-transparent text-[#57534E]'}`}>
                 {label}
               </button>
           ))}
@@ -1089,9 +1089,9 @@ const UsersPage: FC = () => {
 
         {view === 'roles' ? <CustomRolesPanel clientName={(id) => clients.find((c) => c.id === id)?.name || 'Client role'} /> : (<>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-6">
-          <StatCard icon={Users} label="Total Users" value={stats.total} subtext="across all roles" iconBg="bg-[#CCFBF1]" iconColor="text-[#0F766E]" />
+          <StatCard icon={Users} label="Total Users" value={stats.total} subtext="across all roles" iconBg="bg-[#F3E4DA]" iconColor="text-[#7C341A]" />
           <StatCard icon={UserCheck} label="Active Users" value={stats.active} subtext={`${stats.inactive} deactivated`} iconBg="bg-[#ECFDF5]" iconColor="text-[#047857]" />
-          <StatCard icon={Mail} label="Deactivated" value={stats.inactive} subtext="cannot log in" iconBg="bg-[#F1F5F9]" iconColor="text-[#64748B]" />
+          <StatCard icon={Mail} label="Deactivated" value={stats.inactive} subtext="cannot log in" iconBg="bg-[#EFEBE4]" iconColor="text-[#57534E]" />
           <StatCard icon={Shield} label="MFA Enrolled" value={stats.mfaEnabled} subtext={`${stats.total - stats.mfaEnabled} not enrolled`} iconBg="bg-[#EFF6FF]" iconColor="text-[#1D4ED8]" />
         </div>
 
@@ -1112,10 +1112,10 @@ const UsersPage: FC = () => {
             emptyMessage={searchQuery ? 'Try adjusting your search' : 'Add your first user to get started'}
             toolbar={
               <>
-                <h2 className="text-h2 text-[#1E293B]">Users</h2>
+                <h2 className="text-h2 text-[#1C1917]">Users</h2>
                 <div className="flex w-full min-w-0 flex-col gap-2 sm:w-auto sm:flex-row sm:flex-nowrap sm:items-center">
                   <div className="relative w-full sm:w-64">
-                    <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
+                    <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B6560]" />
                     <Input className="w-full pl-9" placeholder="Search by name or email..."
                            value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
                   </div>

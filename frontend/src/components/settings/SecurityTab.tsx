@@ -21,12 +21,12 @@ const Num: FC<{ id: string; label: string; value: number; onChange: (n: number) 
     <div>
         <label htmlFor={id} className="sh-label">{label}</label>
         <Input id={id} type="number" min={min} max={max} className="w-full" value={value} disabled={disabled} onChange={(e) => onChange(Number(e.target.value))} />
-        {hint && <p className="text-[11px] text-[#94A3B8] mt-1">{hint}</p>}
+        {hint && <p className="text-[11px] text-[#6B6560] mt-1">{hint}</p>}
     </div>
 )
 
 const Check_: FC<{ label: string; checked: boolean; onChange: (b: boolean) => void; disabled?: boolean }> = ({ label, checked, onChange, disabled }) => (
-    <label className="flex items-center gap-2 text-sm text-[#1E293B]"><input type="checkbox" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} /> {label}</label>
+    <label className="flex items-center gap-2 text-sm text-[#1C1917]"><input type="checkbox" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} /> {label}</label>
 )
 
 const SecurityTab: FC<{ role: string; onSave: (m: string) => void; onError: (m: string) => void }> = ({ role, onSave, onError }) => {
@@ -98,7 +98,7 @@ const SecurityTab: FC<{ role: string; onSave: (m: string) => void; onError: (m: 
         catch (e: any) { onError(e?.message || 'Could not revoke the key') }
     }
 
-    if (loading) return <p className="text-sm text-[#64748B] flex items-center gap-2"><Loader2 size={14} className="animate-spin" /> Loading</p>
+    if (loading) return <p className="text-sm text-[#57534E] flex items-center gap-2"><Loader2 size={14} className="animate-spin" /> Loading</p>
     const pw = policy?.password
     const setPw = (patch: Partial<PasswordPolicy>) => policy && setPolicy({ ...policy, password: { ...policy.password, ...patch } })
 
@@ -106,8 +106,8 @@ const SecurityTab: FC<{ role: string; onSave: (m: string) => void; onError: (m: 
         <div className="space-y-8">
             <section>
                 <div className="sh-card overflow-hidden">
-                <div className="sh-table-toolbar"><h3 className="text-h3 text-[#1E293B]">Recent sign-ins</h3></div>
-                {logins.length === 0 ? <p className="px-4 py-8 text-sm text-[#64748B]">No sign-in history yet.</p> : (
+                <div className="sh-table-toolbar"><h3 className="text-h3 text-[#1C1917]">Recent sign-ins</h3></div>
+                {logins.length === 0 ? <p className="px-4 py-8 text-sm text-[#57534E]">No sign-in history yet.</p> : (
                     <div className="overflow-x-auto"><table className="sh-table">
                         <thead><tr><th>Time</th><th>Event</th><th>IP address</th><th>Result</th></tr></thead>
                         <tbody>{logins.map((l, i) => (
@@ -126,8 +126,8 @@ const SecurityTab: FC<{ role: string; onSave: (m: string) => void; onError: (m: 
 
             {pw && policy && (
                 <section className="space-y-3">
-                    <h3 className="text-h3 text-[#1E293B]">Password and session policy</h3>
-                    {!isPlatform && <p className="text-xs text-[#64748B]">Set by the platform administrator.</p>}
+                    <h3 className="text-h3 text-[#1C1917]">Password and session policy</h3>
+                    {!isPlatform && <p className="text-xs text-[#57534E]">Set by the platform administrator.</p>}
                     <div className="grid md:grid-cols-3 gap-4">
                         <Num id="pw-min" label="Minimum length" value={pw.min_length} min={8} max={128} disabled={!isPlatform} onChange={(n) => setPw({ min_length: n })} />
                         <Num id="pw-expiry" label="Password expiry (days)" value={pw.expiry_days} max={3650} disabled={!isPlatform} hint="0 means passwords never expire" onChange={(n) => setPw({ expiry_days: n })} />
@@ -140,10 +140,10 @@ const SecurityTab: FC<{ role: string; onSave: (m: string) => void; onError: (m: 
                         <Check_ label="Number" checked={pw.require_digit} disabled={!isPlatform} onChange={(b) => setPw({ require_digit: b })} />
                         <Check_ label="Symbol" checked={pw.require_symbol} disabled={!isPlatform} onChange={(b) => setPw({ require_symbol: b })} />
                     </div>
-                    <p className="text-xs text-[#64748B]">A new password can never be the same as the current one. Sign-in attempts are rate limited per IP address at the gateway.</p>
+                    <p className="text-xs text-[#57534E]">A new password can never be the same as the current one. Sign-in attempts are rate limited per IP address at the gateway.</p>
                     {isPlatform && (
                         <>
-                            <h4 className="text-sm font-semibold text-[#1E293B] pt-2">API keys</h4>
+                            <h4 className="text-sm font-semibold text-[#1C1917] pt-2">API keys</h4>
                             <div className="grid md:grid-cols-3 gap-4 items-end">
                                 <Check_ label="Allow API keys" checked={policy.api_keys.enabled} onChange={(b) => setPolicy({ ...policy, api_keys: { ...policy.api_keys, enabled: b } })} />
                                 <Num id="ak-max" label="Keys per user" value={policy.api_keys.max_per_user} min={1} max={100} onChange={(n) => setPolicy({ ...policy, api_keys: { ...policy.api_keys, max_per_user: n } })} />
@@ -159,8 +159,8 @@ const SecurityTab: FC<{ role: string; onSave: (m: string) => void; onError: (m: 
                 <div className="sh-card overflow-hidden">
                 <div className="sh-table-toolbar">
                     <div>
-                        <h3 className="text-h3 text-[#1E293B]">My API keys</h3>
-                        <p className="mt-1 text-xs text-[#64748B]">Exchange a key for a short-lived access token with POST /api/v1/auth/api-keys/token and the X-API-Key header. Keys act with your permissions and are stored only as a hash.</p>
+                        <h3 className="text-h3 text-[#1C1917]">My API keys</h3>
+                        <p className="mt-1 text-xs text-[#57534E]">Exchange a key for a short-lived access token with POST /api/v1/auth/api-keys/token and the X-API-Key header. Keys act with your permissions and are stored only as a hash.</p>
                     </div>
                 </div>
                 {createdKey && (
@@ -169,11 +169,11 @@ const SecurityTab: FC<{ role: string; onSave: (m: string) => void; onError: (m: 
                         <div className="flex gap-2 items-center">
                             <code className="text-xs break-all flex-1" data-testid="new-api-key">{createdKey}</code>
                             <Button onClick={() => { navigator.clipboard?.writeText(createdKey); setCopied(true) }} className="text-xs flex items-center gap-1" variant="outline">{copied ? <Check size={12} /> : <Copy size={12} />} {copied ? 'Copied' : 'Copy'}</Button>
-                            <button onClick={() => setCreatedKey(null)} aria-label="Dismiss" className="p-1 text-[#64748B]"><X size={14} /></button>
+                            <button onClick={() => setCreatedKey(null)} aria-label="Dismiss" className="p-1 text-[#57534E]"><X size={14} /></button>
                         </div>
                     </div>
                 )}
-                {keys.length === 0 ? <p className="px-4 py-8 text-sm text-[#64748B]">You have no API keys.</p> : (
+                {keys.length === 0 ? <p className="px-4 py-8 text-sm text-[#57534E]">You have no API keys.</p> : (
                     <div className="overflow-x-auto"><table className="sh-table min-w-[640px]">
                         <thead><tr><th>Name</th><th>Key</th><th>Created</th><th>Last used</th><th>Expires</th><th>Status</th><th /></tr></thead>
                         <tbody>{keys.map((k) => (
@@ -198,15 +198,15 @@ const SecurityTab: FC<{ role: string; onSave: (m: string) => void; onError: (m: 
 
             {retention && (
                 <section className="space-y-3">
-                    <h3 className="text-h3 text-[#1E293B]">Data retention</h3>
-                    <p className="text-xs text-[#64748B]">Data older than these periods is deleted by the daily clean-up. 0 keeps data forever.</p>
+                    <h3 className="text-h3 text-[#1C1917]">Data retention</h3>
+                    <p className="text-xs text-[#57534E]">Data older than these periods is deleted by the daily clean-up. 0 keeps data forever.</p>
                     <div className="grid md:grid-cols-2 gap-4">
                         <Num id="ret-audit" label="Audit log (days)" value={retention.audit_days} max={36500} disabled={!isPlatform} hint="At least 365, or 0" onChange={(n) => setRetention({ ...retention, audit_days: n })} />
                         <Num id="ret-health" label="Health metrics and scores (days)" value={retention.health_days} max={36500} disabled={!isPlatform} onChange={(n) => setRetention({ ...retention, health_days: n })} />
                         <Num id="ret-reports" label="Generated reports (days)" value={retention.reports_days} max={36500} disabled={!isPlatform} onChange={(n) => setRetention({ ...retention, reports_days: n })} />
                         <Num id="ret-erase" label="Erase deactivated accounts after (days)" value={retention.erase_deactivated_after_days} max={36500} disabled={!isPlatform} onChange={(n) => setRetention({ ...retention, erase_deactivated_after_days: n })} />
                     </div>
-                    {retention.uploads_days != null && <p className="text-xs text-[#64748B]">Uploaded files are kept for {retention.uploads_days} days by the storage lifecycle rule, set at deployment (UPLOAD_RETENTION_DAYS).</p>}
+                    {retention.uploads_days != null && <p className="text-xs text-[#57534E]">Uploaded files are kept for {retention.uploads_days} days by the storage lifecycle rule, set at deployment (UPLOAD_RETENTION_DAYS).</p>}
                     {isPlatform && (
                         <div className="flex gap-2">
                             <Button onClick={saveRetention} disabled={saving} className="flex items-center gap-2" variant="default"><Save size={14} /> Save retention</Button>

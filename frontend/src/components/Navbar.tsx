@@ -15,6 +15,7 @@ import {
   FileText,
   CalendarClock,
   PanelLeft,
+  Settings,
 } from 'lucide-react'
 import { useAuth, type UserRole } from '@/contexts/AuthContext'
 import { useBranding } from '@/contexts/BrandingContext'
@@ -35,16 +36,16 @@ interface NavGroup {
 
 const navGroups: NavGroup[] = [
   {
-    label: 'Main',
+    label: 'Estate',
     items: [
-      { label: 'Dashboard', icon: LayoutDashboard, path: '/', roles: ['PLATFORM_ADMIN', 'CLIENT_ADMIN', 'OPERATOR', 'READ_ONLY', 'AUDITOR'] },
-      { label: 'Health Analytics', icon: Activity, path: '/analytics', roles: ['PLATFORM_ADMIN', 'CLIENT_ADMIN', 'OPERATOR', 'READ_ONLY', 'AUDITOR'] },
+      { label: 'Overview', icon: LayoutDashboard, path: '/', roles: ['PLATFORM_ADMIN', 'CLIENT_ADMIN', 'OPERATOR', 'READ_ONLY', 'AUDITOR'] },
+      { label: 'Trends', icon: Activity, path: '/analytics', roles: ['PLATFORM_ADMIN', 'CLIENT_ADMIN', 'OPERATOR', 'READ_ONLY', 'AUDITOR'] },
       { label: 'Alerts', icon: Bell, path: '/alerts', roles: ['PLATFORM_ADMIN', 'CLIENT_ADMIN', 'OPERATOR', 'READ_ONLY'] },
       { label: 'Operations', icon: CalendarClock, path: '/operations', roles: ['PLATFORM_ADMIN', 'CLIENT_ADMIN', 'OPERATOR', 'READ_ONLY'] },
     ],
   },
   {
-    label: 'Management',
+    label: 'Records',
     items: [
       { label: 'Clients', icon: Users, path: '/clients', roles: ['PLATFORM_ADMIN', 'CLIENT_ADMIN', 'OPERATOR', 'READ_ONLY', 'AUDITOR'] },
       { label: 'Assets', icon: HardDrive, path: '/assets', roles: ['PLATFORM_ADMIN', 'CLIENT_ADMIN', 'OPERATOR', 'READ_ONLY', 'AUDITOR'] },
@@ -54,7 +55,7 @@ const navGroups: NavGroup[] = [
     ],
   },
   {
-    label: 'Administration',
+    label: 'Organisation',
     items: [
       { label: 'Members', icon: ShieldCheck, path: '/users', roles: ['PLATFORM_ADMIN', 'CLIENT_ADMIN'] },
       { label: 'Audit Logs', icon: FileText, path: '/audit', roles: ['PLATFORM_ADMIN', 'CLIENT_ADMIN', 'AUDITOR'] },
@@ -63,9 +64,9 @@ const navGroups: NavGroup[] = [
   },
 ]
 
-const navItemBase = 'group flex items-center gap-3 h-11 px-5 text-sm transition-all duration-150 ease-out cursor-pointer'
-const navItemDefault = 'text-[#44403C] hover:bg-[#F5F5F4] hover:text-[#171717]'
-const navItemActive = 'text-[#171717] bg-[#F5F5F4] font-medium'
+const navItemBase = 'group mx-2 flex items-center gap-2.5 h-8 px-2.5 rounded-[6px] text-[13px] transition-colors duration-150 ease-out cursor-pointer'
+const navItemDefault = 'text-[#44403C] hover:bg-[#EFEBE4] hover:text-[#1C1917]'
+const navItemActive = 'text-[#1C1917] bg-[#E7E3DC] font-medium'
 
 interface NavbarProps {
   collapsed: boolean
@@ -97,12 +98,13 @@ const Navbar: FC<NavbarProps> = ({ collapsed, onToggleCollapse }) => {
 
   return (
     <aside
-      className={`fixed left-0 top-0 h-screen bg-[#FAFAF9] border-r border-[#E7E5E4] flex flex-col transition-all duration-300 ease-out z-50 ${
+      className={`sticky top-0 z-40 flex min-h-screen shrink-0 flex-col self-stretch border-r border-[#E6E1D6] bg-[#F6F4EF] transition-[width] duration-150 ease-out ${
         collapsed ? 'w-sidebar-collapsed' : 'w-sidebar'
       }`}
     >
+      <div className="sticky top-0 flex h-screen flex-col">
       {/* Logo area. The collapse control lives here so it stays reachable when the rail is narrow. */}
-      <div className={`flex items-center h-16 border-b border-[#E7E5E4] ${collapsed ? 'justify-center px-2' : 'gap-2 px-4'}`}>
+      <div className={`flex items-center h-[52px] ${collapsed ? 'justify-center px-2' : 'gap-2 px-3'}`}>
         {!collapsed && (
           <div className="flex items-center gap-3 overflow-hidden min-w-0 flex-1">
             {brand.logo_light_data_uri ? <img src={brand.logo_light_data_uri} alt="" className="h-7 w-auto" /> : <BrandSymbol className="w-8 h-8 flex-shrink-0" alt="" />}
@@ -118,13 +120,13 @@ const Navbar: FC<NavbarProps> = ({ collapsed, onToggleCollapse }) => {
           className="group/collapse relative w-8 h-8 flex-shrink-0 flex items-center justify-center rounded-[8px] text-[#57534E] hover:text-[#171717] hover:bg-[#F5F5F4] transition-colors"
         >
           <PanelLeft size={18} strokeWidth={1.75} />
-          <span role="tooltip" className="pointer-events-none absolute left-full top-1/2 z-[9999] ml-2 -translate-y-1/2 whitespace-nowrap rounded-md border border-[#E2E8F0] bg-white px-2 py-1 text-xs text-[#1E293B] opacity-0 group-hover/collapse:opacity-100 group-focus-visible/collapse:opacity-100">
+          <span role="tooltip" className="pointer-events-none absolute left-full top-1/2 z-[9999] ml-2 -translate-y-1/2 whitespace-nowrap rounded-md border border-[#E7E3DC] bg-white px-2 py-1 text-xs text-[#1C1917] opacity-0 group-hover/collapse:opacity-100 group-focus-visible/collapse:opacity-100">
             {collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           </span>
         </button>
       </div>
       {!collapsed && (
-        <div className="px-3 py-3 border-b border-[#E7E5E4]">
+        <div className="px-3 pb-2">
           <AppSelect
             className="w-full"
             triggerClassName="w-full"
@@ -139,7 +141,7 @@ const Navbar: FC<NavbarProps> = ({ collapsed, onToggleCollapse }) => {
       {/* Navigation groups */}
       <nav className="flex-1 overflow-y-auto py-4">
         {filteredGroups.map((group, gi) => (
-          <div key={group.label} className={gi > 0 ? 'mt-4 pt-4 border-t border-[#E7E5E4]' : ''}>
+          <div key={group.label} className={gi > 0 ? 'mt-5' : ''}>
             <AnimatePresence>
               {!collapsed && (
                 <motion.div
@@ -148,14 +150,16 @@ const Navbar: FC<NavbarProps> = ({ collapsed, onToggleCollapse }) => {
                   exit={{ opacity: 0, height: 0 }}
                   className="px-5 mb-2"
                 >
-                  <span className="text-[12px] font-medium text-[#44403C]">
+                  <span className="text-[12px] font-medium text-[#57534E]">
                     {group.label}
                   </span>
                 </motion.div>
               )}
             </AnimatePresence>
             {group.items.map((item) => {
-              const isActive = location.pathname === item.path || location.pathname.startsWith(`${item.path}/`)
+              const isActive = item.path === '/'
+                ? location.pathname === '/'
+                : location.pathname === item.path || location.pathname.startsWith(`${item.path}/`)
               const Icon = item.icon
               return (
                 <button
@@ -183,6 +187,17 @@ const Navbar: FC<NavbarProps> = ({ collapsed, onToggleCollapse }) => {
           </div>
         ))}
       </nav>
+      <div className="pb-3">
+        <button
+          type="button"
+          onClick={() => navigate('/settings')}
+          className={`w-[calc(100%-16px)] ${navItemBase} ${location.pathname.startsWith('/settings') ? navItemActive : navItemDefault}`}
+        >
+          <Settings size={16} className="flex-shrink-0" />
+          {!collapsed && <span>Settings</span>}
+        </button>
+      </div>
+      </div>
 
     </aside>
   )

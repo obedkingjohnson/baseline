@@ -134,12 +134,12 @@ const ACTION_LABELS: Record<TimelineAction, string> = {
 }
 
 const ACTION_COLORS: Record<TimelineAction, string> = {
-  created: '#EF4444',
-  acknowledged: '#3B82F6',
-  escalated: '#8B5CF6',
-  resolved: '#10B981',
-  superseded: '#64748B',
-  notified: '#0D9488',
+  created: '#A35D58',
+  acknowledged: '#44403C',
+  escalated: '#5C7394',
+  resolved: '#44403C',
+  superseded: '#57534E',
+  notified: '#9C4221',
 }
 
 const SEVERITY_FILTER_OPTIONS = ['all', 'critical', 'warning', 'informational'] as const
@@ -154,7 +154,7 @@ function SeverityToggle({ value, onChange }: { value: SeverityFilter; onChange: 
   return (
     <ToggleGroup type="single" value={value} onValueChange={(next) => { if (next) onChange(next as SeverityFilter) }} variant="outline" size="sm" className="h-8">
       {SEVERITY_FILTER_OPTIONS.map(s => (
-        <ToggleGroupItem key={s} value={s} className="h-8 px-2.5 text-[13px] text-[#64748B] hover:!bg-[#F8FAFC] hover:!text-[#1E293B] data-[state=on]:!bg-[#F1F5F9] data-[state=on]:!text-[#1E293B]">
+        <ToggleGroupItem key={s} value={s} className="h-8 px-2.5 text-[13px] text-[#57534E] hover:!bg-[#F7F5F2] hover:!text-[#1C1917] data-[state=on]:!bg-[#EFEBE4] data-[state=on]:!text-[#1C1917]">
           {severityFilterLabel(s)}
         </ToggleGroupItem>
       ))}
@@ -167,13 +167,13 @@ function SeverityToggle({ value, onChange }: { value: SeverityFilter; onChange: 
 const easeOutExpo = [0.16, 1, 0.3, 1] as [number, number, number, number]
 
 const staggerContainer = {
-  hidden: { opacity: 0 },
-  show: { opacity: 1, transition: { staggerChildren: 0.08 } },
+  hidden: {},
+  show: { transition: { duration: 0.15 } },
 }
 
 const fadeUp = {
-  hidden: { opacity: 0, y: 16 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.25, ease: easeOutExpo } },
+  hidden: { y: 4 },
+  show: { y: 0, transition: { duration: 0.15, ease: easeOutExpo } },
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────
@@ -249,18 +249,18 @@ const AlertStatCard: FC<{
   iconColor: string
 }> = ({ label, value, iconColor }) => (
     <motion.div variants={fadeUp} className="sh-card flex h-full min-w-0 flex-col p-4">
-      <p className="text-[13px] text-[#64748B]">{label}</p>
+      <p className="text-[13px] text-[#57534E]">{label}</p>
       <p className="mt-1 text-[22px] font-semibold leading-none tabular-nums" style={{ color: iconColor }}>{value}</p>
     </motion.div>
 )
 
 const AlertStatusBadge: FC<{ status: AlertStatus }> = ({ status }) => {
   const config: Record<AlertStatus, { bg: string; text: string; border: string }> = {
-    open: { bg: 'bg-[#FEF2F2]', text: 'text-[#B91C1C]', border: 'border-[#FECACA]' },
-    acknowledged: { bg: 'bg-[#EFF6FF]', text: 'text-[#1D4ED8]', border: 'border-[#BFDBFE]' },
-    escalated: { bg: 'bg-[#F3E8FF]', text: 'text-[#7C3AED]', border: 'border-[#D8B4FE]' },
-    resolved: { bg: 'bg-[#ECFDF5]', text: 'text-[#047857]', border: 'border-[#A7F3D0]' },
-    superseded: { bg: 'bg-[#F1F5F9]', text: 'text-[#475569]', border: 'border-[#CBD5E1]' },
+    open: { bg: 'bg-[#F6F4EF]', text: 'text-[#44403C]', border: 'border-[#E6E1D6]' },
+    acknowledged: { bg: 'bg-[#F6F4EF]', text: 'text-[#44403C]', border: 'border-[#E6E1D6]' },
+    escalated: { bg: 'bg-[#E4EAF1]', text: 'text-[#3D5278]', border: 'border-[#D3DCE6]' },
+    resolved: { bg: 'bg-[#F6F4EF]', text: 'text-[#44403C]', border: 'border-[#E6E1D6]' },
+    superseded: { bg: 'bg-[#EFEBE4]', text: 'text-[#57534E]', border: 'border-[#E7E3DC]' },
   }
   const c = config[status] || config.open
   return (
@@ -656,30 +656,20 @@ const AlertsPage: FC = () => {
 
   // ── Table Columns ──
 
-  const fileLabel = (name: string | null) => {
-    const full = name || 'Legacy alert'
-    return { shown: full, full }
-  }
   const clientCell = (r: AlertRecord) => (
     <div className="min-w-0">
-      <div className="break-words text-sm text-[#1E293B]">{clientName(r.client_id)}</div>
-      <div className="truncate text-xs text-[#64748B]">{assetName(r.asset_id)}</div>
+      <div className="break-words text-sm text-[#1C1917]">{clientName(r.client_id)}</div>
+      <div className="truncate text-xs text-[#57534E]">{assetName(r.asset_id)}</div>
     </div>
   )
-  const idCell = (r: AlertRecord) => {
-    const file = fileLabel(r.source_filename)
-    return (
-      <div className="min-w-0">
-        <div className="truncate text-sm tabular-nums text-[#1E293B]" title={r.id}>{r.id.slice(0, 8).toUpperCase()}</div>
-        <div className="whitespace-normal text-xs text-[#64748B] [overflow-wrap:anywhere]" title={file.full}>{file.shown}</div>
-      </div>
-    )
-  }
+  const idCell = (r: AlertRecord) => (
+    <div className="truncate text-sm tabular-nums text-[#1C1917]" title={r.id}>{r.id.slice(0, 8).toUpperCase()}</div>
+  )
   const withClientName = (rows: AlertRecord[]) => rows.map((row) => ({ ...row, clientName: clientName(row.client_id) }))
 
   const activeColumns: Column<AlertRecord & { clientName: string }>[] = [
     { key: 'severity', header: 'Severity', sortable: true, width: '10%', render: (r) => <StatusBadge severity={r.severity} /> },
-    { key: 'title', header: 'Alert', sortable: true, width: '20%', render: (r) => <span className="block whitespace-normal break-words font-medium text-[#1E293B]" title={r.title}>{r.title}</span> },
+    { key: 'title', header: 'Alert', sortable: true, width: '20%', render: (r) => <span className="block whitespace-normal break-words font-medium text-[#1C1917]" title={r.title}>{r.title}</span> },
     { key: 'clientName', header: 'Client', sortable: true, width: '16%', render: clientCell },
     { key: 'id', header: 'Alert ID', sortable: true, width: '22%', render: idCell },
     { key: 'created_at', header: 'Created At', sortable: true, width: '14%', render: (r) => <span className="whitespace-nowrap" title={formatCaptureStamp(r.created_at) || ''}>{relativeTime(r.created_at)}</span> },
@@ -688,7 +678,7 @@ const AlertsPage: FC = () => {
 
   const historyColumns: Column<AlertRecord & { clientName: string }>[] = [
     { key: 'severity', header: 'Severity', sortable: true, width: '10%', render: (r) => <StatusBadge severity={r.severity} /> },
-    { key: 'title', header: 'Alert', sortable: true, width: '16%', render: (r) => <span className="block whitespace-normal break-words font-medium text-[#1E293B]" title={r.title}>{r.title}</span> },
+    { key: 'title', header: 'Alert', sortable: true, width: '16%', render: (r) => <span className="block whitespace-normal break-words font-medium text-[#1C1917]" title={r.title}>{r.title}</span> },
     { key: 'clientName', header: 'Client', sortable: true, width: '16%', render: clientCell },
     { key: 'id', header: 'Alert ID', sortable: true, width: '20%', render: idCell },
     { key: 'created_at', header: 'Created At', sortable: true, width: '12%', render: (r) => <span className="whitespace-nowrap">{relativeTime(r.created_at)}</span> },
@@ -736,26 +726,26 @@ const AlertsPage: FC = () => {
 
         {/* Alert severity and lifecycle are intentionally separate. */}
         <motion.div variants={staggerContainer} initial="hidden" animate="show" className="mb-6 grid grid-cols-5 gap-3">
-          <AlertStatCard label="Critical" value={String(criticalCount)} icon={AlertOctagon} iconBg="bg-[#FEF2F2]" iconColor="#EF4444" />
-          <AlertStatCard label="Moderate" value={String(warningCount)} icon={AlertTriangle} iconBg="bg-[#FEF3C7]" iconColor="#F59E0B" />
-          <AlertStatCard label="Informational" value={String(informationalCount)} icon={AlertCircle} iconBg="bg-[#EFF6FF]" iconColor="#3B82F6" />
-          <AlertStatCard label="Acknowledged" value={String(ackCount)} icon={CheckCheck} iconBg="bg-[#F5F3FF]" iconColor="#7C3AED" />
-          <AlertStatCard label="Resolved" value={String(resolvedAlerts.length)} icon={CheckCircle2} iconBg="bg-[#ECFDF5]" iconColor="#0D9488" />
+          <AlertStatCard label="Critical" value={String(criticalCount)} icon={AlertOctagon} iconBg="bg-[#F3E4E1]" iconColor="#A35D58" />
+          <AlertStatCard label="Moderate" value={String(warningCount)} icon={AlertTriangle} iconBg="bg-[#F4EBD7]" iconColor="#A6854A" />
+          <AlertStatCard label="Informational" value={String(informationalCount)} icon={AlertCircle} iconBg="bg-[#F6F4EF]" iconColor="#44403C" />
+          <AlertStatCard label="Acknowledged" value={String(ackCount)} icon={CheckCheck} iconBg="bg-[#F6F4EF]" iconColor="#44403C" />
+          <AlertStatCard label="Resolved" value={String(resolvedAlerts.length)} icon={CheckCircle2} iconBg="bg-[#F6F4EF]" iconColor="#44403C" />
         </motion.div>
 
         {/* ─── Tabs ─────────────────────────────────────────────────── */}
         <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as AlertTab)}>
-          <TabsList className="mb-4 h-auto w-fit justify-start gap-1 rounded-none border-b border-[#E2E8F0] bg-transparent p-0">
+          <TabsList className="mb-4 h-auto w-fit justify-start gap-1 rounded-none border-b border-[#E7E3DC] bg-transparent p-0">
             {[
               { key: 'active', label: 'Active alerts', count: filteredActive.length },
               { key: 'history', label: 'Alert history', count: historyAlerts.length },
               { key: 'escalation', label: 'Escalation policies' },
               ...(isViewer ? [] : [{ key: 'notifications', label: 'Notification settings' }]),
             ].map(tab => (
-                <TabsTrigger key={tab.key} value={tab.key} className="h-9 !w-auto !flex-none rounded-none border-b-2 border-transparent px-3 py-2 text-[13px] font-medium text-[#64748B] shadow-none data-[state=active]:!border-b-[#1E293B] data-[state=active]:!bg-transparent data-[state=active]:!text-[#1E293B] data-[state=active]:shadow-none">
+                <TabsTrigger key={tab.key} value={tab.key} className="h-9 !w-auto !flex-none rounded-none border-b-2 border-transparent px-3 py-2 text-[13px] font-medium text-[#57534E] shadow-none data-[state=active]:!border-b-[#1C1917] data-[state=active]:!bg-transparent data-[state=active]:!text-[#1C1917] data-[state=active]:shadow-none">
                   {tab.label}
                   {typeof tab.count === 'number' && (
-                      <span className="ml-1.5 px-1.5 py-0 text-[10px] bg-[#F1F5F9] rounded-full text-[#64748B] data-[state=active]:bg-accent-light data-[state=active]:text-accent">{tab.count}</span>
+                      <span className="ml-1.5 px-1.5 py-0 text-[10px] bg-[#EFEBE4] rounded-full text-[#57534E] data-[state=active]:bg-accent-light data-[state=active]:text-accent">{tab.count}</span>
                   )}
                 </TabsTrigger>
             ))}
@@ -768,7 +758,7 @@ const AlertsPage: FC = () => {
                        toolbar={
               <div className="flex min-w-0 w-full flex-nowrap items-center gap-2">
                 <SeverityToggle value={severityFilter} onChange={setSeverityFilter} />
-                <div className="h-5 w-px shrink-0 bg-[#E2E8F0]" />
+                <div className="h-5 w-px shrink-0 bg-[#E7E3DC]" />
                 <div className="w-[118px] shrink min-w-[96px]"><AppSelect size="sm" className="w-full" triggerClassName="!w-full" aria-label="Filter by status" value={statusFilter}
                   onValueChange={(v) => setStatusFilter(v as ActiveStatusFilter)}
                   options={[
@@ -783,11 +773,11 @@ const AlertsPage: FC = () => {
                     ...assets.filter(a => clientFilter === 'all' || a.tenant_id === clientFilter || a.client_id === clientFilter)
                       .map(a => ({ value: a.id, label: a.hostname }))]} /></div>
                 <div className="relative ml-auto shrink-0">
-                  <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
+                  <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#6B6560]" />
                   <Input type="text" placeholder="Search alert message..." value={searchQuery} onChange={e => setSearchQuery(e.target.value)} className="h-8 text-xs pl-8 w-[168px]" />
                 </div>
                 {(severityFilter !== 'all' || statusFilter !== 'all' || clientFilter !== 'all' || assetFilter !== 'all' || searchQuery) && (
-                    <button onClick={() => { setSeverityFilter('all'); setStatusFilter('all'); setClientFilter('all'); setAssetFilter('all'); setSearchQuery('') }} className="text-xs text-[#64748B] hover:text-[#1E293B] transition-colors">
+                    <button onClick={() => { setSeverityFilter('all'); setStatusFilter('all'); setClientFilter('all'); setAssetFilter('all'); setSearchQuery('') }} className="text-xs text-[#57534E] hover:text-[#1C1917] transition-colors">
                       Clear filters
                     </button>
                 )}
@@ -803,7 +793,7 @@ const AlertsPage: FC = () => {
                        toolbar={
               <div className="flex min-w-0 w-full flex-nowrap items-center gap-2">
                 <SeverityToggle value={severityFilter} onChange={setSeverityFilter} />
-                <div className="h-5 w-px shrink-0 bg-[#E2E8F0]" />
+                <div className="h-5 w-px shrink-0 bg-[#E7E3DC]" />
                 <div className="w-[118px] shrink min-w-[96px]"><AppSelect size="sm" className="w-full" triggerClassName="!w-full" aria-label="Filter by status" value={historyStatusFilter}
                   onValueChange={(v) => setHistoryStatusFilter(v as HistoryStatusFilter)}
                   options={[
@@ -817,11 +807,11 @@ const AlertsPage: FC = () => {
                     ...assets.filter(a => clientFilter === 'all' || a.tenant_id === clientFilter || a.client_id === clientFilter)
                       .map(a => ({ value: a.id, label: a.hostname }))]} /></div>
                 <div className="relative ml-auto shrink-0">
-                  <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
+                  <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#6B6560]" />
                   <Input type="text" placeholder="Search alert message..." value={searchQuery} onChange={e => setSearchQuery(e.target.value)} className="h-8 text-xs pl-8 w-[168px]" />
                 </div>
                 {(severityFilter !== 'all' || historyStatusFilter !== 'all' || clientFilter !== 'all' || assetFilter !== 'all' || searchQuery) && (
-                    <button onClick={() => { setSeverityFilter('all'); setHistoryStatusFilter('all'); setClientFilter('all'); setAssetFilter('all'); setSearchQuery('') }} className="text-xs text-[#64748B] hover:text-[#1E293B] transition-colors">
+                    <button onClick={() => { setSeverityFilter('all'); setHistoryStatusFilter('all'); setClientFilter('all'); setAssetFilter('all'); setSearchQuery('') }} className="text-xs text-[#57534E] hover:text-[#1C1917] transition-colors">
                       Clear filters
                     </button>
                 )}
@@ -841,7 +831,7 @@ const AlertsPage: FC = () => {
                 </div>
             )}
             {policies.length === 0 && !loading ? (
-                <div className="sh-card p-8 text-center text-body-sm text-[#64748B]">No escalation policies configured yet.</div>
+                <div className="sh-card p-8 text-center text-body-sm text-[#57534E]">No escalation policies configured yet.</div>
             ) : (
                 <motion.div variants={staggerContainer} initial="hidden" animate="show" className="space-y-4">
                   {policies.map(policy => (
@@ -849,24 +839,24 @@ const AlertsPage: FC = () => {
                         <div className="flex items-start justify-between">
                           <div className="flex-1">
                             <div className="flex items-center gap-3">
-                              <h3 className="text-h3 text-[#1E293B]">{policy.name}</h3>
-                              <span className={`px-2 py-0.5 text-xs font-medium rounded-md border ${policy.is_active ? 'bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]' : 'bg-[#F1F5F9] text-[#64748B] border-[#E2E8F0]'}`}>
+                              <h3 className="text-h3 text-[#1C1917]">{policy.name}</h3>
+                              <span className={`px-2 py-0.5 text-xs font-medium rounded-md border ${policy.is_active ? 'bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]' : 'bg-[#EFEBE4] text-[#57534E] border-[#E7E3DC]'}`}>
                           {policy.is_active ? 'Enabled' : 'Disabled'}
                         </span>
                             </div>
-                            <p className="text-body-sm text-[#64748B] mt-1">{clientName(policy.client_id)}</p>
-                            <div className="mt-3 flex items-start gap-2 text-body-sm text-[#1E293B]">
-                              <ChevronDown size={14} className="text-[#94A3B8] mt-0.5 flex-shrink-0" />
+                            <p className="text-body-sm text-[#57534E] mt-1">{clientName(policy.client_id)}</p>
+                            <div className="mt-3 flex items-start gap-2 text-body-sm text-[#1C1917]">
+                              <ChevronDown size={14} className="text-[#6B6560] mt-0.5 flex-shrink-0" />
                               If {policy.severity_filter} alert unacknowledged for {policy.escalation_delay_minutes} min &rarr; notify via {policy.notify_channels.map(c => CHANNEL_LABELS[c]).join(', ')}
                             </div>
                             {policy.webhook_url && (
-                                <p className="text-caption text-[#94A3B8] mt-1 ml-6">Webhook: {policy.webhook_url}</p>
+                                <p className="text-caption text-[#6B6560] mt-1 ml-6">Webhook: {policy.webhook_url}</p>
                             )}
                           </div>
                           {!isViewer && canWrite && (
                               <div className="flex items-center gap-2 ml-4">
                                 <Switch checked={policy.is_active} onCheckedChange={() => togglePolicy(policy)} />
-                                <button onClick={() => openEditPolicy(policy)} className="p-1.5 text-[#64748B] hover:bg-[#F1F5F9] rounded-md transition-colors" title="Edit">
+                                <button onClick={() => openEditPolicy(policy)} className="p-1.5 text-[#57534E] hover:bg-[#EFEBE4] rounded-md transition-colors" title="Edit">
                                   <Pencil size={14} />
                                 </button>
                                 {canDelete && (
@@ -887,8 +877,8 @@ const AlertsPage: FC = () => {
           <TabsContent value="notifications" className="mt-0">
             <div className="sh-card p-8 text-center max-w-lg mx-auto">
               <Bell size={32} className="mx-auto text-[#CBD5E1] mb-3" />
-              <h3 className="text-h3 text-[#1E293B] mb-2">Manage your notification preferences</h3>
-              <p className="text-body-sm text-[#64748B] mb-6">
+              <h3 className="text-h3 text-[#1C1917] mb-2">Manage your notification preferences</h3>
+              <p className="text-body-sm text-[#57534E] mb-6">
                 Whether you receive alerts by email, in-app, or webhook, and how often, is
                 configured per-person in Settings. Each user controls their own preferences,
                 so there's nothing global to configure here.
@@ -906,53 +896,53 @@ const AlertsPage: FC = () => {
           <SheetContent className="w-full sm:max-w-lg overflow-y-auto">
             {selectedAlert && (
                 <div className="flex flex-col h-full">
-                  <SheetHeader className="px-6 py-4 border-b border-[#F1F5F9]">
+                  <SheetHeader className="px-6 py-4 border-b border-[#EFEBE4]">
                     <div className="flex items-center gap-2">
                       <StatusBadge severity={selectedAlert.severity} />
                       <AlertStatusBadge status={selectedAlert.status} />
                     </div>
-                    <SheetTitle className="text-h3 text-[#1E293B] mt-2 text-left">{selectedAlert.title}</SheetTitle>
+                    <SheetTitle className="text-h3 text-[#1C1917] mt-2 text-left">{selectedAlert.title}</SheetTitle>
                   </SheetHeader>
 
                   <div className="flex-1 px-6 py-4 space-y-6">
                     <div>
-                      <h4 className="text-body-sm font-medium text-[#1E293B] mb-2">Details</h4>
-                      <p className="text-body-sm text-[#64748B]">{selectedAlert.description || 'No description provided.'}</p>
+                      <h4 className="text-body-sm font-medium text-[#1C1917] mb-2">Details</h4>
+                      <p className="text-body-sm text-[#57534E]">{selectedAlert.description || 'No description provided.'}</p>
                       <div className="grid grid-cols-2 gap-3 mt-4 text-body-sm">
-                        <div><span className="text-[#94A3B8]">Asset</span><p className="text-[#1E293B]">{assetName(selectedAlert.asset_id)}</p></div>
-                        <div><span className="text-[#94A3B8]">Client</span><p className="text-[#1E293B]">{clientName(selectedAlert.client_id)}</p></div>
-                        <div><span className="text-[#94A3B8]">Created</span><p className="text-[#1E293B]">{new Date(selectedAlert.created_at).toLocaleString()}</p></div>
-                        <div><span className="text-[#94A3B8]">Escalations</span><p className="text-[#1E293B]">{selectedAlert.escalation_count}</p></div>
+                        <div><span className="text-[#6B6560]">Asset</span><p className="text-[#1C1917]">{assetName(selectedAlert.asset_id)}</p></div>
+                        <div><span className="text-[#6B6560]">Client</span><p className="text-[#1C1917]">{clientName(selectedAlert.client_id)}</p></div>
+                        <div><span className="text-[#6B6560]">Created</span><p className="text-[#1C1917]">{new Date(selectedAlert.created_at).toLocaleString()}</p></div>
+                        <div><span className="text-[#6B6560]">Escalations</span><p className="text-[#1C1917]">{selectedAlert.escalation_count}</p></div>
                       </div>
 
-                      <div className="mt-4 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
-                        <div className="flex items-center justify-between gap-3 mb-3"><h5 className="text-xs font-semibold  text-[#64748B]">Analysis evidence</h5>{selectedAlert.category_key && <span className="text-[10px] px-2 py-0.5 rounded-full bg-white border border-[#E2E8F0] text-[#64748B]">{selectedAlert.category_key.replaceAll('_',' ')}</span>}</div>
+                      <div className="mt-4 rounded-xl border border-[#E7E3DC] bg-[#F7F5F2] p-4">
+                        <div className="flex items-center justify-between gap-3 mb-3"><h5 className="text-xs font-semibold  text-[#57534E]">Analysis evidence</h5>{selectedAlert.category_key && <span className="text-[10px] px-2 py-0.5 rounded-full bg-white border border-[#E7E3DC] text-[#57534E]">{selectedAlert.category_key.replaceAll('_',' ')}</span>}</div>
                         <div className="grid grid-cols-2 gap-3 text-xs">
-                          <div className="col-span-2"><span className="text-[#94A3B8]">Source file</span><p className="text-[#1E293B] mt-0.5 break-all">{selectedAlert.source_filename || 'Legacy alert, exact source was not recorded'}</p></div>
-                          <div><span className="text-[#94A3B8]">Analysis ID</span><p className="text-[11px] text-[#1E293B] mt-0.5 break-all">{selectedAlert.source_analysis_id || '-'}</p></div>
-                          <div><span className="text-[#94A3B8]">Upload ID</span><p className="text-[11px] text-[#1E293B] mt-0.5 break-all">{selectedAlert.source_upload_id || '-'}</p></div>
-                          <div><span className="text-[#94A3B8]">Metric</span><p className="text-[#1E293B] mt-0.5">{selectedAlert.metric_key?.replaceAll('_',' ') || ' - '}</p></div>
-                          <div><span className="text-[#94A3B8]">Metric score</span><p className="text-[#1E293B] mt-0.5 font-semibold">{selectedAlert.metric_score ?? '-'}</p></div>
-                          <div><span className="text-[#94A3B8]">Observed value</span><p className="text-[#1E293B] mt-0.5 font-semibold">{selectedAlert.metric_value ?? '-'}{selectedAlert.metric_value !== null && selectedAlert.metric_unit ? ` ${selectedAlert.metric_unit}` : ''}</p></div>
-                          <div><span className="text-[#94A3B8]">Thresholds</span><p className="text-[#1E293B] mt-0.5">W {selectedAlert.threshold_warning ?? '-'} · C {selectedAlert.threshold_critical ?? '-'} {selectedAlert.threshold_direction ? `(${selectedAlert.threshold_direction})` : ''}</p></div>
+                          <div className="col-span-2"><span className="text-[#6B6560]">Source file</span><p className="text-[#1C1917] mt-0.5 break-all">{selectedAlert.source_filename || 'Legacy alert, exact source was not recorded'}</p></div>
+                          <div><span className="text-[#6B6560]">Analysis ID</span><p className="text-[11px] text-[#1C1917] mt-0.5 break-all">{selectedAlert.source_analysis_id || '-'}</p></div>
+                          <div><span className="text-[#6B6560]">Upload ID</span><p className="text-[11px] text-[#1C1917] mt-0.5 break-all">{selectedAlert.source_upload_id || '-'}</p></div>
+                          <div><span className="text-[#6B6560]">Metric</span><p className="text-[#1C1917] mt-0.5">{selectedAlert.metric_key?.replaceAll('_',' ') || ' - '}</p></div>
+                          <div><span className="text-[#6B6560]">Metric score</span><p className="text-[#1C1917] mt-0.5 font-semibold">{selectedAlert.metric_score ?? '-'}</p></div>
+                          <div><span className="text-[#6B6560]">Observed value</span><p className="text-[#1C1917] mt-0.5 font-semibold">{selectedAlert.metric_value ?? '-'}{selectedAlert.metric_value !== null && selectedAlert.metric_unit ? ` ${selectedAlert.metric_unit}` : ''}</p></div>
+                          <div><span className="text-[#6B6560]">Thresholds</span><p className="text-[#1C1917] mt-0.5">W {selectedAlert.threshold_warning ?? '-'} · C {selectedAlert.threshold_critical ?? '-'} {selectedAlert.threshold_direction ? `(${selectedAlert.threshold_direction})` : ''}</p></div>
                         </div>
                       </div>
 
                       {/* Same-asset severity breakdown, context on what
                           else is happening on this system right now */}
                       <div className="flex items-center gap-2 mt-4">
-                        <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[#FEF2F2] text-[#B91C1C] text-xs font-medium border border-[#FECACA]">
+                        <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[#F3E4E1] text-[#7A534E] text-xs font-medium border border-[#E7D4D0]">
                           {assetSeverityBreakdown.critical} Critical
                         </span>
-                        <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[#FEF3C7] text-[#B45309] text-xs font-medium border border-[#FDE68A]">
+                        <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[#F4EBD7] text-[#7A6848] text-xs font-medium border border-[#E6D7BE]">
                           {assetSeverityBreakdown.warning} Moderate
                         </span>
-                        <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[#ECFDF5] text-[#047857] text-xs font-medium border border-[#A7F3D0]">
+                        <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[#F6F4EF] text-[#44403C] text-xs font-medium border border-[#E6E1D6]">
                           {assetSeverityBreakdown.informational} Informational
                         </span>
                       </div>
 
-                      {loadingAnalysisLink && <div className="mt-3 flex items-center justify-center text-xs text-[#94A3B8]"><Loader2 size={12} className="animate-spin mr-1"/>Locating legacy source analysis…</div>}
+                      {loadingAnalysisLink && <div className="mt-3 flex items-center justify-center text-xs text-[#6B6560]"><Loader2 size={12} className="animate-spin mr-1"/>Locating legacy source analysis…</div>}
                       {latestUploadId && (
                           <Button onClick={() => navigate(`/upload/${latestUploadId}/results`)} className="w-full mt-3 flex items-center justify-center gap-1.5 text-sm" variant="outline">
                             <ExternalLink size={14} />
@@ -962,18 +952,18 @@ const AlertsPage: FC = () => {
                     </div>
 
                     <div>
-                      <h4 className="text-body-sm font-medium text-[#1E293B] mb-3">Timeline</h4>
+                      <h4 className="text-body-sm font-medium text-[#1C1917] mb-3">Timeline</h4>
                       <div className="space-y-3">
-                        {selectedAlert.timeline.length === 0 && <p className="text-body-sm text-[#94A3B8]">No timeline entries yet.</p>}
+                        {selectedAlert.timeline.length === 0 && <p className="text-body-sm text-[#6B6560]">No timeline entries yet.</p>}
                         {selectedAlert.timeline.map(entry => (
                             <div key={entry.id} className="flex items-start gap-2.5">
                               <div className="w-2 h-2 rounded-full mt-1.5 flex-shrink-0" style={{ backgroundColor: ACTION_COLORS[entry.action] }} />
                               <div>
                                 <div className="flex items-center gap-2">
-                                  <span className="text-body-sm font-medium text-[#1E293B]">{ACTION_LABELS[entry.action]}</span>
-                                  <span className="text-caption text-[#94A3B8]">{relativeTime(entry.created_at)}</span>
+                                  <span className="text-body-sm font-medium text-[#1C1917]">{ACTION_LABELS[entry.action]}</span>
+                                  <span className="text-caption text-[#6B6560]">{relativeTime(entry.created_at)}</span>
                                 </div>
-                                {entry.details && <p className="text-body-sm text-[#64748B]">{entry.details}</p>}
+                                {entry.details && <p className="text-body-sm text-[#57534E]">{entry.details}</p>}
                               </div>
                             </div>
                         ))}
@@ -982,7 +972,7 @@ const AlertsPage: FC = () => {
                   </div>
 
                   {!isViewer && canWrite && (
-                      <div className="px-6 py-4 border-t border-[#F1F5F9] bg-[#F8FAFC]">
+                      <div className="px-6 py-4 border-t border-[#EFEBE4] bg-[#F7F5F2]">
                         {selectedAlert.status === 'open' && (
                             <div className="flex flex-col gap-2">
                               <div className="flex items-center gap-2">
@@ -1042,7 +1032,7 @@ const AlertsPage: FC = () => {
         <Dialog open={policyDialogOpen} onOpenChange={setPolicyDialogOpen}>
           <DialogContent className="max-w-lg">
             <DialogHeader>
-              <DialogTitle className="text-h2 text-[#1E293B]">{editingPolicy ? 'Edit Escalation Policy' : 'Create Escalation Policy'}</DialogTitle>
+              <DialogTitle className="text-h2 text-[#1C1917]">{editingPolicy ? 'Edit Escalation Policy' : 'Create Escalation Policy'}</DialogTitle>
             </DialogHeader>
             <div className="space-y-4 mt-2">
               {policyError && (
@@ -1082,7 +1072,7 @@ const AlertsPage: FC = () => {
                   {(['email', 'sms', 'whatsapp', 'webhook', 'in_app'] as NotificationChannel[]).map(ch => (
                       <button key={ch} type="button" onClick={() => toggleChannel(ch)}
                               className={`px-3 py-1.5 text-xs font-medium rounded-md border transition-all ${
-                                  policyForm.notify_channels.includes(ch) ? 'bg-[rgba(13,148,136,0.08)] border-accent text-accent' : 'bg-white border-[#E2E8F0] text-[#64748B] hover:bg-[#F8FAFC]'
+                                  policyForm.notify_channels.includes(ch) ? 'bg-[rgba(156,66,33,0.08)] border-accent text-accent' : 'bg-white border-[#E7E3DC] text-[#57534E] hover:bg-[#F7F5F2]'
                               }`}>
                         {CHANNEL_LABELS[ch]}
                       </button>
@@ -1096,7 +1086,7 @@ const AlertsPage: FC = () => {
                   </div>
               )}
               <div className="flex items-center justify-between py-1">
-                <label className="text-body-sm font-medium text-[#1E293B]">Active</label>
+                <label className="text-body-sm font-medium text-[#1C1917]">Active</label>
                 <Switch checked={policyForm.is_active} onCheckedChange={(v) => setPolicyForm(f => ({ ...f, is_active: v }))} />
               </div>
             </div>
@@ -1114,11 +1104,11 @@ const AlertsPage: FC = () => {
         <Dialog open={!!deletePolicyTarget} onOpenChange={(o) => !o && setDeletePolicyTarget(null)}>
           <DialogContent className="max-w-[440px]">
             <DialogHeader>
-              <DialogTitle className="text-h2 text-[#1E293B]">Delete Escalation Policy</DialogTitle>
+              <DialogTitle className="text-h2 text-[#1C1917]">Delete Escalation Policy</DialogTitle>
             </DialogHeader>
             {deletePolicyTarget && (
-                <p className="text-body-sm text-[#64748B] mt-2">
-                  Delete <span className="font-medium text-[#1E293B]">{deletePolicyTarget.name}</span>? Alerts matching this policy will no longer escalate through it. This cannot be undone.
+                <p className="text-body-sm text-[#57534E] mt-2">
+                  Delete <span className="font-medium text-[#1C1917]">{deletePolicyTarget.name}</span>? Alerts matching this policy will no longer escalate through it. This cannot be undone.
                 </p>
             )}
             <DialogFooter className="mt-6">

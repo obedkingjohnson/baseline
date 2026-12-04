@@ -84,11 +84,11 @@ const SiteInputsCard: FC<{ assetId: string; inputs: Site | null; onSaved: () => 
 
   return (
     <section className="sh-card p-6">
-      <h3 className="text-h3 text-[#1E293B] mb-1">Site inputs</h3>
-      <p className="text-sm text-[#64748B] mb-4">Values here override the global Assessment settings for this asset. A blank number keeps the global value. Saving rescores this asset's stored raw capture.</p>
+      <h3 className="text-h3 text-[#1C1917] mb-1">Site inputs</h3>
+      <p className="text-sm text-[#57534E] mb-4">Values here override the global Assessment settings for this asset. A blank number keeps the global value. Saving rescores this asset's stored raw capture.</p>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {BOOLS.map((field) => (
-          <div key={field.key} className="flex items-center justify-between gap-3 h-10 px-3 rounded-input border border-[#E2E8F0] text-sm text-[#334155] min-w-0">
+          <div key={field.key} className="flex items-center justify-between gap-3 h-10 px-3 rounded-input border border-[#E7E3DC] text-sm text-[#334155] min-w-0">
             <span className="truncate">{field.label}</span>
             <button type="button" onClick={() => setKey(field.key, !shown(field.key))} className={`relative w-11 h-6 rounded-full flex-shrink-0 ${shown(field.key) ? 'bg-accent' : 'bg-[#CBD5E1]'}`} aria-label={field.label}>
               <span className={`absolute top-[2px] w-5 h-5 rounded-full bg-white transition-all ${shown(field.key) ? 'left-[22px]' : 'left-[2px]'}`} />

@@ -49,17 +49,17 @@ export default function UserConsentsModal({ user, onClose, onSaved, onError }: {
         <div className="fixed inset-0 z-[500] flex items-center justify-center bg-black/40" role="dialog" aria-label="Privacy choices">
             <div className="bg-white rounded-lg shadow-xl w-full max-w-[600px] p-6 space-y-4">
                 <div className="flex items-center justify-between">
-                    <h3 className="text-lg font-semibold text-[#1E293B]">Privacy choices for {name}</h3>
-                    <button onClick={onClose} aria-label="Close" className="p-1.5 rounded-md text-[#64748B] hover:bg-[#F1F5F9]"><X size={18} /></button>
+                    <h3 className="text-lg font-semibold text-[#1C1917]">Privacy choices for {name}</h3>
+                    <button onClick={onClose} aria-label="Close" className="p-1.5 rounded-md text-[#57534E] hover:bg-[#EFEBE4]"><X size={18} /></button>
                 </div>
-                <p className="text-xs text-[#64748B]">Record a withdrawal the person sent you outside the app. Only the person can give consent, from their own Settings page.</p>
-                {loading ? <Loader2 size={18} className="animate-spin text-[#64748B]" /> : (
-                    <ul className="divide-y divide-[#F1F5F9]">
+                <p className="text-xs text-[#57534E]">Record a withdrawal the person sent you outside the app. Only the person can give consent, from their own Settings page.</p>
+                {loading ? <Loader2 size={18} className="animate-spin text-[#57534E]" /> : (
+                    <ul className="divide-y divide-[#EFEBE4]">
                         {items.map((it) => (
                             <li key={it.purpose} className="flex items-center justify-between py-2">
                                 <div>
-                                    <div className="text-sm font-medium text-[#1E293B]">{it.title}</div>
-                                    <div className="text-xs text-[#64748B]">{it.granted ? 'Given' : 'Not given or withdrawn'}</div>
+                                    <div className="text-sm font-medium text-[#1C1917]">{it.title}</div>
+                                    <div className="text-xs text-[#57534E]">{it.granted ? 'Given' : 'Not given or withdrawn'}</div>
                                 </div>
                                 {it.granted && (
                                     <Button onClick={() => withdraw(it)} disabled={saving === it.purpose}
@@ -71,8 +71,8 @@ export default function UserConsentsModal({ user, onClose, onSaved, onError }: {
                 )}
                 {history.length > 0 && (
                     <div>
-                        <h4 className="text-xs font-semibold text-[#64748B] uppercase mb-1">History</h4>
-                        <ul className="text-xs text-[#475569] space-y-0.5 max-h-40 overflow-auto">
+                        <h4 className="text-xs font-semibold text-[#57534E] uppercase mb-1">History</h4>
+                        <ul className="text-xs text-[#44403C] space-y-0.5 max-h-40 overflow-auto">
                             {history.map((h, i) => (
                                 <li key={i}>{new Date(h.time).toLocaleString()}: {h.purpose} {h.granted ? 'given' : 'withdrawn'} ({h.source})</li>
                             ))}

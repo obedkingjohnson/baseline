@@ -56,8 +56,8 @@ export default function MfaPanel({ enabled, onChange, onSave, onError }: Props) 
         <div className="space-y-3">
             <div className="flex items-center justify-between py-3">
                 <div>
-                    <div className="text-sm font-medium text-[#1E293B]">Multi-Factor Authentication</div>
-                    <div className="text-xs text-[#64748B]">{enabled ? 'On. A code from your authenticator app is needed at sign in.' : 'Off. Turn it on to protect your account with an authenticator app.'}</div>
+                    <div className="text-sm font-medium text-[#1C1917]">Multi-Factor Authentication</div>
+                    <div className="text-xs text-[#57534E]">{enabled ? 'On. A code from your authenticator app is needed at sign in.' : 'Off. Turn it on to protect your account with an authenticator app.'}</div>
                 </div>
                 {mode === 'idle' && (enabled
                     ? <Button onClick={() => setMode('disable')} className="text-xs flex items-center gap-1.5" variant="outline"><ShieldOff size={14} /> Turn off MFA</Button>
@@ -72,10 +72,10 @@ export default function MfaPanel({ enabled, onChange, onSave, onError }: Props) 
             )}
 
             {mode === 'setup' && setup && (
-                <div className="rounded-lg border border-[#E2E8F0] p-4 space-y-3">
-                    <p className="text-sm text-[#1E293B]">Scan this code with your authenticator app, then enter the 6-digit code it shows.</p>
+                <div className="rounded-lg border border-[#E7E3DC] p-4 space-y-3">
+                    <p className="text-sm text-[#1C1917]">Scan this code with your authenticator app, then enter the 6-digit code it shows.</p>
                     <MfaQrCode uri={setup.qr_uri} size={180} />
-                    <p className="text-xs text-[#64748B]">Setup key: <code className="font-mono">{setup.secret}</code></p>
+                    <p className="text-xs text-[#57534E]">Setup key: <code className="font-mono">{setup.secret}</code></p>
                     <label className="sh-label" htmlFor="mfa-setup-code">Code from the app</label>
                     <Input id="mfa-setup-code" inputMode="numeric" maxLength={6} className="w-40" value={code}
                            onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} />
@@ -87,8 +87,8 @@ export default function MfaPanel({ enabled, onChange, onSave, onError }: Props) 
             )}
 
             {mode === 'disable' && (
-                <div className="rounded-lg border border-[#E2E8F0] p-4 space-y-3">
-                    <p className="text-sm text-[#1E293B]">To turn MFA off, confirm your password and a current code from your authenticator app. You'll be asked to set MFA up again at your next sign-in. A wrong password or code stays on this page.</p>
+                <div className="rounded-lg border border-[#E7E3DC] p-4 space-y-3">
+                    <p className="text-sm text-[#1C1917]">To turn MFA off, confirm your password and a current code from your authenticator app. You'll be asked to set MFA up again at your next sign-in. A wrong password or code stays on this page.</p>
                     <label className="sh-label" htmlFor="mfa-off-password">Current password</label>
                     <Input id="mfa-off-password" type="password" className="w-full" value={password}
                            onChange={(e) => setPassword(e.target.value)} />

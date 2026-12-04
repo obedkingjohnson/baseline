@@ -6,7 +6,7 @@ interface LoadingSkeletonProps {
   className?: string
 }
 
-const shimmerClass = 'bg-gradient-to-r from-[#F1F5F9] via-[#E2E8F0] to-[#F1F5F9] bg-[length:200%_100%] animate-shimmer rounded'
+const shimmerClass = 'bg-gradient-to-r from-[#EFEBE4] via-[#E7E3DC] to-[#EFEBE4] bg-[length:200%_100%] animate-shimmer rounded'
 
 const LoadingSkeleton: FC<LoadingSkeletonProps> = ({ variant = 'text', rows = 4, className = '' }) => {
   if (variant === 'metric') {
@@ -34,13 +34,13 @@ const LoadingSkeleton: FC<LoadingSkeletonProps> = ({ variant = 'text', rows = 4,
   if (variant === 'table') {
     return (
       <div className={className}>
-        <div className="flex h-10 items-center gap-4 border-b border-[#E2E8F0] bg-white px-3">
+        <div className="flex h-10 items-center gap-4 border-b border-[#E7E3DC] bg-white px-3">
           {Array.from({ length: 5 }).map((_, i) => (
             <div key={`h-${i}`} className={`${shimmerClass} h-3 flex-1`} style={{ maxWidth: `${20 + (i % 3) * 15}%` }} />
           ))}
         </div>
         {Array.from({ length: rows }).map((_, r) => (
-          <div key={`r-${r}`} className="flex items-center gap-4 border-b border-[#E2E8F0] px-3 py-2">
+          <div key={`r-${r}`} className="flex items-center gap-4 border-b border-[#E7E3DC] px-3 py-2">
             {Array.from({ length: 5 }).map((_, c) => (
               <div key={`c-${r}-${c}`} className={`${shimmerClass} h-3 flex-1`} style={{ maxWidth: `${20 + (c % 3) * 15}%` }} />
             ))}

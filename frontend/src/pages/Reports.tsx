@@ -49,16 +49,13 @@ import {
 const easeOutExpo = [0.16, 1, 0.3, 1] as [number, number, number, number]
 
 const staggerContainer = {
-    hidden: { opacity: 0 },
-    show: {
-        opacity: 1,
-        transition: { staggerChildren: 0.06 },
-    },
+    hidden: {},
+    show: { transition: { duration: 0.15 } },
 }
 
 const cardUp = {
-    hidden: { opacity: 0, y: 12 },
-    show: { opacity: 1, y: 0, transition: { duration: 0.25, ease: easeOutExpo } },
+    hidden: { y: 4 },
+    show: { y: 0, transition: { duration: 0.15, ease: easeOutExpo } },
 }
 
 // ─── Types (mirrors app/schemas/report.py) ─────────────────────────
@@ -128,44 +125,44 @@ const TEMPLATE_META: Record<
         label: 'Executive Summary',
         description: 'High-level health overview with key metrics and trends for leadership',
         icon: FileBarChart,
-        iconBg: 'bg-[#ECFDF5]',
-        iconColor: '#10B981',
+        iconBg: 'bg-[#E3F0E6]',
+        iconColor: '#4E8A66',
     },
     compliance: {
         label: 'Compliance Audit',
         description: 'Detailed compliance status with control checks and audit findings',
         icon: ShieldCheck,
-        iconBg: 'bg-[#EFF6FF]',
-        iconColor: '#3B82F6',
+        iconBg: 'bg-[#E4EAF1]',
+        iconColor: '#5C7394',
     },
     capacity: {
         label: 'Capacity Planning',
         description: 'Resource utilisation with growth projections and exhaustion forecasts',
         icon: TrendingUp,
-        iconBg: 'bg-[#FEF3C7]',
-        iconColor: '#F59E0B',
+        iconBg: 'bg-[#F4EBD7]',
+        iconColor: '#A6854A',
     },
     incident: {
         label: 'Incident Analysis',
         description: 'Incident timeline, severity breakdown, and mean time to resolution',
         icon: AlertTriangle,
-        iconBg: 'bg-[#FEF2F2]',
-        iconColor: '#EF4444',
+        iconBg: 'bg-[#F3E4E1]',
+        iconColor: '#A35D58',
     },
     custom: {
         label: 'Custom Report',
         description: 'Ad-hoc report built from arbitrary parameters',
         icon: FileQuestion,
-        iconBg: 'bg-[#F3E8FF]',
-        iconColor: '#8B5CF6',
+        iconBg: 'bg-[#F6F1EC]',
+        iconColor: '#9C4221',
     },
 }
 
 const STATUS_META: Record<ReportStatus, { label: string; bg: string; text: string; border: string; icon: typeof CheckCircle2 }> = {
-    completed: { label: 'Completed', bg: 'bg-[#ECFDF5]', text: 'text-[#047857]', border: 'border-[#A7F3D0]', icon: CheckCircle2 },
-    generating: { label: 'Generating', bg: 'bg-[#EFF6FF]', text: 'text-[#1D4ED8]', border: 'border-[#BFDBFE]', icon: RefreshCw },
-    pending: { label: 'Pending', bg: 'bg-[#FFFBEB]', text: 'text-[#B45309]', border: 'border-[#FDE68A]', icon: Clock },
-    failed: { label: 'Failed', bg: 'bg-[#FEF2F2]', text: 'text-[#B91C1C]', border: 'border-[#FECACA]', icon: X },
+    completed: { label: 'Completed', bg: 'bg-[#E3F0E6]', text: 'text-[#1F6B45]', border: 'border-[#D3E4D8]', icon: CheckCircle2 },
+    generating: { label: 'Generating', bg: 'bg-[#E4EAF1]', text: 'text-[#3D5278]', border: 'border-[#D3DCE6]', icon: RefreshCw },
+    pending: { label: 'Pending', bg: 'bg-[#F6F4EF]', text: 'text-[#44403C]', border: 'border-[#E6E1D6]', icon: Clock },
+    failed: { label: 'Failed', bg: 'bg-[#F3E4E1]', text: 'text-[#7A534E]', border: 'border-[#E7D4D0]', icon: X },
 }
 
 const FREQUENCY_LABELS: Record<ScheduleFrequency, string> = {
@@ -232,7 +229,7 @@ const ReportStatusBadge: FC<{ status: ReportStatus }> = ({ status }) => {
 const ScheduleActiveBadge: FC<{ active: boolean }> = ({ active }) => (
     <span
         className={`inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium border rounded-md ${
-            active ? 'bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]' : 'bg-[#F1F5F9] text-[#64748B] border-[#E2E8F0]'
+            active ? 'bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]' : 'bg-[#EFEBE4] text-[#57534E] border-[#E7E3DC]'
         }`}
     >
     {active ? <Power size={12} /> : <PowerOff size={12} />}
@@ -673,28 +670,28 @@ const ReportsPage: FC = () => {
     // ─── Table Columns ──────────────────────────────────────────────
 
     const recentColumns: Column<ReportRecord>[] = [
-        { key: 'name', header: 'Report', width: '13%', sortable: false, render: r => <span className="font-medium text-[#1E293B]">{templateLabel(r.template_name)}</span> },
-        { key: 'client', header: 'Client', width: '12%', render: r => <span className="text-body-sm text-[#64748B]">{clientName(r.client_id)}</span> },
-        { key: 'created_at', header: 'Requested At', width: '14%', nowrap: true, render: r => <span className="text-body-sm text-[#64748B]">{formatDateTime(r.created_at)}</span> },
-        { key: 'completed_at', header: 'Completed At', width: '14%', nowrap: true, render: r => <span className="text-body-sm text-[#64748B]">{formatDateTime(r.completed_at)}</span> },
-        { key: 'file_size', header: 'Size', width: '7%', nowrap: true, render: r => <span className="text-body-sm text-[#64748B]">{formatBytes(r.file_size)}</span> },
+        { key: 'name', header: 'Report', width: '13%', sortable: false, render: r => <span className="font-medium text-[#1C1917]">{templateLabel(r.template_name)}</span> },
+        { key: 'client', header: 'Client', width: '12%', render: r => <span className="text-body-sm text-[#57534E]">{clientName(r.client_id)}</span> },
+        { key: 'created_at', header: 'Requested At', width: '14%', nowrap: true, render: r => <span className="text-body-sm text-[#57534E]">{formatDateTime(r.created_at)}</span> },
+        { key: 'completed_at', header: 'Completed At', width: '14%', nowrap: true, render: r => <span className="text-body-sm text-[#57534E]">{formatDateTime(r.completed_at)}</span> },
+        { key: 'file_size', header: 'Size', width: '7%', nowrap: true, render: r => <span className="text-body-sm text-[#57534E]">{formatBytes(r.file_size)}</span> },
         { key: 'delivery', header: 'Email delivery', width: '14%', render: r => {
-            if (!r.schedule_id && !r.delivery_status) return <span className="text-xs text-[#94A3B8]">Not scheduled</span>
+            if (!r.schedule_id && !r.delivery_status) return <span className="text-xs text-[#6B6560]">Not scheduled</span>
             const label = r.delivery_status === 'sent' ? 'Sent' : r.delivery_status === 'failed' ? 'Failed' : r.delivery_status === 'not_configured' ? 'Mail not configured' : r.delivery_status === 'no_recipients' ? 'No recipients' : (r.delivery_status || 'Waiting')
-            return <div className="min-w-0 text-xs break-words"><div className={r.delivery_status === 'failed' || r.delivery_status === 'not_configured' ? 'text-[#B91C1C]' : 'text-[#1E293B]'}>{label}</div>{r.delivery_error && <div className="mt-0.5 break-words text-[#B91C1C]">{r.delivery_error}</div>}{r.schedule_id && r.status === 'completed' && <button className="mt-1 text-[#0D9488] hover:underline" onClick={async () => { try { await apiFetch(`/api/v1/reports/${r.id}/resend`, { method: 'POST' }); await fetchReports() } catch (e: any) { setReportsError(e?.message || 'Could not resend') } }}>Resend</button>}</div>
+            return <div className="min-w-0 text-xs break-words"><div className={r.delivery_status === 'failed' || r.delivery_status === 'not_configured' ? 'text-[#B91C1C]' : 'text-[#1C1917]'}>{label}</div>{r.delivery_error && <div className="mt-0.5 break-words text-[#B91C1C]">{r.delivery_error}</div>}{r.schedule_id && r.status === 'completed' && <button className="mt-1 text-[#9C4221] hover:underline" onClick={async () => { try { await apiFetch(`/api/v1/reports/${r.id}/resend`, { method: 'POST' }); await fetchReports() } catch (e: any) { setReportsError(e?.message || 'Could not resend') } }}>Resend</button>}</div>
         } },
         { key: 'status', header: 'Status', width: '10%', nowrap: true, render: r => <ReportStatusBadge status={r.status} /> },
         {
             key: 'actions',
-            header: '',
+            header: 'Actions',
             width: '16%',
             nowrap: true,
             render: r => (
-                <div className="flex items-center justify-end gap-2">
+                <div className="flex items-center justify-start gap-2">
                     {r.status !== 'failed' && (
                         <Button
                             onClick={() => openPreview(r)}
-                            className="border border-[#E2E8F0] flex items-center gap-1.5 text-xs px-2.5 py-1.5"
+                            className="border border-[#E7E3DC] flex items-center gap-1.5 text-xs px-2.5 py-1.5"
                          variant="ghost">
                             <Eye size={13} />
                             View Report
@@ -711,15 +708,15 @@ const ReportsPage: FC = () => {
     ]
 
     const scheduleColumns: Column<ReportSchedule>[] = [
-        { key: 'name', header: 'Name', width: '18%', render: s => <span className="font-medium text-[#1E293B]">{s.name}</span> },
-        { key: 'template', header: 'Template', width: '14%', render: s => <span className="text-body-sm text-[#64748B]">{templateLabel(s.template_name)}</span> },
-        { key: 'client', header: 'Client', width: '16%', render: s => <span className="text-body-sm text-[#64748B]">{clientName(s.client_id)}</span> },
-        { key: 'frequency', header: 'Frequency', width: '12%', nowrap: true, render: s => <span className="text-body-sm text-[#64748B]">{FREQUENCY_LABELS[s.frequency]}</span> },
-        { key: 'next_run_at', header: 'Next Run', width: '16%', nowrap: true, render: s => <span className="text-body-sm text-[#64748B]">{formatDateTime(s.next_run_at)}</span> },
+        { key: 'name', header: 'Name', width: '18%', render: s => <span className="font-medium text-[#1C1917]">{s.name}</span> },
+        { key: 'template', header: 'Template', width: '14%', render: s => <span className="text-body-sm text-[#57534E]">{templateLabel(s.template_name)}</span> },
+        { key: 'client', header: 'Client', width: '16%', render: s => <span className="text-body-sm text-[#57534E]">{clientName(s.client_id)}</span> },
+        { key: 'frequency', header: 'Frequency', width: '12%', nowrap: true, render: s => <span className="text-body-sm text-[#57534E]">{FREQUENCY_LABELS[s.frequency]}</span> },
+        { key: 'next_run_at', header: 'Next Run', width: '16%', nowrap: true, render: s => <span className="text-body-sm text-[#57534E]">{formatDateTime(s.next_run_at)}</span> },
         { key: 'status', header: 'Status', width: '12%', nowrap: true, render: s => <ScheduleActiveBadge active={s.is_active} /> },
         {
             key: 'actions',
-            header: '',
+            header: 'Actions',
             width: '12%',
             nowrap: true,
             render: s => (
@@ -778,7 +775,7 @@ const ReportsPage: FC = () => {
             {/* ─── Report Templates Section ─────────────────────────────── */}
             {user?.role !== 'READ_ONLY' && (
             <div className="mb-8">
-                <h2 className="text-h2 text-[#1E293B] mb-4">Report Templates</h2>
+                <h2 className="text-h2 text-[#1C1917] mb-4">Report Templates</h2>
                 {templatesError && (
                     <div className="flex items-center gap-2 text-body-sm text-[#B91C1C] bg-[#FEF2F2] border border-[#FECACA] rounded-lg px-4 py-3 mb-4">
                         <AlertCircle size={16} />
@@ -787,7 +784,7 @@ const ReportsPage: FC = () => {
                     </div>
                 )}
                 {!templatesError && templates.length === 0 ? (
-                    <div className="sh-card p-8 text-center text-body-sm text-[#64748B]">
+                    <div className="sh-card p-8 text-center text-body-sm text-[#57534E]">
                         No report templates configured yet.
                     </div>
                 ) : (
@@ -801,20 +798,20 @@ const ReportsPage: FC = () => {
                             const Icon = tpl.meta.icon
                             return (
                                 <motion.div key={tpl.id} variants={cardUp} className="sh-card sh-card-hover p-6 flex flex-col">
-                                    <Icon size={16} className="text-[#64748B]" />
+                                    <Icon size={16} className="text-[#57534E]" />
 
-                                    <h3 className="text-h3 text-[#1E293B] mt-3">{tpl.meta.label}</h3>
-                                    <p className="text-body-sm text-[#64748B] mt-1 line-clamp-2">
+                                    <h3 className="text-h3 text-[#1C1917] mt-3">{tpl.meta.label}</h3>
+                                    <p className="text-body-sm text-[#57534E] mt-1 line-clamp-2">
                                         {tpl.description || tpl.meta.description}
                                     </p>
 
-                                    <div className="mt-3 text-caption text-[#64748B]">
+                                    <div className="mt-3 text-caption text-[#57534E]">
                                         {tpl.lastGenerated ? `Last generated: ${formatDateTime(tpl.lastGenerated)}` : 'Never generated'}
                                     </div>
 
                                     <Button
                                         onClick={() => openGenerateModal(tpl.id)}
-                                        className="mt-4 w-full border border-[#0D9488] text-[#0D9488] hover:bg-[rgba(13,148,136,0.08)] flex items-center justify-center gap-2 text-sm font-medium rounded-button py-2 transition-all duration-150"
+                                        className="mt-4 w-full border border-[#9C4221] text-[#9C4221] hover:bg-[rgba(156,66,33,0.08)] flex items-center justify-center gap-2 text-sm font-medium rounded-button py-2 transition-all duration-150"
                                      variant="ghost">
                                         <Play size={14} />
                                         Generate Now
@@ -839,10 +836,10 @@ const ReportsPage: FC = () => {
                 fit
                 toolbar={
                     <>
-                        <h2 className="text-h2 text-[#1E293B]">Recently Generated Reports</h2>
+                        <h2 className="text-h2 text-[#1C1917]">Recently Generated Reports</h2>
                         <div className="flex w-full min-w-0 flex-col gap-2 sm:w-auto sm:flex-row sm:flex-nowrap sm:items-center">
                             <div className="relative">
-                                <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
+                                <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#6B6560]" />
                                 <Input
                                     type="text"
                                     placeholder="Search reports..."
@@ -903,7 +900,7 @@ const ReportsPage: FC = () => {
                     fit
                     toolbar={
                         <>
-                            <h2 className="text-h2 text-[#1E293B]">Scheduled Reports</h2>
+                            <h2 className="text-h2 text-[#1C1917]">Scheduled Reports</h2>
                             <Button onClick={() => fetchSchedules()} className="p-1.5" title="Refresh" variant="ghost">
                                 <RefreshCw size={14} className={schedulesLoading ? 'animate-spin' : ''} />
                             </Button>
@@ -924,7 +921,7 @@ const ReportsPage: FC = () => {
             <Dialog open={generateOpen} onOpenChange={setGenerateOpen}>
                 <DialogContent className="max-w-[560px] max-h-[85vh] overflow-y-auto">
                     <DialogHeader>
-                        <DialogTitle className="text-h2 text-[#1E293B]">Generate Report</DialogTitle>
+                        <DialogTitle className="text-h2 text-[#1C1917]">Generate Report</DialogTitle>
                     </DialogHeader>
 
                     <div className="space-y-4 mt-2">
@@ -963,20 +960,20 @@ const ReportsPage: FC = () => {
                             {clientsError && <p className="text-caption text-[#B91C1C] mt-1">{clientsError}</p>}
                             {generateClientId && generateClientId !== ALL_CLIENTS_VALUE && (
                                 <div className="mt-3">
-                                    <div className="text-xs text-[#64748B] mb-1">Assets (leave unticked for every asset of this client)</div>
+                                    <div className="text-xs text-[#57534E] mb-1">Assets (leave unticked for every asset of this client)</div>
                                     <div className="max-h-36 overflow-auto space-y-1">
                                         {assets.filter(a => a.tenant_id === generateClientId).map(a => (
-                                            <label key={a.id} className="flex items-center gap-2 text-sm text-[#1E293B]">
+                                            <label key={a.id} className="flex items-center gap-2 text-sm text-[#1C1917]">
                                                 <input type="checkbox" checked={generateAssetIds.includes(a.id)} onChange={(e) => setGenerateAssetIds(prev => e.target.checked ? [...prev, a.id] : prev.filter(id => id !== a.id))} />
                                                 {a.hostname}
                                             </label>
                                         ))}
-                                        {assets.filter(a => a.tenant_id === generateClientId).length === 0 && <p className="text-xs text-[#94A3B8]">No assets for this client.</p>}
+                                        {assets.filter(a => a.tenant_id === generateClientId).length === 0 && <p className="text-xs text-[#6B6560]">No assets for this client.</p>}
                                     </div>
                                 </div>
                             )}
                             {generateClientId === ALL_CLIENTS_VALUE && !clientsError && (
-                                <p className="text-caption text-[#64748B] mt-1">
+                                <p className="text-caption text-[#57534E] mt-1">
                                     Will start a separate report for each of the {clients.length} client{clients.length === 1 ? '' : 's'}.
                                 </p>
                             )}
@@ -1018,7 +1015,7 @@ const ReportsPage: FC = () => {
             <Dialog open={scheduleOpen} onOpenChange={setScheduleOpen}>
                 <DialogContent className="max-w-[560px] max-h-[85vh] overflow-y-auto">
                     <DialogHeader>
-                        <DialogTitle className="text-h2 text-[#1E293B]">Schedule Report</DialogTitle>
+                        <DialogTitle className="text-h2 text-[#1C1917]">Schedule Report</DialogTitle>
                     </DialogHeader>
 
                     <div className="space-y-4 mt-2">
@@ -1073,8 +1070,8 @@ const ReportsPage: FC = () => {
                                         onClick={() => setScheduleFrequency(f)}
                                         className={`px-3 py-2 rounded-button border text-sm font-medium transition-all text-center ${
                                             scheduleFrequency === f
-                                                ? 'border-accent bg-[rgba(13,148,136,0.08)] text-accent'
-                                                : 'border-[#E2E8F0] text-[#64748B] hover:bg-[#F8FAFC]'
+                                                ? 'border-accent bg-[rgba(156,66,33,0.08)] text-accent'
+                                                : 'border-[#E7E3DC] text-[#57534E] hover:bg-[#F7F5F2]'
                                         }`}
                                     >
                                         {FREQUENCY_LABELS[f]}
@@ -1105,24 +1102,24 @@ const ReportsPage: FC = () => {
                         </div>
 
                         <div className="flex items-center justify-between py-2">
-                            <label className="text-body-sm font-medium text-[#1E293B]">Enabled</label>
+                            <label className="text-body-sm font-medium text-[#1C1917]">Enabled</label>
                             <input
                                 type="checkbox"
                                 checked={scheduleActive}
                                 onChange={e => setScheduleActive(e.target.checked)}
-                                className="rounded border-[#E2E8F0] w-4 h-4 accent-[#0D9488]"
+                                className="rounded border-[#E7E3DC] w-4 h-4 accent-[#9C4221]"
                             />
                         </div>
 
                         {nextRunPreview.length > 0 && (
-                            <div className="bg-[#F8FAFC] rounded-lg p-4">
-                                <p className="text-caption text-[#64748B] font-medium mb-2">
+                            <div className="bg-[#F7F5F2] rounded-lg p-4">
+                                <p className="text-caption text-[#57534E] font-medium mb-2">
                                     {scheduleFrequency === 'once' ? 'SCHEDULED RUN' : 'NEXT SCHEDULED RUNS'}
                                 </p>
                                 <div className="space-y-1.5">
                                     {nextRunPreview.map((d, i) => (
-                                        <div key={i} className="flex items-center gap-2 text-body-sm text-[#1E293B]">
-                                            <Clock size={12} className="text-[#94A3B8]" />
+                                        <div key={i} className="flex items-center gap-2 text-body-sm text-[#1C1917]">
+                                            <Clock size={12} className="text-[#6B6560]" />
                                             {formatDateTime(d.toISOString())}
                                         </div>
                                     ))}
@@ -1150,12 +1147,12 @@ const ReportsPage: FC = () => {
                 <DialogContent className="max-w-[900px] max-h-[90vh] overflow-y-auto p-0">
                     {previewReport && (
                         <div className="flex flex-col">
-                            <div className="sticky top-0 z-10 bg-white border-b border-[#E2E8F0] px-6 py-4 flex items-center justify-between">
+                            <div className="sticky top-0 z-10 bg-white border-b border-[#E7E3DC] px-6 py-4 flex items-center justify-between">
                                 <div>
-                                    <DialogTitle className="text-h2 text-[#1E293B]">
+                                    <DialogTitle className="text-h2 text-[#1C1917]">
                                         {templateLabel(previewReport.template_name)}
                                     </DialogTitle>
-                                    <p className="text-body-sm text-[#64748B] mt-0.5">
+                                    <p className="text-body-sm text-[#57534E] mt-0.5">
                                         {clientName(previewReport.client_id)} &middot; Requested {formatDateTime(previewReport.created_at)}
                                     </p>
                                 </div>
@@ -1178,9 +1175,9 @@ const ReportsPage: FC = () => {
                                 )}
                             </div>
 
-                            <div className="p-8 bg-[#F8FAFC] min-h-[400px]">
+                            <div className="p-8 bg-[#F7F5F2] min-h-[400px]">
                                 {previewReport.status === 'pending' && (
-                                    <div className="flex flex-col items-center justify-center gap-3 py-16 text-[#64748B]">
+                                    <div className="flex flex-col items-center justify-center gap-3 py-16 text-[#57534E]">
                                         <Clock size={32} />
                                         <p className="text-body-sm">This report is queued and hasn't started generating yet.</p>
                                     </div>
@@ -1196,14 +1193,14 @@ const ReportsPage: FC = () => {
                                         <AlertCircle size={32} />
                                         <p className="text-body-sm font-medium">Report generation failed</p>
                                         {previewReport.error_message && (
-                                            <p className="text-caption text-[#94A3B8]">{previewReport.error_message}</p>
+                                            <p className="text-caption text-[#6B6560]">{previewReport.error_message}</p>
                                         )}
                                     </div>
                                 )}
                                 {previewReport.status === 'completed' && (
                                     <>
                                         {previewLoading && (
-                                            <div className="flex flex-col items-center justify-center gap-3 py-16 text-[#64748B]">
+                                            <div className="flex flex-col items-center justify-center gap-3 py-16 text-[#57534E]">
                                                 <Loader2 size={32} className="animate-spin" />
                                                 <p className="text-body-sm">Loading report...</p>
                                             </div>
@@ -1233,7 +1230,7 @@ const ReportsPage: FC = () => {
             <Dialog open={!!deleteTarget} onOpenChange={open => !open && setDeleteTarget(null)}>
                 <DialogContent className="max-w-[440px]">
                     <DialogHeader>
-                        <DialogTitle className="text-h2 text-[#1E293B]">Delete Report</DialogTitle>
+                        <DialogTitle className="text-h2 text-[#1C1917]">Delete Report</DialogTitle>
                     </DialogHeader>
 
                     <div className="mt-2">
@@ -1244,10 +1241,10 @@ const ReportsPage: FC = () => {
                             </div>
                         )}
                         {deleteTarget && (
-                            <p className="text-body-sm text-[#64748B]">
+                            <p className="text-body-sm text-[#57534E]">
                                 Are you sure you want to delete the{' '}
-                                <span className="font-medium text-[#1E293B]">{templateLabel(deleteTarget.template_name)}</span>{' '}
-                                report for <span className="font-medium text-[#1E293B]">{clientName(deleteTarget.client_id)}</span>?
+                                <span className="font-medium text-[#1C1917]">{templateLabel(deleteTarget.template_name)}</span>{' '}
+                                report for <span className="font-medium text-[#1C1917]">{clientName(deleteTarget.client_id)}</span>?
                                 This will permanently remove the report and its file. This cannot be undone.
                             </p>
                         )}
@@ -1271,7 +1268,7 @@ const ReportsPage: FC = () => {
             <Dialog open={!!deleteScheduleTarget} onOpenChange={open => !open && setDeleteScheduleTarget(null)}>
                 <DialogContent className="max-w-[440px]">
                     <DialogHeader>
-                        <DialogTitle className="text-h2 text-[#1E293B]">Delete Schedule</DialogTitle>
+                        <DialogTitle className="text-h2 text-[#1C1917]">Delete Schedule</DialogTitle>
                     </DialogHeader>
 
                     <div className="mt-2">
@@ -1282,9 +1279,9 @@ const ReportsPage: FC = () => {
                             </div>
                         )}
                         {deleteScheduleTarget && (
-                            <p className="text-body-sm text-[#64748B]">
+                            <p className="text-body-sm text-[#57534E]">
                                 Are you sure you want to delete{' '}
-                                <span className="font-medium text-[#1E293B]">"{deleteScheduleTarget.name}"</span>?
+                                <span className="font-medium text-[#1C1917]">"{deleteScheduleTarget.name}"</span>?
                                 This will stop all future scheduled runs. This cannot be undone.
                             </p>
                         )}

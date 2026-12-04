@@ -115,14 +115,14 @@ const AssessmentTab: FC<{ onSave: (msg: string) => void; onError: (msg: string) 
 
   return (
     <div className="space-y-8">
-      <p className="text-sm text-[#64748B]">{data.scoring.summary}</p>
+      <p className="text-sm text-[#57534E]">{data.scoring.summary}</p>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <GradeSet title="Counts as failing" hint="Low and Pass count as healthy unless you include them." grades={data.fail_grades} onChange={(fail_grades) => setData({ ...data, fail_grades })} />
         <GradeSet title="Opens an alert" hint="Critical and Moderate alert unless you turn a grade off." grades={data.alert_grades} onChange={(alert_grades) => setData({ ...data, alert_grades })} />
       </div>
 
       <section>
-        <h3 className="text-sm font-semibold text-[#1E293B] mb-3">Site inputs</h3>
+        <h3 className="text-sm font-semibold text-[#1C1917] mb-3">Site inputs</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <label className="text-sm text-[#334155]">Security profile
             <AppSelect className="mt-1 w-full" triggerClassName="!w-full" aria-label="Security profile" value={String(data.site.security_profile || 'IBM')} onValueChange={(v) => setData({ ...data, site: { ...data.site, security_profile: v } })} options={[{ value: 'IBM', label: 'IBM' }, { value: 'PCI', label: 'PCI' }]} />
@@ -138,17 +138,17 @@ const AssessmentTab: FC<{ onSave: (msg: string) => void; onError: (msg: string) 
       </section>
 
       <section>
-        <h3 className="text-sm font-semibold text-[#1E293B] mb-3">VIOS end of fix support</h3>
+        <h3 className="text-sm font-semibold text-[#1C1917] mb-3">VIOS end of fix support</h3>
         <div className="space-y-2">
           {data.vios_support.map((row, index) => (
             <div key={row.stream} className="grid grid-cols-1 sm:grid-cols-[8rem_1fr_auto] gap-2 items-center">
-              <div className="text-sm text-[#1E293B]">{row.stream}{row.estimated ? ' (est.)' : ''}</div>
+              <div className="text-sm text-[#1C1917]">{row.stream}{row.estimated ? ' (est.)' : ''}</div>
               <Input type="date" className="w-full" value={row.end_of_fix_support} onChange={(e) => {
                 const vios_support = data.vios_support.slice()
                 vios_support[index] = { ...row, end_of_fix_support: e.target.value }
                 setData({ ...data, vios_support })
               }} />
-              <span className="text-xs text-[#64748B]">End of fix support</span>
+              <span className="text-xs text-[#57534E]">End of fix support</span>
             </div>
           ))}
         </div>
@@ -156,16 +156,16 @@ const AssessmentTab: FC<{ onSave: (msg: string) => void; onError: (msg: string) 
 
       <section>
         <div className="flex items-center justify-between gap-3 mb-3">
-          <h3 className="text-sm font-semibold text-[#1E293B]">Checks</h3>
+          <h3 className="text-sm font-semibold text-[#1C1917]">Checks</h3>
           <AppSelect aria-label="Check category" size="sm" value={category} onValueChange={setCategory} options={categories.map((c) => ({ value: c, label: c === 'all' ? 'All categories' : c }))} />
         </div>
         <div className="space-y-3">
           {visible.map((check) => (
-            <div key={check.id} className="rounded-lg border border-[#E2E8F0] p-4 h-full">
+            <div key={check.id} className="rounded-lg border border-[#E7E3DC] p-4 h-full">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <div className="text-sm font-medium text-[#1E293B]">{check.id} · {check.title}</div>
-                  <div className="text-xs text-[#64748B]">{check.category}{check.info_only ? ' · display only' : ''}</div>
+                  <div className="text-sm font-medium text-[#1C1917]">{check.id} · {check.title}</div>
+                  <div className="text-xs text-[#57534E]">{check.category}{check.info_only ? ' · display only' : ''}</div>
                 </div>
                 <button type="button" onClick={() => patchCheck(check.id, { enabled: !check.enabled })} className={`relative w-11 h-6 rounded-full flex-shrink-0 ${check.enabled ? 'bg-accent' : 'bg-[#CBD5E1]'}`} aria-label={`${check.enabled ? 'Disable' : 'Enable'} ${check.id}`}>
                   <span className={`absolute top-[2px] w-5 h-5 rounded-full bg-white transition-all ${check.enabled ? 'left-[22px]' : 'left-[2px]'}`} />
@@ -174,13 +174,13 @@ const AssessmentTab: FC<{ onSave: (msg: string) => void; onError: (msg: string) 
               {check.thresholds.length > 0 && (
                 <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-3">
                   {check.thresholds.map((t) => (
-                    <div key={t.key} className="text-xs text-[#64748B]">
+                    <div key={t.key} className="text-xs text-[#57534E]">
                       <div className="mb-1">{t.label}</div>
                       <div className="grid grid-cols-2 gap-4 min-w-0">
                         <BandField label="Moderate" checkId={check.id} metric={t.label} value={t.moderate} unused={t.moderate_default == null && (t.moderate == null)} onChange={(raw) => patchThreshold(check.id, t.key, 'moderate', raw)} />
                         <BandField label="Critical" checkId={check.id} metric={t.label} value={t.critical} unused={t.critical_default == null && (t.critical == null)} onChange={(raw) => patchThreshold(check.id, t.key, 'critical', raw)} />
                       </div>
-                      <button type="button" className="mt-1 inline-flex items-center gap-1 text-[#0D9488]" onClick={() => {
+                      <button type="button" className="mt-1 inline-flex items-center gap-1 text-[#9C4221]" onClick={() => {
                         patchThreshold(check.id, t.key, 'moderate', t.moderate_default == null ? '' : String(t.moderate_default))
                         patchThreshold(check.id, t.key, 'critical', t.critical_default == null ? '' : String(t.critical_default))
                       }}><RotateCcw size={12} /> Reset</button>
@@ -206,13 +206,13 @@ const AssessmentTab: FC<{ onSave: (msg: string) => void; onError: (msg: string) 
 }
 
 const GradeSet: FC<{ title: string; hint: string; grades: string[]; onChange: (grades: string[]) => void }> = ({ title, hint, grades, onChange }) => (
-  <div className="rounded-lg border border-[#E2E8F0] p-4 h-full">
-    <div className="text-sm font-medium text-[#1E293B]">{title}</div>
-    <p className="text-xs text-[#64748B] mb-2">{hint}</p>
+  <div className="rounded-lg border border-[#E7E3DC] p-4 h-full">
+    <div className="text-sm font-medium text-[#1C1917]">{title}</div>
+    <p className="text-xs text-[#57534E] mb-2">{hint}</p>
     <div className="flex flex-wrap gap-2">
       {GRADES.map((grade) => {
         const on = grades.includes(grade)
-        return <button key={grade} type="button" onClick={() => onChange(on ? grades.filter((g) => g !== grade) : [...grades, grade])} className={`px-2 py-1 rounded-md text-xs border ${on ? 'bg-[#ECFDF5] border-[#A7F3D0] text-[#047857]' : 'bg-white border-[#E2E8F0] text-[#64748B]'}`}>{grade}</button>
+        return <button key={grade} type="button" onClick={() => onChange(on ? grades.filter((g) => g !== grade) : [...grades, grade])} className={`px-2 py-1 rounded-md text-xs border ${on ? 'bg-[#ECFDF5] border-[#A7F3D0] text-[#047857]' : 'bg-white border-[#E7E3DC] text-[#57534E]'}`}>{grade}</button>
       })}
     </div>
   </div>
@@ -222,7 +222,7 @@ const BandField: FC<{ label: string; checkId: string; metric: string; value: num
   <label className="block min-w-0">
     <span className="sh-label">{label}</span>
     <Input
-      className="mt-1 block w-full bg-white box-border disabled:bg-white disabled:opacity-100 disabled:text-[#94A3B8] disabled:cursor-not-allowed"
+      className="mt-1 block w-full bg-white box-border disabled:bg-white disabled:opacity-100 disabled:text-[#6B6560] disabled:cursor-not-allowed"
       aria-label={`${checkId} ${metric} ${label.toLowerCase()}`}
       value={unused ? '' : (value ?? '')}
       placeholder={unused ? 'Not used' : ''}

@@ -20,13 +20,13 @@ export default function MfaQrCode({ uri, size = 200 }: { uri: string; size?: num
   }, [uri, size]);
 
   if (failed) {
-    return <p className="text-sm text-[#64748B]">QR code unavailable. Enter the setup key manually.</p>;
+    return <p className="text-sm text-[#57534E]">QR code unavailable. Enter the setup key manually.</p>;
   }
   if (!src) {
-    return <div style={{ width: size, height: size }} className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC]" aria-busy="true" />;
+    return <div style={{ width: size, height: size }} className="rounded-lg border border-[#E7E3DC] bg-[#F7F5F2]" aria-busy="true" />;
   }
   return (
     <img src={src} alt="Scan this QR code with your authenticator app" width={size} height={size}
-         className="rounded-lg border border-[#E2E8F0]" />
+         className="rounded-lg border border-[#E7E3DC]" />
   );
 }

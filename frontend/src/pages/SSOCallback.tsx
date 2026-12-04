@@ -107,9 +107,9 @@ const SSOCallback: FC = () => {
                         </motion.div>
 
                         <div>
-                            <h2 className="text-h2 text-[#1E293B] mb-2">Access Denied</h2>
-                            <p className="text-body text-[#64748B]">{error}</p>
-                            <p className="text-body-sm text-[#94A3B8] mt-2">Redirecting you back to login...</p>
+                            <h2 className="text-h2 text-[#1C1917] mb-2">Access Denied</h2>
+                            <p className="text-body text-[#57534E]">{error}</p>
+                            <p className="text-body-sm text-[#6B6560] mt-2">Redirecting you back to login...</p>
                         </div>
                     </>
                 ) : (
@@ -119,9 +119,9 @@ const SSOCallback: FC = () => {
                             initial={{ opacity: 0, scale: 0.8 }}
                             animate={{ opacity: 1, scale: 1 }}
                             transition={{ duration: 0.4, delay: 0.1, ease: easeOutExpo }}
-                            className="w-16 h-16 rounded-full bg-[#F0FDF9] border border-[#CCFBF1] flex items-center justify-center"
+                            className="w-16 h-16 rounded-full bg-[#F0FDF9] border border-[#F3E4DA] flex items-center justify-center"
                         >
-                            <span className="w-8 h-8 border-[3px] border-[#CCFBF1] border-t-[#0D9488] rounded-full animate-spin" />
+                            <span className="w-8 h-8 border-[3px] border-[#F3E4DA] border-t-[#9C4221] rounded-full animate-spin" />
                         </motion.div>
 
                         {/* Logo */}
@@ -135,8 +135,8 @@ const SSOCallback: FC = () => {
                         </motion.div>
 
                         <div>
-                            <h2 className="text-h2 text-[#1E293B] mb-2">Signing you in</h2>
-                            <p className="text-body text-[#64748B]">
+                            <h2 className="text-h2 text-[#1C1917] mb-2">Signing you in</h2>
+                            <p className="text-body text-[#57534E]">
                                 Completing Microsoft authentication, please wait...
                             </p>
                         </div>
@@ -151,7 +151,7 @@ const SSOCallback: FC = () => {
                             {[0, 1, 2].map((i) => (
                                 <motion.div
                                     key={i}
-                                    className="w-2 h-2 rounded-full bg-[#0D9488]"
+                                    className="w-2 h-2 rounded-full bg-[#9C4221]"
                                     animate={{ opacity: [0.3, 1, 0.3] }}
                                     transition={{
                                         duration: 1.2,

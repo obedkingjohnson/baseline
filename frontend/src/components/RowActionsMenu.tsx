@@ -46,7 +46,7 @@ const RowActionsMenu: FC<{ anchor: HTMLElement; children: ReactNode }> = ({ anch
                 initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: pos ? 1 : 0, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.96 }} transition={{ duration: 0.15 }}
                 style={{ top: pos?.top ?? 0, left: pos?.left ?? 0, transformOrigin: pos?.origin ?? 'top right', visibility: pos ? 'visible' : 'hidden' }}
-                className="fixed w-52 bg-white border border-[#E2E8F0] rounded-lg shadow-dropdown z-[9999] overflow-hidden">
+                className="fixed w-52 bg-white border border-[#E7E3DC] rounded-lg shadow-dropdown z-[9999] overflow-hidden">
       {children}
     </motion.div>,
     document.body,

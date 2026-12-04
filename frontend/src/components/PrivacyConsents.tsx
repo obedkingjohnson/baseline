@@ -53,18 +53,18 @@ const PrivacyConsents: FC<{ onError?: (m: string) => void }> = ({ onError }) => 
     }
   }
 
-  if (loading) return <p className="text-sm text-[#64748B]" role="status">Loading privacy choices...</p>
+  if (loading) return <p className="text-sm text-[#57534E]" role="status">Loading privacy choices...</p>
 
   const title = (p: string) => items.find((i) => i.purpose === p)?.title || p
   return (
     <section aria-label="Privacy choices" className="space-y-4">
-      <ul className="divide-y divide-[#F1F5F9]">
+      <ul className="divide-y divide-[#EFEBE4]">
         {items.map((it) => (
           <li key={it.purpose} className="py-3 flex items-start justify-between gap-4">
             <div>
-              <p className="font-medium text-[#1E293B]">{it.title}</p>
-              <p className="text-sm text-[#64748B]">{it.description}</p>
-              <p className="text-xs text-[#94A3B8] mt-1">{BASIS[it.basis]}{it.updated_at ? `. Last changed ${new Date(it.updated_at).toLocaleString()}` : ''}</p>
+              <p className="font-medium text-[#1C1917]">{it.title}</p>
+              <p className="text-sm text-[#57534E]">{it.description}</p>
+              <p className="text-xs text-[#6B6560] mt-1">{BASIS[it.basis]}{it.updated_at ? `. Last changed ${new Date(it.updated_at).toLocaleString()}` : ''}</p>
             </div>
             <button
               type="button"
@@ -73,7 +73,7 @@ const PrivacyConsents: FC<{ onError?: (m: string) => void }> = ({ onError }) => 
               aria-label={it.title}
               disabled={saving === it.purpose}
               onClick={() => toggle(it)}
-              className={`shrink-0 w-11 h-6 rounded-full relative transition-colors ${it.granted ? 'bg-[#0D9488]' : 'bg-[#CBD5E1]'}`}
+              className={`shrink-0 w-11 h-6 rounded-full relative transition-colors ${it.granted ? 'bg-[#9C4221]' : 'bg-[#CBD5E1]'}`}
             >
               <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition-all ${it.granted ? 'left-5' : 'left-0.5'}`} />
             </button>
@@ -82,8 +82,8 @@ const PrivacyConsents: FC<{ onError?: (m: string) => void }> = ({ onError }) => 
       </ul>
       {history.length > 0 && (
         <details>
-          <summary className="text-sm text-[#0F766E] cursor-pointer">History of your choices ({history.length})</summary>
-          <ul className="mt-2 text-xs text-[#475569] space-y-1">
+          <summary className="text-sm text-[#7C341A] cursor-pointer">History of your choices ({history.length})</summary>
+          <ul className="mt-2 text-xs text-[#44403C] space-y-1">
             {history.map((h, i) => (
               <li key={i}>{new Date(h.time).toLocaleString()}: {title(h.purpose)} {h.granted ? 'allowed' : 'withdrawn'}{h.source === 'admin' ? ' (recorded by an administrator)' : ''}</li>
             ))}

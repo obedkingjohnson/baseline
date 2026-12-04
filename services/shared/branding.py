@@ -4,8 +4,8 @@ from __future__ import annotations
 import base64
 import re
 
-DEFAULT_PRIMARY = "#0F172A"
-DEFAULT_ACCENT = "#0D9488"
+DEFAULT_PRIMARY = "#1C1917"
+DEFAULT_ACCENT = "#9C4221"
 MAX_LOGO_BYTES = 400_000
 _HEX = re.compile(r"^#[0-9A-Fa-f]{6}$")
 _KINDS = {"image/png", "image/jpeg", "image/svg+xml", "image/webp"}

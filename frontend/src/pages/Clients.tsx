@@ -87,13 +87,13 @@ const INDUSTRIES = [
 ]
 
 const containerVariants = {
-  hidden: { opacity: 0 },
-  show: { opacity: 1, transition: { staggerChildren: 0.06 } },
+  hidden: {},
+  show: { transition: { duration: 0.15 } },
 }
 
 const itemVariants = {
-  hidden: { opacity: 0, y: 16 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.25, ease: [0.4, 0, 0.2, 1] as [number, number, number, number] } },
+  hidden: { y: 4 },
+  show: { y: 0, transition: { duration: 0.15, ease: [0.4, 0, 0.2, 1] as [number, number, number, number] } },
 }
 
 // Size shared between the real HealthRing and the nil-state placeholder,
@@ -125,10 +125,10 @@ const inp = (invalid: boolean) =>
 
 const NilHealthRing: FC<{ size?: number }> = ({ size = 64 }) => (
     <div
-        className="rounded-full border-4 border-[#F1F5F9] flex items-center justify-center flex-shrink-0"
+        className="rounded-full border-4 border-[#EFEBE4] flex items-center justify-center flex-shrink-0"
         style={{ width: size, height: size }}
     >
-      <span className="text-h3 text-[#94A3B8]">-</span>
+      <span className="text-h3 text-[#6B6560]">-</span>
     </div>
 )
 
@@ -236,9 +236,9 @@ const ClientModal: FC<ClientModalProps> = ({ isOpen, onClose, onSuccess, editCli
                     transition={{ duration: 0.2, ease: 'easeOut' }}
                     className="relative bg-white rounded-card shadow-modal w-full max-w-[640px] max-h-[85vh] overflow-hidden z-10 mx-4">
 
-          <div className="flex items-center justify-between px-6 py-4 border-b border-[#F1F5F9]">
-            <h2 className="text-h2 text-[#1E293B]">{isEdit ? 'Edit Client' : 'Add New Client'}</h2>
-            <button onClick={onClose} className="p-1.5 rounded-md text-[#94A3B8] hover:bg-[#F1F5F9]"><X size={18} /></button>
+          <div className="flex items-center justify-between px-6 py-4 border-b border-[#EFEBE4]">
+            <h2 className="text-h2 text-[#1C1917]">{isEdit ? 'Edit Client' : 'Add New Client'}</h2>
+            <button onClick={onClose} className="p-1.5 rounded-md text-[#6B6560] hover:bg-[#EFEBE4]"><X size={18} /></button>
           </div>
 
           <div className="overflow-y-auto max-h-[calc(85vh-130px)] p-6 space-y-5">
@@ -250,7 +250,7 @@ const ClientModal: FC<ClientModalProps> = ({ isOpen, onClose, onSuccess, editCli
 
             {/* Organization */}
             <div>
-              <p className="text-xs font-semibold text-[#64748B]  mb-3">Organization</p>
+              <p className="text-xs font-semibold text-[#57534E]  mb-3">Organization</p>
               <div className="grid grid-cols-2 gap-4">
                 <div className="col-span-2">
                   <Field label="Organization Name" required error={nameInvalid} errorMsg="Organization name is required">
@@ -272,7 +272,7 @@ const ClientModal: FC<ClientModalProps> = ({ isOpen, onClose, onSuccess, editCli
 
             {/* Contact */}
             <div>
-              <p className="text-xs font-semibold text-[#64748B]  mb-3">Contact Information</p>
+              <p className="text-xs font-semibold text-[#57534E]  mb-3">Contact Information</p>
               <div className="grid grid-cols-2 gap-4">
                 <div className="col-span-2">
                   <Field label="Contact Name" required error={contactNameInvalid} errorMsg="Contact name is required">
@@ -293,7 +293,7 @@ const ClientModal: FC<ClientModalProps> = ({ isOpen, onClose, onSuccess, editCli
 
             {/* Address */}
             <div>
-              <p className="text-xs font-semibold text-[#64748B]  mb-3">Address</p>
+              <p className="text-xs font-semibold text-[#57534E]  mb-3">Address</p>
               <div className="grid grid-cols-2 gap-4">
                 <div className="col-span-2">
                   <Field label="Street Address" required error={streetInvalid} errorMsg="Street address is required">
@@ -321,7 +321,7 @@ const ClientModal: FC<ClientModalProps> = ({ isOpen, onClose, onSuccess, editCli
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-[#F1F5F9]">
+          <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-[#EFEBE4]">
             <Button onClick={onClose} variant="ghost">Cancel</Button>
             <Button onClick={handleSubmit} disabled={saving} className="flex items-center gap-2" variant="default">
               {saving ? <><Loader2 size={14} className="animate-spin" /> Saving...</> : <><Save size={14} />{isEdit ? 'Save Changes' : 'Add Client'}</>}
@@ -343,46 +343,46 @@ const ManageModal: FC<{ client: ClientRecord | null; isOpen: boolean; onClose: (
             <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
                         transition={{ duration: 0.2, ease: 'easeOut' }}
                         className="relative bg-white rounded-card shadow-modal w-full max-w-[520px] z-10">
-              <div className="flex items-center justify-between px-6 py-4 border-b border-[#F1F5F9]">
+              <div className="flex items-center justify-between px-6 py-4 border-b border-[#EFEBE4]">
                 <div>
-                  <h2 className="text-h2 text-[#1E293B]">{client.name}</h2>
-                  {client.industry && <p className="text-body-sm text-[#64748B] mt-0.5">{client.industry}</p>}
+                  <h2 className="text-h2 text-[#1C1917]">{client.name}</h2>
+                  {client.industry && <p className="text-body-sm text-[#57534E] mt-0.5">{client.industry}</p>}
                 </div>
-                <button onClick={onClose} className="p-1.5 rounded-md text-[#94A3B8] hover:bg-[#F1F5F9]"><X size={18} /></button>
+                <button onClick={onClose} className="p-1.5 rounded-md text-[#6B6560] hover:bg-[#EFEBE4]"><X size={18} /></button>
               </div>
               <div className="p-6 space-y-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <p className="text-caption text-[#94A3B8]">Contact</p>
-                    <p className="text-sm text-[#1E293B] mt-0.5">{client.contact_name || '-'}</p>
+                    <p className="text-caption text-[#6B6560]">Contact</p>
+                    <p className="text-sm text-[#1C1917] mt-0.5">{client.contact_name || '-'}</p>
                   </div>
                   <div>
-                    <p className="text-caption text-[#94A3B8]">Email</p>
-                    <p className="text-sm text-[#0D9488] mt-0.5 truncate">{client.contact_email || '-'}</p>
+                    <p className="text-caption text-[#6B6560]">Email</p>
+                    <p className="text-sm text-[#9C4221] mt-0.5 truncate">{client.contact_email || '-'}</p>
                   </div>
                   <div>
-                    <p className="text-caption text-[#94A3B8]">Phone</p>
-                    <p className="text-sm text-[#1E293B] mt-0.5">{client.contact_phone || '-'}</p>
+                    <p className="text-caption text-[#6B6560]">Phone</p>
+                    <p className="text-sm text-[#1C1917] mt-0.5">{client.contact_phone || '-'}</p>
                   </div>
                   <div>
-                    <p className="text-caption text-[#94A3B8]">Status</p>
+                    <p className="text-caption text-[#6B6560]">Status</p>
                     <div className="mt-0.5"><StatusBadge severity={client.status === 'active' ? 'active' : 'offline'} /></div>
                   </div>
                   {client.address && (
                       <div className="col-span-2">
-                        <p className="text-caption text-[#94A3B8]">Address</p>
-                        <p className="text-sm text-[#1E293B] mt-0.5">
+                        <p className="text-caption text-[#6B6560]">Address</p>
+                        <p className="text-sm text-[#1C1917] mt-0.5">
                           {[client.address.street, client.address.city, client.address.state, client.address.country].filter(Boolean).join(', ')}
                         </p>
                       </div>
                   )}
                   <div>
-                    <p className="text-caption text-[#94A3B8]">Total Assets</p>
-                    <p className="text-sm font-semibold text-[#1E293B] mt-0.5">{client.asset_count ?? 0}</p>
+                    <p className="text-caption text-[#6B6560]">Total Assets</p>
+                    <p className="text-sm font-semibold text-[#1C1917] mt-0.5">{client.asset_count ?? 0}</p>
                   </div>
                   <div>
-                    <p className="text-caption text-[#94A3B8]">Health Score</p>
-                    <p className="text-sm font-semibold text-[#1E293B] mt-0.5">
+                    <p className="text-caption text-[#6B6560]">Health Score</p>
+                    <p className="text-sm font-semibold text-[#1C1917] mt-0.5">
                       {client.health_score === null || client.health_score === undefined ? (
                           <NilHealthRing size={64} />
                       ) : (
@@ -391,7 +391,7 @@ const ManageModal: FC<{ client: ClientRecord | null; isOpen: boolean; onClose: (
                   </div>
                 </div>
               </div>
-              <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-[#F1F5F9]">
+              <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-[#EFEBE4]">
                 <Button onClick={onClose} variant="ghost">Close</Button>
                 {canEdit && (
                     <Button onClick={() => { onClose(); onEdit(client) }} className="flex items-center gap-2" variant="default">
@@ -546,11 +546,11 @@ const Clients: FC = () => {
   return (
       <div className="space-y-6">
         {/* Header */}
-        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}
+        <motion.div initial={{ y: 4 }} animate={{ y: 0 }} transition={{ duration: 0.15 }}
                     className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h1 className="text-h1 text-[#1E293B]">Client Management</h1>
-            <p className="text-body text-[#64748B] mt-1">Manage client organizations and their assets</p>
+            <h1 className="text-h1 text-[#1C1917]">Client Management</h1>
+            <p className="text-body text-[#57534E] mt-1">Manage client organizations and their assets</p>
           </div>
           {canCreateClients && (
               <Button onClick={() => { setEditTarget(null); setShowAddModal(true) }} className="flex items-center gap-2" variant="default">
@@ -569,8 +569,8 @@ const Clients: FC = () => {
                     <stat.icon size={20} className={stat.color} />
                   </div>
                   <div>
-                    <div className="text-mono-lg text-[#1E293B]">{stat.value}</div>
-                    <div className="text-body-sm text-[#64748B]">{stat.label}</div>
+                    <div className="text-mono-lg text-[#1C1917]">{stat.value}</div>
+                    <div className="text-body-sm text-[#57534E]">{stat.label}</div>
                   </div>
                 </div>
               </motion.div>
@@ -578,14 +578,13 @@ const Clients: FC = () => {
         </motion.div>
 
         {/* Search & Filter */}
-        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.25, delay: 0.15 }} className="flex flex-col sm:flex-row gap-3">
+        <motion.div initial={{ y: 4 }} animate={{ y: 0 }} transition={{ duration: 0.15 }} className="flex flex-col sm:flex-row gap-3">
           <div className="relative flex-1 max-w-md">
-            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
+            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B6560]" />
             <Input type="text" placeholder="Search clients..." value={searchQuery}
                    onChange={(e) => setSearchQuery(e.target.value)} className="w-full pl-9" />
             {searchQuery && (
-                <button onClick={() => setSearchQuery('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-[#1E293B]">
+                <button onClick={() => setSearchQuery('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6B6560] hover:text-[#1C1917]">
                   <X size={14} />
                 </button>
             )}
@@ -618,9 +617,9 @@ const Clients: FC = () => {
             <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
               {[...Array(6)].map((_, i) => (
                   <div key={i} className="sh-card p-6 animate-pulse">
-                    <div className="h-5 w-40 bg-[#E2E8F0] rounded mb-3" />
-                    <div className="h-3 w-24 bg-[#F1F5F9] rounded mb-4" />
-                    <div className="h-3 w-full bg-[#F1F5F9] rounded" />
+                    <div className="h-5 w-40 bg-[#E7E3DC] rounded mb-3" />
+                    <div className="h-3 w-24 bg-[#EFEBE4] rounded mb-4" />
+                    <div className="h-3 w-full bg-[#EFEBE4] rounded" />
                   </div>
               ))}
             </div>
@@ -637,9 +636,9 @@ const Clients: FC = () => {
                     <div className="p-6">
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex-1 min-w-0">
-                          <h3 className="text-h3 text-[#1E293B] truncate">{client.name}</h3>
+                          <h3 className="text-h3 text-[#1C1917] truncate">{client.name}</h3>
                           {client.industry && (
-                              <span className="inline-block mt-1 px-2 py-0.5 text-caption bg-[#F1F5F9] text-[#64748B] rounded-md">
+                              <span className="inline-block mt-1 px-2 py-0.5 text-caption bg-[#EFEBE4] text-[#57534E] rounded-md">
                         {client.industry}
                       </span>
                           )}
@@ -652,11 +651,11 @@ const Clients: FC = () => {
                       </div>
 
                       <div className="flex items-center gap-4 mt-4">
-                        <div className="flex items-center gap-1.5 text-body-sm text-[#1E293B]">
-                          <Monitor size={14} className="text-[#64748B]" />
+                        <div className="flex items-center gap-1.5 text-body-sm text-[#1C1917]">
+                          <Monitor size={14} className="text-[#57534E]" />
                           <span>{client.asset_count ?? 0} assets</span>
                         </div>
-                        <div className="flex items-center gap-1.5 text-caption text-[#64748B]">
+                        <div className="flex items-center gap-1.5 text-caption text-[#57534E]">
                           <Clock size={12} />
                           <span>{client.last_check ? formatRelativeTime(client.last_check) : 'Never'}</span>
                         </div>
@@ -664,12 +663,12 @@ const Clients: FC = () => {
 
                       {client.contact_name && (
                           <div className="mt-3">
-                            <p className="text-body-sm text-[#1E293B]">{client.contact_name}</p>
+                            <p className="text-body-sm text-[#1C1917]">{client.contact_name}</p>
                             {client.contact_email && (
-                                <p className="text-caption text-[#0D9488] truncate">{client.contact_email}</p>
+                                <p className="text-caption text-[#9C4221] truncate">{client.contact_email}</p>
                             )}
                             {client.contact_phone && (
-                                <p className="text-caption text-[#64748B]">{client.contact_phone}</p>
+                                <p className="text-caption text-[#57534E]">{client.contact_phone}</p>
                             )}
                           </div>
                       )}
@@ -678,7 +677,7 @@ const Clients: FC = () => {
                       {(client.business_units ?? 0) > 0 && (
                           <div className="mt-4">
                             <button onClick={(e) => { e.stopPropagation(); toggleUnits(client.id) }}
-                                    className="flex items-center gap-1 text-caption text-[#64748B] hover:text-[#1E293B] transition-colors">
+                                    className="flex items-center gap-1 text-caption text-[#57534E] hover:text-[#1C1917] transition-colors">
                               Business Units ({client.business_units})
                               {expandedUnits[client.id] ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
                             </button>
@@ -686,7 +685,7 @@ const Clients: FC = () => {
                       )}
 
                       {/* Card Footer */}
-                      <div className="flex items-center gap-2 mt-4 pt-4 border-t border-[#F1F5F9]">
+                      <div className="flex items-center gap-2 mt-4 pt-4 border-t border-[#EFEBE4]">
                         <Button onClick={(e) => { e.stopPropagation(); navigate(`/clients/${client.id}`) }}
                                 className="text-xs px-3 py-1.5 flex items-center gap-1" variant="outline">
                           <Eye size={12} /> View Details
@@ -712,8 +711,8 @@ const Clients: FC = () => {
         {!loading && filteredClients.length === 0 && !pageError && (
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="sh-card py-16 text-center">
               <Search size={48} className="mx-auto text-[#CBD5E1] mb-4" />
-              <h3 className="text-h3 text-[#1E293B] mb-2">No clients found</h3>
-              <p className="text-body text-[#64748B]">
+              <h3 className="text-h3 text-[#1C1917] mb-2">No clients found</h3>
+              <p className="text-body text-[#57534E]">
                 {searchQuery ? 'Try adjusting your search or filter criteria' : 'Add your first client to get started'}
               </p>
               {!searchQuery && canCreateClients && (

@@ -123,12 +123,12 @@ function DataTable<T>({
         className={fit ? 'table-fixed w-full' : 'w-full'}
       >
         <TableHeader>
-          <TableRow className="border-[#E2E8F0] bg-white hover:bg-white">
+          <TableRow className="border-[#E7E3DC] bg-white hover:bg-white">
             {columns.map((col) => (
               <TableHead
                 key={col.key}
                 className={`normal-case tracking-normal select-none ${
-                  col.sortable && sortable ? 'cursor-pointer hover:text-[#1E293B]' : ''
+                  col.sortable && sortable ? 'cursor-pointer hover:text-[#1C1917]' : ''
                 }`}
                 style={{ width: col.width }}
                 onClick={() => col.sortable && sortable ? handleSort(col.key) : undefined}
@@ -139,9 +139,9 @@ function DataTable<T>({
                     <span className="inline-flex flex-col ml-1">
                       {sort?.key === col.key ? (
                         sort.direction === 'asc' ? (
-                          <ChevronUp size={12} className="text-[#1E293B]" />
+                          <ChevronUp size={12} className="text-[#1C1917]" />
                         ) : (
-                          <ChevronDown size={12} className="text-[#1E293B]" />
+                          <ChevronDown size={12} className="text-[#1C1917]" />
                         )
                       ) : (
                         <ChevronUp size={12} className="text-[#CBD5E1]" />
@@ -157,7 +157,7 @@ function DataTable<T>({
           {paginatedData.map((row) => (
             <TableRow
               key={keyExtractor(row)}
-              className={`h-11 border-[#E2E8F0] ${onRowClick ? 'cursor-pointer' : ''} ${rowClassName}`}
+              className={`h-11 border-[#E7E3DC] ${onRowClick ? 'cursor-pointer' : ''} ${rowClassName}`}
               onClick={() => onRowClick?.(row)}
             >
               {columns.map((col) => (
@@ -177,11 +177,11 @@ function DataTable<T>({
       {/* Pagination */}
       {(data.length > rowsPerPage || (pageSizeOptions?.length ?? 0) > 0) && (
         <div className="sh-table-footer">
-          <span className="text-caption text-[#64748B]">
+          <span className="text-caption text-[#57534E]">
             Showing {((currentPage - 1) * rowsPerPage) + 1} to {Math.min(currentPage * rowsPerPage, sortedData.length)} of {sortedData.length} entries
           </span>
           <div className="flex items-center gap-2">
-            {pageSizeOptions && pageSizeOptions.length > 0 && <label className="flex items-center gap-2 text-caption text-[#64748B]">Show
+            {pageSizeOptions && pageSizeOptions.length > 0 && <label className="flex items-center gap-2 text-caption text-[#57534E]">Show
               <AppSelect size="sm" aria-label="Rows per page" value={String(rowsPerPage)}
                 onValueChange={(v) => { setRowsPerPage(Number(v)); setPage(1) }}
                 options={pageSizeOptions.map(size => ({ value: String(size), label: String(size) }))} />
@@ -192,7 +192,7 @@ function DataTable<T>({
               size="icon"
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               disabled={currentPage === 1}
-              className="text-[#64748B]"
+              className="text-[#57534E]"
             >
               <ChevronLeft size={16} />
             </Button>
@@ -211,7 +211,7 @@ function DataTable<T>({
               size="icon"
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               disabled={currentPage === totalPages}
-              className="text-[#64748B]"
+              className="text-[#57534E]"
             >
               <ChevronRight size={16} />
             </Button>

@@ -15,10 +15,10 @@ const MyDataExport: FC<{ onError: (m: string) => void }> = ({ onError }) => {
         catch (e: any) { onError(e?.message || 'Could not export your data') } finally { setBusy(false) }
     }
     return (
-        <div className="border border-[#E2E8F0] rounded-lg p-4 flex items-center justify-between gap-4">
+        <div className="border border-[#E7E3DC] rounded-lg p-4 flex items-center justify-between gap-4">
             <div>
-                <div className="text-sm font-medium text-[#1E293B]">Download my data</div>
-                <div className="text-xs text-[#64748B]">Your profile, consents, sign-in history and activity as a JSON file.</div>
+                <div className="text-sm font-medium text-[#1C1917]">Download my data</div>
+                <div className="text-xs text-[#57534E]">Your profile, consents, sign-in history and activity as a JSON file.</div>
             </div>
             <Button onClick={go} disabled={busy} className="text-sm flex items-center gap-2" variant="outline">
                 {busy ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />} Download

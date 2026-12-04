@@ -7,9 +7,6 @@ import {
   Building2, ChevronDown, ChevronRight, Info, Loader2,
   Search, Server,
 } from 'lucide-react'
-import {
-  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell,
-} from 'recharts'
 import ContentCard from '@/components/ContentCard'
 import HealthRing from '@/components/HealthRing'
 import PageHeader from '@/components/PageHeader'
@@ -51,31 +48,31 @@ function timeAgo(dateStr: string): string {
 }
 function chipClasses(status: string, grade?: string | null): string {
   const bucket = healthGradeFrom(status, grade)
-  if (bucket === 'critical') return 'bg-red-50/70 text-[#B91C1C] border-red-100'
-  if (bucket === 'moderate') return 'bg-amber-50/70 text-[#92400E] border-amber-100'
-  if (bucket === 'low') return 'bg-blue-50/70 text-[#1D4ED8] border-blue-100'
-  if (bucket === 'pass') return 'bg-emerald-50/70 text-[#047857] border-emerald-100'
-  return 'bg-transparent text-[#64748B] border-[#E2E8F0]'
+  if (bucket === 'critical') return 'bg-[#F3E4E1] text-[#7A534E] border-[#E7D4D0]'
+  if (bucket === 'moderate') return 'bg-[#F4EBD7] text-[#7A6848] border-[#E6D7BE]'
+  if (bucket === 'low') return 'bg-[#E4EAF1] text-[#3D5278] border-[#D3DCE6]'
+  if (bucket === 'pass') return 'bg-[#E3F0E6] text-[#1F6B45] border-[#D3E4D8]'
+  return 'bg-transparent text-[#57534E] border-[#E7E3DC]'
 }
 function statusClasses(status: string): string {
   const tone = rulebookGradeTone(status)
   if (tone) return `${tone.badge} border-transparent`
   const bucket = healthGrade(status)
-  if (bucket === 'critical') return 'bg-red-50 text-red-700 border-red-200'
-  if (bucket === 'moderate') return 'bg-amber-50 text-amber-700 border-amber-200'
-  if (bucket === 'low') return 'bg-blue-50 text-blue-700 border-blue-200'
-  if (bucket === 'pass') return 'bg-emerald-50 text-emerald-700 border-emerald-200'
+  if (bucket === 'critical') return 'bg-[#F3E4E1] text-[#7A534E] border-[#E7D4D0]'
+  if (bucket === 'moderate') return 'bg-[#F4EBD7] text-[#7A6848] border-[#E6D7BE]'
+  if (bucket === 'low') return 'bg-[#E4EAF1] text-[#3D5278] border-[#D3DCE6]'
+  if (bucket === 'pass') return 'bg-[#E3F0E6] text-[#1F6B45] border-[#D3E4D8]'
   return 'bg-slate-50 text-slate-500 border-slate-200'
 }
 function dotClass(status: string, grade?: string | null): string {
   const tone = rulebookGradeTone(grade || status)
   if (tone) return tone.bar
   const bucket = healthGradeFrom(status, grade)
-  if (bucket === 'critical') return 'bg-red-500'
-  if (bucket === 'moderate') return 'bg-amber-500'
-  if (bucket === 'low') return 'bg-blue-500'
-  if (bucket === 'pass') return 'bg-emerald-500'
-  return 'bg-slate-300'
+  if (bucket === 'critical') return 'bg-[#A35D58]'
+  if (bucket === 'moderate') return 'bg-[#A6854A]'
+  if (bucket === 'low') return 'bg-[#5C7394]'
+  if (bucket === 'pass') return 'bg-[#4E8A66]'
+  return 'bg-[#C4BFB6]'
 }
 function shownStatus(status: string, grade?: string | null): string {
   return healthGradeLabelFrom(status, grade, 'Not assessed')
@@ -228,7 +225,6 @@ const Analytics: FC = () => {
     { name: 'Moderate', count: buckets.moderate, color: HEALTH_GRADE_COLOR.moderate },
     { name: 'Low', count: buckets.low, color: HEALTH_GRADE_COLOR.low },
     { name: 'Pass', count: buckets.pass, color: HEALTH_GRADE_COLOR.pass },
-    { name: 'No data', count: buckets.not_assessed, color: HEALTH_GRADE_COLOR.not_assessed },
   ]
 
   const breachText = (r: AssetHealthRow) => AIX_HEALTH_CATEGORIES.flatMap(cat => (r.categories[cat.key]?.metrics || []).filter(m => ['critical', 'moderate', 'low', 'warning'].includes(healthGrade(m.severity))).map(m => `${cat.shortLabel} ${m.name || m.metric_name}: ${m.value}${m.unit ? ' ' + m.unit : ''} (${healthGradeLabelFrom(m.severity)})`)).join(' | ')
@@ -292,7 +288,7 @@ const Analytics: FC = () => {
         <button onClick={()=>setShowScoringInfo(v=>!v)} className="mt-4 inline-flex items-center gap-2 text-sm text-slate-500 hover:text-teal-700"><Info size={15}/>How this page is organised</button>
         <AnimatePresence>{showScoringInfo && <motion.div initial={{height:0,opacity:0}} animate={{height:'auto',opacity:1}} exit={{height:0,opacity:0}} className="overflow-hidden"><div className="mt-3 rounded-xl bg-slate-50 border border-slate-200 p-4 text-sm text-slate-600">Assets are grouped by client. Each asset shows one compact status tile for each of the 16 canonical metric categories plus an overall score. Categories that were not collected stay neutral and do not reduce health. Threshold configuration has moved to the individual Asset page; system-type defaults live in Settings.</div></motion.div>}</AnimatePresence>
       </div>
-      <div className="sh-card flex items-center gap-4 p-4">{aggregate === null ? <div className="flex aspect-square shrink-0 items-center justify-center rounded-full border-[7px] border-[#F1F5F9] text-lg text-[#94A3B8]" style={{ width: 82, height: 82 }}>-</div> : <HealthRing score={aggregate} severity={aggregateSeverity} size={82} strokeWidth={7}/>}<div className="min-w-0"><div className="text-overline text-slate-500">Worst filtered score</div><div className="text-h2 text-slate-800">{aggregate ?? '-'}<span className="text-sm text-slate-400"> / 100</span></div><div className="text-xs text-slate-500 mt-1">{buckets.pass} pass · {buckets.low} low · {buckets.moderate} moderate · {buckets.critical} critical{estate.average !== null ? ` · average ${estate.average}` : ''}</div></div></div>
+      <div className="sh-card flex items-center gap-4 p-4">{aggregate === null ? <div className="flex aspect-square shrink-0 items-center justify-center rounded-full border-[7px] border-[#EFEBE4] text-lg text-[#6B6560]" style={{ width: 82, height: 82 }}>-</div> : <HealthRing score={aggregate} severity={aggregateSeverity} size={82} strokeWidth={7}/>}<div className="min-w-0"><div className="text-overline text-slate-500">Worst filtered score</div><div className="text-h2 text-slate-800">{aggregate ?? '-'}<span className="text-sm text-slate-400"> / 100</span></div><div className="text-xs text-slate-500 mt-1">{buckets.pass} pass · {buckets.low} low · {buckets.moderate} moderate · {buckets.critical} critical{estate.average !== null ? ` · average ${estate.average}` : ''}</div></div></div>
     </div>
 
     <ContentCard title="System Health Overview" actions={<span className="text-xs text-slate-500">16 categories + overall · grouped by client</span>}>
@@ -319,8 +315,44 @@ const Analytics: FC = () => {
     </ContentCard>
 
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 mt-6 items-stretch">
-      <ContentCard className="flex h-full flex-col" contentClassName="flex min-h-0 flex-1 flex-col" title="Estate Health Distribution"><div className="flex-1 min-h-[260px]"><ResponsiveContainer width="100%" height="100%"><BarChart data={distribution} margin={{top:8,right:20,left:0,bottom:8}}><CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9"/><XAxis dataKey="name" tick={{fontSize:12,fill:'#64748B'}} axisLine={false} tickLine={false}/><YAxis allowDecimals={false} tick={{fontSize:12,fill:'#64748B'}} axisLine={false} tickLine={false}/><Tooltip/><Bar dataKey="count" radius={[6,6,0,0]}>{distribution.map((d,i)=><Cell key={i} fill={d.color}/>)}</Bar></BarChart></ResponsiveContainer></div></ContentCard>
-      <ContentCard className="h-full" title="Coverage Summary"><div className="grid grid-cols-2 gap-3">{AIX_HEALTH_CATEGORIES.map(cat=>{const withData=filtered.filter(r=>r.categories[cat.key] && r.categories[cat.key].coverage!=='none').length; const pct=filtered.length?Math.round(withData/filtered.length*100):0; return <div key={cat.key} className="rounded-lg border border-slate-200 p-3"><div className="flex justify-between gap-2"><span className="text-xs font-medium text-slate-700 truncate">{cat.shortLabel}</span><span className="text-xs text-slate-500">{pct}%</span></div><div className="h-1.5 rounded-full bg-slate-100 mt-2 overflow-hidden"><div className="h-full bg-teal-500 rounded-full" style={{width:`${pct}%`}}/></div></div>})}</div></ContentCard>
+      <ContentCard className="flex h-full flex-col" contentClassName="flex min-h-0 flex-1 flex-col" title="Estate health distribution">
+        <div className="flex flex-col items-stretch justify-start gap-3">
+          {distribution.map((row) => {
+            const peak = Math.max(...distribution.map((item) => item.count), 1)
+            return (
+              <div key={row.name} className="grid grid-cols-[88px_minmax(0,1fr)_28px] items-center gap-3">
+                <span className="text-[13px] text-[#1C1917]">{row.name}</span>
+                <span className="h-2 overflow-hidden rounded-[2px] bg-[#E6E1D6]">
+                  <span className="block h-2 rounded-[2px]" style={{ width: `${row.count ? Math.max(8, (row.count / peak) * 100) : 0}%`, background: row.color }} />
+                </span>
+                <span className="text-right text-[13px] tabular-nums text-[#44403C]">{row.count}</span>
+              </div>
+            )
+          })}
+        </div>
+      </ContentCard>
+      <ContentCard className="h-full" title="Coverage summary">{(() => {
+        const rows = AIX_HEALTH_CATEGORIES.map((cat) => {
+          const withData = filtered.filter((asset) => asset.categories[cat.key] && asset.categories[cat.key].coverage !== 'none').length
+          const pct = filtered.length ? Math.round(withData / filtered.length * 100) : 0
+          return { key: cat.key, label: cat.shortLabel, pct }
+        })
+        const shown = rows.filter((row) => row.pct > 0)
+        const quiet = rows.length - shown.length
+        return (
+          <div>
+            <div className="grid grid-cols-2 gap-3">
+              {shown.map((row) => (
+                <div key={row.key} className="rounded-lg border border-[#E6E1D6] p-3">
+                  <div className="flex justify-between gap-2"><span className="text-[13px] text-[#1C1917]">{row.label}</span><span className="text-[13px] tabular-nums text-[#44403C]">{row.pct}%</span></div>
+                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#E6E1D6]"><div className="h-full rounded-full bg-[#9C4221]" style={{ width: `${row.pct}%` }} /></div>
+                </div>
+              ))}
+            </div>
+            {quiet > 0 && <p className="mt-3 text-[13px] text-[#44403C]">{quiet} categories were not collected on these systems.</p>}
+          </div>
+        )
+      })()}</ContentCard>
     </div>
   </div>
 }
@@ -330,10 +362,19 @@ const AssetHealthStrip: FC<{row: AssetHealthRow; expanded: boolean; onToggle:()=
     <button onClick={onToggle} className="group w-full px-4 py-4 text-left hover:bg-slate-50/70 transition-colors">
       <div className="flex items-center gap-3">
         <div className="w-[190px] shrink-0 min-w-0"><div className="flex items-center gap-2"><Server size={15} className="text-slate-400"/><span className="text-sm font-semibold text-slate-800 truncate">{row.hostname}</span></div><div className="text-[11px] text-slate-400 pl-6 mt-0.5">{row.os_version || 'System type unavailable'} · {row.generated_at ? timeAgo(row.generated_at) : 'Never checked'}{row.rulebook_grade ? ` · ${row.rulebook_grade}` : ''}{row.input_kind === 'raw_command_output' ? ' · Raw command output' : ''}</div></div>
-        <div className="flex min-w-0 flex-1 flex-wrap gap-1">
-          {AIX_HEALTH_CATEGORIES.map(cat=>{const c=row.categories[cat.key]; const status=c?.status || 'not_assessed'; const grade=c?.grade; return <div key={cat.key} title={`${cat.label}: ${shownStatus(status, grade)}`} className={`h-6 rounded-md border px-1.5 flex items-center justify-center gap-1 ${chipClasses(status, grade)}`}><span className={`h-1.5 w-1.5 rounded-full shrink-0 ${dotClass(status, grade)}`}/><span className="text-[11px] font-medium whitespace-nowrap">{cat.shortLabel}</span></div>})}
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1">
+          {AIX_HEALTH_CATEGORIES.flatMap((cat) => {
+            const category = row.categories[cat.key]
+            const status = category?.status || 'not_assessed'
+            const grade = category?.grade
+            if (healthGradeFrom(status, grade) === 'not_assessed') return []
+            return [<div key={cat.key} title={`${cat.label}: ${shownStatus(status, grade)}`} className={`flex h-6 items-center justify-center gap-1 rounded-md border px-1.5 ${chipClasses(status, grade)}`}><span className={`h-1.5 w-1.5 shrink-0 rounded-full ${dotClass(status, grade)}`}/><span className="whitespace-nowrap text-[11px] font-medium">{cat.shortLabel}</span></div>]
+          })}
+          {AIX_HEALTH_CATEGORIES.filter((cat) => healthGradeFrom(row.categories[cat.key]?.status, row.categories[cat.key]?.grade) === 'not_assessed').length > 0 && (
+            <span className="px-1 text-[12px] text-[#6B6560]">{AIX_HEALTH_CATEGORIES.filter((cat) => healthGradeFrom(row.categories[cat.key]?.status, row.categories[cat.key]?.grade) === 'not_assessed').length} not collected</span>
+          )}
         </div>
-        <div className="w-[94px] shrink-0 flex justify-end items-center gap-2">{row.overall_score===null?<span className="text-sm text-slate-400">-</span>:<HealthRing score={row.overall_score} severity={healthGradeFrom(row.overall_status, row.rulebook_grade)} size={64} strokeWidth={5}/>}<ChevronRight size={16} className={`text-slate-400 transition-transform group-hover:text-[#1E293B] ${expanded?'rotate-90':''}`}/></div>
+        <div className="w-[94px] shrink-0 flex justify-end items-center gap-2">{row.overall_score===null?<span className="text-sm text-slate-400">-</span>:<HealthRing score={row.overall_score} severity={healthGradeFrom(row.overall_status, row.rulebook_grade)} size={64} strokeWidth={5}/>}<ChevronRight size={16} className={`text-slate-400 transition-transform group-hover:text-[#1C1917] ${expanded?'rotate-90':''}`}/></div>
       </div>
     </button>
     <AnimatePresence>{expanded && <motion.div initial={{height:0,opacity:0}} animate={{height:'auto',opacity:1}} exit={{height:0,opacity:0}} className="overflow-hidden"><div className="px-5 pb-5 bg-slate-50/70 border-t border-slate-100">{(() => { const cards = overviewCards({ checks: row.checks, categories: row.categories, findings: row.findings, labels: Object.fromEntries(AIX_HEALTH_CATEGORIES.map(cat => [cat.key, cat.label])) }); return cards.length === 0 ? <p className="pt-4 text-sm text-slate-500">Nothing was assessed for this asset.</p> : <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 pt-4 items-stretch">{cards.map(card => <CheckDetailCard key={card.id} check={{ check_id: '', title: card.title, grade: card.grade, reason: card.reason }} />)}</div> })()}</div></motion.div>}</AnimatePresence>
