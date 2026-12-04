@@ -382,13 +382,13 @@ const UploadModal: FC<UploadModalProps> = ({ isOpen, onClose, onSuccess, clients
                   onDragLeave={() => setIsDragging(false)}
                   onClick={() => fileInputRef.current?.click()}
                   className={`border-2 border-dashed rounded-xl h-[110px] flex flex-col items-center justify-center cursor-pointer transition-all duration-200 ${
-                      fileInvalid ? 'border-[#EF4444]' : isDragging ? 'border-accent bg-[rgba(156,66,33,0.04)]' : file ? 'border-[#A7F3D0] bg-[#ECFDF5]' : 'border-[#E7E3DC] hover:border-[#6B6560]'
+                      fileInvalid ? 'border-[#EF4444]' : isDragging ? 'border-accent bg-[rgba(23,23,23,0.04)]' : file ? 'border-[#A7F3D0] bg-[#ECFDF5]' : 'border-[#E7E3DC] hover:border-[#6B6560]'
                   }`}
               >
                 <input ref={fileInputRef} type="file" className="hidden" accept=".zip,application/zip,application/x-zip-compressed" onChange={handleFileSelect} />
                 {file ? (
                     <div className="text-center">
-                      <FileCode size={26} className="mx-auto mb-1 text-[#9C4221]" />
+                      <FileCode size={26} className="mx-auto mb-1 text-[#171717]" />
                       <p className="text-sm font-medium text-[#1C1917]">{file.name}</p>
                       <p className="text-caption text-[#57534E]">{(file.size / 1024).toFixed(1)} KB</p>
                     </div>
@@ -450,16 +450,16 @@ const VersionHistoryModal: FC<{
                 {group.versions.map((v, i) => (
                     <div key={v.id} className="relative flex items-start gap-4 pl-1">
                       <div className="w-9 h-9 rounded-full bg-[#ECFDF5] border-2 border-white flex items-center justify-center flex-shrink-0 relative z-10">
-                        <Tag size={14} className="text-[#9C4221]" />
+                        <Tag size={14} className="text-[#171717]" />
                       </div>
                       <div className="flex-1 min-w-0 pt-0.5">
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2">
                             <span className="text-sm font-semibold text-[#1C1917]">v{v.version}</span>
-                            {i === 0 && <span className="text-[10px] font-semibold  bg-[#ECFDF5] text-[#7C341A] px-2 py-0.5 rounded-full">Latest</span>}
+                            {i === 0 && <span className="text-[10px] font-semibold  bg-[#ECFDF5] text-[#292524] px-2 py-0.5 rounded-full">Latest</span>}
                           </div>
                           <button onClick={() => onDownload(v)} title="Download this version"
-                                  className="p-1.5 rounded-md text-[#57534E] hover:bg-[#EFEBE4] hover:text-[#9C4221] transition-colors">
+                                  className="p-1.5 rounded-md text-[#57534E] hover:bg-[#EFEBE4] hover:text-[#171717] transition-colors">
                             <Download size={14} />
                           </button>
                         </div>
@@ -607,7 +607,7 @@ const Scripts: FC = () => {
       key: 'name', header: 'Script Name', sortable: true,
       render: (row) => (
           <div className="flex items-center gap-2">
-            <FileCode size={16} className="text-[#9C4221] flex-shrink-0" />
+            <FileCode size={16} className="text-[#171717] flex-shrink-0" />
             <div>
               <div className="text-sm font-medium text-[#1C1917]">{row.name}</div>
               {row.current.description && <div className="text-caption text-[#6B6560] truncate max-w-[200px]">{row.current.description}</div>}
@@ -630,7 +630,7 @@ const Scripts: FC = () => {
       key: 'version', header: 'Version', sortable: true, width: '120px',
       render: (row) => (
           <div>
-            <span className="text-mono text-[#9C4221] font-medium">v{row.current.version}</span>
+            <span className="text-mono text-[#171717] font-medium">v{row.current.version}</span>
             <div className="text-caption text-[#6B6560]">{row.versions.length} version{row.versions.length !== 1 ? 's' : ''}</div>
           </div>
       ),
@@ -647,7 +647,7 @@ const Scripts: FC = () => {
       key: 'actions', header: 'Actions', sortable: false, width: '140px',
       render: (row) => (
           <div className="flex items-center gap-1">
-            <button title="Version history" className="p-1.5 rounded-md text-[#57534E] hover:bg-[#EFEBE4] hover:text-[#9C4221] transition-colors"
+            <button title="Version history" className="p-1.5 rounded-md text-[#57534E] hover:bg-[#EFEBE4] hover:text-[#171717] transition-colors"
                     onClick={(e) => { e.stopPropagation(); setHistoryGroup(row); setHistoryOpen(true) }}>
               <History size={15} />
             </button>
@@ -694,9 +694,9 @@ const Scripts: FC = () => {
         </motion.div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-          <StatCard index={0} icon={FileCode} iconBg="bg-[#ECFDF5]" iconColor="text-[#9C4221]"
+          <StatCard index={0} icon={FileCode} iconBg="bg-[#ECFDF5]" iconColor="text-[#171717]"
                     value={String(groups.length)} label="Total Scripts" subtext={systemTypes.slice(0, 3).join(' · ') || 'No scripts yet'} />
-          <StatCard index={1} icon={Clock} iconBg="bg-[#F3E4DA]" iconColor="text-[#9C4221]"
+          <StatCard index={1} icon={Clock} iconBg="bg-[#F4F4F5]" iconColor="text-[#171717]"
                     value={String(activeCount)} label="Active Scripts"
                     subtext={groups.length > 0 ? `${((activeCount / groups.length) * 100).toFixed(0)}% of all scripts` : '-'} />
           <StatCard index={2} icon={Monitor} iconBg="bg-[#EFF6FF]" iconColor="text-[#3B82F6]"

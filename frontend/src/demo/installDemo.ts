@@ -175,10 +175,10 @@ export function installDemo() {
     if (path.includes('/settings/workspace')) {
       return json({
         product_name: 'Baseline',
-        login_title: 'Sign in',
+        login_title: 'Welcome back',
         login_text: 'Health checks for the AIX estate.',
         primary_color: '#1C1917',
-        accent_color: '#9C4221',
+        accent_color: '#171717',
       })
     }
     if (path.includes('/settings/onboarding')) return json({ dismissed: true, steps: { branding: true, rulebook: true, client: true, upload: true } })

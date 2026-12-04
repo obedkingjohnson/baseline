@@ -197,7 +197,7 @@ const ConfirmModal: FC<{
           <div className="flex items-center justify-end gap-3">
             <Button onClick={onCancel} variant="ghost">Cancel</Button>
             <button onClick={onConfirm} disabled={loading}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-button text-sm font-medium text-white transition-colors disabled:opacity-40 ${confirmClass || 'bg-[#9C4221] hover:bg-[#7C341A]'}`}>
+                    className={`flex items-center gap-2 px-4 py-2 rounded-button text-sm font-medium text-white transition-colors disabled:opacity-40 ${confirmClass || 'bg-[#171717] hover:bg-[#292524]'}`}>
               {loading && <Loader2 size={14} className="animate-spin" />}
               {confirmLabel}
             </button>
@@ -328,7 +328,7 @@ const PermissionMatrixModal: FC<{ role: string; open: boolean; onClose: () => vo
   const permColors: Record<string, string> = {
     'View': '#3B82F6', 'Create': '#10B981', 'Upload': '#10B981', 'Edit': '#F59E0B',
     'Delete': '#EF4444', 'Acknowledge': '#8B5CF6', 'Manage': '#8B5CF6',
-    'Export': '#9C4221', 'Schedule': '#F59E0B', 'View Profile': '#3B82F6',
+    'Export': '#171717', 'Schedule': '#F59E0B', 'View Profile': '#3B82F6',
     'Manage Org': '#F59E0B', 'Configure Thresholds': '#10B981', 'Manage Integrations': '#8B5CF6',
   }
   return (
@@ -349,7 +349,7 @@ const PermissionMatrixModal: FC<{ role: string; open: boolean; onClose: () => vo
                     <td className="font-medium text-[#1C1917]">{feature.name}</td>
                     {allPerms.map((perm) => {
                       const hasPerm = perms[feature.name]?.includes(perm) ?? false
-                      const color = permColors[perm] || '#9C4221'
+                      const color = permColors[perm] || '#171717'
                       return (
                           <td key={perm} className="text-center">
                             {hasPerm ? (
@@ -380,7 +380,7 @@ const UserDetailModal: FC<{ user: PlatformUser | null; open: boolean; onClose: (
       <Modal open={open} onClose={onClose} title={user.full_name || user.email} maxWidth="600px">
         <div className="space-y-5">
           <div className="flex items-start gap-4">
-            <div className="w-14 h-14 rounded-full bg-[#9C4221] flex items-center justify-center text-white text-lg font-semibold flex-shrink-0">
+            <div className="w-14 h-14 rounded-full bg-[#171717] flex items-center justify-center text-white text-lg font-semibold flex-shrink-0">
               {(user.full_name || user.email).split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase()}
             </div>
             <div className="flex-1">
@@ -390,7 +390,7 @@ const UserDetailModal: FC<{ user: PlatformUser | null; open: boolean; onClose: (
                 {user.is_active ? 'Active' : 'Deactivated'}
               </span>
               </div>
-              <div className="text-sm text-[#9C4221] mb-1">{user.email}</div>
+              <div className="text-sm text-[#171717] mb-1">{user.email}</div>
               <RoleBadge role={user.role} />
             </div>
           </div>
@@ -846,7 +846,7 @@ const UsersPage: FC = () => {
       key: 'email', header: 'User', sortable: true, width: '240px',
       render: (u) => (
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-full bg-[#9C4221] flex items-center justify-center text-white text-xs font-semibold flex-shrink-0">
+            <div className="w-8 h-8 rounded-full bg-[#171717] flex items-center justify-center text-white text-xs font-semibold flex-shrink-0">
               {(u.full_name || u.email).split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase()}
             </div>
             <div>
@@ -1049,7 +1049,7 @@ const UsersPage: FC = () => {
         />
 
         {(actorRole === 'PLATFORM_ADMIN' || actorRole === 'CLIENT_ADMIN') && (
-          <form className="flex flex-wrap items-end gap-2 mb-6" onSubmit={async (event) => {
+          <form className="mb-6 flex flex-wrap items-end gap-3" onSubmit={async (event) => {
             event.preventDefault()
             const data = new FormData(event.currentTarget)
             try {
@@ -1062,9 +1062,12 @@ const UsersPage: FC = () => {
               window.alert(error?.message || 'Could not send the invite')
             }
           }}>
-            <label className="text-sm">Email<input name="email" type="email" required className="mt-1 block h-10 rounded-[8px] border border-[#E7E5E4] px-3" /></label>
-            <div className="text-sm">
-              <span className="block mb-1">Role</span>
+            <label className="block">
+              <span className="mb-1 block text-[13px] font-medium leading-5 text-[#44403C]">Email</span>
+              <input name="email" type="email" required placeholder="name@client.com" className="sh-input block w-[260px]" />
+            </label>
+            <div>
+              <span className="mb-1 block text-[13px] font-medium leading-5 text-[#44403C]">Role</span>
               <AppSelect aria-label="Invite role" value={inviteRole} onValueChange={setInviteRole} options={[
                 { value: 'OPERATOR', label: 'Operator' },
                 { value: 'READ_ONLY', label: 'Read only' },
@@ -1074,14 +1077,14 @@ const UsersPage: FC = () => {
               ]} />
               <input type="hidden" name="role" value={inviteRole} />
             </div>
-            <Button type="submit">Invite</Button>
+            <Button type="submit" className="h-8">Invite</Button>
           </form>
         )}
 
         <div className="flex gap-2 border-b border-[#E7E3DC] mb-6" role="tablist">
           {([['users', 'Users'], ['roles', 'Custom roles']] as const).map(([key, label]) => (
               <button key={key} role="tab" aria-selected={view === key} onClick={() => setView(key)}
-                      className={`px-4 py-2 text-sm border-b-2 -mb-px ${view === key ? 'border-[#9C4221] text-[#9C4221] font-medium' : 'border-transparent text-[#57534E]'}`}>
+                      className={`px-4 py-2 text-sm border-b-2 -mb-px ${view === key ? 'border-[#171717] text-[#171717] font-medium' : 'border-transparent text-[#57534E]'}`}>
                 {label}
               </button>
           ))}
@@ -1089,7 +1092,7 @@ const UsersPage: FC = () => {
 
         {view === 'roles' ? <CustomRolesPanel clientName={(id) => clients.find((c) => c.id === id)?.name || 'Client role'} /> : (<>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-6">
-          <StatCard icon={Users} label="Total Users" value={stats.total} subtext="across all roles" iconBg="bg-[#F3E4DA]" iconColor="text-[#7C341A]" />
+          <StatCard icon={Users} label="Total Users" value={stats.total} subtext="across all roles" iconBg="bg-[#F4F4F5]" iconColor="text-[#292524]" />
           <StatCard icon={UserCheck} label="Active Users" value={stats.active} subtext={`${stats.inactive} deactivated`} iconBg="bg-[#ECFDF5]" iconColor="text-[#047857]" />
           <StatCard icon={Mail} label="Deactivated" value={stats.inactive} subtext="cannot log in" iconBg="bg-[#EFEBE4]" iconColor="text-[#57534E]" />
           <StatCard icon={Shield} label="MFA Enrolled" value={stats.mfaEnabled} subtext={`${stats.total - stats.mfaEnabled} not enrolled`} iconBg="bg-[#EFF6FF]" iconColor="text-[#1D4ED8]" />

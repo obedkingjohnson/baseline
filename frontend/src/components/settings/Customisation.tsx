@@ -199,7 +199,8 @@ export const RulebookSettings: FC<{ onSave: (m: string) => void; onError: (m: st
         <p className="text-sm mb-4">Critical, Moderate, Low and Pass are scored. Not assessed and Informational never change a score.</p>
         <div className="space-y-2">
           {grades.map((grade, index) => (
-            <div key={grade.key} className="grid grid-cols-[40px_1fr_140px] items-center gap-3 min-h-10">
+            <div key={grade.key} className="grid grid-cols-[16px_40px_1fr_140px] items-center gap-3 min-h-10">
+              <span aria-hidden className="h-2.5 w-2.5 rounded-full" style={{ background: HEX.test(grade.color) ? grade.color : '#171717' }} />
               <input type="color" aria-label={`${grade.key} swatch`} value={HEX.test(grade.color) ? grade.color : '#171717'} onChange={(event) => {
                 const next = [...grades]
                 next[index] = { ...grade, color: event.target.value.toUpperCase() }

@@ -16,10 +16,10 @@
     --color-primary: #1C1917;
     --color-primary-hover: #292524;
     --color-primary-light: #44403C;
-    --color-accent: #9C4221;
-    --color-accent-hover: #7C341A;
-    --color-accent-light: #F3E4DA;
-    --color-accent-dark: #7C341A;
+    --color-accent: #171717;
+    --color-accent-hover: #292524;
+    --color-accent-light: #F4F4F5;
+    --color-accent-dark: #292524;
     --color-critical: #EF4444;
     --color-critical-bg: #FEF2F2;
     --color-warning: #F59E0B;
@@ -59,7 +59,7 @@
     --input: 214 32% 91%;
     --ring: 174 84% 29%;
     --radius: 6px;
-    --brand: #9C4221;
+    --brand: #171717;
     --sidebar-background: 40 9% 98%;
     --sidebar-foreground: 24 6% 25%;
     --sidebar-primary: 0 0% 9%;
@@ -110,9 +110,11 @@
   }
 
   body {
-    font-family: 'Instrument Sans', system-ui, -apple-system, sans-serif;
-    background-color: #F6F4EF;
-    color: #1C1917;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    background-color: #F3F4F6;
+    color: #171717;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -150,15 +152,15 @@
     transition: transform .1s ease;
   }
   input[type="checkbox"]:checked {
-    background: #9C4221;
-    border-color: #9C4221;
+    background: #171717;
+    border-color: #171717;
   }
   input[type="checkbox"]:checked::before { transform: rotate(-45deg) scale(1); }
   /* Some metrics included: a short dash, not an empty box. */
   input[type="checkbox"][data-state="mixed"],
   input[type="checkbox"]:indeterminate {
-    background: #9C4221;
-    border-color: #9C4221;
+    background: #171717;
+    border-color: #171717;
   }
   input[type="checkbox"][data-state="mixed"]::before,
   input[type="checkbox"]:indeterminate::before {
@@ -170,7 +172,7 @@
     transform: none;
     margin-top: 0;
   }
-  input[type="checkbox"]:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(156,66,33,.16); border-color: #9C4221; }
+  input[type="checkbox"]:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(23,23,23,.16); border-color: #171717; }
   input[type="checkbox"]:disabled { opacity: .5; cursor: not-allowed; }
 
   /* Scrollbar styling */
@@ -235,7 +237,7 @@
   }
 
   .sh-table thead th {
-    @apply h-10 border-b border-[#E7E3DC] bg-white px-3 text-left align-middle text-[12px] font-medium text-[#57534E] whitespace-nowrap;
+    @apply h-10 border-b border-[#E7E3DC] bg-transparent px-3 text-left align-middle text-[12px] font-medium text-[#57534E] whitespace-nowrap;
   }
 
   .sh-table tbody td {
@@ -261,39 +263,40 @@
 
 @layer utilities {
   .text-display {
-    font-size: 36px;
-    font-weight: 700;
-    line-height: 1.1;
-    letter-spacing: -0.02em;
-  }
-
-  .text-h1 {
-    font-family: 'Instrument Serif', Georgia, serif;
     font-size: 32px;
     font-weight: 400;
     line-height: 1.15;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.03em;
+  }
+
+  .text-h1 {
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-size: 32px;
+    font-weight: 400;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
     text-wrap: balance;
   }
 
   .text-h2 {
-    font-size: 15px;
-    font-weight: 600;
+    font-size: 16px;
+    font-weight: 500;
     line-height: 1.4;
+    letter-spacing: -0.01em;
     text-wrap: balance;
   }
 
   .text-h3 {
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 500;
     line-height: 1.4;
     text-wrap: balance;
   }
 
   .text-body-lg {
-    font-size: 16px;
+    font-size: 14px;
     font-weight: 400;
-    line-height: 1.6;
+    line-height: 1.5;
   }
 
   .text-body {
@@ -325,17 +328,17 @@
   }
 
   .text-mono-lg {
-    font-family: 'Instrument Sans', system-ui, sans-serif;
-    font-size: 22px;
-    font-weight: 600;
-    line-height: 1.2;
-    letter-spacing: 0;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-size: 28px;
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
     font-variant-numeric: tabular-nums;
   }
 
   .text-mono,
   .text-mono-sm {
-    font-family: 'Instrument Sans', system-ui, sans-serif;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
     font-size: 13px;
     font-weight: 500;
     line-height: 1.4;

@@ -251,7 +251,7 @@ def render_report_preview(template: dict[str, Any], variables: dict[str, Any] | 
         return escape(render_variables(data[key], values))
 
     return (
-        f'<article style="font-family:DM Sans,Inter,sans-serif;color:#171717;background:#fff;'
+        f'<article style="font-family:Plus Jakarta Sans,system-ui,sans-serif;color:#171717;background:#fff;'
         f'border:1px solid #E7E5E4;border-radius:8px;padding:28px">'
         f'<header style="display:flex;justify-content:space-between;align-items:center;'
         f'border-bottom:3px solid {escape(data["accent_color"])};padding-bottom:12px">'

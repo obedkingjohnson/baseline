@@ -648,7 +648,7 @@ const AnalysisResult: FC = () => {
                         {Object.entries(data.raw_sections).map(([name, content_]) =>
                             content_ ? (
                                 <details key={name} className="group">
-                                    <summary className="cursor-pointer text-sm text-[#9C4221] hover:underline font-medium list-none flex items-center gap-1">
+                                    <summary className="cursor-pointer text-sm text-[#171717] hover:underline font-medium list-none flex items-center gap-1">
                                         <ChevronRight size={14} className="group-open:rotate-90 transition-transform" />
                                         {name}
                                     </summary>

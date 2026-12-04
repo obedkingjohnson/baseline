@@ -196,7 +196,7 @@ const ProfileTab: FC<{ onSave: (msg: string) => void; onError: (msg: string) => 
         <div className="space-y-6">
             <div className="flex items-center gap-4 mb-6">
                 <div className="relative group">
-                    <div className="w-20 h-20 rounded-full bg-[#9C4221] flex items-center justify-center text-white text-2xl font-semibold">
+                    <div className="w-20 h-20 rounded-full bg-[#171717] flex items-center justify-center text-white text-2xl font-semibold">
                         {fullName ? fullName.split(' ').map((n) => n[0]).join('').slice(0, 2) : '?'}
                     </div>
                     <div className="absolute inset-0 rounded-full bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
@@ -205,7 +205,7 @@ const ProfileTab: FC<{ onSave: (msg: string) => void; onError: (msg: string) => 
                 </div>
                 <div>
                     <h2 className="text-h2 text-[#1C1917]">{fullName || 'Loading...'}</h2>
-                    <div className="text-sm text-[#9C4221]">{email}</div>
+                    <div className="text-sm text-[#171717]">{email}</div>
                     {user?.role && (
                         <div className="mt-1 inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA]">
                             {roleLabel[user.role] || user.role}
@@ -492,9 +492,9 @@ const ThresholdsTab: FC<{ onSave: () => void }> = ({ onSave }) => {
         : categories.map(c => ({ key:c.category, label:c.category.replaceAll('_',' ').replace(/\b\w/g, x=>x.toUpperCase()), shortLabel:c.category, description:`${systemType} metrics supplied by its collector/parser.`, defaultMetrics:[] }))
 
     return <div className="space-y-6 min-w-0">
-        <div className="rounded-xl border border-teal-200 bg-teal-50/70 p-4 flex gap-3">
-            <SlidersHorizontal size={20} className="text-teal-700 mt-0.5 shrink-0"/>
-            <div><div className="font-semibold text-teal-900">System-type default thresholds</div><p className="text-sm text-teal-800/80 mt-1">These values are the fallback policy for assets of the selected system type. An individual asset can override any metric from its own Thresholds tab without changing the defaults for the rest of the estate.</p></div>
+        <div className="rounded-[8px] border border-[#E5E7EB] bg-[#F7F7F8] p-4 flex gap-3">
+            <SlidersHorizontal size={20} className="text-[#171717] mt-0.5 shrink-0"/>
+            <div><div className="font-medium text-[#171717]">System-type default thresholds</div><p className="text-sm text-[#44403C] mt-1">These values are the fallback policy for assets of the selected system type. An individual asset can override any metric from its own Thresholds tab without changing the defaults for the rest of the estate.</p></div>
         </div>
         {error && <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-sm text-amber-800">{error}</div>}
         <div className="sh-card p-5 flex flex-col md:flex-row md:items-end gap-4">
@@ -583,25 +583,37 @@ const SettingsPage: FC = () => {
               sticks at topbar (4rem) + 30px. overflow-x-clip on Layout/html/body
               (not overflow-x-hidden) is required so sticky is not trapped.
             */}
-            <div className="flex gap-6 flex-col md:flex-row md:items-start">
+            <div className="mx-auto flex w-full max-w-[920px] gap-10 flex-col md:flex-row md:items-start">
                 <nav
                     data-settings-nav
                     aria-label="Settings sections"
-                    className="w-full md:w-[200px] flex-shrink-0 md:sticky md:top-[calc(4rem+30px)] md:self-start md:max-h-[calc(100dvh-4rem-30px-30px)] md:overflow-y-auto"
+                    className="w-full md:w-[200px] flex-shrink-0 md:sticky md:top-4 md:self-start md:max-h-[calc(100dvh-8rem)] md:overflow-y-auto"
                 >
-                    <div className="flex flex-col">
-                        {visibleTabs.map((tab) => {
-                            const isActive = activeTab === tab.id
-                            return (
-                                <button key={tab.id} onClick={() => setActiveTab(tab.id)}
-                                        className={`w-full px-1 py-2 text-left text-sm ${isActive ? 'font-medium text-[#171717]' : 'text-[#44403C] hover:text-[#171717]'}`}>
-                                    {tab.label}
-                                </button>
-                            )
-                        })}
-                    </div>
+                    {[
+                        ['Account', ['profile', 'security', 'privacy']],
+                        ['Organisation', ['organization', 'branding', 'notifications']],
+                        ['Health', ['rulebooks', 'thresholds', 'assessment']],
+                        ['Workspace', ['integrations', 'report-templates']],
+                    ].map(([group, ids]) => {
+                        const items = visibleTabs.filter((tab) => (ids as string[]).includes(tab.id))
+                        if (!items.length) return null
+                        return (
+                            <div key={group as string} className="mb-5">
+                                <p className="px-1 pb-1 text-[12px] font-medium text-[#6B7280]">{group as string}</p>
+                                {items.map((tab) => {
+                                    const isActive = activeTab === tab.id
+                                    return (
+                                        <button key={tab.id} onClick={() => setActiveTab(tab.id)}
+                                                className={`w-full rounded-[8px] px-2 py-1.5 text-left text-[13px] ${isActive ? 'bg-[#F4F4F5] font-medium text-[#171717]' : 'text-[#44403C] hover:text-[#171717]'}`}>
+                                            {tab.label}
+                                        </button>
+                                    )
+                                })}
+                            </div>
+                        )
+                    })}
                 </nav>
-                <div data-settings-content className="flex-1 min-w-0 md:border-l md:border-[#E7E5E4] md:pl-8">
+                <div data-settings-content className="min-w-0 flex-1 max-w-[640px]">
                     <AnimatePresence mode="wait">
                         <motion.div key={activeTab} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                                     transition={{ duration: 0.2 }}>

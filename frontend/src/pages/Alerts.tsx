@@ -139,7 +139,7 @@ const ACTION_COLORS: Record<TimelineAction, string> = {
   escalated: '#5C7394',
   resolved: '#44403C',
   superseded: '#57534E',
-  notified: '#9C4221',
+  notified: '#171717',
 }
 
 const SEVERITY_FILTER_OPTIONS = ['all', 'critical', 'warning', 'informational'] as const
@@ -1072,7 +1072,7 @@ const AlertsPage: FC = () => {
                   {(['email', 'sms', 'whatsapp', 'webhook', 'in_app'] as NotificationChannel[]).map(ch => (
                       <button key={ch} type="button" onClick={() => toggleChannel(ch)}
                               className={`px-3 py-1.5 text-xs font-medium rounded-md border transition-all ${
-                                  policyForm.notify_channels.includes(ch) ? 'bg-[rgba(156,66,33,0.08)] border-accent text-accent' : 'bg-white border-[#E7E3DC] text-[#57534E] hover:bg-[#F7F5F2]'
+                                  policyForm.notify_channels.includes(ch) ? 'bg-[rgba(23,23,23,0.06)] border-accent text-accent' : 'bg-white border-[#E7E3DC] text-[#57534E] hover:bg-[#F7F5F2]'
                               }`}>
                         {CHANNEL_LABELS[ch]}
                       </button>

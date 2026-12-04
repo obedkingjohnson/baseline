@@ -5,9 +5,8 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['"Instrument Sans"', 'system-ui', '-apple-system', 'sans-serif'],
-        serif: ['"Instrument Serif"', 'Georgia', 'serif'],
-        mono: ['"JetBrains Mono"', 'monospace'],
+        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -31,18 +30,18 @@ module.exports = {
           foreground: "hsl(var(--accent-foreground))",
         },
         teal: {
-          DEFAULT: "#9C4221",
-          50: "#FBF6F2",
-          100: "#F3E4DA",
-          200: "#E7CDB8",
-          300: "#C4A090",
-          400: "#2DD4BF",
-          500: "#B85A32",
-          600: "#9C4221",
-          700: "#7C341A",
-          800: "#115E59",
-          900: "#134E4A",
-          950: "#042F2E",
+          DEFAULT: "#171717",
+          50: "#F4F4F5",
+          100: "#E5E7EB",
+          200: "#D4D4D8",
+          300: "#A1A1AA",
+          400: "#71717A",
+          500: "#52525B",
+          600: "#171717",
+          700: "#292524",
+          800: "#1C1917",
+          900: "#171717",
+          950: "#0A0A0A",
         },
         severity: {
           critical: "#EF4444",

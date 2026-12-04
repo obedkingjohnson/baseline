@@ -280,7 +280,7 @@ const AuditPage: FC = () => {
         />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5 mb-6">
-          <StatCard icon={ScrollText} label="Events Today" value={summary.events_today} subtext="recorded today" className="bg-[#F3E4DA] text-[#7C341A]" />
+          <StatCard icon={ScrollText} label="Events Today" value={summary.events_today} subtext="recorded today" className="bg-[#F4F4F5] text-[#292524]" />
           <StatCard icon={UserCheck} label="Active Users" value={summary.active_users_today} subtext="users active today" className="bg-[#EFF6FF] text-[#1D4ED8]" />
           <StatCard icon={ShieldAlert} label="Destructive Actions" value={summary.destructive_actions} subtext="delete events in retained logs" className="bg-[#FEF2F2] text-[#B91C1C]" />
           <StatCard icon={Lock} label="Failed Logins" value={summary.failed_logins} subtext="authentication failures" className="bg-[#FEF3C7] text-[#B45309]" />

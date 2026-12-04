@@ -12,12 +12,12 @@ import os
 from html import escape
 
 NAVY = "#1C1917"
-TEAL = "#9C4221"
+TEAL = "#171717"
 SLATE_800 = "#1C1917"
 SLATE_500 = "#57534E"
 SLATE_200 = "#E7E3DC"
 SLATE_50 = "#F7F5F2"
-FONT = "Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
+FONT = "'Plus Jakarta Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
 DEFAULT_ORIGIN = "https://baseline.example.com"
 
 TEXT_FOOTER = ("\n\n--\nBaseline, Server health checks\n"

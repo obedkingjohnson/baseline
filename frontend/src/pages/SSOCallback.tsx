@@ -119,9 +119,9 @@ const SSOCallback: FC = () => {
                             initial={{ opacity: 0, scale: 0.8 }}
                             animate={{ opacity: 1, scale: 1 }}
                             transition={{ duration: 0.4, delay: 0.1, ease: easeOutExpo }}
-                            className="w-16 h-16 rounded-full bg-[#F0FDF9] border border-[#F3E4DA] flex items-center justify-center"
+                            className="w-16 h-16 rounded-full bg-[#F0FDF9] border border-[#F4F4F5] flex items-center justify-center"
                         >
-                            <span className="w-8 h-8 border-[3px] border-[#F3E4DA] border-t-[#9C4221] rounded-full animate-spin" />
+                            <span className="w-8 h-8 border-[3px] border-[#F4F4F5] border-t-[#171717] rounded-full animate-spin" />
                         </motion.div>
 
                         {/* Logo */}
@@ -151,7 +151,7 @@ const SSOCallback: FC = () => {
                             {[0, 1, 2].map((i) => (
                                 <motion.div
                                     key={i}
-                                    className="w-2 h-2 rounded-full bg-[#9C4221]"
+                                    className="w-2 h-2 rounded-full bg-[#171717]"
                                     animate={{ opacity: [0.3, 1, 0.3] }}
                                     transition={{
                                         duration: 1.2,

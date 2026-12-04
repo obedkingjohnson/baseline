@@ -299,13 +299,14 @@ const Login: FC = () => {
   }
 
   return (
-      <div className="min-h-[100dvh] w-screen flex">
+      <div className="min-h-[100dvh] w-screen bg-[#F3F4F6] flex items-center justify-center p-4 md:p-10">
+        <div className="flex w-full max-w-[1080px] min-h-[680px] overflow-hidden rounded-[8px] border border-[#E5E7EB] bg-white">
         {/* LEFT PANEL */}
         <motion.div
             initial={{ opacity: 0, x: -30 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.5, delay: 0.1, ease: easeOutExpo }}
-            className="w-full md:w-[55%] min-w-0 md:min-w-[480px] min-h-[100dvh] bg-white flex flex-col px-6 py-8 md:px-10 md:py-12 lg:px-20 lg:py-16"
+            className="w-full md:w-[55%] min-w-0 md:min-w-[420px] bg-white flex flex-col px-8 py-10 md:px-12 md:py-12"
         >
           <div className="max-w-[400px] mx-auto w-full">
             {brand.logo_light_data_uri
@@ -353,7 +354,7 @@ const Login: FC = () => {
                           type="button"
                           onClick={handleMicrosoftSSO}
                           disabled={ssoLoading || loading}
-                          className="w-full h-12 flex items-center justify-center gap-3 border border-[#E7E3DC] rounded-xl bg-white hover:bg-[#F7F5F2] hover:border-[#CBD5E1] transition-all duration-150 font-semibold text-[#1C1917] text-sm disabled:opacity-60 disabled:cursor-not-allowed"
+                          className="w-full h-11 flex items-center justify-center gap-3 border border-[#E5E7EB] rounded-full bg-white hover:bg-[#F7F7F8] transition-colors duration-150 font-medium text-[#171717] text-sm disabled:opacity-60 disabled:cursor-not-allowed"
                       >
                         {ssoLoading ? (
                             <span className="w-5 h-5 border-2 border-[#CBD5E1] border-t-[#1C1917] rounded-full animate-spin-slow" />
@@ -445,7 +446,7 @@ const Login: FC = () => {
                       <Button
                           type="submit"
                           disabled={loading || ssoLoading}
-                          className="w-full h-12 text-base font-semibold disabled:opacity-60 disabled:cursor-not-allowed"
+                          className="w-full h-11 rounded-full text-[14px] font-medium disabled:opacity-60 disabled:cursor-not-allowed"
                       >
                         {loading ? (
                             <span className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin-slow" />
@@ -489,9 +490,9 @@ const Login: FC = () => {
                           initial={{ opacity: 0, scale: 0.8 }}
                           animate={{ opacity: 1, scale: 1 }}
                           transition={{ duration: 0.4, delay: 0.15, ease: easeOutExpo }}
-                          className="w-14 h-14 rounded-2xl bg-[#F0FDF9] border border-[#F3E4DA] flex items-center justify-center mb-6"
+                          className="w-14 h-14 rounded-2xl bg-[#F0FDF9] border border-[#F4F4F5] flex items-center justify-center mb-6"
                       >
-                        <svg className="w-7 h-7 text-[#9C4221]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg className="w-7 h-7 text-[#171717]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                         </svg>
                       </motion.div>
@@ -711,15 +712,15 @@ const Login: FC = () => {
           </div>
         </motion.div>
 
-        <div className="hidden md:flex w-[45%] flex-col justify-between bg-[#F6F4EF] px-10 lg:px-14 py-12 text-[#1C1917] border-l border-[#E6E1D6]">
+        <div className="hidden md:flex w-[45%] flex-col justify-between bg-white px-10 lg:px-12 py-12 text-[#171717] border-l border-[#F3F4F6]">
           <p className="text-[13px] text-[#44403C]">{brand.product_name || 'Baseline'}</p>
           <div className="max-w-[420px]">
-            <h2 className="font-serif text-[40px] leading-[1.15] text-balance">AIX health, written as an audit.</h2>
-            <p className="mt-4 text-[15px] leading-6 text-[#44403C]">Each capture is scored. Critical and moderate checks keep the recorded value, the threshold, and the command that fixes them. Passing checks sit in a short appendix.</p>
+            <h2 className="text-[32px] font-normal leading-[1.15] tracking-tight text-balance">AIX health, written as an audit.</h2>
+            <p className="mt-4 text-[14px] leading-6 text-[#44403C]">Each capture is scored. Critical and moderate checks keep the recorded value, the threshold, and the command that fixes them. Passing checks sit in a short appendix.</p>
             <div className="mt-8 border-y border-[#E6E1D6]">
               {[['Critical', 'Paging space 94%, threshold 90%'], ['Moderate', 'Read latency 28 ms, threshold 15 ms'], ['Pass', 'Listed once, after the findings']].map(([grade, detail]) => (
                 <div key={grade} className="flex items-baseline justify-between gap-4 border-b border-[#E6E1D6] py-3 last:border-b-0">
-                  <span className="font-serif text-[20px]">{grade}</span>
+                  <span className="text-[16px] font-normal">{grade}</span>
                   <span className="text-[13px] text-[#44403C]">{detail}</span>
                 </div>
               ))}
@@ -728,6 +729,7 @@ const Login: FC = () => {
           <p className="text-[13px] text-[#44403C]">White label. Your name, your logo, your colours.</p>
         </div>
 
+        </div>
         <style>{`
         @keyframes shake {
           0%, 100% { transform: translateX(0); }

@@ -329,17 +329,17 @@ const UploadModal: FC<UploadModalProps> = ({ isOpen, onClose, onProceed }) => {
                         onClick={() => fileRef.current?.click()}
                         className={`border-2 border-dashed rounded-xl h-[160px] flex flex-col items-center justify-center cursor-pointer transition-all ${
                             fileInvalid ? 'border-[#EF4444]' :
-                                isDragging ? 'border-accent bg-[rgba(156,66,33,0.04)]' :
+                                isDragging ? 'border-accent bg-[rgba(23,23,23,0.04)]' :
                                     file ? 'border-[#A7F3D0] bg-[#ECFDF5]' : 'border-[#E7E3DC] hover:border-[#6B6560]'
                         }`}>
                         <input ref={fileRef} type="file" className="hidden" accept={inputKind === 'archive' ? '.tar.gz,.tgz,application/gzip' : undefined}
                                onChange={(e) => { const f = e.target.files?.[0]; if (f) handleFile(f) }} />
                         {file ? (
                             <div className="text-center">
-                                <FileText size={32} className="mx-auto mb-2 text-[#9C4221]" />
+                                <FileText size={32} className="mx-auto mb-2 text-[#171717]" />
                                 <p className="text-sm font-medium text-[#1C1917]">{file.name || 'output file'}</p>
                                 <p className="text-caption text-[#57534E]">{formatFileSize(file.size)}</p>
-                                <p className="text-caption text-[#9C4221] mt-1">Ready to upload</p>
+                                <p className="text-caption text-[#171717] mt-1">Ready to upload</p>
                             </div>
                         ) : (
                             <>
@@ -400,7 +400,7 @@ const QueueItem: FC<{ item: QueueItemData; onRemove: (id: string) => void }> = (
                     initial={{ width: 0 }} animate={{ width: `${item.progress}%` }} transition={{ duration: 0.3 }} />
             </div>
             {item.error && <p className="text-xs text-[#EF4444] mt-1">{item.error}</p>}
-            {item.asset_id && <p className="text-caption text-[#9C4221] mt-0.5">Anchored to asset</p>}
+            {item.asset_id && <p className="text-caption text-[#171717] mt-0.5">Anchored to asset</p>}
             {!item.asset_id && !item.client_id && <p className="text-caption text-[#6B6560] mt-0.5">Unanchored upload</p>}
         </div>
         <div className="flex items-center gap-1 flex-shrink-0">
@@ -511,12 +511,12 @@ const AnalysisModal: FC<AnalysisModalProps> = ({ isOpen, uploadId, fileName, onC
                         </motion.div>
                         <h3 className="text-h2 text-[#1C1917] mb-2">Analysing{dots}</h3>
                         <p className="text-body text-[#57534E] mb-1">Parsing diagnostic output for</p>
-                        <p className="text-body-sm text-[#9C4221] bg-[#FBF6F2] rounded-md px-3 py-1 inline-block max-w-full truncate">{fileName}</p>
+                        <p className="text-body-sm text-[#171717] bg-[#F7F7F8] rounded-md px-3 py-1 inline-block max-w-full truncate">{fileName}</p>
                         <div className="mt-6 flex items-center justify-center gap-2 text-caption text-[#6B6560]">
-                            <Loader2 size={14} className="animate-spin text-[#9C4221]" /> Extracting metrics
+                            <Loader2 size={14} className="animate-spin text-[#171717]" /> Extracting metrics
                         </div>
                         <div className="mt-4 h-1.5 bg-[#EFEBE4] rounded-full overflow-hidden">
-                            <motion.div className="h-full bg-gradient-to-r from-[#9C4221] to-[#B85A32] rounded-full"
+                            <motion.div className="h-full bg-gradient-to-r from-[#171717] to-[#525252] rounded-full"
                                         initial={{ width: '0%' }} animate={{ width: ['0%', '60%', '80%', '95%'] }}
                                         transition={{ duration: 8, times: [0, 0.3, 0.6, 1], ease: 'easeInOut' }} />
                         </div>
@@ -553,7 +553,7 @@ const AnalysisModal: FC<AnalysisModalProps> = ({ isOpen, uploadId, fileName, onC
                         )}
                         <div className="flex flex-col gap-2">
                             <button onClick={() => { onClose(); navigate(`/upload/${uploadId}/results`) }}
-                                    className="w-full py-2.5 px-4 rounded-button bg-[#9C4221] text-white font-medium text-sm flex items-center justify-center gap-2 hover:bg-[#7C341A]">
+                                    className="w-full py-2.5 px-4 rounded-button bg-[#171717] text-white font-medium text-sm flex items-center justify-center gap-2 hover:bg-[#292524]">
                                 View Results
                             </button>
                             <button onClick={onClose}
@@ -580,7 +580,7 @@ const AnalysisModal: FC<AnalysisModalProps> = ({ isOpen, uploadId, fileName, onC
                         )}
                         <div className="flex flex-col gap-2">
                             <button onClick={handleTryAgain}
-                                    className="w-full py-2.5 px-4 rounded-button bg-[#9C4221] text-white font-medium text-sm flex items-center justify-center gap-2 hover:bg-[#7C341A]">
+                                    className="w-full py-2.5 px-4 rounded-button bg-[#171717] text-white font-medium text-sm flex items-center justify-center gap-2 hover:bg-[#292524]">
                                 <RefreshCw size={16} /> Try Again
                             </button>
                             <button onClick={onClose}
@@ -959,11 +959,11 @@ const Upload: FC = () => {
                                 <td className="text-[#57534E]">
                                     {record.asset_hostname ? (
                                         <button onClick={() => navigate(`/assets/${record.asset_id}`)}
-                                                className="text-[#9C4221] hover:underline flex items-center gap-1">
+                                                className="text-[#171717] hover:underline flex items-center gap-1">
                                             <Server size={11} /> {record.asset_hostname}
                                         </button>
                                     ) : (
-                                        <button type="button" onClick={() => openAssign(record)} className="text-xs font-medium text-[#9C4221] hover:underline">Match asset</button>
+                                        <button type="button" onClick={() => openAssign(record)} className="text-xs font-medium text-[#171717] hover:underline">Match asset</button>
                                     )}
                                 </td>
                                 <td className="text-[#57534E]">
@@ -987,7 +987,7 @@ const Upload: FC = () => {
                                         {/* Run Analysis for pending/processing files */}
                                         {(record.status === 'pending' || record.status === 'processing') && (
                                             <button onClick={() => handleRunCheck(record.upload_id, record.original_name)}
-                                                    title="Run Analysis" className="flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium text-white bg-[#9C4221] hover:bg-[#7C341A] transition-colors">
+                                                    title="Run Analysis" className="flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium text-white bg-[#171717] hover:bg-[#292524] transition-colors">
                                                 <Activity size={12} /> Run Analysis
                                             </button>
                                         )}
