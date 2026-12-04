@@ -1049,7 +1049,7 @@ const UsersPage: FC = () => {
         />
 
         {(actorRole === 'PLATFORM_ADMIN' || actorRole === 'CLIENT_ADMIN') && (
-          <form className="flex flex-wrap items-end gap-2 mb-6" onSubmit={async (event) => {
+          <form className="mb-6 flex flex-wrap items-end gap-3" onSubmit={async (event) => {
             event.preventDefault()
             const data = new FormData(event.currentTarget)
             try {
@@ -1062,9 +1062,12 @@ const UsersPage: FC = () => {
               window.alert(error?.message || 'Could not send the invite')
             }
           }}>
-            <label className="text-sm">Email<input name="email" type="email" required className="mt-1 block h-10 rounded-[8px] border border-[#E7E5E4] px-3" /></label>
-            <div className="text-sm">
-              <span className="block mb-1">Role</span>
+            <label className="block">
+              <span className="mb-1 block text-[13px] font-medium leading-5 text-[#44403C]">Email</span>
+              <input name="email" type="email" required placeholder="name@client.com" className="sh-input block w-[260px]" />
+            </label>
+            <div>
+              <span className="mb-1 block text-[13px] font-medium leading-5 text-[#44403C]">Role</span>
               <AppSelect aria-label="Invite role" value={inviteRole} onValueChange={setInviteRole} options={[
                 { value: 'OPERATOR', label: 'Operator' },
                 { value: 'READ_ONLY', label: 'Read only' },
@@ -1074,7 +1077,7 @@ const UsersPage: FC = () => {
               ]} />
               <input type="hidden" name="role" value={inviteRole} />
             </div>
-            <Button type="submit">Invite</Button>
+            <Button type="submit" className="h-8">Invite</Button>
           </form>
         )}
 

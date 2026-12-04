@@ -489,19 +489,19 @@ const Dashboard: FC = () => {
             </ul>
           )}
         </section>
-        <section className="grid h-full grid-cols-2 grid-rows-[1fr_1fr_auto] gap-px overflow-hidden rounded-[6px] border border-[#E6E1D6] bg-[#E6E1D6]">
+        <section className="grid h-full grid-cols-2 overflow-hidden rounded-[6px] border border-[#E6E1D6] bg-white">
           {[
             ['Systems', String(totalSystems)],
             ['Analysed', `${scoredAssets.length}`],
             ['Worst score', worstHealthScore === null || worstHealthScore === undefined ? '-' : String(worstHealthScore)],
             ['Critical alerts', String(criticalAlerts)],
-          ].map(([label, value]) => (
-            <div key={label} className="bg-[#F6F4EF] px-4 py-4">
+          ].map(([label, value], index) => (
+            <div key={label} className={`border-b border-[#E6E1D6] bg-white px-4 py-4 ${index % 2 === 0 ? 'border-r' : ''}`}>
               <p className="text-[12px] text-[#44403C]">{label}</p>
               <p className="mt-1 text-[28px] font-normal leading-none tracking-tight text-[#1C1917] tabular-nums">{value}</p>
             </div>
           ))}
-          <div className="col-span-2 bg-[#F6F4EF] px-4 py-4">
+          <div className="col-span-2 bg-white px-4 py-4">
             <p className="text-[12px] text-[#44403C]">Grade mix{avgHealthScore === null ? '' : `, average ${avgHealthScore}`}</p>
             <div className="mt-3 flex h-2 w-full overflow-hidden rounded-[2px] bg-[#E6E1D6]">
               {gradeMix.map((item) => (
