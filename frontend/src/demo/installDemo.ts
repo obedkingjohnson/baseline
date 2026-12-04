@@ -176,7 +176,7 @@ export function installDemo() {
       return json({
         product_name: 'Baseline',
         login_title: 'Welcome back',
-        login_text: 'Health checks for the AIX estate.',
+        login_text: 'Health checks for every server in the estate.',
         primary_color: '#1C1917',
         accent_color: '#171717',
       })

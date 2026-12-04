@@ -103,27 +103,43 @@ const Navbar: FC<NavbarProps> = ({ collapsed, onToggleCollapse }) => {
       }`}
     >
       <div className="sticky top-0 flex h-screen flex-col">
-      {/* Logo area. The collapse control lives here so it stays reachable when the rail is narrow. */}
+      {/* Logo area. Collapsed, the centred symbol is the expand control. */}
       <div className={`flex items-center h-[52px] ${collapsed ? 'justify-center px-2' : 'gap-2 px-3'}`}>
-        {!collapsed && (
-          <div className="flex items-center gap-3 overflow-hidden min-w-0 flex-1">
-            {brand.logo_light_data_uri ? <img src={brand.logo_light_data_uri} alt="" className="h-7 w-auto" /> : <BrandSymbol className="w-8 h-8 flex-shrink-0" alt="" />}
-            <span className="text-base whitespace-nowrap overflow-hidden">
-              <BrandWordmark name={brand.product_name} />
+        {collapsed ? (
+          <button
+            type="button"
+            onClick={onToggleCollapse}
+            aria-label="Expand sidebar"
+            className="group/collapse relative flex h-8 w-full items-center justify-center rounded-lg text-[#57534E] hover:bg-[#F5F5F4] transition-colors"
+          >
+            {brand.logo_light_data_uri
+              ? <img src={brand.logo_light_data_uri} alt="" className="h-7 max-w-[40px] w-auto object-contain" />
+              : <BrandSymbol className="w-7 h-auto" alt="" />}
+            <span role="tooltip" className="pointer-events-none absolute right-0 top-full z-[9999] mt-1 whitespace-nowrap rounded-md border border-[#E7E3DC] bg-white px-2 py-1 text-xs text-[#1C1917] opacity-0 group-hover/collapse:opacity-100 group-focus-visible/collapse:opacity-100">
+              Expand sidebar
             </span>
-          </div>
+          </button>
+        ) : (
+          <>
+            <div className="flex items-center gap-3 overflow-hidden min-w-0 flex-1">
+              {brand.logo_light_data_uri ? <img src={brand.logo_light_data_uri} alt="" className="h-7 w-auto" /> : <BrandSymbol className="w-7 h-auto shrink-0" alt="" />}
+              <span className="text-base whitespace-nowrap overflow-hidden">
+                <BrandWordmark name={brand.product_name} />
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={onToggleCollapse}
+              aria-label="Collapse sidebar"
+              className="group/collapse relative w-8 h-8 flex-shrink-0 flex items-center justify-center rounded-lg text-[#57534E] hover:text-[#171717] hover:bg-[#F5F5F4] transition-colors"
+            >
+              <PanelLeft size={18} strokeWidth={1.75} />
+              <span role="tooltip" className="pointer-events-none absolute right-0 top-full z-[9999] mt-1 whitespace-nowrap rounded-md border border-[#E7E3DC] bg-white px-2 py-1 text-xs text-[#1C1917] opacity-0 group-hover/collapse:opacity-100 group-focus-visible/collapse:opacity-100">
+                Collapse sidebar
+              </span>
+            </button>
+          </>
         )}
-        <button
-          type="button"
-          onClick={onToggleCollapse}
-          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          className="group/collapse relative w-8 h-8 flex-shrink-0 flex items-center justify-center rounded-lg text-[#57534E] hover:text-[#171717] hover:bg-[#F5F5F4] transition-colors"
-        >
-          <PanelLeft size={18} strokeWidth={1.75} />
-          <span role="tooltip" className="pointer-events-none absolute right-0 top-full z-[9999] mt-1 whitespace-nowrap rounded-md border border-[#E7E3DC] bg-white px-2 py-1 text-xs text-[#1C1917] opacity-0 group-hover/collapse:opacity-100 group-focus-visible/collapse:opacity-100">
-            {collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          </span>
-        </button>
       </div>
       {!collapsed && (
         <div className="min-w-0 px-3 pb-2">

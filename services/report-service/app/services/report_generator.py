@@ -54,23 +54,13 @@ TABLE = r"""{% extends 'base' %}{% block content %}
 _TEMPLATES = {"builder": BUILDER, "performance": PERFORMANCE, "table": TABLE, "base": BASE, "executive": EXECUTIVE, "compliance": COMPLIANCE, "capacity": CAPACITY, "incident": INCIDENT, "custom": CUSTOM}
 # autoescape: hostnames, findings and messages come from uploaded diagnostic
 # files; without escaping they could inject markup into the PDF.
-def _ink_logo_uri() -> str:
-    import base64
-    from pathlib import Path
-    for base in (*Path(__file__).resolve().parents, Path.cwd()):
-        svg = base / "services" / "shared" / "brand" / "logo-ink.svg"
-        if svg.is_file():
-            return "data:image/svg+xml;base64," + base64.b64encode(svg.read_bytes()).decode()
-    return ""
-
-
-def _brand_logo_uri() -> str:
-    """Dark-background logo as a data: URI (the PDF renderer fetches nothing remote)."""
+def _symbol_uri() -> str:
+    """Default symbol as a data URI. The PDF renderer fetches nothing remote."""
     import base64
     from pathlib import Path
 
     for base in (*Path(__file__).resolve().parents, Path.cwd()):
-        svg = base / "services" / "shared" / "brand" / "logo-dark.svg"
+        svg = base / "services" / "shared" / "brand" / "symbol.svg"
         if svg.is_file():
             return "data:image/svg+xml;base64," + base64.b64encode(svg.read_bytes()).decode()
     return ""
@@ -97,7 +87,10 @@ _jinja_env.filters["alert_label"] = _alert_label
 # The custom template embeds the data set with |tojson; ids and timestamps are
 # UUID/datetime objects, which the default encoder rejects (custom reports
 # always failed). Encode anything unknown as a string.
-_jinja_env.globals["brand_logo"] = _brand_logo_uri()
+_jinja_env.globals["brand_logo"] = _symbol_uri()
+_jinja_env.globals["cover_logo"] = _symbol_uri()
+_jinja_env.globals["symbol_logo"] = _symbol_uri()
+_jinja_env.globals["custom_logo"] = False
 _jinja_env.globals["brand_css"] = ""
 _jinja_env.policies["json.dumps_kwargs"] = {"default": str, "sort_keys": True}
 
@@ -402,11 +395,22 @@ def _audit_narrative(client_name: str, assets: list, findings_by_grade: dict, op
     return " ".join(sentences[:5])
 
 
-def _brand_render(data: Dict[str, Any] | None = None) -> Dict[str, str]:
+def _brand_render(data: Dict[str, Any] | None = None) -> Dict[str, Any]:
     branding = (data or {}).get("branding") or {}
-    logo = branding.get("logo_data_uri") or _brand_logo_uri()
-    cover = branding.get("logo_data_uri") or _ink_logo_uri()
-    return {"brand_logo": logo, "cover_logo": cover, "brand_css": brand_css(branding), "product_name": branding.get("product_name") or "Baseline"}
+    custom = branding.get("logo_data_uri") or ""
+    symbol = "" if custom else _symbol_uri()
+    # cover_logo stays set so the dark hero bar does not repeat the mark.
+    # A custom upload replaces the default lockup. The default is the symbol
+    # plus the word Baseline, drawn by the template in Plus Jakarta Sans.
+    cover = custom or symbol
+    return {
+        "brand_logo": cover,
+        "cover_logo": cover,
+        "symbol_logo": symbol,
+        "custom_logo": bool(custom),
+        "brand_css": brand_css(branding),
+        "product_name": branding.get("product_name") or "Baseline",
+    }
 
 
 def render_html(template_type: ReportTemplateType, data: Dict[str, Any], report: Report) -> str:

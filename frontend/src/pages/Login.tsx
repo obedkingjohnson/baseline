@@ -311,7 +311,7 @@ const Login: FC = () => {
           <div className="max-w-[400px] mx-auto w-full">
             {brand.logo_light_data_uri
               ? <img src={brand.logo_light_data_uri} alt={brand.product_name} className="h-9 w-auto" />
-              : <BrandLogo className="h-9 w-auto" />}
+              : <BrandLogo />}
           </div>
           <div className="max-w-[400px] mx-auto w-full flex-1 flex flex-col justify-center py-10">
 
@@ -715,7 +715,7 @@ const Login: FC = () => {
         <div className="hidden md:flex w-[45%] flex-col justify-between bg-white px-10 lg:px-12 py-12 text-[#171717] border-l border-[#F3F4F6]">
           <p className="text-[13px] text-[#44403C]">{brand.product_name || 'Baseline'}</p>
           <div className="max-w-[420px]">
-            <h2 className="text-[32px] font-normal leading-[1.15] tracking-tight text-balance">AIX health, written as an audit.</h2>
+            <h2 className="text-[32px] font-normal leading-[1.15] tracking-tight text-balance">Server health, written as an audit.</h2>
             <p className="mt-4 text-[14px] leading-6 text-[#44403C]">Each capture is scored. Critical and moderate checks keep the recorded value, the threshold, and the command that fixes them. Passing checks sit in a short appendix.</p>
             <div className="mt-8 border-y border-[#E6E1D6]">
               {[['Critical', 'Paging space 94%, threshold 90%'], ['Moderate', 'Read latency 28 ms, threshold 15 ms'], ['Pass', 'Listed once, after the findings']].map(([grade, detail]) => (

@@ -131,7 +131,7 @@ const SSOCallback: FC = () => {
                             transition={{ duration: 0.4, delay: 0.2, ease: easeOutExpo }}
                             className="flex items-center gap-2"
                         >
-                            <BrandLogo className="h-9 w-auto" />
+                            <BrandLogo />
                         </motion.div>
 
                         <div>

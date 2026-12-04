@@ -114,13 +114,18 @@ export function applyBrand(brand: PublicBrand) {
   if (accentFg) root.style.setProperty('--accent-foreground', accentFg)
   if (brand.product_name) document.title = brand.product_name
   if (brand.favicon_data_uri) {
-    let icon = document.querySelector<HTMLLinkElement>("link[rel='icon']")
-    if (!icon) {
-      icon = document.createElement('link')
+    const icons = [...document.querySelectorAll<HTMLLinkElement>("link[rel='icon']")]
+    if (icons.length === 0) {
+      const icon = document.createElement('link')
       icon.rel = 'icon'
       document.head.appendChild(icon)
+      icons.push(icon)
     }
-    icon.href = brand.favicon_data_uri
+    for (const icon of icons) {
+      icon.href = brand.favicon_data_uri
+      icon.removeAttribute('type')
+      icon.removeAttribute('sizes')
+    }
   }
 }
 
