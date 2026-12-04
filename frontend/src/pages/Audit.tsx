@@ -10,12 +10,8 @@ import {
   Filter,
   Loader2,
   Search,
-  ShieldAlert,
-  ScrollText,
-  UserCheck,
   X,
   Check,
-  Lock,
 } from 'lucide-react'
 import { format } from 'date-fns'
 import PageHeader from '@/components/PageHeader'
@@ -82,20 +78,6 @@ const actionTone = (action: string) => {
     default: return 'bg-[#F8FAFC] text-[#475569] border-[#E2E8F0]'
   }
 }
-
-const StatCard: FC<{
-  icon: typeof ScrollText
-  label: string
-  value: number
-  subtext: string
-  className: string
-}> = ({ label, value, subtext }) => (
-    <div className="sh-card flex h-full min-w-0 flex-col p-4">
-      <div className="text-[13px] text-[#64748B] truncate">{label}</div>
-      <div className="mt-1 text-[22px] font-semibold tabular-nums text-[#1E293B]">{(value ?? 0).toLocaleString()}</div>
-      <div className="text-[12px] text-[#64748B] mt-1">{subtext}</div>
-    </div>
-)
 
 const AuditPage: FC = () => {
   const [logs, setLogs] = useState<AuditRecord[]>([])
@@ -266,8 +248,8 @@ const AuditPage: FC = () => {
   return (
       <div className="min-w-0 overflow-x-hidden">
         <PageHeader
-            title="Audit Logs"
-            subtitle="Review security-sensitive user and system activity"
+            title="Record"
+            subtitle="Security-sensitive user and system activity."
             actions={
               <div className="flex flex-wrap items-center gap-2">
                 <Button onClick={() => setShowFilters((v) => !v)} className="flex items-center gap-2" variant="outline">
@@ -279,12 +261,15 @@ const AuditPage: FC = () => {
             }
         />
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5 mb-6">
-          <StatCard icon={ScrollText} label="Events Today" value={summary.events_today} subtext="recorded today" className="bg-[#CCFBF1] text-[#0F766E]" />
-          <StatCard icon={UserCheck} label="Active Users" value={summary.active_users_today} subtext="users active today" className="bg-[#EFF6FF] text-[#1D4ED8]" />
-          <StatCard icon={ShieldAlert} label="Destructive Actions" value={summary.destructive_actions} subtext="delete events in retained logs" className="bg-[#FEF2F2] text-[#B91C1C]" />
-          <StatCard icon={Lock} label="Failed Logins" value={summary.failed_logins} subtext="authentication failures" className="bg-[#FEF3C7] text-[#B45309]" />
-        </div>
+        <dl className="mb-8 grid w-full grid-cols-2 border-t border-[#1C1917] xl:grid-cols-4">
+          {[['Events today', summary.events_today, 'recorded today'], ['Active users', summary.active_users_today, 'users active today'], ['Destructive actions', summary.destructive_actions, 'delete events'], ['Failed logins', summary.failed_logins, 'authentication failures']].map(([label, value, note]) => (
+            <div key={String(label)} className="min-h-[96px] px-4 py-4 first:pl-0">
+              <dt className="text-sm text-[#1C1917]">{label}</dt>
+              <dd className="mt-1 text-[28px] font-semibold leading-none tabular-nums text-[#1C1917]">{value}</dd>
+              <p className="mt-2 text-sm text-[#44403C]">{note}</p>
+            </div>
+          ))}
+        </dl>
 
         <AnimatePresence initial={false}>
           {showFilters && (

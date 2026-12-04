@@ -419,8 +419,8 @@ const Assets: FC = () => {
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
                     className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h1 className="text-h1 text-[#1E293B]">Asset Inventory</h1>
-            <p className="text-body text-[#64748B] mt-1">All monitored systems across clients</p>
+            <h1 className="text-h1 text-[#1C1917]">Systems</h1>
+            <p className="mt-2 text-sm text-[#44403C]">Every monitored host, worst score first.</p>
           </div>
           <div className="flex items-center gap-2">
             <div className="flex items-center border border-[#E2E8F0] rounded-md overflow-hidden">
@@ -442,16 +442,15 @@ const Assets: FC = () => {
         </motion.div>
 
         {/* Stats, row 1: total/online/offline/maintenance, row 2: pass/low/moderate/critical. */}
-        <motion.div variants={containerVariants} initial="hidden" animate="show"
-                    className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6">
+        <dl className="grid w-full border-t border-[#1C1917]" style={{ gridTemplateColumns: `repeat(${Math.max(statCards.length, 1)}, minmax(0,1fr))` }}>
           {statCards.map((stat) => (
-              <motion.div key={stat.label} variants={itemVariants} className="sh-card flex h-full flex-col p-4">
-                <div className="text-[13px] text-[#64748B]">{stat.label}</div>
-                <div className={`mt-1 text-[22px] font-semibold tabular-nums ${stat.color}`}>{stat.value}</div>
-                <div className="text-[12px] text-[#94A3B8]">{stat.sub}</div>
-              </motion.div>
+            <div key={stat.label} className="min-h-[96px] px-4 py-4 first:pl-0">
+              <dt className="text-sm text-[#1C1917]">{stat.label}</dt>
+              <dd className="mt-1 text-[28px] font-semibold leading-none tabular-nums text-[#1C1917]">{stat.value}</dd>
+              <p className="mt-2 text-sm text-[#44403C]">{stat.sub}</p>
+            </div>
           ))}
-        </motion.div>
+        </dl>
 
         {/* Search & Filters */}
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}

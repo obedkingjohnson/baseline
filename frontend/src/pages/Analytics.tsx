@@ -18,7 +18,7 @@ import ExportMenu, { type ExportFormat } from '@/components/ExportMenu'
 import { downloadTablePdf } from '@/lib/download'
 import { AIX_HEALTH_CATEGORIES, normalizeCategoryKey } from '@/config/healthCatalog'
 import { plausibleCaptureDate } from '@/utils/captureTime'
-import { countGradeBuckets, displayedHealthScore, estateHealth, healthGrade, healthGradeFrom, healthGradeLabelFrom, HEALTH_GRADE_COLOR, rulebookGradeTone, worstHealthGrade } from '@/utils/healthSeverity'
+import { countGradeBuckets, displayedHealthScore, estateHealth, healthGrade, healthGradeFrom, healthGradeLabel, healthGradeLabelFrom, HEALTH_GRADE_COLOR, rulebookGradeTone, worstHealthGrade } from '@/utils/healthSeverity'
 import { overviewCards } from '@/utils/overviewCards'
 import { Input } from '@/components/ui/input'
 
@@ -270,11 +270,20 @@ const Analytics: FC = () => {
   if (loading) return <div className="flex items-center justify-center h-64"><Loader2 size={32} className="animate-spin text-accent" /></div>
 
   return <div>
-    <PageHeader title="Health Analytics" subtitle="Cross-client health visibility across all system metric categories" actions={<ExportMenu label="Export analytics" onExport={handleExport} onError={setError} />} />
+    <PageHeader title="Trends" subtitle="Worst score and grade counts for the systems in view." actions={<ExportMenu label="Export analytics" onExport={handleExport} onError={setError} />} />
     {error && <div className="mb-6 bg-red-50 border border-red-200 text-red-700 rounded-lg p-3 text-sm">{error}</div>}
 
-    <div className="grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-5 mb-6">
-      <div className="sh-card p-5">
+    <dl className="mb-6 grid w-full grid-cols-2 border-t border-[#1C1917] md:grid-cols-5">
+      <div className="min-h-[96px] px-4 py-4 pl-0">
+        <dt className="text-sm text-[#1C1917]">Worst score</dt>
+        <dd className="mt-1 text-[28px] font-semibold leading-none tabular-nums text-[#1C1917]" aria-label={aggregate === null ? undefined : `Health score ${aggregate}/100. Status: ${healthGradeLabel(aggregateSeverity)}.`}>{aggregate ?? '-'}</dd>
+      </div>
+      {[['Pass', buckets.pass], ['Low', buckets.low], ['Moderate', buckets.moderate], ['Critical', buckets.critical]].map(([label, value]) => (
+        <div key={String(label)} className="min-h-[96px] px-4 py-4"><dt className="text-sm text-[#1C1917]">{label}</dt><dd className="mt-1 text-[28px] font-semibold leading-none tabular-nums text-[#1C1917]">{value}</dd></div>
+      ))}
+    </dl>
+    <div className="mb-6 w-full">
+      <div>
         <div className="flex flex-wrap gap-4 items-center">
           <div className="relative flex-1 min-w-[220px]"><Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"/><Input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search asset, client or system type" className="w-full pl-9"/></div>
           <AppSelect aria-label="Filter by client" value={clientFilter} onValueChange={setClientFilter}
@@ -292,7 +301,6 @@ const Analytics: FC = () => {
         <button onClick={()=>setShowScoringInfo(v=>!v)} className="mt-4 inline-flex items-center gap-2 text-sm text-slate-500 hover:text-teal-700"><Info size={15}/>How this page is organised</button>
         <AnimatePresence>{showScoringInfo && <motion.div initial={{height:0,opacity:0}} animate={{height:'auto',opacity:1}} exit={{height:0,opacity:0}} className="overflow-hidden"><div className="mt-3 rounded-xl bg-slate-50 border border-slate-200 p-4 text-sm text-slate-600">Assets are grouped by client. Each asset shows one compact status tile for each of the 16 canonical metric categories plus an overall score. Categories that were not collected stay neutral and do not reduce health. Threshold configuration has moved to the individual Asset page; system-type defaults live in Settings.</div></motion.div>}</AnimatePresence>
       </div>
-      <div className="sh-card flex items-center gap-4 p-4">{aggregate === null ? <div className="flex aspect-square shrink-0 items-center justify-center rounded-full border-[7px] border-[#F1F5F9] text-lg text-[#94A3B8]" style={{ width: 82, height: 82 }}>-</div> : <HealthRing score={aggregate} severity={aggregateSeverity} size={82} strokeWidth={7}/>}<div className="min-w-0"><div className="text-overline text-slate-500">Worst filtered score</div><div className="text-h2 text-slate-800">{aggregate ?? '-'}<span className="text-sm text-slate-400"> / 100</span></div><div className="text-xs text-slate-500 mt-1">{buckets.pass} pass · {buckets.low} low · {buckets.moderate} moderate · {buckets.critical} critical{estate.average !== null ? ` · average ${estate.average}` : ''}</div></div></div>
     </div>
 
     <ContentCard title="System Health Overview" actions={<span className="text-xs text-slate-500">16 categories + overall · grouped by client</span>}>

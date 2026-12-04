@@ -8,9 +8,9 @@ import { useState, useMemo, useEffect, useCallback } from 'react'
 import type { FC, ReactNode } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
-  Users, UserCheck, Shield, UserPlus, Search,
+  UserPlus, Search,
   Pencil, KeyRound, Eye, X, Check,
-  ChevronDown, Mail, Building2, Lock, Trash2,
+  ChevronDown, Building2, Lock, Trash2,
   Loader2, Power, AlertCircle, RefreshCw, Copy, ShieldOff, Download, UserX, FileCheck,
 } from 'lucide-react'
 import PageHeader from '@/components/PageHeader'
@@ -308,17 +308,6 @@ const RoleBadge: FC<{ role: string; onClick?: () => void }> = ({ role, onClick }
       </button>
   )
 }
-
-// ─── Stat Card ────────────────────────────────────────────────────
-
-const StatCard: FC<{ icon: typeof Users; label: string; value: number; subtext: string; iconBg: string; iconColor: string }> =
-    ({ label, value, subtext }) => (
-        <div className="sh-card flex h-full flex-col p-4">
-          <span className="text-[13px] text-[#64748B]">{label}</span>
-          <div className="mt-1 text-[22px] font-semibold tabular-nums text-[#1E293B]">{value}</div>
-          <span className="text-[12px] text-[#64748B] mt-1 block">{subtext}</span>
-        </div>
-    )
 
 // ─── Permission Matrix Modal ──────────────────────────────────────
 
@@ -1088,12 +1077,15 @@ const UsersPage: FC = () => {
         </div>
 
         {view === 'roles' ? <CustomRolesPanel clientName={(id) => clients.find((c) => c.id === id)?.name || 'Client role'} /> : (<>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-6">
-          <StatCard icon={Users} label="Total Users" value={stats.total} subtext="across all roles" iconBg="bg-[#CCFBF1]" iconColor="text-[#0F766E]" />
-          <StatCard icon={UserCheck} label="Active Users" value={stats.active} subtext={`${stats.inactive} deactivated`} iconBg="bg-[#ECFDF5]" iconColor="text-[#047857]" />
-          <StatCard icon={Mail} label="Deactivated" value={stats.inactive} subtext="cannot log in" iconBg="bg-[#F1F5F9]" iconColor="text-[#64748B]" />
-          <StatCard icon={Shield} label="MFA Enrolled" value={stats.mfaEnabled} subtext={`${stats.total - stats.mfaEnabled} not enrolled`} iconBg="bg-[#EFF6FF]" iconColor="text-[#1D4ED8]" />
-        </div>
+        <dl className="mb-8 grid w-full grid-cols-2 border-t border-[#1C1917] lg:grid-cols-4">
+          {[['Members', stats.total, 'across all roles'], ['Active', stats.active, `${stats.inactive} deactivated`], ['Deactivated', stats.inactive, 'cannot log in'], ['MFA enrolled', stats.mfaEnabled, `${stats.total - stats.mfaEnabled} not enrolled`]].map(([label, value, note]) => (
+            <div key={String(label)} className="min-h-[96px] px-4 py-4 first:pl-0">
+              <dt className="text-sm text-[#1C1917]">{label}</dt>
+              <dd className="mt-1 text-[28px] font-semibold leading-none tabular-nums text-[#1C1917]">{value}</dd>
+              <p className="mt-2 text-sm text-[#44403C]">{note}</p>
+            </div>
+          ))}
+        </dl>
 
         {error && (
             <div className="mb-4 flex items-center gap-2 rounded-lg border border-[#FECACA] bg-[#FEF2F2] p-3 text-sm text-[#B91C1C]">

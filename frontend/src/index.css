@@ -100,9 +100,9 @@
   }
 
   body {
-    font-family: 'DM Sans', 'Inter', system-ui, -apple-system, sans-serif;
-    background-color: #FAFAF9;
-    color: #171717;
+    font-family: 'Instrument Sans', system-ui, -apple-system, sans-serif;
+    background-color: #F6F5F2;
+    color: #1C1917;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -258,10 +258,11 @@
   }
 
   .text-h1 {
-    font-size: 28px;
-    font-weight: 600;
-    line-height: 1.15;
-    letter-spacing: -0.03em;
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-size: 34px;
+    font-weight: 400;
+    line-height: 1.12;
+    letter-spacing: -0.02em;
     text-wrap: balance;
   }
 

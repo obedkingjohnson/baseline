@@ -31,28 +31,156 @@ logger = logging.getLogger(__name__)
 BASE = r"""
 <!DOCTYPE html><html><head><meta charset="utf-8"><title>{{ title }}</title>
 <style>
-@page { size:A4; margin:16mm 15mm 18mm; @bottom-right { content:"Page " counter(page) " of " counter(pages); color:#94a3b8; font-size:8pt; } }
-*{box-sizing:border-box} body{font-family:Inter,'DejaVu Sans',Arial,sans-serif;color:#243244;font-size:9.2pt;line-height:1.45;margin:0}
-.hero{background:#0F172A;color:white;border-radius:12px;border-bottom:4px solid #0D9488;padding:22px 24px;margin-bottom:18px}.brand{font-size:8pt;text-transform:uppercase;letter-spacing:1.6px;opacity:.8}.hero h1{font-size:22pt;margin:8px 0 5px}.hero p{margin:0;opacity:.85}.meta{display:flex;gap:18px;margin-top:15px;font-size:8.5pt}.hero .logo{height:30px;width:auto;margin-bottom:12px;display:block}.meta strong{display:block;color:#5EEAD4;font-size:7.4pt;text-transform:uppercase;letter-spacing:.6px}
-h2{font-size:13pt;color:#0f172a;margin:22px 0 9px;border-bottom:1px solid #e2e8f0;padding-bottom:6px}h3{font-size:10.5pt;color:#334155;margin:12px 0 7px}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.card{border:1px solid #e2e8f0;border-radius:9px;padding:11px;background:#fff}.kpi-label{color:#64748b;font-size:7.7pt;text-transform:uppercase;letter-spacing:.35px}.kpi-value{font-size:18pt;font-weight:700;color:#0f172a;margin-top:2px}.kpi-sub{font-size:7.8pt;color:#94a3b8}
-table{width:100%;border-collapse:collapse;margin-top:7px;font-size:8.2pt}th{background:#f1f5f9;color:#475569;text-align:left;padding:7px;border-bottom:1px solid #cbd5e1}td{padding:7px;border-bottom:1px solid #eef2f7;vertical-align:top}.mono{font-family:'DejaVu Sans Mono',monospace}.small{font-size:7.7pt;color:#64748b}.muted{color:#94a3b8}
-.badge{display:inline-block;border-radius:999px;padding:2px 7px;font-weight:700;font-size:7.2pt}.healthy,.passed,.resolved,.pass{background:#ecfdf5;color:#047857}.warning,.moderate{background:#fffbeb;color:#92400e}.acknowledged{background:#fffbeb;color:#b45309}.critical,.failed,.open,.escalated{background:#fef2f2;color:#b91c1c}.low{background:#eff6ff;color:#1d4ed8}.info,.informational{background:#f8fafc;color:#475569}.not_assessed,.unknown{background:#f1f5f9;color:#64748b}
-.category-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}.category{border:1px solid #e2e8f0;border-radius:8px;padding:9px}.category-head{display:flex;justify-content:space-between;gap:8px;font-weight:700}.bar{height:5px;background:#f1f5f9;border-radius:999px;overflow:hidden;margin-top:5px}.bar>span{display:block;height:100%;background:#0d9488}.finding{border-left:3px solid #f59e0b;background:#fffbeb;padding:8px 10px;margin:5px 0;border-radius:0 7px 7px 0}.finding.critical{border-left-color:#ef4444;background:#fef2f2}.rec{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:9px 11px;margin:5px 0}
-.footer{margin-top:24px;padding-top:8px;border-top:1px solid #e2e8f0;color:#94a3b8;font-size:7.5pt}
+@page { size: A4; margin: 18mm 16mm 16mm;
+  @bottom-left { content: "{{ product_name }}"; color: #44403C; font-size: 8pt; font-family: "Liberation Sans", "DejaVu Sans", sans-serif; }
+  @bottom-right { content: counter(page) " / " counter(pages); color: #44403C; font-size: 8pt; font-family: "Liberation Sans", "DejaVu Sans", sans-serif; }
+}
+* { box-sizing: border-box; }
+{{ font_css|safe }}
+body { margin: 0; color: #1C1917; font-family: "Instrument Sans", "Liberation Sans", sans-serif; font-size: 9.5pt; line-height: 1.45; }
+.cover { page-break-after: auto; }
+.cover h1 { font-family: "Instrument Serif", "Liberation Serif", serif; font-size: 36pt; font-weight: 400; line-height: 1.05; margin: 18mm 0 6mm; }
+.kicker { font-size: 10pt; color: #44403C; margin: 0; }
+.score { font-family: "Instrument Serif", "Liberation Serif", serif; font-size: 64pt; line-height: 0.9; margin: 12mm 0 2mm; }
+.meta { margin-top: 14mm; font-size: 10pt; }
+.meta div { margin: 0 0 3mm; }
+h2 { font-family: "Instrument Serif", "Liberation Serif", serif; font-size: 16pt; font-weight: 400; margin: 8mm 0 3mm; }
+.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8mm; margin: 4mm 0 6mm; }
+.card { border-top: 1px solid #1C1917; padding-top: 2mm; }
+.kpi-label { color: #44403C; font-size: 9pt; }
+.kpi-value { font-size: 16pt; margin-top: 1mm; }
+.kpi-sub { color: #44403C; font-size: 8pt; margin-top: 1mm; }
+table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; font-size: 8.5pt; }
+th { text-align: left; font-weight: 600; color: #44403C; padding: 2mm 3mm 2mm 0; border-bottom: 1px solid #1C1917; }
+td { text-align: left; padding: 2mm 3mm 2mm 0; border-bottom: 1px solid #E7E5E4; vertical-align: top; }
+.small { font-size: 8pt; color: #44403C; }
+.muted { color: #44403C; }
+.badge { font-weight: 600; }
+.critical, .failed, .open, .escalated { color: #991B1B; }
+.warning, .moderate, .acknowledged { color: #92400E; }
+.low { color: #1E3A8A; }
+.healthy, .passed, .resolved, .pass { color: #166534; }
+.info, .informational, .not_assessed, .unknown { color: #44403C; }
+.bar { height: 2px; background: #E7E5E4; margin-top: 1mm; }
+.bar > span { display: block; height: 2px; background: #1C1917; }
+.dist { display: grid; grid-template-columns: 28mm 1fr 14mm; gap: 3mm; align-items: center; margin: 2mm 0; font-size: 9pt; }
+.track { height: 8px; background: #E7E5E4; }
+.track > span { display: block; height: 8px; }
+.track .critical { background: #991B1B; }
+.track .moderate { background: #9A3412; }
+.track .low { background: #1E3A8A; }
+.track .pass { background: #166534; }
+.finding { padding: 3mm 0; border-bottom: 1px solid #E7E5E4; }
+.rec { padding: 2mm 0; border-bottom: 1px solid #E7E5E4; }
+.footer { margin-top: 8mm; color: #44403C; font-size: 8pt; }
+.category-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+.category { padding-top: 2mm; border-top: 1px solid #E7E5E4; }
+.category-head { display: flex; justify-content: space-between; }
 {{ brand_css|safe }}
 </style></head><body>
-<div class="hero">{% if brand_logo %}<img class="logo" src="{{ brand_logo }}" alt="{{ product_name }}">{% endif %}<div class="brand">{{ product_name }}</div><h1>{{ title }}</h1><p>{{ subtitle }}</p><div class="meta"><div><strong>Client</strong>{{ client_name }}</div><div><strong>{{ period_label or "Period" }}</strong>{% if period_text %}{{ period_text }}{% else %}{{ date_range.start }} to {{ date_range.end }}{% endif %}</div><div><strong>Generated</strong>{{ generated_at }}</div><div><strong>Requested by</strong>{{ requested_by }}</div></div></div>
-{% block content %}{% endblock %}<div class="footer">Generated by {{ product_name }}. {{ footer_note or "Data reflects the latest qualifying diagnostic analyses in the selected reporting period." }}</div></body></html>
+{% block header %}
+<p class="kicker">{{ product_name }}</p>
+<h1>{{ title }}</h1>
+{% if subtitle %}<p class="small">{{ subtitle }}</p>{% endif %}
+<p class="small">{{ client_name }}. {{ generated_at }}. Requested by {{ requested_by }}.{% if period_text %} {{ period_label or "Period" }}: {{ period_text }}.{% endif %}</p>
+{% endblock %}
+{% block content %}{% endblock %}
+<p class="footer">{{ product_name }}. {{ generated_at }}. {{ client_name }}.</p>
+</body></html>
 """
 
-EXECUTIVE = r"""{% extends 'base' %}{% block content %}
-<div class="grid"><div class="card"><div class="kpi-label">Worst health score</div><div class="kpi-value">{{ data.health_score }}/100</div><div class="kpi-sub"><span class="badge {{ data.effective_status }}">{{ data.effective_status|grade_label }}</span> · worst of {{ data.analysed_assets }} assets{% if data.average_health_score is not none %} · average {{ data.average_health_score }}/100{% endif %}</div></div><div class="card"><div class="kpi-label">Assets</div><div class="kpi-value">{{ data.total_assets }}</div><div class="kpi-sub">{{ data.analysed_assets }} analysed</div></div><div class="card"><div class="kpi-label">Open alerts</div><div class="kpi-value">{{ data.open_alerts }}</div><div class="kpi-sub">{{ data.critical_alerts }} critical</div></div><div class="card"><div class="kpi-label">Coverage</div><div class="kpi-value">{{ data.coverage_percent }}%</div><div class="kpi-sub">Assets with analysis</div></div></div>
-<h2>Executive Summary</h2><p>{{ data.executive_narrative }}</p><h2>Estate Health</h2><table><tr><th>Asset</th><th>System</th><th>Health</th><th>Status</th><th>Last analysis</th></tr>{% for a in data.assets %}<tr><td class="mono">{{ a.hostname }}</td><td>{{ a.os_version or a.os_type or ' - ' }}</td><td>{{ a.score if a.score is not none else ' - ' }}</td><td><span class="badge {{ a.status }}">{{ a.status|grade_label }}</span></td><td>{{ a.generated_at or ' - ' }}</td></tr>{% endfor %}</table>
-<h2>16-Category Health Overview</h2><div class="category-grid">{% for c in data.category_summary %}<div class="category"><div class="category-head"><span>{{ c.label }}</span><span>{{ c.assessed }}/{{ data.analysed_assets }}</span></div><div class="small">{{ c.critical }} critical · {{ c.moderate }} moderate · {{ c.low }} low · {{ c.pass }} pass · {{ c.not_assessed }} no data</div><div class="bar"><span style="width:{{ c.healthy_percent }}%"></span></div></div>{% endfor %}</div>
-{% if data.top_findings %}<h2>Moderate, low and critical findings</h2>{% for f in data.top_findings %}<div class="finding {{ f.severity }}"><strong>{{ f.severity|grade_label }}</strong> · {{ f.asset }}{% if f.category %} · {{ f.category }}{% endif %}: {{ f.message }}</div>{% endfor %}{% endif %}
-{% if data.asset_issues %}<h2>Moderate, low and critical metrics</h2><table><tr><th>Asset</th><th>Machine ID</th><th>Category</th><th>Metric</th><th>Value</th><th>Status</th><th>Warning</th><th>Critical</th></tr>{% for m in data.asset_issues %}<tr><td class="mono">{{ m.asset }}</td><td class="mono">{{ m.machine_id or ' - ' }}</td><td>{{ m.category }}</td><td>{{ m.metric }}</td><td>{{ m.value }}{% if m.unit %} {{ m.unit }}{% endif %}</td><td><span class="badge {{ m.severity }}">{{ m.severity|grade_label }}</span></td><td>{{ m.warning if m.warning is not none else ' - ' }}</td><td>{{ m.critical if m.critical is not none else ' - ' }}</td></tr>{% endfor %}</table>{% endif %}
-<h2>Alert Lifecycle</h2><table><tr><th>Critical</th><th>Moderate</th><th>Informational</th><th>Open</th><th>Acknowledged</th><th>Escalated</th><th>Resolved</th><th>Superseded</th></tr><tr><td>{{ data.alert_breakdown.critical }}</td><td>{{ data.alert_breakdown.warning }}</td><td>{{ data.alert_breakdown.informational }}</td><td>{{ data.alert_breakdown.open }}</td><td>{{ data.alert_breakdown.acknowledged }}</td><td>{{ data.alert_breakdown.escalated }}</td><td>{{ data.alert_breakdown.resolved }}</td><td>{{ data.alert_breakdown.superseded }}</td></tr></table><h2>Recommendations</h2>{% for r in data.recommendations %}<div class="rec">{{ r }}</div>{% endfor %}
+EXECUTIVE = r"""{% extends 'base' %}{% block header %}{% endblock %}{% block content %}
+<section class="cover">
+  {% if brand_logo %}<img src="{{ brand_logo }}" alt="" style="height: 12mm; width: auto;" />{% endif %}
+  <p class="kicker">{{ product_name }}</p>
+  <h1>Health audit</h1>
+  <p>{{ client_name }}</p>
+  <p class="score">{{ data.health_score }}</p>
+  <p>Grade {{ data.effective_status|grade_label }}. Worst score out of 100.</p>
+  <div class="grid">
+    <div class="card"><div class="kpi-label">Systems</div><div class="kpi-value">{{ data.total_assets }}</div></div>
+    <div class="card"><div class="kpi-label">Analysed</div><div class="kpi-value">{{ data.analysed_assets }}</div></div>
+    <div class="card"><div class="kpi-label">Open alerts</div><div class="kpi-value">{{ data.open_alerts }}</div></div>
+    <div class="card"><div class="kpi-label">Critical</div><div class="kpi-value">{{ data.critical_alerts }}</div></div>
+  </div>
+  <div class="meta">
+    <div>Period: {{ date_range.start }} to {{ date_range.end }}</div>
+    <div>Prepared: {{ generated_at }}</div>
+    <div>Requested by: {{ requested_by }}</div>
+  </div>
+</section>
+<h2>Summary</h2>
+<p>{{ data.executive_narrative }}</p>
+{% if data.grade_distribution %}
+<h2>Grade distribution</h2>
+{% for g in data.grade_distribution %}
+<div class="dist"><span>{{ g.label }}</span><span class="track"><span class="{{ g.key }}" style="width: {{ g.percent }}%"></span></span><span>{{ g.count }}</span></div>
+{% endfor %}
+{% endif %}
+<h2>Systems</h2>
+<table>
+  <thead><tr><th>System</th><th>OS</th><th>Score</th><th>Grade</th><th>Last analysis</th></tr></thead>
+  <tbody>
+  {% for a in data.assets %}
+  <tr><td>{{ a.hostname }}</td><td>{{ a.os_version or a.os_type or '-' }}</td><td>{{ a.score if a.score is not none else '-' }}</td><td><span class="badge {{ a.status }}">{{ a.status|grade_label }}</span></td><td>{{ a.generated_at or '-' }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+<h2>Grades by category</h2>
+<table>
+  <thead><tr><th>Category</th><th>Critical</th><th>Moderate</th><th>Low</th><th>Pass</th><th>No data</th></tr></thead>
+  <tbody>
+  {% for c in data.category_summary %}
+  <tr><td>{{ c.label }}<div class="bar"><span style="width:{{ c.healthy_percent }}%"></span></div></td><td>{{ c.critical }}</td><td>{{ c.moderate }}</td><td>{{ c.low }}</td><td>{{ c.pass }}</td><td>{{ c.not_assessed }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% if data.audit_findings %}
+{% for grade in ['critical', 'moderate', 'low'] %}
+{% set rows = data.audit_findings|selectattr('severity', 'equalto', grade)|list %}
+{% if rows %}
+<h2>{{ grade|grade_label }} findings</h2>
+{% for row in rows %}
+<div class="finding">
+  <strong>{{ row.asset }}</strong>. {{ row.check }}{% if row.attribute %}, {{ row.attribute }}{% endif %}.
+  Recorded {{ row.value or 'not recorded' }}{% if row.threshold %}. Threshold {{ row.threshold }}{% endif %}.
+  {% if row.note %}<div class="small">{{ row.note }}</div>{% endif %}
+  {% if row.action and row.action != 'None.' %}<div>Fix: {{ row.action }}</div>{% endif %}
+</div>
+{% endfor %}
+{% endif %}
+{% endfor %}
+{% endif %}
+{% set passes = data.audit_findings|selectattr('severity', 'equalto', 'pass')|list %}
+{% if passes %}
+<h2>Passing checks</h2>
+<table>
+  <thead><tr><th>System</th><th>Check</th><th>Value</th></tr></thead>
+  <tbody>
+  {% for row in passes %}
+  <tr><td>{{ row.asset }}</td><td>{{ row.check }}{% if row.attribute %}, {{ row.attribute }}{% endif %}</td><td>{{ row.value }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% if data.asset_issues %}
+<h2>Metrics outside Pass</h2>
+<table>
+  <tr><th>System</th><th>Category</th><th>Metric</th><th>Value</th><th>Grade</th><th>Warning</th><th>Critical</th><th>Action</th></tr>
+  {% for m in data.asset_issues %}
+  <tr><td>{{ m.asset }}</td><td>{{ m.category }}</td><td>{{ m.metric }}</td><td>{{ m.value }}{% if m.unit %} {{ m.unit }}{% endif %}</td><td><span class="badge {{ m.severity }}">{{ m.severity|grade_label }}</span></td><td>{{ m.warning if m.warning is not none else '-' }}</td><td>{{ m.critical if m.critical is not none else '-' }}</td><td>{{ m.action }}</td></tr>
+  {% endfor %}
+</table>
+{% endif %}
+{% if data.total_alerts %}
+<h2>Alerts</h2>
+<table>
+  <tr><th>Critical</th><th>Moderate</th><th>Informational</th><th>Open</th><th>Acknowledged</th><th>Resolved</th></tr>
+  <tr><td>{{ data.alert_breakdown.critical }}</td><td>{{ data.alert_breakdown.warning }}</td><td>{{ data.alert_breakdown.informational }}</td><td>{{ data.alert_breakdown.open }}</td><td>{{ data.alert_breakdown.acknowledged }}</td><td>{{ data.alert_breakdown.resolved }}</td></tr>
+</table>
+{% endif %}
+<h2>Actions</h2>
+{% for r in data.recommendations %}<div class="rec">{{ r }}</div>{% endfor %}
 {% endblock %}"""
 
 COMPLIANCE = r"""{% extends 'base' %}{% block content %}
@@ -127,7 +255,29 @@ def _alert_label(value: object) -> str:
     return health_grade_label(value)
 
 
+def _embedded_fonts() -> str:
+    import base64
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parent / "fonts"
+    faces = (
+        ("instrument-sans-400.woff", "Instrument Sans"),
+        ("instrument-serif-400.woff", "Instrument Serif"),
+    )
+    css = []
+    for filename, family in faces:
+        path = root / filename
+        if not path.is_file():
+            continue
+        payload = base64.b64encode(path.read_bytes()).decode()
+        css.append(
+            f"@font-face{{font-family:'{family}';src:url(data:font/woff;base64,{payload}) format('woff');font-weight:400;font-style:normal;}}"
+        )
+    return "".join(css)
+
+
 _jinja_env = Environment(loader=DictLoader(_TEMPLATES), autoescape=True)
+_jinja_env.globals["font_css"] = _embedded_fonts()
 _jinja_env.filters["grade_label"] = _grade_label
 _jinja_env.filters["alert_label"] = _alert_label
 # The custom template embeds the data set with |tojson; ids and timestamps are
@@ -259,13 +409,30 @@ async def gather_data(template_type: ReportTemplateType, client_id: uuid.UUID, d
         if grade != "not_assessed":
             bucket["assessed"] += 1
 
-    assets=[]; category_counts={k: blank_counts() for k in (*CATEGORY_LABELS, "other")}; all_findings=[]
+    assets=[]; category_counts={k: blank_counts() for k in (*CATEGORY_LABELS, "other")}; all_findings=[]; audit_findings=[]
     for a in asset_rows:
         aid=str(a["id"]); an=analyses.get(aid); parsed=(an or {}).get("parsed_metrics") or {}; cats=parsed.get("categories") or {}
         if not cats:
             for g in parsed.get("groups",[]) or []:
                 cats[g.get("group_name","")]={"status":g.get("severity","not_assessed"),"coverage":"partial" if g.get("metrics") or g.get("raw_data") else "none","findings":[]}
         cats = canonical_categories(cats)
+        assessment = parsed.get("assessment") if isinstance(parsed.get("assessment"), dict) else {}
+        for check in assessment.get("checks") or []:
+            title = str(check.get("title") or check.get("check_id") or "Check")
+            for issue in check.get("issues") or []:
+                grade = str(issue.get("grade") or "Info").strip().lower()
+                if grade == "informational":
+                    grade = "info"
+                audit_findings.append({
+                    "asset": a["hostname"],
+                    "severity": grade,
+                    "check": title,
+                    "attribute": str(issue.get("attribute") or ""),
+                    "value": str(issue.get("value") or ""),
+                    "threshold": str(issue.get("threshold") or ""),
+                    "action": str(issue.get("action") or ""),
+                    "note": str(issue.get("interpretation") or issue.get("why") or ""),
+                })
         for key in CATEGORY_LABELS:
             c=cats.get(key) or {}
             bump(category_counts[key], c.get("status"), c.get("rulebook_grade") or c.get("grade"))
@@ -333,7 +500,7 @@ async def gather_data(template_type: ReportTemplateType, client_id: uuid.UUID, d
     category_summary=[]
     for key,label in (*CATEGORY_LABELS.items(), ("other", "Other")):
         c=category_counts[key]
-        if key == "other" and not c["assessed"]:
+        if not c["assessed"]:
             continue
         passing = c["pass"] + c["low"]
         category_summary.append({
@@ -348,18 +515,47 @@ async def gather_data(template_type: ReportTemplateType, client_id: uuid.UUID, d
     for alert in alerts:
         if alert.get("severity") in alert_breakdown: alert_breakdown[alert["severity"]]+=1
         if alert.get("status") in alert_breakdown: alert_breakdown[alert["status"]]+=1
-    average_text = f"{average_health_score}/100" if average_health_score is not None else "not available"
-    executive_narrative = (f"The current estate contains {len(assets)} monitored system(s), of which {len(analysed)} have a current completed analysis. "
-                           f"The worst health score is {health_score}/100 and the average of those analysed assets is {average_text}. "
-                           f"The estate status follows the worst asset, which is {health_grade_label(effective_status)}. "
-                           f"There are {open_alerts} active alert(s) in the selected reporting period, including {critical_alerts} critical alert(s).")
+    system_word = "system" if len(assets) == 1 else "systems"
+    analysed_word = "has" if len(analysed) == 1 else "have"
+    mean_sentence = f" Mean score is {round(average_health_score)}/100." if average_health_score is not None else ""
+    alert_sentence = (
+        f" {open_alerts} alerts are open, {critical_alerts} of them critical."
+        if open_alerts else " No alerts are open in this period."
+    )
+    ranked_assets = sorted(analysed, key=lambda item: item["score"] if item["score"] is not None else 101)
+    worst_names = ", ".join(f"{item['hostname']} at {round(item['score'])}" for item in ranked_assets[:3] if item.get("score") is not None)
+    worst_sentence = f"The lowest scores are {worst_names}." if worst_names else ""
+    risk_lines = [line for line in audit_findings if line["severity"] in ("critical", "moderate")][:3]
+    risk_bits = [
+        f"{line['asset']} {line['attribute'] or line['check']} is {line['value'] or 'outside the limit'}"
+        for line in risk_lines
+    ]
+    risk_sentence = f" The top risks are {'; '.join(risk_bits)}." if risk_bits else ""
+    executive_narrative = (
+        f"{client_name} has {len(assets)} {system_word}, and {len(analysed)} {analysed_word} a completed analysis. "
+        f"The worst score is {health_score}/100, grade {health_grade_label(effective_status)}."
+        f"{mean_sentence} {worst_sentence}{risk_sentence}{alert_sentence}"
+    )
+    grade_distribution = []
+    for key, label in (("critical", "Critical"), ("moderate", "Moderate"), ("low", "Low"), ("pass", "Pass")):
+        count = sum(1 for status in statuses if status == key)
+        grade_distribution.append({
+            "key": key,
+            "label": label,
+            "count": count,
+            "percent": round(count * 100 / len(analysed)) if analysed else 0,
+        })
     recommendations=[]
-    if critical_alerts: recommendations.append(f"Prioritise the {critical_alerts} critical alert(s) recorded in the reporting period and confirm remediation ownership.")
-    crit_cats=[c["label"] for c in category_summary if c["critical"]>0]
-    if crit_cats: recommendations.append("Review critical category health in: " + ", ".join(crit_cats[:6]) + ("." if len(crit_cats)<=6 else ", and others."))
-    low_coverage=[c["label"] for c in category_summary if analysed and c["assessed"] < len(analysed)*0.5]
-    if low_coverage: recommendations.append("Improve diagnostic coverage for categories with limited collection: " + ", ".join(low_coverage[:5]) + ".")
-    if not recommendations: recommendations.append("No estate-wide critical condition is evident from the selected data. Continue routine monitoring and review moderate findings.")
+    for line in audit_findings:
+        if line["severity"] not in ("critical", "moderate", "low"):
+            continue
+        recommendations.append(
+            f"{line['asset']}: {line['check']}"
+            + (f", {line['attribute']}" if line["attribute"] else "")
+            + f" is {line['value'] or 'not recorded'}. {line['action'] or line['note']}"
+        )
+    if not recommendations:
+        recommendations.append(f"{client_name}: no critical, moderate, or low findings in the selected analyses.")
 
     compliance_findings=[f for f in all_findings if f.get("category")=="configuration_tuning_compliance"]
     security_findings=[f for f in all_findings if f.get("category")=="licensing_security"]
@@ -388,13 +584,16 @@ async def gather_data(template_type: ReportTemplateType, client_id: uuid.UUID, d
                     "category": category_label(key), "metric": str(name).replace("_", " "),
                     "value": metric.get("value"), "unit": metric.get("unit") or "",
                     "severity": sev, "warning": metric.get("threshold_warning"), "critical": metric.get("threshold_critical"),
+                    "action": remediation_for(str(name), metric.get("recommendation") or metric.get("remediation")),
                 })
-    return {"client_id":str(client_id),"client_name":client_name,"period":{"start":str(start),"end":str(end)},"assets":assets,"total_assets":len(assets),"analysed_assets":len(analysed),"health_score":health_score,"average_health_score":average_health_score,"effective_status":effective_status,"asset_issues":asset_issues,"executive_narrative":executive_narrative,"alert_breakdown":alert_breakdown,"coverage_percent":round(len(analysed)*100/len(assets)) if assets else 0,"category_summary":category_summary,"top_findings":all_findings,"recommendations":recommendations,"alerts":alerts,"total_alerts":len(alerts),"open_alerts":open_alerts,"resolved_alerts":sum(1 for a in alerts if a["status"]=="resolved"),"critical_alerts":critical_alerts,"compliance_findings":compliance_findings,"security_findings":security_findings,"compliance_critical":sum(1 for f in compliance_findings if f["severity"]=="critical"),"compliance_rows":cat_rows("configuration_tuning_compliance"),"security_rows":cat_rows("licensing_security"),"capacity_findings":capacity_findings,"capacity_warnings":sum(1 for f in capacity_findings if f["severity"] in ("warning", "moderate")),"capacity_critical":sum(1 for f in capacity_findings if f["severity"]=="critical")}
+    return {"client_id":str(client_id),"audit_findings":audit_findings,"client_name":client_name,"period":{"start":str(start),"end":str(end)},"assets":assets,"total_assets":len(assets),"analysed_assets":len(analysed),"health_score":health_score,"average_health_score":average_health_score,"effective_status":effective_status,"asset_issues":asset_issues,"executive_narrative":executive_narrative,"grade_distribution":grade_distribution,"alert_breakdown":alert_breakdown,"coverage_percent":round(len(analysed)*100/len(assets)) if assets else 0,"category_summary":category_summary,"top_findings":all_findings,"recommendations":recommendations,"alerts":alerts,"total_alerts":len(alerts),"open_alerts":open_alerts,"resolved_alerts":sum(1 for a in alerts if a["status"]=="resolved"),"critical_alerts":critical_alerts,"compliance_findings":compliance_findings,"security_findings":security_findings,"compliance_critical":sum(1 for f in compliance_findings if f["severity"]=="critical"),"compliance_rows":cat_rows("configuration_tuning_compliance"),"security_rows":cat_rows("licensing_security"),"capacity_findings":capacity_findings,"capacity_warnings":sum(1 for f in capacity_findings if f["severity"] in ("warning", "moderate")),"capacity_critical":sum(1 for f in capacity_findings if f["severity"]=="critical")}
 
 
 def _brand_render(data: Dict[str, Any] | None = None) -> Dict[str, str]:
     branding = (data or {}).get("branding") or {}
-    logo = branding.get("logo_data_uri") or _brand_logo_uri()
+    logo = branding.get("logo_data_uri") or ""
+    if logo == _brand_logo_uri():
+        logo = ""
     return {"brand_logo": logo, "brand_css": brand_css(branding), "product_name": branding.get("product_name") or "Baseline"}
 
 
@@ -411,8 +610,8 @@ def render_html(template_type: ReportTemplateType, data: Dict[str, Any], report:
             requested_by=data.get("requested_by", "Baseline"), date_range=dr, blocks=blocks, data=data)
     name=template_type.value if template_type.value in _TEMPLATES else "custom"; tmpl=_jinja_env.get_template(name)
     dr=report.parameters.get("date_range",{}) or {"start":(datetime.now(timezone.utc)-timedelta(days=30)).date().isoformat(),"end":datetime.now(timezone.utc).date().isoformat()}
-    subtitles={"executive":"Executive infrastructure health, risk and coverage summary.","compliance":"Configuration, tuning, compliance, licensing and security posture.","capacity":"Resource capacity, pressure indicators and planning risks.","incident":"Alert and incident activity across the selected estate.","custom":"Custom infrastructure health report."}
-    titles={"executive":"Executive Summary","compliance":"Compliance Audit","capacity":"Capacity Planning","incident":"Incident Analysis","custom":"Custom Report"}
+    subtitles={"executive":"Scores, grades and findings for the selected period.","compliance":"Configuration and licensing checks.","capacity":"CPU, memory and storage readings.","incident":"Alerts in the selected period.","custom":"Selected report data."}
+    titles={"executive":"Health audit","compliance":"Configuration audit","capacity":"Capacity","incident":"Alerts","custom":"Report"}
     return tmpl.render(**_brand_render(data), title=titles.get(name,"Custom Report"),subtitle=subtitles.get(name,subtitles["custom"]),client_name=data.get("client_name",str(report.client_id)),generated_at=_date(report.generated_at),requested_by=data.get("requested_by","Baseline"),date_range=dr,data=data)
 
 

@@ -37,8 +37,8 @@ const navGroups: NavGroup[] = [
   {
     label: 'Main',
     items: [
-      { label: 'Dashboard', icon: LayoutDashboard, path: '/', roles: ['PLATFORM_ADMIN', 'CLIENT_ADMIN', 'OPERATOR', 'READ_ONLY', 'AUDITOR'] },
-      { label: 'Health Analytics', icon: Activity, path: '/analytics', roles: ['PLATFORM_ADMIN', 'CLIENT_ADMIN', 'OPERATOR', 'READ_ONLY', 'AUDITOR'] },
+      { label: 'Overview', icon: LayoutDashboard, path: '/', roles: ['PLATFORM_ADMIN', 'CLIENT_ADMIN', 'OPERATOR', 'READ_ONLY', 'AUDITOR'] },
+      { label: 'Trends', icon: Activity, path: '/analytics', roles: ['PLATFORM_ADMIN', 'CLIENT_ADMIN', 'OPERATOR', 'READ_ONLY', 'AUDITOR'] },
       { label: 'Alerts', icon: Bell, path: '/alerts', roles: ['PLATFORM_ADMIN', 'CLIENT_ADMIN', 'OPERATOR', 'READ_ONLY'] },
       { label: 'Operations', icon: CalendarClock, path: '/operations', roles: ['PLATFORM_ADMIN', 'CLIENT_ADMIN', 'OPERATOR', 'READ_ONLY'] },
     ],
@@ -50,15 +50,15 @@ const navGroups: NavGroup[] = [
       { label: 'Assets', icon: HardDrive, path: '/assets', roles: ['PLATFORM_ADMIN', 'CLIENT_ADMIN', 'OPERATOR', 'READ_ONLY', 'AUDITOR'] },
       { label: 'Systems', icon: HardDrive, path: '/systems', roles: ['PLATFORM_ADMIN'] },
       { label: 'Scripts', icon: FileCode2, path: '/scripts', roles: ['PLATFORM_ADMIN', 'CLIENT_ADMIN', 'OPERATOR'] },
-      { label: 'Upload', icon: Upload, path: '/upload', roles: ['PLATFORM_ADMIN', 'CLIENT_ADMIN', 'OPERATOR'] },
+      { label: 'Captures', icon: Upload, path: '/upload', roles: ['PLATFORM_ADMIN', 'CLIENT_ADMIN', 'OPERATOR'] },
     ],
   },
   {
     label: 'Administration',
     items: [
       { label: 'Members', icon: ShieldCheck, path: '/users', roles: ['PLATFORM_ADMIN', 'CLIENT_ADMIN'] },
-      { label: 'Audit Logs', icon: FileText, path: '/audit', roles: ['PLATFORM_ADMIN', 'CLIENT_ADMIN', 'AUDITOR'] },
-      { label: 'Reporting', icon: FileText, path: '/reports', roles: ['PLATFORM_ADMIN', 'CLIENT_ADMIN', 'OPERATOR', 'READ_ONLY', 'AUDITOR'] },
+      { label: 'Record', icon: FileText, path: '/audit', roles: ['PLATFORM_ADMIN', 'CLIENT_ADMIN', 'AUDITOR'] },
+      { label: 'Reports', icon: FileText, path: '/reports', roles: ['PLATFORM_ADMIN', 'CLIENT_ADMIN', 'OPERATOR', 'READ_ONLY', 'AUDITOR'] },
     ],
   },
 ]
@@ -140,20 +140,7 @@ const Navbar: FC<NavbarProps> = ({ collapsed, onToggleCollapse }) => {
       <nav className="flex-1 overflow-y-auto py-4">
         {filteredGroups.map((group, gi) => (
           <div key={group.label} className={gi > 0 ? 'mt-4 pt-4 border-t border-[#E7E5E4]' : ''}>
-            <AnimatePresence>
-              {!collapsed && (
-                <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: 'auto' }}
-                  exit={{ opacity: 0, height: 0 }}
-                  className="px-5 mb-2"
-                >
-                  <span className="text-[12px] font-medium text-[#44403C]">
-                    {group.label}
-                  </span>
-                </motion.div>
-              )}
-            </AnimatePresence>
+            {gi > 0 && !collapsed && <div className="h-4" />}
             {group.items.map((item) => {
               const isActive = location.pathname === item.path || location.pathname.startsWith(`${item.path}/`)
               const Icon = item.icon

@@ -4,21 +4,19 @@ import type { FC } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import {
-  Server, Activity, AlertTriangle, RefreshCw, Clock, ChevronRight,
-  Upload, Building2, FileText, Bell, Loader2, CheckCircle2, X,
+  RefreshCw, Clock, ChevronRight,
+  Loader2, X,
 } from 'lucide-react'
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell, AreaChart, Area, Legend,
 } from 'recharts'
-import MetricCard from '@/components/MetricCard'
 import ContentCard from '@/components/ContentCard'
 import DataTable from '@/components/DataTable'
 import type { Column } from '@/components/DataTable'
 import StatusBadge from '@/components/StatusBadge'
 import PageHeader from '@/components/PageHeader'
 import AppSelect from '@/components/AppSelect'
-import { useAuth } from '@/contexts/AuthContext'
 import { AIX_HEALTH_CATEGORIES, normalizeCategoryKey } from '@/config/healthCatalog'
 import { displayedHealthScore, estateHealth, healthGradeFrom, HEALTH_GRADE_LABEL, worstScoreByDay } from '@/utils/healthSeverity'
 import { Button } from '@/components/ui/button'
@@ -32,7 +30,7 @@ const cardVariants = {
   }),
 }
 
-function timeAgo(dateStr: string): string {
+export function timeAgo(dateStr: string): string {
   const now = new Date()
   const then = new Date(dateStr)
   const diffSec = Math.max(0, Math.floor((now.getTime() - then.getTime()) / 1000))
@@ -42,19 +40,19 @@ function timeAgo(dateStr: string): string {
   return `${Math.floor(diffSec / 86400)}d ago`
 }
 
-function outputGeneratedTime(analysis: any): number {
+export function outputGeneratedTime(analysis: any): number {
   return analysis?.generated_at ? new Date(analysis.generated_at).getTime() : 0
 }
 
-function dayKey(iso: string): string {
+export function dayKey(iso: string): string {
   return new Date(iso).toISOString().slice(0, 10)
 }
 
-function trendTimestamp(analysis: any): string | null {
+export function trendTimestamp(analysis: any): string | null {
   return analysis?.completed_at || analysis?.created_at || analysis?.generated_at || null
 }
 
-const CustomTooltip = ({ active, payload, label }: any) => {
+export const CustomTooltip = ({ active, payload, label }: any) => {
   if (!active || !payload?.length) return null
   return (
     <div className="bg-white rounded-lg shadow-dropdown border border-[#E2E8F0] px-3 py-2">
@@ -154,7 +152,6 @@ function useAutoRefresh(intervalSeconds = 30, onRefresh?: () => void) {
 
 const Dashboard: FC = () => {
   const navigate = useNavigate()
-  const { user } = useAuth()
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [clients, setClients] = useState<ClientRecord[]>([])
@@ -268,11 +265,11 @@ const Dashboard: FC = () => {
     // the remaining active alerts are then grouped by alert severity.
     const unresolvedUnack = filteredAlerts.filter(a => !['resolved', 'acknowledged', 'superseded'].includes(a.status))
     return [
-      { name: 'Critical', value: unresolvedUnack.filter(a => normalizedAlertSeverity(a.severity) === 'critical').length, color: '#EF4444', query: 'severity=critical' },
-      { name: 'Moderate', value: unresolvedUnack.filter(a => normalizedAlertSeverity(a.severity) === 'warning').length, color: '#F59E0B', query: 'severity=warning' },
-      { name: 'Informational', value: unresolvedUnack.filter(a => normalizedAlertSeverity(a.severity) === 'informational').length, color: '#3B82F6', query: 'severity=informational' },
-      { name: 'Acknowledged', value: filteredAlerts.filter(a => a.status === 'acknowledged').length, color: '#8B5CF6', query: 'status=acknowledged' },
-      { name: 'Resolved', value: filteredAlerts.filter(a => a.status === 'resolved').length, color: '#10B981', query: 'status=resolved' },
+      { name: 'Critical', value: unresolvedUnack.filter(a => normalizedAlertSeverity(a.severity) === 'critical').length, color: '#991B1B', query: 'severity=critical' },
+      { name: 'Moderate', value: unresolvedUnack.filter(a => normalizedAlertSeverity(a.severity) === 'warning').length, color: '#9A3412', query: 'severity=warning' },
+      { name: 'Informational', value: unresolvedUnack.filter(a => normalizedAlertSeverity(a.severity) === 'informational').length, color: '#1E3A8A', query: 'severity=informational' },
+      { name: 'Acknowledged', value: filteredAlerts.filter(a => a.status === 'acknowledged').length, color: '#3F3F46', query: 'status=acknowledged' },
+      { name: 'Resolved', value: filteredAlerts.filter(a => a.status === 'resolved').length, color: '#166534', query: 'status=resolved' },
     ]
   }, [filteredAlerts])
   const alertTotal = alertBreakdownData.reduce((sum, item) => sum + item.value, 0)
@@ -377,14 +374,14 @@ const Dashboard: FC = () => {
 
   return (
     <div>
-      <PageHeader title="Dashboard" subtitle={`System health overview · ${selectionLabel}`} actions={
+      <PageHeader title="Overview" subtitle={`Scores for ${selectionLabel}. The number on the left is the worst analysed system.`} actions={
         <div className="flex items-center gap-2">
-          <button onClick={() => setEnabled(!enabled)} className={`h-[38px] flex items-center px-3 rounded-button text-caption font-medium border ${enabled ? 'bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]' : 'bg-[#F1F5F9] text-[#64748B] border-[#E2E8F0]'}`}>Auto</button>
-          <div className="h-[38px] flex items-center gap-2 px-3 bg-white rounded-button border border-[#E2E8F0] text-caption text-[#64748B]">
+          <button onClick={() => setEnabled(!enabled)} className={`h-8 flex items-center px-3 rounded-md text-[13px] font-medium border ${enabled ? 'bg-[#ECFDF5] text-[#166534] border-[#86EFAC]' : 'bg-white text-[#1C1917] border-[#D6D3D1]'}`}>Auto</button>
+          <div className="h-8 flex items-center gap-2 px-3 bg-white rounded-md border border-[#D6D3D1] text-[13px] text-[#1C1917]">
             {isRefreshing ? <RefreshCw size={14} className="text-accent animate-spin-slow" /> : <Clock size={14} className="text-[#94A3B8]" />}
             <span>{isRefreshing ? 'Refreshing...' : `${countdown}s`}</span>
           </div>
-          <Button onClick={triggerRefresh} className="h-[38px] flex items-center gap-2" variant="outline">
+          <Button onClick={triggerRefresh} className="h-8 flex items-center gap-2" variant="outline">
             <RefreshCw size={16} className={isRefreshing ? 'animate-spin-slow' : ''} />
             Refresh
           </Button>
@@ -414,55 +411,53 @@ const Dashboard: FC = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-6 items-stretch">
-        <motion.div custom={0} variants={cardVariants} initial="hidden" animate="visible" className="h-full"><MetricCard className="h-full" label="Total systems" value={totalSystems} icon={Server} iconBgColor="bg-[#ECFDF5]" iconColor="#10B981" /></motion.div>
-        <motion.div custom={1} variants={cardVariants} initial="hidden" animate="visible" className="h-full"><MetricCard className="h-full" label="Worst health score" value={worstHealthScore ?? '-'} hint={avgHealthScore === null ? 'No analysed systems' : `Average of ${estate.count} systems: ${avgHealthScore}`} icon={Activity} iconBgColor="bg-[#CCFBF1]" iconColor="#0D9488" /></motion.div>
-        <motion.div custom={2} variants={cardVariants} initial="hidden" animate="visible" className="h-full"><MetricCard className="h-full" label="Critical alerts" value={criticalAlerts} icon={AlertTriangle} iconBgColor="bg-[#FEF2F2]" iconColor="#EF4444" /></motion.div>
-        <motion.div custom={3} variants={cardVariants} initial="hidden" animate="visible" className="h-full"><MetricCard className="h-full" label="Systems analysed" value={`${scoredAssets.length} / ${totalSystems}`} icon={CheckCircle2} iconBgColor="bg-[#EFF6FF]" iconColor="#3B82F6" /></motion.div>
-      </div>
+      <section className="mb-8 grid w-full grid-cols-2 items-end gap-6 border-t border-[#1C1917] pt-5 md:grid-cols-4">
+        <div className="col-span-2 md:col-span-1">
+          <p className="text-sm text-[#1C1917]">Worst score</p>
+          <div className="mt-1 flex items-baseline gap-3">
+            <p className="font-serif text-[64px] leading-none tracking-tight text-[#1C1917]">{worstHealthScore ?? '-'}</p>
+            <p className="text-sm text-[#1C1917]">{avgHealthScore === null ? 'No analysis' : `Mean ${avgHealthScore}`}</p>
+          </div>
+        </div>
+        <dl className="col-span-2 grid grid-cols-3 gap-6 md:col-span-3">
+          <div className="border-t border-[#E7E5E4] pt-3"><dt className="text-sm text-[#44403C]">Systems</dt><dd className="mt-2 text-[28px] font-semibold tabular-nums text-[#1C1917]">{totalSystems}</dd></div>
+          <div className="border-t border-[#E7E5E4] pt-3"><dt className="text-sm text-[#44403C]">Analysed</dt><dd className="mt-2 text-[28px] font-semibold tabular-nums text-[#1C1917]">{scoredAssets.length} / {totalSystems}</dd></div>
+          <div className="border-t border-[#E7E5E4] pt-3"><dt className="text-sm text-[#44403C]">Critical alerts</dt><dd className="mt-2 text-[28px] font-semibold tabular-nums text-[#1C1917]">{criticalAlerts}</dd></div>
+        </dl>
+      </section>
 
-      <div className={`grid grid-cols-1 ${user?.role !== 'READ_ONLY' ? 'lg:grid-cols-2' : ''} gap-5 mb-5 items-stretch`}>
-        <motion.div custom={5} variants={cardVariants} initial="hidden" animate="visible" className="h-full flex">
-          <ContentCard className="h-full w-full" title="Alert breakdown" actions={<button onClick={() => navigate('/alerts')} className="text-xs text-[#0D9488] hover:underline">View all events</button>}>
-            <div className="flex h-[280px] items-center gap-6">
-              <div className="relative h-full min-w-0 flex-1">
+      <div className="mb-8 w-full">
+        <motion.div custom={5} variants={cardVariants} initial="hidden" animate="visible" className="w-full">
+          <ContentCard className="w-full" title="Alert breakdown" actions={<button onClick={() => navigate('/alerts')} className="text-sm text-[#1C1917] hover:underline">View all events</button>}>
+            <div className="flex h-[280px] w-full items-center gap-10">
+              <div className="relative h-full w-[280px] shrink-0">
                 <ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={alertPieData} cx="50%" cy="50%" innerRadius="62%" outerRadius="82%" paddingAngle={alertTotal === 0 ? 0 : 2} dataKey="value" startAngle={90} endAngle={-270} isAnimationActive={false} label={false} labelLine={false}>{alertPieData.map((entry, i) => <Cell key={i} fill={entry.color} stroke="none" />)}</Pie><Tooltip content={<CustomTooltip />} /></PieChart></ResponsiveContainer>
                 <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center"><div className="text-[22px] leading-none font-semibold text-[#171717]">{alertTotal}</div><div className="mt-1 text-xs text-[#44403C]">Total</div></div>
               </div>
-              <div className="flex w-[200px] shrink-0 flex-col justify-center gap-1">
-                {alertBreakdownData.map(item => <button key={item.name} onClick={() => openAlertBucket(item.query)} className="group w-full flex items-center gap-2 rounded-md px-2 py-1.5 hover:bg-[#F8FAFC] text-left" title={`View ${item.name.toLowerCase()} events`}><span className="h-2.5 w-2.5 rounded-full shrink-0" style={{ backgroundColor: item.color }} /><span className="text-body-sm text-[#1E293B] flex-1">{item.name}</span><span className="text-xs font-semibold text-[#64748B]">{item.value}</span><ChevronRight size={16} className="text-[#94A3B8] group-hover:text-[#1E293B]" /></button>)}
+              <div className="grid min-w-0 flex-1 grid-cols-1 content-center gap-1 sm:grid-cols-2">
+                {alertBreakdownData.map(item => <button key={item.name} onClick={() => openAlertBucket(item.query)} className="group flex h-10 w-full items-center gap-2 px-2 text-left hover:bg-[#F5F5F4]" title={`View ${item.name.toLowerCase()} events`}><span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: item.color }} /><span className="flex-1 text-sm text-[#1C1917]">{item.name}</span><span className="text-sm font-semibold text-[#1C1917]">{item.value}</span><ChevronRight size={16} className="text-[#A8A29E] group-hover:text-[#1C1917]" /></button>)}
               </div>
             </div>
           </ContentCard>
         </motion.div>
-        {user?.role !== 'READ_ONLY' && <motion.div custom={7} variants={cardVariants} initial="hidden" animate="visible" className="h-full flex"><ContentCard className="h-full w-full" title="Quick actions"><div className="flex flex-col gap-3">{user?.role !== 'AUDITOR' && <QuickActionButton icon={Upload} label="Upload diagnostic output" sublabel="Upload a new output file for analysis" onClick={() => navigate('/upload')} delay={0} />}{user?.role !== 'OPERATOR' && user?.role !== 'AUDITOR' && <QuickActionButton icon={Building2} label="Add new client" sublabel="Register a new client organization" onClick={() => navigate('/clients')} delay={1} />}<QuickActionButton icon={FileText} label="View analytics" sublabel="See detailed health check results" onClick={() => navigate('/analytics')} delay={2} /><QuickActionButton icon={Bell} label="Manage alerts" sublabel="Review and acknowledge active alerts" onClick={() => navigate('/alerts')} delay={3} /></div></ContentCard></motion.div>}
       </div>
 
       <motion.div custom={4} variants={cardVariants} initial="hidden" animate="visible" className="mb-5">
-        <ContentCard title="System Performance Events" actions={<span className="text-body-sm text-[#64748B]">Latest category status, all 16 categories</span>}>
+        <ContentCard title="System Performance Events" actions={<span className="text-sm text-[#44403C]">Latest category status</span>}>
           <div className="h-[250px] mb-5">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={categoryChartData} margin={{ top: 10, right: 8, left: -10, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
-                <XAxis dataKey="category" interval={0} tick={{ fontSize: 12, fill: '#64748B' }} axisLine={{ stroke: '#E2E8F0' }} tickLine={false} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: '#64748B' }} axisLine={false} tickLine={false} />
+                <XAxis dataKey="category" interval={0} tick={{ fontSize: 12, fill: '#44403C' }} axisLine={{ stroke: '#E2E8F0' }} tickLine={false} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: '#44403C' }} axisLine={false} tickLine={false} />
                 <Tooltip content={<CustomTooltip />} />
                 <Legend iconType="circle" iconSize={8} wrapperStyle={{ paddingTop: 14 }} formatter={(value) => <span className="text-body-sm text-[#1E293B]">{value}</span>} />
-                <Bar dataKey="Critical" stackId="events" fill="#EF4444" />
-                <Bar dataKey="Moderate" stackId="events" fill="#F59E0B" />
-                <Bar dataKey="Low" stackId="events" fill="#3B82F6" />
-                <Bar dataKey="Pass" stackId="events" fill="#10B981" />
-                <Bar dataKey="Not assessed" stackId="events" fill="#CBD5E1" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="Critical" stackId="events" fill="#991B1B" radius={[2, 2, 0, 0]} />
+                <Bar dataKey="Moderate" stackId="events" fill="#9A3412" />
+                <Bar dataKey="Low" stackId="events" fill="#1E3A8A" />
+                <Bar dataKey="Pass" stackId="events" fill="#166534" />
               </BarChart>
             </ResponsiveContainer>
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-8 gap-2 mt-4">
-            {PERFORMANCE_CATEGORIES.map(category => (
-              <button key={category.key} onClick={() => setSelectedCategory(category.key)} className={`text-left rounded-lg border p-2 transition-colors ${selectedCategory === category.key ? 'border-[#0D9488] bg-[#F0FDFA]' : 'border-[#E2E8F0] hover:border-[#99F6E4] hover:bg-[#F8FAFC]'}`}>
-                <span className="block text-xs font-semibold text-[#1E293B] whitespace-nowrap">{category.label}</span>
-                <p className="text-[10px] text-[#64748B] mt-0.5 whitespace-nowrap">View metrics</p>
-              </button>
-            ))}
           </div>
         </ContentCard>
       </motion.div>
@@ -487,7 +482,7 @@ const Dashboard: FC = () => {
 
       <motion.div custom={6} variants={cardVariants} initial="hidden" animate="visible" className="mb-8">
         <ContentCard title="Health Trend" actions={<span className="text-body-sm text-[#64748B]">Worst score per day · {selectionLabel}</span>}>
-          <div className="h-[285px]">{healthTrendData.length === 0 ? <div className="h-full flex items-center justify-center text-body-sm text-[#64748B]">No active analysed output files yet to build a trend.</div> : <ResponsiveContainer width="100%" height="100%"><AreaChart data={healthTrendData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}><defs><linearGradient id="areaGradient" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#0D9488" stopOpacity={0.15} /><stop offset="100%" stopColor="#0D9488" stopOpacity={0} /></linearGradient></defs><CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" /><XAxis dataKey="date" tick={{ fontSize: 12, fill: '#64748B' }} axisLine={{ stroke: '#E2E8F0' }} tickLine={false} tickFormatter={(v: string) => { const d = new Date(v); return `${d.getMonth() + 1}/${d.getDate()}` }} /><YAxis domain={[0, 100]} tick={{ fontSize: 12, fill: '#64748B' }} axisLine={false} tickLine={false} /><Tooltip content={<CustomTooltip />} /><Area type="monotone" dataKey="score" name="Health Score" stroke="#0D9488" strokeWidth={2} fill="url(#areaGradient)" connectNulls dot={{ r: 4, fill: '#FFFFFF', stroke: '#0D9488', strokeWidth: 2 }} /></AreaChart></ResponsiveContainer>}</div>
+          <div className="h-[285px]">{healthTrendData.length === 0 ? <div className="h-full flex items-center justify-center text-body-sm text-[#64748B]">No active analysed output files yet to build a trend.</div> : <ResponsiveContainer width="100%" height="100%"><AreaChart data={healthTrendData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}><defs><linearGradient id="areaGradient" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#1C1917" stopOpacity={0} /><stop offset="100%" stopColor="#1C1917" stopOpacity={0} /></linearGradient></defs><CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" /><XAxis dataKey="date" tick={{ fontSize: 12, fill: '#44403C' }} axisLine={{ stroke: '#E2E8F0' }} tickLine={false} tickFormatter={(v: string) => { const d = new Date(v); return `${d.getMonth() + 1}/${d.getDate()}` }} /><YAxis domain={[0, 100]} tick={{ fontSize: 12, fill: '#44403C' }} axisLine={false} tickLine={false} /><Tooltip content={<CustomTooltip />} /><Area type="monotone" dataKey="score" name="Health Score" stroke="#1C1917" strokeWidth={1.5} fill="transparent" connectNulls dot={{ r: 3, fill: '#1C1917', stroke: '#1C1917', strokeWidth: 0 }} /></AreaChart></ResponsiveContainer>}</div>
         </ContentCard>
       </motion.div>
 
@@ -502,16 +497,12 @@ const Dashboard: FC = () => {
 }
 
 const MiniSparkline: FC<{ data: number[] }> = ({ data }) => {
-  const min = Math.min(...data) - 2, max = Math.max(...data) + 2, range = max - min || 1, width = 60, height = 20
-  const points = data.map((v, i) => `${(i / (data.length - 1 || 1)) * width},${height - ((v - min) / range) * height}`).join(' ')
-  return <svg width={width} height={height} className="overflow-visible"><polyline points={points} fill="none" stroke="#0D9488" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" /></svg>
+  if (data.length < 2) return null
+  const min = Math.min(...data)
+  const max = Math.max(...data)
+  const range = max - min || 1
+  const points = data.map((value, index) => `${(index / (data.length - 1)) * 56},${18 - ((value - min) / range) * 16}`).join(' ')
+  return <svg width={56} height={20} aria-hidden><polyline points={points} fill="none" stroke="#1C1917" strokeWidth={1.25} /></svg>
 }
-
-interface QuickActionProps { icon: typeof Upload; label: string; sublabel: string; onClick: () => void; delay: number }
-const QuickActionButton: FC<QuickActionProps> = ({ icon: Icon, label, sublabel, onClick, delay }) => (
-  <motion.button initial={{ opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.4 + delay * 0.06, duration: 0.25 }} onClick={onClick} className="group flex items-center gap-3 w-full px-4 py-3 rounded-lg text-left hover:bg-[#F8FAFC]">
-    <Icon size={16} className="flex-shrink-0 text-[#64748B]" /><div className="flex-1 min-w-0"><div className="text-body text-[#1E293B] font-medium">{label}</div><div className="text-caption text-[#94A3B8]">{sublabel}</div></div><ChevronRight size={16} className="text-[#94A3B8]" />
-  </motion.button>
-)
 
 export default Dashboard

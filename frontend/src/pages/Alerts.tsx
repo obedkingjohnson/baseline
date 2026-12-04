@@ -8,10 +8,7 @@ import { normalizeCategoryKey } from '@/config/healthCatalog'
 import {
   Bell,
   Settings,
-  AlertOctagon,
-  AlertTriangle,
   CheckCheck,
-  CheckCircle2,
   Search,
   ArrowUpRight,
   RefreshCcw,
@@ -238,21 +235,6 @@ function toCSV(
   ].map(csvCell).join(','))
   return [header.map(csvCell).join(','), ...lines].join('\r\n')
 }
-
-// ─── Alert Stat Card ──────────────────────────────────────────────
-
-const AlertStatCard: FC<{
-  label: string
-  value: string
-  icon: typeof AlertOctagon
-  iconBg: string
-  iconColor: string
-}> = ({ label, value, iconColor }) => (
-    <motion.div variants={fadeUp} className="sh-card flex h-full min-w-0 flex-col p-4">
-      <p className="text-[13px] text-[#64748B]">{label}</p>
-      <p className="mt-1 text-[22px] font-semibold leading-none tabular-nums" style={{ color: iconColor }}>{value}</p>
-    </motion.div>
-)
 
 const AlertStatusBadge: FC<{ status: AlertStatus }> = ({ status }) => {
   const config: Record<AlertStatus, { bg: string; text: string; border: string }> = {
@@ -708,8 +690,8 @@ const AlertsPage: FC = () => {
       <div>
         {/* ─── Page Header ──────────────────────────────────────────── */}
         <PageHeader
-            title="Alerts & Notifications"
-            subtitle="Monitor and manage system alerts"
+            title="Alerts"
+            subtitle="Open items first. History, escalation, and notification settings sit in the tabs."
             actions={
               // Export is read-only, so Read-Only Viewers get it too (BRD:
               // "Export data in standard formats"); settings stay hidden.
@@ -735,13 +717,14 @@ const AlertsPage: FC = () => {
         )}
 
         {/* Alert severity and lifecycle are intentionally separate. */}
-        <motion.div variants={staggerContainer} initial="hidden" animate="show" className="mb-6 grid grid-cols-5 gap-3">
-          <AlertStatCard label="Critical" value={String(criticalCount)} icon={AlertOctagon} iconBg="bg-[#FEF2F2]" iconColor="#EF4444" />
-          <AlertStatCard label="Moderate" value={String(warningCount)} icon={AlertTriangle} iconBg="bg-[#FEF3C7]" iconColor="#F59E0B" />
-          <AlertStatCard label="Informational" value={String(informationalCount)} icon={AlertCircle} iconBg="bg-[#EFF6FF]" iconColor="#3B82F6" />
-          <AlertStatCard label="Acknowledged" value={String(ackCount)} icon={CheckCheck} iconBg="bg-[#F5F3FF]" iconColor="#7C3AED" />
-          <AlertStatCard label="Resolved" value={String(resolvedAlerts.length)} icon={CheckCircle2} iconBg="bg-[#ECFDF5]" iconColor="#0D9488" />
-        </motion.div>
+        <dl className="mb-8 grid w-full grid-cols-2 border-t border-[#1C1917] md:grid-cols-5">
+          {[['Critical', criticalCount], ['Moderate', warningCount], ['Informational', informationalCount], ['Acknowledged', ackCount], ['Resolved', resolvedAlerts.length]].map(([label, value]) => (
+            <div key={String(label)} className="min-h-[96px] px-4 py-4 first:pl-0">
+              <dt className="text-sm text-[#1C1917]">{label}</dt>
+              <dd className="mt-1 text-[28px] font-semibold leading-none tabular-nums text-[#1C1917]">{value}</dd>
+            </div>
+          ))}
+        </dl>
 
         {/* ─── Tabs ─────────────────────────────────────────────────── */}
         <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as AlertTab)}>
