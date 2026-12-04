@@ -604,7 +604,7 @@ const SettingsPage: FC = () => {
                                     const isActive = activeTab === tab.id
                                     return (
                                         <button key={tab.id} onClick={() => setActiveTab(tab.id)}
-                                                className={`w-full rounded-[8px] px-2 py-1.5 text-left text-[13px] ${isActive ? 'bg-[#F4F4F5] font-medium text-[#171717]' : 'text-[#44403C] hover:text-[#171717]'}`}>
+                                                className={`w-full rounded-lg px-2 py-1.5 text-left text-[13px] ${isActive ? 'bg-[#F4F4F5] font-medium text-[#171717]' : 'text-[#44403C] hover:text-[#171717]'}`}>
                                             {tab.label}
                                         </button>
                                     )

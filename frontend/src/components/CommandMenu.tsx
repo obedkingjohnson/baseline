@@ -31,7 +31,7 @@ export default function CommandMenu() {
   }, [])
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className="hidden md:flex h-8 w-[280px] items-center gap-2 rounded-[8px] border border-border bg-background px-3 text-sm text-[#44403C]">
+      <button type="button" onClick={() => setOpen(true)} className="hidden md:flex h-8 w-[280px] items-center gap-2 rounded-lg border border-[#E7E3DC] bg-white px-3 text-sm text-[#44403C]">
         <span className="flex-1 text-left">Search or jump to</span>
         <span className="text-xs">Ctrl K</span>
       </button>

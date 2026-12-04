@@ -882,7 +882,7 @@ const UsersPage: FC = () => {
     {
       key: 'mfa_enabled', header: 'MFA', sortable: true, width: '90px',
       render: (u) => (
-          <span className={`inline-flex items-center gap-1 text-xs font-medium ${u.mfa_enabled ? 'text-[#047857]' : 'text-[#EF4444]'}`}>
+          <span className={`inline-flex items-center gap-1 text-xs font-medium ${u.mfa_enabled ? 'text-[#047857]' : 'text-[#991B1B]'}`}>
           {u.mfa_enabled ? <Check size={12} /> : <X size={12} />}
             {u.mfa_enabled ? 'Enabled' : 'Disabled'}
         </span>

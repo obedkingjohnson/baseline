@@ -7,7 +7,7 @@ export function IconButton({ className, children, ...props }: ButtonHTMLAttribut
     <button
       type="button"
       className={cn(
-        'inline-flex h-8 w-8 items-center justify-center rounded-[8px] border border-border bg-background text-[#57534E] hover:text-[#171717] hover:bg-[#F5F5F4]',
+        'inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E7E3DC] bg-white text-[#57534E] hover:text-[#171717] hover:bg-[#F5F5F4]',
         className,
       )}
       {...props}

@@ -354,7 +354,7 @@ const Login: FC = () => {
                           type="button"
                           onClick={handleMicrosoftSSO}
                           disabled={ssoLoading || loading}
-                          className="w-full h-11 flex items-center justify-center gap-3 border border-[#E5E7EB] rounded-full bg-white hover:bg-[#F7F7F8] transition-colors duration-150 font-medium text-[#171717] text-sm disabled:opacity-60 disabled:cursor-not-allowed"
+                          className="w-full h-11 flex items-center justify-center gap-3 border border-[#E5E7EB] rounded-lg bg-white hover:bg-[#F7F7F8] transition-colors duration-150 font-medium text-[#171717] text-sm disabled:opacity-60 disabled:cursor-not-allowed"
                       >
                         {ssoLoading ? (
                             <span className="w-5 h-5 border-2 border-[#CBD5E1] border-t-[#1C1917] rounded-full animate-spin-slow" />
@@ -446,7 +446,7 @@ const Login: FC = () => {
                       <Button
                           type="submit"
                           disabled={loading || ssoLoading}
-                          className="w-full h-11 rounded-full text-[14px] font-medium disabled:opacity-60 disabled:cursor-not-allowed"
+                          className="w-full h-11 text-[14px] font-medium disabled:opacity-60 disabled:cursor-not-allowed"
                       >
                         {loading ? (
                             <span className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin-slow" />

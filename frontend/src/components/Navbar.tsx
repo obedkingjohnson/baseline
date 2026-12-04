@@ -64,7 +64,7 @@ const navGroups: NavGroup[] = [
   },
 ]
 
-const navItemBase = 'group mx-2 flex items-center gap-2.5 h-8 px-2.5 rounded-[6px] text-[13px] transition-colors duration-150 ease-out cursor-pointer'
+const navItemBase = 'group flex min-w-0 w-full items-center gap-2.5 h-9 px-2.5 rounded-[6px] text-[13px] transition-colors duration-150 ease-out cursor-pointer'
 const navItemDefault = 'text-[#44403C] hover:bg-[#EFEBE4] hover:text-[#1C1917]'
 const navItemActive = 'text-[#171717] bg-white font-medium'
 
@@ -117,16 +117,16 @@ const Navbar: FC<NavbarProps> = ({ collapsed, onToggleCollapse }) => {
           type="button"
           onClick={onToggleCollapse}
           aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          className="group/collapse relative w-8 h-8 flex-shrink-0 flex items-center justify-center rounded-[8px] text-[#57534E] hover:text-[#171717] hover:bg-[#F5F5F4] transition-colors"
+          className="group/collapse relative w-8 h-8 flex-shrink-0 flex items-center justify-center rounded-lg text-[#57534E] hover:text-[#171717] hover:bg-[#F5F5F4] transition-colors"
         >
           <PanelLeft size={18} strokeWidth={1.75} />
-          <span role="tooltip" className="pointer-events-none absolute left-full top-1/2 z-[9999] ml-2 -translate-y-1/2 whitespace-nowrap rounded-md border border-[#E7E3DC] bg-white px-2 py-1 text-xs text-[#1C1917] opacity-0 group-hover/collapse:opacity-100 group-focus-visible/collapse:opacity-100">
+          <span role="tooltip" className="pointer-events-none absolute right-0 top-full z-[9999] mt-1 whitespace-nowrap rounded-md border border-[#E7E3DC] bg-white px-2 py-1 text-xs text-[#1C1917] opacity-0 group-hover/collapse:opacity-100 group-focus-visible/collapse:opacity-100">
             {collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           </span>
         </button>
       </div>
       {!collapsed && (
-        <div className="px-3 pb-2">
+        <div className="min-w-0 px-3 pb-2">
           <AppSelect
             className="w-full"
             triggerClassName="w-full"
@@ -138,17 +138,17 @@ const Navbar: FC<NavbarProps> = ({ collapsed, onToggleCollapse }) => {
         </div>
       )}
 
-      {/* Navigation groups */}
-      <nav className="flex-1 overflow-y-auto py-4">
+      {/* Navigation groups. Padding lives on the nav, not as a margin on a full-width row, so the active highlight cannot spill out and open a horizontal scrollbar. */}
+      <nav className="flex-1 overflow-x-hidden overflow-y-auto px-2 py-4">
         {filteredGroups.map((group, gi) => (
-          <div key={group.label} className={gi > 0 ? 'mt-5' : ''}>
+          <div key={group.label} className={gi > 0 ? 'mt-8' : ''}>
             <AnimatePresence>
               {!collapsed && (
                 <motion.div
                   initial={{ opacity: 0, height: 0 }}
                   animate={{ opacity: 1, height: 'auto' }}
                   exit={{ opacity: 0, height: 0 }}
-                  className="px-5 mb-2"
+                  className="px-2.5 mb-2"
                 >
                   <span className="text-[12px] font-medium text-[#57534E]">
                     {group.label}
@@ -156,6 +156,7 @@ const Navbar: FC<NavbarProps> = ({ collapsed, onToggleCollapse }) => {
                 </motion.div>
               )}
             </AnimatePresence>
+            <div className="flex flex-col gap-1.5">
             {group.items.map((item) => {
               const isActive = item.path === '/'
                 ? location.pathname === '/'
@@ -166,7 +167,7 @@ const Navbar: FC<NavbarProps> = ({ collapsed, onToggleCollapse }) => {
                   key={item.path}
                   onClick={() => handleNavClick(item.path)}
                   title={collapsed ? item.label : undefined}
-                  className={`w-full ${navItemBase} ${isActive ? navItemActive : navItemDefault}`}
+                  className={`${navItemBase} ${isActive ? navItemActive : navItemDefault}`}
                 >
                   <Icon size={20} className={`flex-shrink-0 ${isActive ? 'text-[#171717]' : 'text-[#57534E] group-hover:text-[#171717]'}`} />
                   <AnimatePresence>
@@ -184,14 +185,15 @@ const Navbar: FC<NavbarProps> = ({ collapsed, onToggleCollapse }) => {
                 </button>
               )
             })}
+            </div>
           </div>
         ))}
       </nav>
-      <div className="pb-3">
+      <div className="px-2 pb-3">
         <button
           type="button"
           onClick={() => navigate('/settings')}
-          className={`w-[calc(100%-16px)] ${navItemBase} ${location.pathname.startsWith('/settings') ? navItemActive : navItemDefault}`}
+          className={`${navItemBase} ${location.pathname.startsWith('/settings') ? navItemActive : navItemDefault}`}
         >
           <Settings size={16} className="flex-shrink-0" />
           {!collapsed && <span>Settings</span>}

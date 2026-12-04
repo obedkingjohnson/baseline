@@ -113,7 +113,7 @@ const TopBar: FC = () => {
                     <button onClick={() => { navigate('/settings'); setShowUserMenu(false) }} className="flex items-center gap-2 w-full px-3 py-2 text-sm text-[#1C1917] hover:bg-[#F7F5F2] transition-colors"><User size={14}/>Profile</button>
                     <button onClick={() => { navigate('/settings'); setShowUserMenu(false) }} className="flex items-center gap-2 w-full px-3 py-2 text-sm text-[#1C1917] hover:bg-[#F7F5F2] transition-colors"><Settings size={14}/>Settings</button>
                     <div className="border-t border-[#EFEBE4] mt-1 pt-1">
-                      <button onClick={() => { logout(); setShowUserMenu(false) }} className="flex items-center gap-2 w-full px-3 py-2 text-sm text-[#EF4444] hover:bg-[#FEF2F2] transition-colors"><LogOut size={14}/>Sign Out</button>
+                      <button onClick={() => { logout(); setShowUserMenu(false) }} className="flex items-center gap-2 w-full px-3 py-2 text-sm text-[#991B1B] hover:bg-[#FEF2F2] transition-colors"><LogOut size={14}/>Sign Out</button>
                     </div>
                   </div>
               )}
