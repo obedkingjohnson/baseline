@@ -150,7 +150,7 @@ const TopBar: FC = () => {
                   </button>
               ))}
             </div>
-            <div className="p-4 border-t border-[#E7E3DC] bg-[#F7F5F2]">
+            <div className="px-6 py-4 border-t border-[#E7E3DC] bg-[#F7F5F2]">
               <Button onClick={() => { setNotificationsOpen(false); navigate('/alerts') }} className="w-full flex items-center justify-center gap-2" variant="default">Open Alerts & Notifications <ArrowRight size={14}/></Button>
             </div>
           </SheetContent>
