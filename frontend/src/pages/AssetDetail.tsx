@@ -7,10 +7,9 @@ import { useParams, useNavigate } from 'react-router-dom'
 import { AIX_HEALTH_CATEGORIES, INVENTORY_METRICS, catalogueLow, normalizeCategoryKey } from '@/config/healthCatalog'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
-  ArrowLeft, ChevronRight, Monitor, Server, Cpu, MemoryStick,
-  HardDrive, Wifi, Trash2, Activity, 
+  ArrowLeft, Monitor, Trash2, Activity,
   AlertTriangle, FileText,
-  BarChart3, Loader2, FolderOpen, ChevronDown, 
+  BarChart3, Loader2, FolderOpen, ChevronDown,
   RefreshCw, Eye, Download, Zap, X, SlidersHorizontal, RotateCcw, Save, Check,
 } from 'lucide-react'
 import {
@@ -22,7 +21,7 @@ import SiteInputsCard from '@/components/assets/SiteInputsCard'
 import StatusBadge from '@/components/StatusBadge'
 import { healthScoreExplanation } from '@/components/HealthRing'
 import { useAuth } from '@/contexts/AuthContext'
-import { displayedHealthScore, healthGrade, healthGradeLabelFrom, healthSeverityLabel, matchingHealthScore, normalizeHealthSeverity, scoreWithExclusions } from '@/utils/healthSeverity'
+import { displayedHealthScore, healthGrade, healthGradeLabelFrom, matchingHealthScore, normalizeHealthSeverity, scoreWithExclusions } from '@/utils/healthSeverity'
 import { collectPerformanceChecks, performanceStatusLabel, resolvePerformanceSeverity, scoreableMetricKeys } from '@/utils/performanceMetrics'
 import { resolvePlatformLabel } from '@/utils/platformLabel'
 import { analysisHasRawCapture, categoryInclusion, groupInclusion, type InclusionState } from '@/utils/scoreExclusions'
@@ -67,28 +66,6 @@ function formatGenerated(value?: string | null, fallback?: string | null): strin
 // on the asset is a coarse bucket (linux/windows/macos/network/other), it
 // does NOT distinguish AIX from RHEL from Ubuntu. The real, specific system
 // type must be derived from os_version instead.
-const SYSTEM_TYPE_MAP: Record<string, string[]> = {
-  'AIX': ['AIX 7.1', 'AIX 7.2', 'AIX 7.3'],
-  'RHEL': ['RHEL 7', 'RHEL 8', 'RHEL 9'],
-  'Ubuntu': ['Ubuntu 20.04', 'Ubuntu 22.04', 'Ubuntu 24.04'],
-  'CentOS': ['CentOS 7', 'CentOS 8'],
-  'Debian': ['Debian 10', 'Debian 11', 'Debian 12'],
-  'SUSE': ['SUSE 12', 'SUSE 15'],
-  'SAN_EMC': ['EMC PowerStore', 'EMC Unity', 'EMC VMAX'],
-  'SAN_NetApp': ['NetApp ONTAP 9.x', 'NetApp FAS'],
-  'SAN_IBM': ['IBM FlashSystem', 'IBM DS8000'],
-  'SAN_HPE': ['HPE 3PAR', 'HPE Nimble', 'HPE Primera'],
-  'Network': ['Cisco IOS', 'Cisco NX-OS', 'Juniper JunOS', 'Fortinet FortiOS', 'Palo Alto PAN-OS'],
-}
-
-function getSpecificSystemType(osVersion?: string): string {
-  if (!osVersion) return '-'
-  const match = Object.keys(SYSTEM_TYPE_MAP).find((k) =>
-      SYSTEM_TYPE_MAP[k].some((v) => osVersion.includes(v.split(' ')[0]))
-  )
-  return match || '-'
-}
-
 function ScoreSparkline({ points }: { points: { score: number; severity?: string; at?: string }[] }) {
   if (points.length < 2) {
     return <p className="mt-3 text-[13px] text-[#44403C]">{points.length === 0 ? 'No health history yet.' : 'One capture so far. History starts with the next one.'}</p>
@@ -232,11 +209,6 @@ interface MetricValue {
   raw?: string
 }
 
-function severityLabel(value?: string | null): string {
-  return healthSeverityLabel(value)
-}
-
-
 function getUploadStatusBadgeClass(s: string): string {
   const map: Record<string, string> = {
     completed: 'bg-[#ECFDF5] text-[#047857]',
@@ -245,15 +217,6 @@ function getUploadStatusBadgeClass(s: string): string {
     failed: 'bg-[#FEF2F2] text-[#B91C1C]',
   }
   return map[s] || 'bg-[#EFEBE4] text-[#57534E]'
-}
-
-const containerVariants = {
-  hidden: { opacity: 0 },
-  show: { opacity: 1, transition: { staggerChildren: 0.06 } },
-}
-const itemVariants = {
-  hidden: { opacity: 0, y: 16 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.25, ease: [0.4, 0, 0.2, 1] as [number, number, number, number] } },
 }
 
 // ─── Main Component ──────────────────────────────────────────────
@@ -303,7 +266,6 @@ const AssetDetail: FC = () => {
   const [asset, setAsset] = useState<AssetDetailData | null>(null)
   const [clientName, setClientName] = useState('')
   const [systemGroupName, setSystemGroupName] = useState('')
-  const [businessUnitName, setBusinessUnitName] = useState('')
   const [assetLoading, setAssetLoading] = useState(true)
   const [assetError, setAssetError] = useState('')
 
@@ -350,12 +312,7 @@ const AssetDetail: FC = () => {
           if (assetData.system_group_id) {
             const sgs = await apiFetch(`/api/v1/clients/${assetData.tenant_id}/system-groups`)
             const sg = (sgs || []).find((s: any) => s.id === assetData.system_group_id)
-            if (sg) {
-              setSystemGroupName(sg.name || '')
-              const bus = await apiFetch(`/api/v1/clients/${assetData.tenant_id}/business-units`)
-              const bu = (bus || []).find((b: any) => b.id === sg.business_unit_id)
-              setBusinessUnitName(bu?.name || '')
-            }
+            if (sg) setSystemGroupName(sg.name || '')
           }
         } catch { /* non-critical enrichment */ }
       }
@@ -1427,28 +1384,6 @@ function AnalysisHistoryTab({ uploads, alerts, fileAnalysis }: { uploads: AssetU
   return <div className="sh-card p-6"><div className="mb-5"><h3 className="text-h3 text-[#1C1917]">Analysis History</h3><p className="text-xs text-[#57534E] mt-1">A chronological evidence trail of output files, scores and alerts generated from each analysis.</p></div><div className="space-y-0">{rows.map((u,i)=>{const fileAlerts=alerts.filter(a=>a.source_upload_id===u.upload_id); const openCount=fileAlerts.filter(a=>a.status!=='superseded'&&a.status!=='resolved').length; const supersededCount=fileAlerts.filter(a=>a.status==='superseded').length; const headline=matchingHealthScore(u.analysis_score,u.analysis_status,fileAnalysis[u.upload_id]?.parsed_metrics); return <div key={u.upload_id} className="relative flex gap-4 pb-6 last:pb-0"><div className="flex flex-col items-center"><div className={`w-9 h-9 rounded-full flex items-center justify-center border-4 border-white shadow-sm ${u.has_analysis ? (headline.severity==='critical'?'bg-red-100 text-red-600':headline.severity==='warning'?'bg-amber-100 text-amber-600':headline.severity==='healthy'?'bg-emerald-100 text-emerald-600':'bg-slate-100 text-slate-500'):'bg-slate-100 text-slate-500'}`}><FileText size={15}/></div>{i<rows.length-1&&<div className="w-px flex-1 bg-[#E7E3DC] mt-1"/>}</div><div className="flex-1 min-w-0 pt-1"><div className="flex flex-col md:flex-row md:items-start md:justify-between gap-2"><div><p className="text-sm font-medium text-[#1C1917] truncate">{u.original_name}</p><p className="text-xs text-[#57534E] mt-1">{formatGenerated(u.generated_at, u.created_at)} · uploaded {formatRelativeTime(u.created_at)}{u.uploaded_by_email ? ` by ${u.uploaded_by_email}` : u.uploaded_by ? ` by ${u.uploaded_by}` : ''}</p></div><div className="flex items-center gap-2">{u.has_analysis?<><span className="text-xs font-semibold text-[#1C1917]">Score {headline.score ?? '-'}</span><StatusBadge severity={headline.severity}/></>:<span className="text-xs text-[#6B6560]">Not analysed</span>}</div></div>{u.has_analysis&&<div className="mt-2 text-xs text-[#57534E]">{openCount} open alert{openCount!==1?'s':''}{supersededCount?` · ${supersededCount} superseded`:''}</div>}</div></div>})}</div></div>
 }
 
-// ─── Shared Helpers ──────────────────────────────────────────────
-
-function InfoRow({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
-  return (
-      <div className="flex flex-col">
-        <span className="text-caption text-[#57534E]">{label}</span>
-        <span className={`text-body-sm text-[#1C1917] font-medium ${mono ? 'font-mono' : ''}`}>{value}</span>
-      </div>
-  )
-}
-
-function SpecCard({ icon, label, value, sub }: { icon: React.ReactNode; label: string; value: string; sub: string }) {
-  return (
-      <div className="bg-[#F7F5F2] rounded-lg p-4">
-        <div className="flex items-center gap-2 text-[#57534E] mb-2">{icon}<span className="text-caption">{label}</span></div>
-        <p className="text-body-sm font-semibold text-[#1C1917]">{value}</p>
-        <p className="text-caption text-[#6B6560]">{sub}</p>
-      </div>
-  )
-}
-
-
 // ─── Thresholds Tab, per-asset overrides with system-type fallback ──────────
 interface EditableThresholdMetric {
   metric_name: string
@@ -1700,21 +1635,6 @@ function AssetThresholdsTab({ asset, latestAnalysis, systemGroupName, onSaved }:
       })}
     </div>}
   </div>
-}
-
-function OSBadge({ os }: { os: string }) {
-  const o = os.toLowerCase()
-  let bg = 'bg-[#EFEBE4] text-[#57534E]'
-  if (o.includes('aix')) bg = 'bg-[#EFF6FF] text-[#1D4ED8]'
-  else if (o.includes('rhel') || o.includes('red hat')) bg = 'bg-[#FEF2F2] text-[#B91C1C]'
-  else if (o.includes('linux') || o.includes('ubuntu') || o.includes('centos') || o.includes('debian')) bg = 'bg-[#F3E8FF] text-[#7C3AED]'
-  else if (o.includes('san') || o.includes('netapp') || o.includes('emc')) bg = 'bg-[#F3E4DA] text-[#7C341A]'
-
-  return (
-      <span className={`inline-block px-2 py-0.5 text-caption rounded-md ${bg}`}>
-      {os || 'Unknown'}
-    </span>
-  )
 }
 
 export default AssetDetail
