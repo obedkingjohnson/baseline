@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" fill="none">
+  <rect x="40" y="50" width="120" height="100" rx="12" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="2" stroke-dasharray="8 4"/>
+  <path d="M40 70H160V130C160 136.627 154.627 142 148 142H52C45.3726 142 40 136.627 40 130V70Z" fill="#F1F5F9" stroke="#E2E8F0" stroke-width="1.5"/>
+  <path d="M40 62C40 55.3726 45.3726 50 52 50H80L90 62H160V70H40V62Z" fill="#E2E8F0" stroke="#CBD5E1" stroke-width="1"/>
+  <!-- Code brackets -->
+  <path d="M80 105L70 110L80 115" stroke="#0D9488" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M100 115L110 110L100 105" stroke="#0D9488" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="87" y1="118" x2="93" y2="102" stroke="#0D9488" stroke-width="2" stroke-linecap="round"/>
+</svg>

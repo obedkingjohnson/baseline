@@ -1,0 +1,5 @@
+[run]
+concurrency = thread,greenlet
+omit =
+    */tests/*
+    */test_*.py

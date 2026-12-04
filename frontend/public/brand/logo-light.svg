@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 32" width="160" height="32">
+<rect x="1" y="1" width="30" height="30" rx="6" fill="none" stroke="#171717" stroke-width="1.5"/>
+<path d="M8 12h14M8 16h11M8 20h8" stroke="#171717" stroke-width="1.5" stroke-linecap="round"/>
+<text x="40" y="22" font-family="DM Sans, Inter, sans-serif" font-size="16" font-weight="600" fill="#171717">Baseline</text>
+</svg>

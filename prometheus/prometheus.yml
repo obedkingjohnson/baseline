@@ -1,0 +1,57 @@
+# =============================================================================
+# Baseline: Prometheus scrape configuration
+# =============================================================================
+# Every FastAPI service exposes /metrics on its own port (internal network
+# only). Kong exposes its prometheus plugin metrics on the status listener,
+# and redis-exporter publishes Redis metrics. The "service" label is what
+# the Grafana dashboard filters on.
+# =============================================================================
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  scrape_timeout: 10s
+  external_labels:
+    cluster: baseline
+
+rule_files:
+  - "alerts.yml"
+
+scrape_configs:
+  - job_name: "prometheus"
+    static_configs:
+      - targets: ["localhost:9090"]
+        labels: {service: prometheus}
+
+  - job_name: "services"
+    metrics_path: /metrics
+    scrape_timeout: 5s
+    static_configs:
+      - targets: ["auth-service:8001"]
+        labels: {service: auth-service}
+      - targets: ["core-service:8002"]
+        labels: {service: core-service}
+      - targets: ["analytics-service:8003"]
+        labels: {service: analytics-service}
+      - targets: ["upload-service:8004"]
+        labels: {service: upload-service}
+      - targets: ["alert-service:8005"]
+        labels: {service: alert-service}
+      - targets: ["report-service:8006"]
+        labels: {service: report-service}
+
+  - job_name: "kong"
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["kong:8100"]
+        labels: {service: kong}
+
+  - job_name: "redis"
+    static_configs:
+      - targets: ["redis-exporter:9121"]
+        labels: {service: redis}
+
+  - job_name: "minio"
+    metrics_path: /minio/v2/metrics/cluster
+    static_configs:
+      - targets: ["minio:9000"]
+        labels: {service: minio}

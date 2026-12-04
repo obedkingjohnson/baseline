@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" fill="none">
+  <!-- Shield outline -->
+  <path d="M100 25L30 55V95C30 138.078 60.2944 170.382 100 185C139.706 170.382 170 138.078 170 95V55L100 25Z" fill="#ECFDF5" stroke="#10B981" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- Checkmark -->
+  <path d="M70 105L90 125L130 85" stroke="#10B981" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

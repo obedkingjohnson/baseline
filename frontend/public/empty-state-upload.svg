@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" fill="none">
+  <rect x="30" y="40" width="140" height="120" rx="16" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="2" stroke-dasharray="10 6"/>
+  <!-- Cloud -->
+  <path d="M130 95C130 95 130 95 130 95C130 80.0883 117.912 68 103 68C90.473 68 79.8998 76.6504 77.2291 88.3956C76.506 88.3309 75.7713 88.2979 75.027 88.2979C61.2267 88.2979 50.027 99.4976 50.027 113.298C50.027 127.098 61.2267 138.298 75.027 138.298H130C142.15 138.298 152 128.449 152 116.298C152 104.681 142.932 95.1326 131.462 94.1581" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="2" stroke-linejoin="round"/>
+  <!-- Upload arrow -->
+  <path d="M100 125V85" stroke="#0D9488" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M85 100L100 85L115 100" stroke="#0D9488" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

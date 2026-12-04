@@ -1,0 +1,851 @@
+name: baseline
+
+# ============================================================================
+# Baseline: Microservices Docker Compose
+# ============================================================================
+# Networks
+#   baseline-public    nginx only (ports 80/443 are the only public ports)
+#   baseline-egress    containers that must call the internet; no published
+#                       ports. Members: auth-service (Microsoft SSO, SIEM
+#                       export), core-service (Zoho CRM), alert-service (Zoho
+#                       Mail API, Twilio SMS/WhatsApp), report-service +
+#                       celery-worker (SMTP report e-mail), certbot (Let's Encrypt)
+#   baseline-internal  everything else; no route to the internet
+#
+# Secrets come from .env (git-ignored; see DEPLOYMENT.md section 4). No secret is
+# stored in a tracked file: kong.yml is rendered from kong.yml.template at
+# container start, Redis gets its password on the command line.
+# All images are pinned; every long-running service has a healthcheck.
+# ============================================================================
+
+# Container logs: Docker's default json-file driver never rotates, so without
+# this every container log grows until the host disk is full. Each container
+# keeps at most DOCKER_LOG_MAX_FILE files of DOCKER_LOG_MAX_SIZE (30 MB by
+# default). Recreate containers (docker compose up -d) for a change to apply.
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "${DOCKER_LOG_MAX_SIZE:-10m}"
+    max-file: "${DOCKER_LOG_MAX_FILE:-3}"
+
+x-app-service: &app-service
+  restart: unless-stopped
+  env_file: ${ENV_FILE:-.env}
+  environment: &app-env
+    ENVIRONMENT: "${ENVIRONMENT:-production}"
+    # Services connect as the non-owner role baseline_app, so FORCE RLS applies.
+    # Both database nodes are listed; target_session_attrs=read-write picks
+    # whichever is the writable primary, so a failover needs no config change.
+    # Owner credentials are blanked here and exist only in the *-migrate jobs.
+    DATABASE_URL: "postgresql+asyncpg://baseline_app:${APP_DB_PASSWORD:?APP_DB_PASSWORD is required}@/baseline_metadata?host=timescaledb:5432&host=timescaledb-replica:5432&target_session_attrs=read-write"
+    AUTH_DATABASE_URL: "postgresql+asyncpg://baseline_app:${APP_DB_PASSWORD}@/baseline_metadata?host=timescaledb:5432&host=timescaledb-replica:5432&target_session_attrs=read-write"
+    METRICS_DATABASE_URL: "postgresql+asyncpg://baseline_app:${APP_DB_PASSWORD}@/baseline_metrics?host=timescaledb:5432&host=timescaledb-replica:5432&target_session_attrs=read-write"
+    POSTGRES_PASSWORD: ""
+    MIGRATION_DATABASE_URL: ""
+  networks:
+    - baseline-internal
+  security_opt:
+    - no-new-privileges:true
+
+x-migrate: &migrate
+  env_file: ${ENV_FILE:-.env}
+  restart: "no"
+  command: ["python", "-m", "app.migrate"]
+  environment:
+    ENVIRONMENT: "${ENVIRONMENT:-production}"
+    MIGRATION_DATABASE_URL: "postgresql+asyncpg://${POSTGRES_USER:-baseline_admin}:${POSTGRES_PASSWORD}@/baseline_metadata?host=timescaledb:5432&host=timescaledb-replica:5432&target_session_attrs=read-write"
+    MIGRATION_METRICS_DATABASE_URL: "postgresql+asyncpg://${POSTGRES_USER:-baseline_admin}:${POSTGRES_PASSWORD}@/baseline_metrics?host=timescaledb:5432&host=timescaledb-replica:5432&target_session_attrs=read-write"
+  networks:
+    - baseline-internal
+  security_opt:
+    - no-new-privileges:true
+
+x-app-depends: &app-depends
+  timescaledb:
+    condition: service_healthy
+  redis:
+    condition: service_healthy
+
+services:
+  # ==========================================================================
+  # Tier 1: Edge
+  # ==========================================================================
+  nginx:
+    logging: *default-logging
+    build:
+      context: .
+      dockerfile: nginx/Dockerfile
+    image: baseline-nginx:local
+    container_name: baseline-nginx
+    hostname: nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    networks:
+      - baseline-public
+      - baseline-internal
+    environment:
+      DOMAIN_NAME: "${DOMAIN_NAME:?DOMAIN_NAME must be set}"
+      WAF_MODE: "${WAF_MODE:-On}"
+      MAX_UPLOAD_SIZE_MB: "${MAX_UPLOAD_SIZE_MB:-500}"
+      # max-age=0 while the certificate is self-signed, so browsers clear a
+      # cached HSTS policy and still offer "Proceed anyway". The entrypoint
+      # also forces max-age=0 whenever it is still serving the self-signed
+      # certificate. After a publicly trusted CA or Let's Encrypt certificate
+      # is installed and will stay in place, set:
+      #   HSTS_HEADER=max-age=63072000; includeSubDomains
+      HSTS_HEADER: "${HSTS_HEADER:-max-age=0}"
+    volumes:
+      - letsencrypt:/etc/letsencrypt:ro
+      - certbot_www:/var/www/certbot:ro
+    depends_on:
+      kong:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+
+  kong:
+    logging: *default-logging
+    image: kong:3.5.0
+    container_name: baseline-kong
+    hostname: kong
+    restart: unless-stopped
+    networks:
+      - baseline-internal
+    volumes:
+      - ./kong/kong.yml.template:/kong/templates/kong.yml.template:ro
+      - ./kong/render-and-start.sh:/kong/render-and-start.sh:ro
+    entrypoint: ["/bin/sh", "/kong/render-and-start.sh"]
+    environment:
+      JWT_SECRET_KEY: "${JWT_SECRET_KEY:?JWT_SECRET_KEY must be set}"
+      REDIS_PASSWORD: "${REDIS_PASSWORD:?REDIS_PASSWORD must be set}"
+      PUBLIC_ORIGIN: "${PUBLIC_ORIGIN:?PUBLIC_ORIGIN must be set}"
+      MAX_UPLOAD_SIZE_MB: "${MAX_UPLOAD_SIZE_MB:-500}"
+      KONG_DATABASE: "off"
+      # Re-resolve service names every 10 s. Docker DNS answers with a 600 s
+      # TTL, so without this Kong keeps sending traffic to the old IP of a
+      # restarted or recreated service (502) for up to ten minutes.
+      KONG_DNS_VALID_TTL: "10"
+      KONG_DNS_STALE_TTL: "0"
+      KONG_DNS_ORDER: "LAST,A,CNAME"
+      KONG_PROXY_ACCESS_LOG: /dev/stdout
+      KONG_ADMIN_ACCESS_LOG: /dev/stdout
+      KONG_PROXY_ERROR_LOG: /dev/stderr
+      KONG_ADMIN_ERROR_LOG: /dev/stderr
+      KONG_PROXY_LISTEN: "0.0.0.0:8000"
+      # Admin API only inside the container (used by "kong health").
+      KONG_ADMIN_LISTEN: "127.0.0.1:8001"
+      # Status listener serves /metrics for Prometheus (internal network).
+      KONG_STATUS_LISTEN: "0.0.0.0:8100"
+      KONG_TRUSTED_IPS: "0.0.0.0/0,::/0"
+      KONG_REAL_IP_HEADER: X-Real-IP
+    depends_on:
+      redis:
+        condition: service_healthy
+      auth-service:
+        condition: service_healthy
+      core-service:
+        condition: service_healthy
+      analytics-service:
+        condition: service_healthy
+      upload-service:
+        condition: service_healthy
+      alert-service:
+        condition: service_healthy
+      report-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "kong", "health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    security_opt:
+      - no-new-privileges:true
+
+  # ==========================================================================
+  # Tier 2: Microservices (internal only)
+  # ==========================================================================
+  core-migrate:
+    <<: *migrate
+    logging: *default-logging
+    build:
+      context: .
+      dockerfile: services/core-service/Dockerfile
+    image: baseline-core:local
+    container_name: baseline-core-migrate
+    depends_on:
+      timescaledb:
+        condition: service_healthy
+
+  auth-migrate:
+    <<: *migrate
+    logging: *default-logging
+    build:
+      context: .
+      dockerfile: services/auth-service/Dockerfile
+    image: baseline-auth:local
+    container_name: baseline-auth-migrate
+    depends_on:
+      timescaledb:
+        condition: service_healthy
+
+  alert-migrate:
+    <<: *migrate
+    logging: *default-logging
+    build:
+      context: .
+      dockerfile: services/alert-service/Dockerfile
+    image: baseline-alert:local
+    container_name: baseline-alert-migrate
+    depends_on:
+      timescaledb:
+        condition: service_healthy
+
+  upload-migrate:
+    <<: *migrate
+    logging: *default-logging
+    build:
+      context: .
+      dockerfile: services/upload-service/Dockerfile
+    image: baseline-upload:local
+    container_name: baseline-upload-migrate
+    depends_on:
+      timescaledb:
+        condition: service_healthy
+
+  report-migrate:
+    <<: *migrate
+    logging: *default-logging
+    build:
+      context: .
+      dockerfile: services/report-service/Dockerfile
+    image: baseline-report:local
+    container_name: baseline-report-migrate
+    depends_on:
+      timescaledb:
+        condition: service_healthy
+
+  analytics-migrate:
+    <<: *migrate
+    logging: *default-logging
+    build:
+      context: .
+      dockerfile: services/analytics-service/Dockerfile
+    image: baseline-analytics:local
+    container_name: baseline-analytics-migrate
+    depends_on:
+      timescaledb:
+        condition: service_healthy
+      core-migrate:
+        condition: service_completed_successfully
+
+  auth-service:
+    <<: *app-service
+    logging: *default-logging
+    build:
+      context: .
+      dockerfile: services/auth-service/Dockerfile
+    image: baseline-auth:local
+    container_name: baseline-auth-service
+    hostname: auth-service
+    networks:
+      - baseline-internal
+      - baseline-egress   # Microsoft Entra ID token exchange
+    depends_on:
+      <<: *app-depends
+      auth-migrate:
+        condition: service_completed_successfully
+
+  core-service:
+    <<: *app-service
+    logging: *default-logging
+    build:
+      context: .
+      dockerfile: services/core-service/Dockerfile
+    image: baseline-core:local
+    container_name: baseline-core-service
+    hostname: core-service
+    networks:
+      - baseline-internal
+      - baseline-egress   # Zoho CRM sync (accounts.zoho.* / www.zohoapis.*)
+    depends_on:
+      <<: *app-depends
+      core-migrate:
+        condition: service_completed_successfully
+      minio:
+        condition: service_healthy
+
+  analytics-service:
+    <<: *app-service
+    logging: *default-logging
+    build:
+      context: .
+      dockerfile: services/analytics-service/Dockerfile
+    image: baseline-analytics:local
+    container_name: baseline-analytics-service
+    hostname: analytics-service
+    depends_on:
+      <<: *app-depends
+      analytics-migrate:
+        condition: service_completed_successfully
+
+  upload-service:
+    <<: *app-service
+    logging: *default-logging
+    build:
+      context: .
+      dockerfile: services/upload-service/Dockerfile
+    image: baseline-upload:local
+    container_name: baseline-upload-service
+    hostname: upload-service
+    depends_on:
+      <<: *app-depends
+      upload-migrate:
+        condition: service_completed_successfully
+      minio:
+        condition: service_healthy
+
+  alert-service:
+    <<: *app-service
+    logging: *default-logging
+    build:
+      context: .
+      dockerfile: services/alert-service/Dockerfile
+    image: baseline-alert:local
+    container_name: baseline-alert-service
+    hostname: alert-service
+    networks:
+      - baseline-internal
+      - baseline-egress   # Zoho Mail / WhatsApp APIs
+    depends_on:
+      <<: *app-depends
+      alert-migrate:
+        condition: service_completed_successfully
+
+  report-service:
+    <<: *app-service
+    logging: *default-logging
+    build:
+      context: .
+      dockerfile: services/report-service/Dockerfile
+    image: baseline-report:local
+    container_name: baseline-report-service
+    hostname: report-service
+    networks:
+      - baseline-internal
+      - baseline-egress   # scheduled report e-mail (SMTP)
+    depends_on:
+      <<: *app-depends
+      report-migrate:
+        condition: service_completed_successfully
+      minio:
+        condition: service_healthy
+
+  # ==========================================================================
+  # Tier 3: Background workers (same image as report-service)
+  # ==========================================================================
+  celery-worker:
+    <<: *app-service
+    logging: *default-logging
+    image: baseline-report:local
+    container_name: baseline-celery-worker
+    hostname: celery-worker
+    command: celery -A app.tasks.celery_app worker --loglevel=info --queues=default,upload,reports,celery --pool=threads --concurrency=4
+    networks:
+      - baseline-internal
+      - baseline-egress
+    depends_on:
+      <<: *app-depends
+      report-migrate:
+        condition: service_completed_successfully
+      minio:
+        condition: service_healthy
+      report-service:
+        condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A app.tasks.celery_app inspect ping -d celery@$$HOSTNAME --timeout 10 | grep -q pong"]
+      interval: 60s
+      timeout: 30s
+      retries: 3
+      start_period: 60s
+
+  celery-beat:
+    <<: *app-service
+    logging: *default-logging
+    image: baseline-report:local
+    container_name: baseline-celery-beat
+    hostname: celery-beat
+    command: celery -A app.tasks.celery_app beat --loglevel=info --schedule /tmp/celerybeat-schedule
+    depends_on:
+      <<: *app-depends
+      report-migrate:
+        condition: service_completed_successfully
+      report-service:
+        condition: service_started
+    healthcheck:
+      # The schedule file is rewritten on every beat tick.
+      test: ["CMD-SHELL", "test -n \"$$(find /tmp -maxdepth 1 -name 'celerybeat-schedule*' -mmin -5)\""]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  # ==========================================================================
+  # Tier 4: Data layer
+  # ==========================================================================
+  timescaledb:
+    logging: *default-logging
+    build:
+      context: .
+      dockerfile: timescaledb/Dockerfile
+    image: baseline-timescaledb:local
+    container_name: baseline-timescaledb
+    hostname: timescaledb
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5432:5432"
+    networks:
+      - baseline-internal
+    volumes:
+      - timescaledb_data:/var/lib/postgresql/data
+      - pg_wal_archive:/wal-archive
+      - pg_failover:/failover
+    environment:
+      # Overridden only by scripts/failback.sh while it re-clones this node.
+      BASELINE_PG_ROLE: "${BASELINE_TIMESCALEDB_ROLE:-primary}"
+      BASELINE_PRIMARY_HOST: "${BASELINE_TIMESCALEDB_UPSTREAM:-timescaledb-replica}"
+      POSTGRES_USER: "${POSTGRES_USER:-baseline_admin}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}"
+      POSTGRES_DB: "${POSTGRES_DB:-baseline_metadata}"
+      REPLICATION_PASSWORD: "${REPLICATION_PASSWORD:?REPLICATION_PASSWORD must be set}"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+    security_opt:
+      - no-new-privileges:true
+
+  # Streaming hot standby. Promoted automatically by pg-failover when the
+  # primary is down (NFR-7.3-5). Clones the primary on first start.
+  timescaledb-replica:
+    logging: *default-logging
+    image: baseline-timescaledb:local
+    container_name: baseline-timescaledb-replica
+    hostname: timescaledb-replica
+    restart: unless-stopped
+    networks:
+      - baseline-internal
+    volumes:
+      - timescaledb_replica_data:/var/lib/postgresql/data
+      - pg_wal_archive:/wal-archive
+      - pg_failover:/failover
+    environment:
+      BASELINE_PG_ROLE: replica
+      BASELINE_PRIMARY_HOST: timescaledb
+      POSTGRES_USER: "${POSTGRES_USER:-baseline_admin}"
+      POSTGRES_DB: "${POSTGRES_DB:-baseline_metadata}"
+      REPLICATION_PASSWORD: "${REPLICATION_PASSWORD}"
+    depends_on:
+      timescaledb:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 180s
+    security_opt:
+      - no-new-privileges:true
+
+  # Watches the primary and promotes the standby when it is down.
+  pg-failover:
+    logging: *default-logging
+    image: baseline-timescaledb:local
+    container_name: baseline-pg-failover
+    hostname: pg-failover
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "/ops/failover-watchdog.sh"]
+    networks:
+      - baseline-internal
+    volumes:
+      - ./ops:/ops:ro
+      - pg_failover:/failover
+    environment:
+      POSTGRES_USER: "${POSTGRES_USER:-baseline_admin}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}"
+      REPLICATION_PASSWORD: "${REPLICATION_PASSWORD}"
+      FAILOVER_AFTER_SECONDS: "${FAILOVER_AFTER_SECONDS:-30}"
+    depends_on:
+      timescaledb:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "test -n \"$$(find /tmp/watchdog.heartbeat -mmin -1)\""]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    security_opt:
+      - no-new-privileges:true
+
+  # Physical (PITR) and logical database backups (NFR-7.3-3/4).
+  pg-backup:
+    logging: *default-logging
+    image: baseline-timescaledb:local
+    container_name: baseline-pg-backup
+    hostname: pg-backup
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "/ops/backup.sh"]
+    networks:
+      - baseline-internal
+    volumes:
+      - ./ops:/ops:ro
+      - backups:/backups
+      - pg_wal_archive:/wal-archive
+    environment:
+      POSTGRES_USER: "${POSTGRES_USER:-baseline_admin}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}"
+      POSTGRES_DB: "${POSTGRES_DB:-baseline_metadata}"
+      METRICS_DB: "${METRICS_DB:-baseline_metrics}"
+      BACKUP_INTERVAL_HOURS: "${BACKUP_INTERVAL_HOURS:-24}"
+      BACKUP_RETENTION_DAYS: "${BACKUP_RETENTION_DAYS:-7}"
+      BACKUP_KEEP_MIN: "${BACKUP_KEEP_MIN:-2}"
+      # A new backup is skipped (and logged) when less than this share of the
+      # disk is free, so backups can never be what fills the server.
+      BACKUP_MIN_FREE_PCT: "${BACKUP_MIN_FREE_PCT:-15}"
+    depends_on:
+      timescaledb:
+        condition: service_healthy
+    healthcheck:
+      # Unhealthy if the last successful backup is older than 1.5 intervals.
+      test: ["CMD-SHELL", "test ! -f /backups/last_success || test -z \"$$(find /backups/last_success -mmin +$$(( $${BACKUP_INTERVAL_HOURS:-24} * 90 )))\""]
+      interval: 5m
+      timeout: 10s
+      retries: 1
+      start_period: 1h
+    security_opt:
+      - no-new-privileges:true
+
+  # Mirror of all MinIO buckets into the backups volume.
+  minio-backup:
+    logging: *default-logging
+    image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
+    container_name: baseline-minio-backup
+    hostname: minio-backup
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "/ops/backup-minio.sh"]
+    networks:
+      - baseline-internal
+    volumes:
+      - ./ops:/ops:ro
+      - backups:/backups
+    environment:
+      MINIO_ROOT_USER: "${MINIO_ROOT_USER}"
+      MINIO_ROOT_PASSWORD: "${MINIO_ROOT_PASSWORD}"
+      BACKUP_INTERVAL_HOURS: "${BACKUP_INTERVAL_HOURS:-24}"
+    depends_on:
+      minio:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+
+  redis:
+    logging: *default-logging
+    image: redis:7.2.5-alpine
+    container_name: baseline-redis
+    hostname: redis
+    restart: unless-stopped
+    networks:
+      - baseline-internal
+    volumes:
+      - redis_data:/data
+      - ./redis/redis.conf:/usr/local/etc/redis/redis.conf:ro
+    environment:
+      REDIS_PASSWORD: "${REDIS_PASSWORD:?REDIS_PASSWORD must be set}"
+    command: ["sh", "-c", "exec redis-server /usr/local/etc/redis/redis.conf --requirepass \"$$REDIS_PASSWORD\""]
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$REDIS_PASSWORD\" redis-cli ping | grep -q PONG"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    security_opt:
+      - no-new-privileges:true
+
+  minio:
+    logging: *default-logging
+    # MinIO no longer publishes images to Docker Hub; pgsty/minio is a
+    # maintained community build of the upstream server.
+    image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
+    container_name: baseline-minio
+    hostname: minio
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:9001:9001"
+    networks:
+      - baseline-internal
+    volumes:
+      - minio_data:/data
+    environment:
+      MINIO_ROOT_USER: "${MINIO_ROOT_USER:?MINIO_ROOT_USER must be set}"
+      MINIO_ROOT_PASSWORD: "${MINIO_ROOT_PASSWORD:?MINIO_ROOT_PASSWORD must be set}"
+      MINIO_PROMETHEUS_AUTH_TYPE: public
+    command: server /data --console-address ":9001"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:9000/minio/health/live"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    security_opt:
+      - no-new-privileges:true
+
+  # One-shot: buckets, private policies and the upload retention lifecycle.
+  minio-init:
+    logging: *default-logging
+    image: pgsty/mc:RELEASE.2026-09-16T00-00-00Z
+    container_name: baseline-minio-init
+    networks:
+      - baseline-internal
+    volumes:
+      - ./minio/init-scripts/create-buckets.sh:/create-buckets.sh:ro
+    environment:
+      MINIO_ENDPOINT: http://minio:9000
+      MINIO_ROOT_USER: "${MINIO_ROOT_USER}"
+      MINIO_ROOT_PASSWORD: "${MINIO_ROOT_PASSWORD}"
+      UPLOAD_RETENTION_DAYS: "${UPLOAD_RETENTION_DAYS:-395}"
+    entrypoint: ["/bin/bash", "/create-buckets.sh"]
+    depends_on:
+      minio:
+        condition: service_healthy
+    restart: "no"
+
+  # ==========================================================================
+  # Tier 5: Observability
+  # ==========================================================================
+  prometheus:
+    logging: *default-logging
+    image: prom/prometheus:v2.53.2
+    container_name: baseline-prometheus
+    hostname: prometheus
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:9090:9090"
+    networks:
+      - baseline-internal
+    volumes:
+      - prometheus_data:/prometheus
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--storage.tsdb.retention.time=${PROMETHEUS_RETENTION_TIME:-30d}'
+      # Size cap as well as age, so metrics can never fill the disk.
+      - '--storage.tsdb.retention.size=${PROMETHEUS_RETENTION_SIZE:-5GB}'
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:9090/-/healthy"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    security_opt:
+      - no-new-privileges:true
+
+  redis-exporter:
+    logging: *default-logging
+    image: oliver006/redis_exporter:v1.62.0
+    container_name: baseline-redis-exporter
+    hostname: redis-exporter
+    restart: unless-stopped
+    networks:
+      - baseline-internal
+    environment:
+      REDIS_ADDR: redis://redis:6379
+      REDIS_PASSWORD: "${REDIS_PASSWORD}"
+    depends_on:
+      redis:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+
+  grafana:
+    logging: *default-logging
+    image: grafana/grafana:10.4.8
+    container_name: baseline-grafana
+    hostname: grafana
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"
+    networks:
+      - baseline-internal
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    environment:
+      GF_SECURITY_ADMIN_USER: "${GRAFANA_ADMIN_USER:-admin}"
+      GF_SECURITY_ADMIN_PASSWORD: "${GRAFANA_ADMIN_PASSWORD:?GRAFANA_ADMIN_PASSWORD must be set}"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_SERVER_ROOT_URL: "${GF_SERVER_ROOT_URL:-http://localhost:3000}"
+      GRAFANA_ES_PASSWORD: "${GRAFANA_ES_PASSWORD}"
+    depends_on:
+      prometheus:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    security_opt:
+      - no-new-privileges:true
+
+  elasticsearch:
+    logging: *default-logging
+    image: elasticsearch:8.12.2
+    container_name: baseline-elasticsearch
+    hostname: elasticsearch
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:9200:9200"
+    networks:
+      - baseline-internal
+    volumes:
+      - elasticsearch_data:/usr/share/elasticsearch/data
+      - ./elasticsearch/elasticsearch.yml:/usr/share/elasticsearch/config/elasticsearch.yml:ro
+    environment:
+      ELASTIC_PASSWORD: "${ELASTIC_PASSWORD:?ELASTIC_PASSWORD must be set}"
+      ES_JAVA_OPTS: "${ES_JAVA_OPTS:--Xms512m -Xmx512m}"
+    ulimits:
+      memlock: {soft: -1, hard: -1}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -u \"elastic:$$ELASTIC_PASSWORD\" http://localhost:9200/_cluster/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 90s
+
+  # One-shot: passwords for the kibana_system user and a least-privilege
+  # filebeat writer, so neither uses the elastic superuser.
+  elasticsearch-setup:
+    logging: *default-logging
+    image: elasticsearch:8.12.2
+    container_name: baseline-elasticsearch-setup
+    networks:
+      - baseline-internal
+    volumes:
+      - ./elasticsearch/setup-users.sh:/setup-users.sh:ro
+    environment:
+      ELASTIC_PASSWORD: "${ELASTIC_PASSWORD}"
+      KIBANA_PASSWORD: "${KIBANA_PASSWORD:?KIBANA_PASSWORD must be set}"
+      FILEBEAT_PASSWORD: "${FILEBEAT_PASSWORD:?FILEBEAT_PASSWORD must be set}"
+      GRAFANA_ES_PASSWORD: "${GRAFANA_ES_PASSWORD:?GRAFANA_ES_PASSWORD must be set}"
+      LOG_RETENTION_DAYS: "${LOG_RETENTION_DAYS:-14}"
+    entrypoint: ["/bin/bash", "/setup-users.sh"]
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    restart: "no"
+
+  kibana:
+    logging: *default-logging
+    image: kibana:8.12.2
+    container_name: baseline-kibana
+    hostname: kibana
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5601:5601"
+    networks:
+      - baseline-internal
+    volumes:
+      - ./kibana/kibana.yml:/usr/share/kibana/config/kibana.yml:ro
+    environment:
+      KIBANA_PASSWORD: "${KIBANA_PASSWORD}"
+    depends_on:
+      elasticsearch-setup:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:5601/api/status -o /dev/null || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 120s
+
+  filebeat:
+    logging: *default-logging
+    build:
+      context: .
+      dockerfile: filebeat/Dockerfile
+    image: baseline-filebeat:local
+    container_name: baseline-filebeat
+    hostname: filebeat
+    restart: unless-stopped
+    networks:
+      - baseline-internal
+    volumes:
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - filebeat_data:/usr/share/filebeat/data
+    environment:
+      FILEBEAT_PASSWORD: "${FILEBEAT_PASSWORD}"
+    # Root is needed to read other containers' log files and the Docker
+    # socket (read-only). Accepted risk, documented in AUDIT.md (L-7).
+    user: root
+    depends_on:
+      elasticsearch-setup:
+        condition: service_completed_successfully
+
+  # ==========================================================================
+  # Tier 6: Certificates
+  # ==========================================================================
+  certbot:
+    logging: *default-logging
+    build:
+      context: .
+      dockerfile: certbot/Dockerfile
+    image: baseline-certbot:local
+    container_name: baseline-certbot
+    hostname: certbot
+    restart: unless-stopped
+    networks:
+      - baseline-egress   # reaches Let's Encrypt
+    volumes:
+      - letsencrypt:/etc/letsencrypt
+      - certbot_www:/var/www/certbot
+      - certbot_data:/var/lib/letsencrypt
+    environment:
+      DOMAIN_NAME: "${DOMAIN_NAME}"
+      LETSENCRYPT_EMAIL: "${LETSENCRYPT_EMAIL:?LETSENCRYPT_EMAIL must be set}"
+      LETSENCRYPT_STAGING: "${LETSENCRYPT_STAGING:-false}"
+    depends_on:
+      nginx:
+        condition: service_healthy
+
+networks:
+  baseline-public:
+    driver: bridge
+    name: baseline-public
+  baseline-egress:
+    driver: bridge
+    name: baseline-egress
+  baseline-internal:
+    driver: bridge
+    internal: true
+    name: baseline-internal
+
+volumes:
+  timescaledb_data:
+  timescaledb_replica_data:
+  pg_wal_archive:
+  pg_failover:
+  backups:
+  redis_data:
+  minio_data:
+  prometheus_data:
+  grafana_data:
+  elasticsearch_data:
+  filebeat_data:
+  certbot_data:
+  certbot_www:
+  letsencrypt:

@@ -1,0 +1,19 @@
+##### [C01] uname -a
+AIX aix-lab-01 2 7 00AABBCCDDEE
+
+##### [C02] prtconf
+Processor Type: PowerPC_POWER9
+Processor Implementation Mode: POWER 9
+
+##### [C03] hostname
+aix-lab-01
+
+##### [C09] uptime
+  05:16PM   up 12 days,   4:40,  1 user,  load average: 0.42, 0.38, 0.31
+
+##### [C16] date
+Fri Dec  4 12:00:00 GMT 2026
+
+##### [C04] oslevel -s
+7200-05-07-2538
+    All filesets for 7200-05_AIX_ML were found.

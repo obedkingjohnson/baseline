@@ -1,0 +1,163 @@
+# ============================================================================
+# Baseline  -  Filebeat Configuration
+# Collects Docker container logs and ships them to Elasticsearch.
+# ============================================================================
+
+# Filebeat process configuration
+filebeat.inputs:
+  # --- Docker Container Logs -----------------------------------------------
+  - type: filestream
+    id: docker-container-logs
+    enabled: true
+    paths:
+      - /var/lib/docker/containers/*/*.log
+
+    # Parse JSON-formatted Docker logs
+    parsers:
+      - ndjson:
+          keys_under_root: true
+          overwrite_keys: true
+          add_error_key: true
+
+    # Add Docker metadata (container name, image, labels)
+    processors:
+      - add_docker_metadata:
+          host: "unix:///var/run/docker.sock"
+          match_fields: ["container.id"]
+          match_pids: ["process.pid"]
+          match_source_index: 4
+          match_short_id: true
+          cleanup_timeout: 60
+          labels.dedot: true
+          
+      # Never ship Filebeat's own log. Reading it back created a feedback
+      # loop that grew baseline-filebeat's Docker log to 28 GB (20 Oct 2026).
+      - drop_event:
+          when:
+            equals:
+              container.name: "baseline-filebeat"
+
+      # Only keep logs from Baseline containers. (An input-level
+      # "condition" is not supported by filestream and was being ignored.)
+      - drop_event:
+          when:
+            not:
+              contains:
+                container.name: "sh-"
+
+      # Add Kubernetes-style fields for consistency
+      - add_fields:
+          target: orchestrator
+          fields:
+            type: docker
+            project: baseline
+
+      # Drop the raw 'attrs' field to reduce index size
+      - drop_fields:
+          when:
+            has_fields: ["attrs"]
+          fields: ["attrs"]
+
+      # Timestamp processing
+      - timestamp:
+          field: time
+          layouts:
+            - '2006-01-02T15:04:05.999999999Z'
+            - '2006-01-02T15:04:05Z07:00'
+          test:
+            - '2024-01-15T10:30:45.123456789Z'
+
+    # Close file handlers after inactivity
+    close_inactive: 5m
+    ignore_older: 24h
+
+# --- Internal Monitoring ----------------------------------------------------
+# Send Filebeat's own metrics to the same Elasticsearch instance
+monitoring.enabled: false
+
+# === Output: Elasticsearch ==================================================
+output.elasticsearch:
+  # Elasticsearch hosts (Docker DNS name resolves to internal network)
+  hosts: ["elasticsearch:9200"]
+
+  # Index pattern: baseline-logs-YYYY.MM.DD
+  index: "baseline-logs-%{+yyyy.MM.dd}"
+
+  # Performance tuning
+  worker: 2
+  bulk_max_size: 2048
+  compression_level: 3
+  backoff:
+    init: 1s
+    max: 60s
+
+  # Least-privilege writer created by the elasticsearch-setup job
+  username: "filebeat_writer"
+  password: "${FILEBEAT_PASSWORD}"
+
+  # SSL/TLS (uncomment if Elasticsearch uses HTTPS)
+  # ssl:
+  #   enabled: true
+  #   certificate_authorities: ["/usr/share/filebeat/certs/ca.crt"]
+  #   verification_mode: full
+
+# === Output Console (for debugging  -  uncomment to see logs in stdout) =======
+# output.console:
+#   pretty: true
+
+# === Processors Applied to All Events =======================================
+processors:
+  - add_host_metadata:
+      when.not.contains.tags: forwarded
+  - add_cloud_metadata: ~
+  - add_docker_metadata: ~
+
+# === Logging (Filebeat's own logs) ==========================================
+logging:
+  level: warning
+  to_stderr: false
+  to_syslog: false
+  # Write Filebeat's own logs to a small rotating file inside the container,
+  # not to the Docker log that Filebeat itself reads.
+  to_files: true
+  files:
+    path: /usr/share/filebeat/logs
+    name: filebeat
+    keepfiles: 3
+    rotateeverybytes: 10485760
+  # Keep json enabled for structured logging
+  json: true
+
+# === Queue Configuration ====================================================
+queue.mem:
+  events: 4096
+  flush.min_events: 512
+  flush.timeout: 5s
+
+# === General Settings =======================================================
+name: "baseline-filebeat"
+# tags: ["docker", "baseline", "production"]
+max_procs: 2
+
+# === Setup Configuration ====================================================
+# Filebeat 8 manages ILM through data streams; a custom daily index name
+# requires Filebeat's own ILM setup to be off. Retention is the
+# "baseline-logs-retention" policy instead (created by the
+# elasticsearch-setup job, LOG_RETENTION_DAYS, default 14): every new daily
+# index is attached to it through the template below and deleted when it
+# expires. overwrite: true makes Filebeat replace an older template that
+# lacks the policy.
+setup.ilm.enabled: false
+
+setup.template:
+  name: "baseline-logs"
+  pattern: "baseline-logs-*"
+  enabled: true
+  overwrite: true
+  settings:
+    index:
+      number_of_shards: 1
+      number_of_replicas: 0
+      refresh_interval: 30s
+      lifecycle:
+        name: "baseline-logs-retention"

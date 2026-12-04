@@ -1,0 +1,617 @@
+# ============================================================================
+# Baseline  -  Kong Declarative Configuration (Microservices)
+# Routes 6 independent FastAPI services with JWT, rate limiting, CORS
+# ============================================================================
+
+_format_version: "3.0"
+_transform: true
+
+# ============================================================================
+# Services  -  One per microservice
+# ============================================================================
+services:
+
+  - name: auth-service
+    url: http://auth-service:8001
+    connect_timeout: 60000
+    write_timeout: 60000
+    read_timeout: 60000
+    retries: 3
+
+  - name: core-service
+    url: http://core-service:8002
+    connect_timeout: 60000
+    write_timeout: 60000
+    read_timeout: 60000
+    retries: 3
+
+  - name: analytics-service
+    url: http://analytics-service:8003
+    connect_timeout: 60000
+    write_timeout: 120000
+    read_timeout: 120000
+    retries: 3
+
+  - name: upload-service
+    url: http://upload-service:8004
+    connect_timeout: 60000
+    write_timeout: 300000
+    read_timeout: 300000
+    retries: 3
+
+  - name: alert-service
+    url: http://alert-service:8005
+    connect_timeout: 60000
+    write_timeout: 60000
+    read_timeout: 60000
+    retries: 3
+
+  - name: report-service
+    url: http://report-service:8006
+    connect_timeout: 60000
+    write_timeout: 300000
+    read_timeout: 300000
+    retries: 3
+
+# ============================================================================
+# Routes  -  Path-based routing to each service
+# ============================================================================
+routes:
+
+  - name: auth-public-routes
+    service: auth-service
+    paths:
+      - /api/v1/auth/login
+      - /api/v1/auth/mfa
+      - /api/v1/auth/refresh
+      - /api/v1/auth/onboarding
+      - /api/v1/auth/sso/exchange
+      - /api/v1/auth/password-policy
+      - /api/v1/auth/api-keys/token
+    strip_path: false
+    preserve_host: false
+    protocols:
+      - http
+      - https
+
+  - name: auth-protected-routes
+    service: auth-service
+    paths:
+      - /api/v1/auth/me
+      - /api/v1/auth/logout
+      - /api/v1/auth/change-password
+      - /api/v1/auth/mfa/setup
+      - /api/v1/auth/mfa/verify-setup
+      - /api/v1/auth/mfa/disable
+      - /api/v1/auth/security-policy
+      - /api/v1/auth/retention-policy
+      - /api/v1/auth/login-history
+      - /api/v1/auth/api-keys
+    strip_path: false
+    preserve_host: false
+    protocols:
+      - http
+      - https
+
+  - name: users-routes
+    service: auth-service
+    paths:
+      - /api/v1/users
+      - /api/v1/consents
+    strip_path: false
+    preserve_host: false
+    protocols:
+      - http
+
+  - name: audit-routes
+    service: auth-service
+    paths:
+      - /api/v1/audit
+    strip_path: false
+    preserve_host: false
+    protocols:
+      - http
+
+  - name: clients-routes
+    service: core-service
+    paths:
+      - /api/v1/clients
+    strip_path: false
+    preserve_host: false
+    protocols:
+      - http
+
+  - name: assets-routes
+    service: core-service
+    paths:
+      - /api/v1/assets
+    strip_path: false
+    preserve_host: false
+    protocols:
+      - http
+
+  - name: system-types-routes
+    service: core-service
+    paths:
+      - /api/v1/system-types
+    strip_path: false
+    preserve_host: false
+    protocols:
+      - http
+
+  - name: scripts-routes
+    service: core-service
+    paths:
+      - /api/v1/scripts
+    strip_path: false
+    preserve_host: false
+    protocols:
+      - http
+
+  - name: settings-routes
+    service: core-service
+    paths:
+      - /api/v1/settings
+    strip_path: false
+    preserve_host: false
+    protocols:
+      - http
+
+  - name: health-routes
+    service: analytics-service
+    paths:
+      - /api/v1/health
+    strip_path: false
+    preserve_host: false
+    protocols:
+      - http
+
+  - name: upload-post-routes
+    service: upload-service
+    paths:
+      - /api/v1/upload
+    strip_path: false
+    preserve_host: false
+    protocols:
+      - http
+    methods:
+      - POST
+    request_buffering: false
+    response_buffering: false
+    plugins:
+      - name: request-size-limiting
+        config:
+          allowed_payload_size: ${MAX_UPLOAD_SIZE_MB}
+          size_unit: megabytes
+          require_content_length: false
+  - name: upload-read-routes
+    service: upload-service
+    paths:
+      - /api/v1/upload
+    strip_path: false
+    preserve_host: false
+    protocols:
+      - http
+    methods:
+      - GET
+      - DELETE
+      - PUT
+      - PATCH
+
+  - name: analysis-routes
+    service: upload-service
+    paths:
+      - /api/v1/analysis
+    strip_path: false
+    preserve_host: false
+    protocols:
+      - http
+    request_buffering: false
+    response_buffering: false
+
+  - name: alerts-routes
+    service: alert-service
+    paths:
+      - /api/v1/alerts
+    strip_path: false
+    preserve_host: false
+    protocols:
+      - http
+
+  - name: reports-routes
+    service: report-service
+    paths:
+      - /api/v1/reports
+    strip_path: false
+    preserve_host: false
+    protocols:
+      - http
+
+  # Service-to-service routes. These are never reachable from outside:
+  # Kong answers 404 before the request reaches a service. The services
+  # also require X-Internal-Token (defence in depth).
+  - name: internal-only-blocked
+    service: auth-service
+    paths:
+      - /api/v1/internal
+      - /api/v1/alerts/source-upload
+      - /api/v1/alerts/source-asset
+      - /api/v1/alerts/apply-latest
+      - /api/v1/alerts/promote-latest
+      - /api/v1/upload/by-asset
+      - ~/api/v1/analysis/by-asset/[^/]+/reevaluate-thresholds$
+    strip_path: false
+    protocols:
+      - http
+      - https
+
+  - name: internal-create-alert-blocked
+    service: alert-service
+    paths:
+      - ~/api/v1/alerts/?$
+    methods:
+      - POST
+    strip_path: false
+    protocols:
+      - http
+      - https
+
+  - name: microsoft-login-route
+    service: auth-service
+    paths:
+      - /api/v1/auth/microsoft/login
+    strip_path: false
+    preserve_host: false
+    protocols:
+      - http
+      - https
+
+  - name: microsoft-callback-route
+    service: auth-service
+    paths:
+      - /api/v1/auth/microsoft/callback
+    strip_path: false
+    preserve_host: false
+    protocols:
+      - http
+      - https
+
+# ============================================================================
+# Plugins
+# ============================================================================
+plugins:
+
+  - name: request-termination
+    route: internal-only-blocked
+    config:
+      status_code: 404
+      message: "Not Found"
+
+  - name: request-termination
+    route: internal-create-alert-blocked
+    config:
+      status_code: 404
+      message: "Not Found"
+
+  # Brute-force protection for unauthenticated auth endpoints (per client
+  # IP). auth-service also locks an account after repeated failures.
+  - name: rate-limiting
+    route: auth-public-routes
+    config:
+      minute: 10
+      hour: 100
+      limit_by: ip
+      policy: redis
+      redis_host: redis
+      redis_port: 6379
+      redis_password: "${REDIS_PASSWORD}"
+      redis_timeout: 2000
+      fault_tolerant: true
+      hide_client_headers: false
+
+  # Exposes /metrics on the admin/status listener for Prometheus.
+  - name: prometheus
+    config:
+      status_code_metrics: true
+      latency_metrics: true
+      bandwidth_metrics: true
+      upstream_health_metrics: true
+
+  - name: cors
+    config:
+      origins:
+        - "${PUBLIC_ORIGIN}"
+      methods:
+        - GET
+        - POST
+        - PUT
+        - PATCH
+        - DELETE
+        - OPTIONS
+      headers:
+        - Authorization
+        - Content-Type
+        - X-Request-ID
+        - X-Requested-With
+      exposed_headers:
+        - X-Request-ID
+      credentials: true
+      max_age: 3600
+
+  - name: jwt
+    route: auth-protected-routes
+    config:
+      uri_param_names: []
+      cookie_names: []
+      key_claim_name: iss
+      secret_is_base64: false
+      claims_to_verify:
+        - exp
+
+  - name: rate-limiting
+    route: auth-protected-routes
+    config:
+      minute: 10
+      # One Kong consumer is shared by every user, so the default (consumer)
+      # would make this a platform-wide limit. Count per client IP instead.
+      limit_by: ip
+      policy: redis
+      redis_host: redis
+      redis_port: 6379
+      redis_password: "${REDIS_PASSWORD}"
+      redis_timeout: 2000
+      fault_tolerant: true
+      hide_client_headers: false
+
+  - name: rate-limiting
+    route: users-routes
+    config:
+      minute: 60
+      # One Kong consumer is shared by every user, so the default (consumer)
+      # would make this a platform-wide limit. Count per client IP instead.
+      limit_by: ip
+      policy: redis
+      redis_host: redis
+      redis_port: 6379
+      redis_password: "${REDIS_PASSWORD}"
+      redis_timeout: 2000
+      fault_tolerant: true
+      hide_client_headers: false
+
+  - name: rate-limiting
+    route: clients-routes
+    config:
+      minute: 60
+      # One Kong consumer is shared by every user, so the default (consumer)
+      # would make this a platform-wide limit. Count per client IP instead.
+      limit_by: ip
+      policy: redis
+      redis_host: redis
+      redis_port: 6379
+      redis_password: "${REDIS_PASSWORD}"
+      redis_timeout: 2000
+      fault_tolerant: true
+      hide_client_headers: false
+
+  - name: rate-limiting
+    route: assets-routes
+    config:
+      minute: 60
+      # One Kong consumer is shared by every user, so the default (consumer)
+      # would make this a platform-wide limit. Count per client IP instead.
+      limit_by: ip
+      policy: redis
+      redis_host: redis
+      redis_port: 6379
+      redis_password: "${REDIS_PASSWORD}"
+      redis_timeout: 2000
+      fault_tolerant: true
+      hide_client_headers: false
+
+  - name: rate-limiting
+    route: scripts-routes
+    config:
+      minute: 60
+      # One Kong consumer is shared by every user, so the default (consumer)
+      # would make this a platform-wide limit. Count per client IP instead.
+      limit_by: ip
+      policy: redis
+      redis_host: redis
+      redis_port: 6379
+      redis_password: "${REDIS_PASSWORD}"
+      redis_timeout: 2000
+      fault_tolerant: true
+      hide_client_headers: false
+
+  - name: rate-limiting
+    route: settings-routes
+    config:
+      minute: 60
+      # One Kong consumer is shared by every user, so the default (consumer)
+      # would make this a platform-wide limit. Count per client IP instead.
+      limit_by: ip
+      policy: redis
+      redis_host: redis
+      redis_port: 6379
+      redis_password: "${REDIS_PASSWORD}"
+      redis_timeout: 2000
+      fault_tolerant: true
+      hide_client_headers: false
+
+  - name: rate-limiting
+    route: health-routes
+    config:
+      minute: 60
+      # One Kong consumer is shared by every user, so the default (consumer)
+      # would make this a platform-wide limit. Count per client IP instead.
+      limit_by: ip
+      policy: redis
+      redis_host: redis
+      redis_port: 6379
+      redis_password: "${REDIS_PASSWORD}"
+      redis_timeout: 2000
+      fault_tolerant: true
+      hide_client_headers: false
+
+  - name: rate-limiting
+    route: alerts-routes
+    config:
+      minute: 60
+      # One Kong consumer is shared by every user, so the default (consumer)
+      # would make this a platform-wide limit. Count per client IP instead.
+      limit_by: ip
+      policy: redis
+      redis_host: redis
+      redis_port: 6379
+      redis_password: "${REDIS_PASSWORD}"
+      redis_timeout: 2000
+      fault_tolerant: true
+      hide_client_headers: false
+
+  - name: rate-limiting
+    route: reports-routes
+    config:
+      minute: 60
+      # One Kong consumer is shared by every user, so the default (consumer)
+      # would make this a platform-wide limit. Count per client IP instead.
+      limit_by: ip
+      policy: redis
+      redis_host: redis
+      redis_port: 6379
+      redis_password: "${REDIS_PASSWORD}"
+      redis_timeout: 2000
+      fault_tolerant: true
+      hide_client_headers: false
+
+  - name: rate-limiting
+    route: upload-post-routes
+    config:
+      minute: 20
+      # One Kong consumer is shared by every user, so the default (consumer)
+      # would make this a platform-wide limit. Count per client IP instead.
+      limit_by: ip
+      policy: redis
+      redis_host: redis
+      redis_port: 6379
+      redis_password: "${REDIS_PASSWORD}"
+      redis_timeout: 2000
+  - name: rate-limiting
+    route: upload-read-routes
+    config:
+      minute: 20
+      # One Kong consumer is shared by every user, so the default (consumer)
+      # would make this a platform-wide limit. Count per client IP instead.
+      limit_by: ip
+      policy: redis
+      redis_host: redis
+      redis_port: 6379
+      redis_password: "${REDIS_PASSWORD}"
+      redis_timeout: 2000
+      fault_tolerant: true
+      hide_client_headers: false
+      fault_tolerant: true
+      hide_client_headers: false
+
+  - name: rate-limiting
+    route: analysis-routes
+    config:
+      minute: 20
+      # One Kong consumer is shared by every user, so the default (consumer)
+      # would make this a platform-wide limit. Count per client IP instead.
+      limit_by: ip
+      policy: redis
+      redis_host: redis
+      redis_port: 6379
+      redis_password: "${REDIS_PASSWORD}"
+      redis_timeout: 2000
+      fault_tolerant: true
+      hide_client_headers: false
+
+  - name: request-size-limiting
+    route: upload-post-routes
+    config:
+      allowed_payload_size: 500
+      size_unit: megabytes
+      require_content_length: false
+
+  - name: request-size-limiting
+    route: auth-protected-routes
+    config:
+      allowed_payload_size: 10
+      size_unit: megabytes
+      require_content_length: false
+
+  - name: request-size-limiting
+    route: users-routes
+    config:
+      allowed_payload_size: 10
+      size_unit: megabytes
+      require_content_length: false
+
+  - name: request-size-limiting
+    route: clients-routes
+    config:
+      allowed_payload_size: 10
+      size_unit: megabytes
+      require_content_length: false
+
+  - name: request-size-limiting
+    route: assets-routes
+    config:
+      allowed_payload_size: 10
+      size_unit: megabytes
+      require_content_length: false
+
+  - name: request-size-limiting
+    route: scripts-routes
+    config:
+      # Script packages (.zip) may be up to 25 MB; allow multipart overhead.
+      allowed_payload_size: 26
+      size_unit: megabytes
+      require_content_length: false
+
+  - name: request-size-limiting
+    route: settings-routes
+    config:
+      allowed_payload_size: 10
+      size_unit: megabytes
+      require_content_length: false
+
+  - name: request-size-limiting
+    route: health-routes
+    config:
+      allowed_payload_size: 10
+      size_unit: megabytes
+      require_content_length: false
+
+  - name: request-size-limiting
+    route: alerts-routes
+    config:
+      allowed_payload_size: 10
+      size_unit: megabytes
+      require_content_length: false
+
+  - name: request-size-limiting
+    route: reports-routes
+    config:
+      allowed_payload_size: 10
+      size_unit: megabytes
+      require_content_length: false
+
+  - name: file-log
+    config:
+      path: /dev/stdout
+      reopen: false
+
+# ============================================================================
+# Consumers & JWT Credentials
+# ============================================================================
+consumers:
+  - username: baseline-frontend
+    custom_id: baseline-web-app
+
+jwt_secrets:
+  - consumer: baseline-frontend
+    algorithm: HS256
+    key: baseline-jwt-key
+    secret: "${JWT_SECRET_KEY}"

@@ -1,0 +1,171 @@
+# =============================================================================
+# Baseline  -  Prometheus Alert Rules
+# =============================================================================
+# Alert rules for the Baseline platform.
+# Evaluated every 15s (per global evaluation_interval).
+# Severity levels: critical, warning, info
+#
+# To add Alertmanager routing, uncomment the alerting section in prometheus.yml
+# =============================================================================
+
+groups:
+  # ==========================================================================
+  # Group: API Performance Alerts
+  # ==========================================================================
+  - name: api_performance
+    interval: 15s
+    rules:
+      # --- High Error Rate ---
+      # Triggers when >5% of HTTP requests return 4xx/5xx errors over 5 minutes.
+      # Excludes health-check endpoints to avoid false positives.
+      - alert: HighErrorRate
+        expr: |
+          sum(rate(http_requests_total{service=~".+-service",status=~"(4|5).."}[5m]))
+          /
+          sum(rate(http_requests_total{service=~".+-service"}[5m])) > 0.05
+        for: 2m
+        labels:
+          severity: critical
+          service: api
+        annotations:
+          summary: "High error rate on Baseline API"
+          description: "Error rate is {{ $value | humanizePercentage }} over the last 5 minutes on {{ $labels.instance }}."
+          runbook_url: "https://wiki.baseline.local/runbooks/high-error-rate"
+
+      # --- High Latency (p95) ---
+      # Triggers when the 95th percentile response time exceeds 500ms over 5 minutes.
+      - alert: HighLatency
+        expr: |
+          histogram_quantile(0.95,
+            sum(rate(http_request_duration_seconds_bucket{service=~".+-service"}[5m])) by (le, service, handler)
+          ) > 0.5
+        for: 3m
+        labels:
+          severity: warning
+          service: api
+        annotations:
+          summary: "High API latency on route {{ $labels.handler }}"
+          description: "95th percentile latency is {{ $value | humanizeDuration }} for route {{ $labels.handler }} over the last 5 minutes."
+          runbook_url: "https://wiki.baseline.local/runbooks/high-latency"
+
+      # --- API Down ---
+      # Triggers when the backend metrics endpoint is unreachable.
+      - alert: ApiDown
+        expr: up{job="services"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: api
+        annotations:
+          summary: "Baseline API is down"
+          description: "Backend instance {{ $labels.instance }} has been down for more than 1 minute."
+
+  # ==========================================================================
+  # Group: Infrastructure Health
+  # ==========================================================================
+  - name: infrastructure
+    interval: 15s
+    rules:
+      # --- Database Down ---
+      # Monitors TimescaleDB via connection errors from the backend.
+      # Fires when DB connection pool is exhausted or connection failures spike.
+      - alert: DatabaseDown
+        expr: |
+          rate(db_connection_errors_total{service=~".+-service"}[2m]) > 0
+          or
+          db_pool_available_connections == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: database
+        annotations:
+          summary: "TimescaleDB connection failure"
+          description: "Database connection failures detected on {{ $labels.instance }}. Pool exhausted or DB unreachable."
+          runbook_url: "https://wiki.baseline.local/runbooks/database-down"
+
+      # --- Redis Down ---
+      # Monitors Redis connectivity via connection errors from backend/Celery.
+      - alert: RedisDown
+        expr: redis_up == 0 or absent(redis_up)
+        for: 1m
+        labels:
+          severity: critical
+          service: redis
+        annotations:
+          summary: "Redis is unreachable"
+          description: "Redis instance {{ $labels.instance }} is down or not responding. Celery tasks and sessions will fail."
+
+      # --- Redis High Memory ---
+      - alert: RedisHighMemoryUsage
+        expr: (redis_memory_used_bytes / redis_memory_max_bytes) > 0.85
+        for: 2m
+        labels:
+          severity: warning
+          service: redis
+        annotations:
+          summary: "Redis memory usage > 85%"
+          description: "Redis is using {{ $value | humanizePercentage }} of its allocated memory."
+
+      # --- Disk Space Low (MinIO storage) ---
+      # Fires when MinIO disk usage exceeds 85%.
+      - alert: DiskSpaceLow
+        expr: (minio_disk_storage_used_bytes / minio_disk_storage_total_bytes) > 0.85
+        for: 2m
+        labels:
+          severity: warning
+          service: storage
+        annotations:
+          summary: "MinIO disk space > 85%"
+          description: "MinIO storage is {{ $value | humanizePercentage }} full. Consider cleanup or expansion."
+
+  # ==========================================================================
+  # Group: Security Alerts
+  # ==========================================================================
+  - name: security
+    interval: 15s
+    rules:
+      # --- Too Many Failed Logins ---
+      # Tracks failed login attempts (POST /api/v1/auth/login returning 401).
+      # Fires when >10 failed attempts occur within a 5-minute window.
+      - alert: TooManyFailedLogins
+        expr: |
+          sum(rate(http_requests_total{service=~".+-service",handler="/api/v1/auth/login",status="401"}[5m]))
+          *
+          300 > 10
+        for: 1m
+        labels:
+          severity: warning
+          service: security
+        annotations:
+          summary: "Suspicious login activity detected"
+          description: "{{ $value | humanize }} failed login attempts in the last 5 minutes. Possible brute force attack."
+          runbook_url: "https://wiki.baseline.local/runbooks/failed-login-surge"
+
+      # --- JWT Token Abuse ---
+      # Fires when abnormally high JWT validation failures occur.
+      - alert: JwtTokenAbuse
+        expr: sum(rate(http_requests_total{service=~".+-service",status="401"}[5m])) > 5
+        for: 2m
+        labels:
+          severity: warning
+          service: security
+        annotations:
+          summary: "Elevated rejected-token rate"
+          description: "{{ $value | humanize }}/sec requests rejected with 401 across services."
+
+  # ==========================================================================
+  # Group: Kong Gateway
+  # ==========================================================================
+  - name: kong_gateway
+    interval: 15s
+    rules:
+      # --- Kong Down ---
+      - alert: KongDown
+        expr: up{job="kong"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: kong
+        annotations:
+          summary: "Kong API Gateway is down"
+          description: "Kong gateway {{ $labels.instance }} is unreachable. All API traffic is affected."

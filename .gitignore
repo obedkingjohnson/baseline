@@ -1,0 +1,30 @@
+frontend/node_modules/
+frontend/dist/
+.env
+frontend/.env
+kong/kong.yml
+.idea/vcs.xml
+.idea/vcs.xml
+.idea/vcs.xml
+.idea/vcs.xml
+UAT_FIXES_V14.md
+
+# Build and editor artefacts (audit L-1)
+__pycache__/
+*.py[cod]
+.DS_Store
+._*
+.idea/
+*.iml
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage/
+dump.rdb
+htmlcov/
+node_modules/
+
+# Throwaway e2e settings (scripts/gen-test-env.py)
+.env.e2e
+.env.bak
+.env.bak.*

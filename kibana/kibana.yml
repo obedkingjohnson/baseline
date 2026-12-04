@@ -1,0 +1,68 @@
+# =============================================================================
+# Baseline  -  Kibana Configuration
+# =============================================================================
+# Kibana 8.12 for the Baseline log aggregation and visualization.
+# Paired with Elasticsearch for indexing logs shipped by Filebeat.
+# =============================================================================
+
+# --- Server Settings ---
+
+# Bind to all interfaces (required for Docker networking)
+server.host: "0.0.0.0"
+
+# Human-readable server name displayed in Kibana UI
+server.name: "baseline-kibana"
+
+# Base public URL (update for production with your domain)
+# server.publicBaseUrl: "https://logs.baseline.local"
+
+# --- Elasticsearch Connection ---
+
+# Elasticsearch nodes to connect to (array of URLs)
+elasticsearch.hosts: ["http://elasticsearch:9200"]
+
+# Elasticsearch credentials (only needed when xpack.security.enabled: true)
+elasticsearch.username: "kibana_system"
+elasticsearch.password: "${KIBANA_PASSWORD}"
+
+# --- Security Settings ---
+
+# xpack.security.enabled: false
+# SECURITY NOTE: Security is disabled for local development only.
+# In production, enable xpack.security and configure:
+#   - Elasticsearch authentication (username/password or API keys)
+#   - TLS/SSL for Elasticsearch communication
+#   - Kibana session encryption keys
+#   - Role-based access control (spaces, roles, users)
+# (xpack.security.enabled is not a Kibana 8 setting; security follows Elasticsearch)
+
+# --- Monitoring ---
+
+# Enable Kibana monitoring data collection
+# monitoring.ui.container.elasticsearch.enabled: true
+
+# --- Internationalization ---
+
+# UI locale (English)
+i18n.locale: "en"
+
+# --- Logging ---
+
+# Log level: error, warn, info, debug, trace
+logging.root.level: info
+
+# Log to stdout (Docker captures this)
+logging.appenders.default:
+  type: console
+  layout:
+    type: pattern
+
+# --- Feature Toggles ---
+
+# Disable unnecessary features to reduce resource usage
+xpack.apm.ui.enabled: false
+xpack.infra.enabled: true
+
+# --- Saved Objects ---
+# Saved objects (dashboards, visualizations, index patterns) are stored
+# in the Elasticsearch .kibana index and persist across restarts.
