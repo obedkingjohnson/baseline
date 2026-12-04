@@ -1,5 +1,4 @@
 import type { FC, ReactNode } from 'react'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
 
 interface ContentCardProps {
   title?: string
@@ -11,19 +10,19 @@ interface ContentCardProps {
 }
 
 const ContentCard: FC<ContentCardProps> = ({ title, actions, children, className = '', contentClassName = '', noPadding = false }) => {
-  const contentClass = [noPadding ? '' : 'p-6', contentClassName].filter(Boolean).join(' ')
+  const contentClass = [noPadding ? '' : 'pt-2', contentClassName].filter(Boolean).join(' ')
   return (
-    <Card className={`sh-card-hover ${className}`}>
+    <section className={`flex h-full flex-col ${className}`}>
       {(title || actions) && (
-        <CardHeader className="border-b border-[#F1F5F9] px-6 py-4">
-          {title && <CardTitle>{title}</CardTitle>}
+        <header className="flex items-center justify-between gap-4 border-t border-[#E7E5E4] pt-4">
+          {title && <h2 className="text-h3 font-semibold text-[#171717]">{title}</h2>}
           {actions && <div className="flex items-center gap-2">{actions}</div>}
-        </CardHeader>
+        </header>
       )}
-      <CardContent className={contentClass}>
+      <div className={contentClass}>
         {children}
-      </CardContent>
-    </Card>
+      </div>
+    </section>
   )
 }
 

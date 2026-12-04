@@ -185,17 +185,17 @@
 
 @layer components {
   .sh-card {
-    @apply bg-white rounded-lg border border-[#E2E8F0] shadow-none;
+    /* Sections sit on the page. A second border around a table or form
+       is the old nested card, so this class no longer draws a frame. */
+    @apply bg-transparent rounded-none border-0 shadow-none;
   }
 
   .sh-card-hover {
-    /* Cards/panels stay visually stable on hover. Interactive content inside
-       the card can still provide its own hover feedback. */
     @apply transition-colors duration-150 ease-out;
   }
 
   .sh-card-hover:hover {
-    box-shadow: var(--tw-shadow);
+    box-shadow: none;
     transform: none;
   }
 

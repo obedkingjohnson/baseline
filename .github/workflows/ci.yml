@@ -51,7 +51,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
       - run: pip install -r services/auth-service/requirements.lock pytest pytest-cov pytest-asyncio
-      - run: python -m pytest -c pytest.ini services/shared -q --cov=services/shared
+      - run: python -m pytest -c pytest.ini services/shared -q --cov=services/shared --cov-fail-under=80
 
   frontend:
     runs-on: ubuntu-24.04
