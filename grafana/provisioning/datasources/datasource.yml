@@ -1,0 +1,65 @@
+# =============================================================================
+# Baseline  -  Grafana Provisioned Datasources
+# =============================================================================
+# Datasources are provisioned automatically on Grafana startup.
+# Changes here require a Grafana restart to take effect.
+# =============================================================================
+
+apiVersion: 1
+
+# Remove datasources provisioned by previous configs with the same name
+deleteDatasources:
+  - name: Prometheus
+    orgId: 1
+  - name: Elasticsearch
+    orgId: 1
+
+# Datasource definitions
+datasources:
+  # --- Prometheus (primary metrics datasource) ---
+  - name: Prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    editable: false
+    jsonData:
+      httpMethod: POST
+      manageAlerts: true
+      alertmanagerUid: ""
+      prometheusType: Prometheus
+      prometheusVersion: "2.53.2"
+      cacheLevel: "High"
+      incrementalQuerying: true
+      incrementalQueryOverlapWindow: "10m"
+    uid: prometheus-baseline
+
+  # --- Elasticsearch (log aggregation) ---
+  - name: Elasticsearch
+    type: elasticsearch
+    access: proxy
+    url: http://elasticsearch:9200
+    isDefault: false
+    editable: false
+    basicAuth: true
+    basicAuthUser: grafana_reader
+    secureJsonData:
+      basicAuthPassword: $GRAFANA_ES_PASSWORD
+    database: "baseline-logs-*"
+    jsonData:
+      # Index pattern matching baseline-logs-* indices
+      index: "baseline-logs-*"
+      timeField: "@timestamp"
+      # Elasticsearch version 8.x
+      esVersion: "8.0.0"
+      # Maximum concurrent shard requests
+      maxConcurrentShardRequests: 5
+      # Log message field
+      logMessageField: message
+      # Log level field for color-coded severity
+      logLevelField: level
+      # Use date naming pattern for indices
+      interval: Daily
+      # Enable annotation queries for event overlays
+      includeFrozen: false
+    uid: elasticsearch-baseline

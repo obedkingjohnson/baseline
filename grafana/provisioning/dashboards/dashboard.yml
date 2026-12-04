@@ -1,0 +1,32 @@
+# =============================================================================
+# Baseline  -  Grafana Dashboard Provider Configuration
+# =============================================================================
+# Automatically loads dashboards from disk on Grafana startup.
+# Place dashboard JSON files in the specified path to have them imported.
+# =============================================================================
+
+apiVersion: 1
+
+# Dashboard providers define where Grafana looks for dashboard JSON files
+providers:
+  # Provider: default  -  loads all Baseline dashboards
+  - name: "default"
+    # Unique identifier for this provider
+    orgId: 1
+    # Display folder name in the Grafana UI
+    folder: "Baseline"
+    # Folder UID for stable URLs
+    folderUid: "baseline"
+    # Type: file-based provider
+    type: file
+    # Disable editing of the folder structure via the Grafana UI
+    disableDeletion: false
+    # Allow dashboards to be updated when JSON files change (on restart)
+    allowUiUpdates: true
+    # Update interval for detecting file changes (when Grafana is running)
+    updateIntervalSeconds: 60
+    # Path where dashboard JSON files are located (inside the Grafana container)
+    options:
+      path: /etc/grafana/provisioning/dashboards/json
+      # Recursively scan subdirectories
+      foldersFromFilesStructure: false

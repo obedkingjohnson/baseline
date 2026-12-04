@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" fill="none">
+  <!-- Server rack -->
+  <rect x="55" y="30" width="90" height="140" rx="10" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="2"/>
+  <rect x="65" y="42" width="70" height="14" rx="4" fill="#F1F5F9" stroke="#E2E8F0" stroke-width="1"/>
+  <rect x="65" y="64" width="70" height="14" rx="4" fill="#F1F5F9" stroke="#E2E8F0" stroke-width="1"/>
+  <rect x="65" y="86" width="70" height="14" rx="4" fill="#F1F5F9" stroke="#E2E8F0" stroke-width="1"/>
+  <rect x="65" y="108" width="70" height="14" rx="4" fill="#F1F5F9" stroke="#E2E8F0" stroke-width="1"/>
+  <rect x="65" y="130" width="70" height="14" rx="4" fill="#F1F5F9" stroke="#E2E8F0" stroke-width="1"/>
+  <!-- Small LED dots -->
+  <circle cx="72" cy="49" r="2.5" fill="#0D9488" opacity="0.5"/>
+  <circle cx="80" cy="49" r="2.5" fill="#0D9488" opacity="0.3"/>
+  <circle cx="88" cy="49" r="2.5" fill="#0D9488" opacity="0.6"/>
+  <circle cx="72" cy="71" r="2.5" fill="#0D9488" opacity="0.4"/>
+  <circle cx="80" cy="71" r="2.5" fill="#0D9488" opacity="0.7"/>
+  <circle cx="88" cy="71" r="2.5" fill="#0D9488" opacity="0.3"/>
+  <!-- Question mark badge -->
+  <circle cx="145" cy="145" r="28" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/>
+  <text x="145" y="151" text-anchor="middle" dominant-baseline="central" fill="#B45309" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="700">?</text>
+</svg>

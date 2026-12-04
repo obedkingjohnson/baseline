@@ -1,0 +1,64 @@
+# =============================================================================
+# Baseline  -  Elasticsearch Configuration (Single-Node Development)
+# =============================================================================
+# Optimized for single-node operation in local development.
+# For production: enable xpack.security, use TLS, and deploy a multi-node cluster.
+# =============================================================================
+
+# --- Cluster Settings ---
+
+# Cluster name for the log aggregation cluster
+cluster.name: baseline-logs
+
+# Node name (must be unique within the cluster)
+node.name: es01
+
+# Discovery: single-node mode disables bootstrap checks for dev environments
+discovery.type: single-node
+
+# --- Network Settings ---
+
+# Bind to all interfaces (required for Docker networking)
+network.host: 0.0.0.0
+
+# HTTP port for REST API
+http.port: 9200
+
+# --- Security Settings ---
+
+# Authentication on (passwords from ELASTIC_PASSWORD and the
+# elasticsearch-setup job). TLS is not enabled because the node is only on
+# the internal Docker network and bound to localhost on the host.
+xpack.security.enabled: true
+xpack.security.http.ssl.enabled: false
+xpack.security.transport.ssl.enabled: false
+
+# --- Memory & JVM Settings ---
+
+# Lock JVM memory to prevent swapping (requires ulimit -l unlimited on host)
+bootstrap.memory_lock: false
+
+# --- Query & Index Settings ---
+
+# Maximum number of clauses allowed in a boolean query.
+# Increase from default 1024 to support complex log queries with many terms.
+indices.query.bool.max_clause_count: 4096
+
+# --- Index Lifecycle (ILM) ---
+# Index Lifecycle Management is used to automatically roll over, shrink,
+# and delete old log indices. Configure via Kibana or API.
+
+# --- Path Settings (default to /usr/share/elasticsearch/data) ---
+# path.data: /usr/share/elasticsearch/data
+# path.logs: /usr/share/elasticsearch/logs
+
+# --- Performance Tuning ---
+
+# Disable ingestion of _source for derived fields (saves storage)
+# index.mapping.source.mode: synthetic
+
+# Number of shards per index (single node = 1 shard)
+# index.number_of_shards: 1
+
+# Number of replica shards (single node = 0 replicas, data not replicated)
+# index.number_of_replicas: 0

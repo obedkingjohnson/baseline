@@ -1,0 +1,144 @@
+"""Owner-side migration for analytics-service.
+
+Metadata database: health tables with RLS. Health scores inherit the
+tenant of their asset. Metrics database: the hypertables are created by the
+TimescaleDB init scripts. Metric rows carry only an asset id and the asset
+table is in the other database, so the owning client of every asset is
+copied into ``metric_asset_tenants`` and every metrics table gets FORCE RLS
+through that mapping. The continuous aggregate ``metrics_hourly`` cannot
+carry RLS, so the application role is denied access to it.
+"""
+
+import os
+import sys
+
+from services.shared.migrate import owner_url, run
+from services.shared.rls import column_policy, lookup_policy, parent_policy
+from services.shared.schema import ensure_tables
+from app.models.health import HealthRule, HealthScore
+
+POLICIES = [
+    column_policy("health_rules", "client_id"),
+    parent_policy("health_scores", "asset_id", "assets"),
+]
+
+METRICS_POLICIES = [
+    column_policy("metric_asset_tenants", "client_id"),
+    lookup_policy("metric_readings", "asset_id", "metric_asset_tenants"),
+    lookup_policy("metric_baselines", "asset_id", "metric_asset_tenants"),
+    lookup_policy("metric_aggregates", "asset_id", "metric_asset_tenants", optional=True),
+    lookup_policy("metrics", "asset_id", "metric_asset_tenants", optional=True),
+]
+
+
+async def metadata_schema(engine):
+    await ensure_tables(engine, [HealthRule.__table__, HealthScore.__table__])
+
+
+async def metrics_schema(engine):
+    """Readings are normally created (as hypertables) by the
+    TimescaleDB init scripts; create them here only if missing. Baselines
+    are a plain table owned by this service."""
+    from app.models.metrics import MetricAssetTenant, MetricBaseline, MetricReading
+    from app.services.asset_tenancy import sync_from_metadata
+
+    await ensure_tables(engine, [MetricReading.__table__, MetricBaseline.__table__,
+                                 MetricAssetTenant.__table__])
+    await sync_from_metadata(owner_url(), str(engine.url.render_as_string(hide_password=False)))
+
+
+# TimescaleDB drops whole raw chunks on its own schedule, so its retention
+# policy must match Settings > Security > Data retention (health_days), or it
+# would delete readings the admin asked to keep. Only the table owner may
+# change a policy, so the app role gets this one narrow SECURITY DEFINER
+# function and calls it when the setting changes (app/services/retention.py).
+RAW_TABLES = ("metrics", "metric_readings")
+RETENTION_FUNCTION = """
+CREATE OR REPLACE FUNCTION public.baseline_set_raw_retention(days integer)
+RETURNS integer LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $fn$
+DECLARE
+    t text;
+    n integer := 0;
+BEGIN
+    IF days IS NULL OR days < 0 THEN
+        RAISE EXCEPTION 'retention days must be 0 or more';
+    END IF;
+    FOREACH t IN ARRAY ARRAY['metrics', 'metric_readings'] LOOP
+        IF EXISTS (SELECT 1 FROM timescaledb_information.hypertables
+                   WHERE hypertable_schema = 'public' AND hypertable_name = t) THEN
+            PERFORM remove_retention_policy(format('public.%I', t)::regclass, if_exists => TRUE);
+            IF days > 0 THEN
+                PERFORM add_retention_policy(format('public.%I', t)::regclass, make_interval(days => days));
+            END IF;
+            n := n + 1;
+        END IF;
+    END LOOP;
+    RETURN n;
+END
+$fn$
+"""
+
+
+async def current_health_days(metadata_url: str) -> int:
+    """health_days from the platform retention policy (default if unset)."""
+    from sqlalchemy import text
+    from sqlalchemy.ext.asyncio import create_async_engine
+
+    from services.shared import platform_settings as ps
+
+    engine = create_async_engine(metadata_url)
+    try:
+        async with engine.connect() as conn:
+            if not (await conn.execute(text("SELECT to_regclass('public.platform_settings')"))).scalar():
+                return int(ps.RETENTION_DEFAULTS["health_days"])
+            row = (await conn.execute(text("SELECT value FROM platform_settings WHERE key = :k"),
+                                      {"k": ps.RETENTION_KEY})).scalar()
+            merged = {**ps.RETENTION_DEFAULTS, **(row or {})}
+            return int(merged.get("health_days") or 0)
+    finally:
+        await engine.dispose()
+
+
+async def sync_raw_retention(metrics_url: str, days: int) -> None:
+    from sqlalchemy import text
+    from sqlalchemy.ext.asyncio import create_async_engine
+
+    engine = create_async_engine(metrics_url)
+    try:
+        async with engine.begin() as conn:
+            if (await conn.execute(text("SELECT count(*) FROM pg_extension WHERE extname = 'timescaledb'"))).scalar():
+                await conn.execute(text(RETENTION_FUNCTION))
+                await conn.execute(text("REVOKE ALL ON FUNCTION public.baseline_set_raw_retention(integer) FROM PUBLIC"))
+                await conn.execute(text("GRANT EXECUTE ON FUNCTION public.baseline_set_raw_retention(integer) TO baseline_app"))
+                await conn.execute(text("SELECT public.baseline_set_raw_retention(:d)"), {"d": days})
+    finally:
+        await engine.dispose()
+
+
+async def lock_down_metrics(url: str) -> None:
+    """Run after the role exists: no RLS-free path to metric data."""
+    from sqlalchemy import text
+    from sqlalchemy.ext.asyncio import create_async_engine
+
+    engine = create_async_engine(url)
+    try:
+        async with engine.begin() as conn:
+            for view in ("metrics_hourly",):
+                if (await conn.execute(text(f"SELECT to_regclass('public.{view}')"))).scalar():
+                    await conn.execute(text(f"REVOKE ALL ON public.{view} FROM baseline_app"))
+    finally:
+        await engine.dispose()
+
+
+if __name__ == "__main__":
+    steps = [(owner_url(), metadata_schema, POLICIES)]
+    metrics = os.getenv("MIGRATION_METRICS_DATABASE_URL")
+    if metrics:
+        steps.append((metrics, metrics_schema, METRICS_POLICIES))
+    code = run(steps)
+    if metrics:
+        import asyncio
+
+        asyncio.run(lock_down_metrics(metrics))
+        asyncio.run(sync_raw_retention(metrics, asyncio.run(current_health_days(owner_url()))))
+    sys.exit(code)

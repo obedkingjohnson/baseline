@@ -1,0 +1,14 @@
+# Keep secrets and local artefacts out of every build context.
+.env
+.env.*
+.git
+**/node_modules
+**/dist
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+**/.coverage
+**/htmlcov
+**/.venv
+**/venv
+*.bundle

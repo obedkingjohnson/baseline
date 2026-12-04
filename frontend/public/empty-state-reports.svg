@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" fill="none">
+  <!-- Document -->
+  <rect x="45" y="20" width="110" height="160" rx="10" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="2"/>
+  <path d="M45 40H155V165C155 168.314 152.314 171 149 171H51C47.6863 171 45 168.314 45 165V40Z" fill="#F1F5F9"/>
+  <!-- Folded corner -->
+  <path d="M125 20V45C125 51.6274 130.373 57 137 57H155L125 20Z" fill="#E2E8F0" stroke="#CBD5E1" stroke-width="1"/>
+  <!-- Chart bars -->
+  <rect x="65" y="120" width="12" height="30" rx="2" fill="#0D9488" opacity="0.6"/>
+  <rect x="85" y="105" width="12" height="45" rx="2" fill="#0D9488" opacity="0.8"/>
+  <rect x="105" y="90" width="12" height="60" rx="2" fill="#0D9488" opacity="0.5"/>
+  <rect x="125" y="115" width="12" height="35" rx="2" fill="#0D9488" opacity="0.7"/>
+  <!-- Trend line -->
+  <path d="M71 110L91 92L111 98L131 82" stroke="#0D9488" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Top lines representing text -->
+  <rect x="65" y="55" width="40" height="6" rx="3" fill="#CBD5E1"/>
+  <rect x="65" y="68" width="60" height="4" rx="2" fill="#E2E8F0"/>
+  <rect x="65" y="78" width="50" height="4" rx="2" fill="#E2E8F0"/>
+</svg>
