@@ -442,34 +442,25 @@ const Dashboard: FC = () => {
         </motion.div>
       </div>
 
-      <motion.div custom={4} variants={cardVariants} initial="hidden" animate="visible" className="mb-5">
-        <ContentCard title="System Performance Events" actions={<span className="text-body-sm text-[#64748B]">Latest category status, all 16 categories</span>}>
+      {categoryChartData.some((row) => row.Critical || row.Moderate || row.Low || row.Pass) && <motion.div custom={4} variants={cardVariants} initial="hidden" animate="visible" className="mb-5">
+        <ContentCard title="System Performance Events" actions={<span className="text-sm text-[#44403C]">Latest category status</span>}>
           <div className="h-[250px] mb-5">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={categoryChartData} margin={{ top: 10, right: 8, left: -10, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
-                <XAxis dataKey="category" interval={0} tick={{ fontSize: 12, fill: '#64748B' }} axisLine={{ stroke: '#E2E8F0' }} tickLine={false} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: '#64748B' }} axisLine={false} tickLine={false} />
+                <XAxis dataKey="category" interval={0} tick={{ fontSize: 12, fill: '#44403C' }} axisLine={{ stroke: '#E2E8F0' }} tickLine={false} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: '#44403C' }} axisLine={false} tickLine={false} />
                 <Tooltip content={<CustomTooltip />} />
                 <Legend iconType="circle" iconSize={8} wrapperStyle={{ paddingTop: 14 }} formatter={(value) => <span className="text-body-sm text-[#1E293B]">{value}</span>} />
-                <Bar dataKey="Critical" stackId="events" fill="#EF4444" />
-                <Bar dataKey="Moderate" stackId="events" fill="#F59E0B" />
-                <Bar dataKey="Low" stackId="events" fill="#3B82F6" />
-                <Bar dataKey="Pass" stackId="events" fill="#10B981" />
-                <Bar dataKey="Not assessed" stackId="events" fill="#CBD5E1" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="Critical" stackId="events" fill="#991B1B" radius={[2, 2, 0, 0]} />
+                <Bar dataKey="Moderate" stackId="events" fill="#9A3412" />
+                <Bar dataKey="Low" stackId="events" fill="#1E3A8A" />
+                <Bar dataKey="Pass" stackId="events" fill="#166534" />
               </BarChart>
             </ResponsiveContainer>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-8 gap-2 mt-4">
-            {PERFORMANCE_CATEGORIES.map(category => (
-              <button key={category.key} onClick={() => setSelectedCategory(category.key)} className={`text-left rounded-lg border p-2 transition-colors ${selectedCategory === category.key ? 'border-[#0D9488] bg-[#F0FDFA]' : 'border-[#E2E8F0] hover:border-[#99F6E4] hover:bg-[#F8FAFC]'}`}>
-                <span className="block text-xs font-semibold text-[#1E293B] whitespace-nowrap">{category.label}</span>
-                <p className="text-[10px] text-[#64748B] mt-0.5 whitespace-nowrap">View metrics</p>
-              </button>
-            ))}
-          </div>
         </ContentCard>
-      </motion.div>
+      </motion.div>}
 
       {selectedCategory && (
         <div className="sh-card p-5 mb-5">
@@ -491,7 +482,7 @@ const Dashboard: FC = () => {
 
       <motion.div custom={6} variants={cardVariants} initial="hidden" animate="visible" className="mb-8">
         <ContentCard title="Health Trend" actions={<span className="text-body-sm text-[#64748B]">Worst score per day · {selectionLabel}</span>}>
-          <div className="h-[285px]">{healthTrendData.length === 0 ? <div className="h-full flex items-center justify-center text-body-sm text-[#64748B]">No active analysed output files yet to build a trend.</div> : <ResponsiveContainer width="100%" height="100%"><AreaChart data={healthTrendData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}><defs><linearGradient id="areaGradient" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#1C1917" stopOpacity={0} /><stop offset="100%" stopColor="#1C1917" stopOpacity={0} /></linearGradient></defs><CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" /><XAxis dataKey="date" tick={{ fontSize: 12, fill: '#64748B' }} axisLine={{ stroke: '#E2E8F0' }} tickLine={false} tickFormatter={(v: string) => { const d = new Date(v); return `${d.getMonth() + 1}/${d.getDate()}` }} /><YAxis domain={[0, 100]} tick={{ fontSize: 12, fill: '#64748B' }} axisLine={false} tickLine={false} /><Tooltip content={<CustomTooltip />} /><Area type="monotone" dataKey="score" name="Health Score" stroke="#1C1917" strokeWidth={1.5} fill="transparent" connectNulls dot={{ r: 3, fill: '#1C1917', stroke: '#1C1917', strokeWidth: 0 }} /></AreaChart></ResponsiveContainer>}</div>
+          <div className="h-[285px]">{healthTrendData.length === 0 ? <div className="h-full flex items-center justify-center text-body-sm text-[#64748B]">No active analysed output files yet to build a trend.</div> : <ResponsiveContainer width="100%" height="100%"><AreaChart data={healthTrendData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}><defs><linearGradient id="areaGradient" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#1C1917" stopOpacity={0} /><stop offset="100%" stopColor="#1C1917" stopOpacity={0} /></linearGradient></defs><CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" /><XAxis dataKey="date" tick={{ fontSize: 12, fill: '#44403C' }} axisLine={{ stroke: '#E2E8F0' }} tickLine={false} tickFormatter={(v: string) => { const d = new Date(v); return `${d.getMonth() + 1}/${d.getDate()}` }} /><YAxis domain={[0, 100]} tick={{ fontSize: 12, fill: '#44403C' }} axisLine={false} tickLine={false} /><Tooltip content={<CustomTooltip />} /><Area type="monotone" dataKey="score" name="Health Score" stroke="#1C1917" strokeWidth={1.5} fill="transparent" connectNulls dot={{ r: 3, fill: '#1C1917', stroke: '#1C1917', strokeWidth: 0 }} /></AreaChart></ResponsiveContainer>}</div>
         </ContentCard>
       </motion.div>
 

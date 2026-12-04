@@ -38,7 +38,7 @@ BASE = r"""
 * { box-sizing: border-box; }
 {{ font_css|safe }}
 body { margin: 0; color: #1C1917; font-family: "Instrument Sans", "Liberation Sans", sans-serif; font-size: 9.5pt; line-height: 1.45; }
-.cover { page-break-after: always; min-height: 250mm; }
+.cover { page-break-after: auto; }
 .cover h1 { font-family: "Instrument Serif", "Liberation Serif", serif; font-size: 36pt; font-weight: 400; line-height: 1.05; margin: 18mm 0 6mm; }
 .kicker { font-size: 10pt; color: #44403C; margin: 0; }
 .score { font-family: "Instrument Serif", "Liberation Serif", serif; font-size: 64pt; line-height: 0.9; margin: 12mm 0 2mm; }
@@ -63,6 +63,13 @@ td { text-align: left; padding: 2mm 3mm 2mm 0; border-bottom: 1px solid #E7E5E4;
 .info, .informational, .not_assessed, .unknown { color: #44403C; }
 .bar { height: 2px; background: #E7E5E4; margin-top: 1mm; }
 .bar > span { display: block; height: 2px; background: #1C1917; }
+.dist { display: grid; grid-template-columns: 28mm 1fr 14mm; gap: 3mm; align-items: center; margin: 2mm 0; font-size: 9pt; }
+.track { height: 8px; background: #E7E5E4; }
+.track > span { display: block; height: 8px; }
+.track .critical { background: #991B1B; }
+.track .moderate { background: #9A3412; }
+.track .low { background: #1E3A8A; }
+.track .pass { background: #166534; }
 .finding { padding: 3mm 0; border-bottom: 1px solid #E7E5E4; }
 .rec { padding: 2mm 0; border-bottom: 1px solid #E7E5E4; }
 .footer { margin-top: 8mm; color: #44403C; font-size: 8pt; }
@@ -84,6 +91,7 @@ td { text-align: left; padding: 2mm 3mm 2mm 0; border-bottom: 1px solid #E7E5E4;
 
 EXECUTIVE = r"""{% extends 'base' %}{% block header %}{% endblock %}{% block content %}
 <section class="cover">
+  {% if brand_logo %}<img src="{{ brand_logo }}" alt="" style="height: 12mm; width: auto;" />{% endif %}
   <p class="kicker">{{ product_name }}</p>
   <h1>Health audit</h1>
   <p>{{ client_name }}</p>
@@ -103,38 +111,41 @@ EXECUTIVE = r"""{% extends 'base' %}{% block header %}{% endblock %}{% block con
 </section>
 <h2>Summary</h2>
 <p>{{ data.executive_narrative }}</p>
-<div class="grid">
-  <div class="card"><div class="kpi-label">Worst score</div><div class="kpi-value">{{ data.health_score }}</div><div class="kpi-sub">{{ data.effective_status|grade_label }}</div></div>
-  <div class="card"><div class="kpi-label">Systems</div><div class="kpi-value">{{ data.total_assets }}</div><div class="kpi-sub">{{ data.analysed_assets }} analysed</div></div>
-  <div class="card"><div class="kpi-label">Open alerts</div><div class="kpi-value">{{ data.open_alerts }}</div><div class="kpi-sub">{{ data.critical_alerts }} critical</div></div>
-  <div class="card"><div class="kpi-label">Coverage</div><div class="kpi-value">{{ data.coverage_percent }}%</div><div class="kpi-sub">Systems with an analysis</div></div>
-</div>
+{% if data.grade_distribution %}
+<h2>Grade distribution</h2>
+{% for g in data.grade_distribution %}
+<div class="dist"><span>{{ g.label }}</span><span class="track"><span class="{{ g.key }}" style="width: {{ g.percent }}%"></span></span><span>{{ g.count }}</span></div>
+{% endfor %}
+{% endif %}
 <h2>Systems</h2>
 <table>
-  <tr><th>System</th><th>OS</th><th>Score</th><th>Grade</th><th>Last analysis</th></tr>
+  <thead><tr><th>System</th><th>OS</th><th>Score</th><th>Grade</th><th>Last analysis</th></tr></thead>
+  <tbody>
   {% for a in data.assets %}
   <tr><td>{{ a.hostname }}</td><td>{{ a.os_version or a.os_type or '-' }}</td><td>{{ a.score if a.score is not none else '-' }}</td><td><span class="badge {{ a.status }}">{{ a.status|grade_label }}</span></td><td>{{ a.generated_at or '-' }}</td></tr>
   {% endfor %}
+  </tbody>
 </table>
 <h2>Grades by category</h2>
 <table>
-  <tr><th>Category</th><th>Critical</th><th>Moderate</th><th>Low</th><th>Pass</th><th>No data</th></tr>
+  <thead><tr><th>Category</th><th>Critical</th><th>Moderate</th><th>Low</th><th>Pass</th><th>No data</th></tr></thead>
+  <tbody>
   {% for c in data.category_summary %}
   <tr><td>{{ c.label }}<div class="bar"><span style="width:{{ c.healthy_percent }}%"></span></div></td><td>{{ c.critical }}</td><td>{{ c.moderate }}</td><td>{{ c.low }}</td><td>{{ c.pass }}</td><td>{{ c.not_assessed }}</td></tr>
   {% endfor %}
+  </tbody>
 </table>
-<h2>Findings</h2>
 {% if data.audit_findings %}
 {% for grade in ['critical', 'moderate', 'low'] %}
 {% set rows = data.audit_findings|selectattr('severity', 'equalto', grade)|list %}
 {% if rows %}
-<h2>{{ 'Info' if grade == 'info' else grade|grade_label }}</h2>
+<h2>{{ grade|grade_label }} findings</h2>
 {% for row in rows %}
 <div class="finding">
   <strong>{{ row.asset }}</strong>. {{ row.check }}{% if row.attribute %}, {{ row.attribute }}{% endif %}.
-  Value: {{ row.value or 'not recorded' }}.
-  {% if row.action and row.action != 'None.' %}Fix: {{ row.action }}{% endif %}
+  Recorded {{ row.value or 'not recorded' }}{% if row.threshold %}. Threshold {{ row.threshold }}{% endif %}.
   {% if row.note %}<div class="small">{{ row.note }}</div>{% endif %}
+  {% if row.action and row.action != 'None.' %}<div>Fix: {{ row.action }}</div>{% endif %}
 </div>
 {% endfor %}
 {% endif %}
@@ -144,10 +155,12 @@ EXECUTIVE = r"""{% extends 'base' %}{% block header %}{% endblock %}{% block con
 {% if passes %}
 <h2>Passing checks</h2>
 <table>
-  <tr><th>System</th><th>Check</th><th>Value</th></tr>
+  <thead><tr><th>System</th><th>Check</th><th>Value</th></tr></thead>
+  <tbody>
   {% for row in passes %}
   <tr><td>{{ row.asset }}</td><td>{{ row.check }}{% if row.attribute %}, {{ row.attribute }}{% endif %}</td><td>{{ row.value }}</td></tr>
   {% endfor %}
+  </tbody>
 </table>
 {% endif %}
 {% if data.asset_issues %}
@@ -416,8 +429,9 @@ async def gather_data(template_type: ReportTemplateType, client_id: uuid.UUID, d
                     "check": title,
                     "attribute": str(issue.get("attribute") or ""),
                     "value": str(issue.get("value") or ""),
+                    "threshold": str(issue.get("threshold") or ""),
                     "action": str(issue.get("action") or ""),
-                    "note": str(issue.get("interpretation") or ""),
+                    "note": str(issue.get("interpretation") or issue.get("why") or ""),
                 })
         for key in CATEGORY_LABELS:
             c=cats.get(key) or {}
@@ -486,7 +500,7 @@ async def gather_data(template_type: ReportTemplateType, client_id: uuid.UUID, d
     category_summary=[]
     for key,label in (*CATEGORY_LABELS.items(), ("other", "Other")):
         c=category_counts[key]
-        if key == "other" and not c["assessed"]:
+        if not c["assessed"]:
             continue
         passing = c["pass"] + c["low"]
         category_summary.append({
@@ -510,12 +524,27 @@ async def gather_data(template_type: ReportTemplateType, client_id: uuid.UUID, d
     )
     ranked_assets = sorted(analysed, key=lambda item: item["score"] if item["score"] is not None else 101)
     worst_names = ", ".join(f"{item['hostname']} at {round(item['score'])}" for item in ranked_assets[:3] if item.get("score") is not None)
-    worst_sentence = f" Lowest scores: {worst_names}." if worst_names else ""
+    worst_sentence = f"The lowest scores are {worst_names}." if worst_names else ""
+    risk_lines = [line for line in audit_findings if line["severity"] in ("critical", "moderate")][:3]
+    risk_bits = [
+        f"{line['asset']} {line['attribute'] or line['check']} is {line['value'] or 'outside the limit'}"
+        for line in risk_lines
+    ]
+    risk_sentence = f" The top risks are {'; '.join(risk_bits)}." if risk_bits else ""
     executive_narrative = (
-        f"{client_name} has {len(assets)} {system_word}. {len(analysed)} {analysed_word} a completed analysis. "
-        f"Worst score is {health_score}/100. Grade is {health_grade_label(effective_status)}."
-        f"{mean_sentence}{worst_sentence}{alert_sentence}"
+        f"{client_name} has {len(assets)} {system_word}, and {len(analysed)} {analysed_word} a completed analysis. "
+        f"The worst score is {health_score}/100, grade {health_grade_label(effective_status)}."
+        f"{mean_sentence} {worst_sentence}{risk_sentence}{alert_sentence}"
     )
+    grade_distribution = []
+    for key, label in (("critical", "Critical"), ("moderate", "Moderate"), ("low", "Low"), ("pass", "Pass")):
+        count = sum(1 for status in statuses if status == key)
+        grade_distribution.append({
+            "key": key,
+            "label": label,
+            "count": count,
+            "percent": round(count * 100 / len(analysed)) if analysed else 0,
+        })
     recommendations=[]
     for line in audit_findings:
         if line["severity"] not in ("critical", "moderate", "low"):
@@ -557,12 +586,14 @@ async def gather_data(template_type: ReportTemplateType, client_id: uuid.UUID, d
                     "severity": sev, "warning": metric.get("threshold_warning"), "critical": metric.get("threshold_critical"),
                     "action": remediation_for(str(name), metric.get("recommendation") or metric.get("remediation")),
                 })
-    return {"client_id":str(client_id),"audit_findings":audit_findings,"client_name":client_name,"period":{"start":str(start),"end":str(end)},"assets":assets,"total_assets":len(assets),"analysed_assets":len(analysed),"health_score":health_score,"average_health_score":average_health_score,"effective_status":effective_status,"asset_issues":asset_issues,"executive_narrative":executive_narrative,"alert_breakdown":alert_breakdown,"coverage_percent":round(len(analysed)*100/len(assets)) if assets else 0,"category_summary":category_summary,"top_findings":all_findings,"recommendations":recommendations,"alerts":alerts,"total_alerts":len(alerts),"open_alerts":open_alerts,"resolved_alerts":sum(1 for a in alerts if a["status"]=="resolved"),"critical_alerts":critical_alerts,"compliance_findings":compliance_findings,"security_findings":security_findings,"compliance_critical":sum(1 for f in compliance_findings if f["severity"]=="critical"),"compliance_rows":cat_rows("configuration_tuning_compliance"),"security_rows":cat_rows("licensing_security"),"capacity_findings":capacity_findings,"capacity_warnings":sum(1 for f in capacity_findings if f["severity"] in ("warning", "moderate")),"capacity_critical":sum(1 for f in capacity_findings if f["severity"]=="critical")}
+    return {"client_id":str(client_id),"audit_findings":audit_findings,"client_name":client_name,"period":{"start":str(start),"end":str(end)},"assets":assets,"total_assets":len(assets),"analysed_assets":len(analysed),"health_score":health_score,"average_health_score":average_health_score,"effective_status":effective_status,"asset_issues":asset_issues,"executive_narrative":executive_narrative,"grade_distribution":grade_distribution,"alert_breakdown":alert_breakdown,"coverage_percent":round(len(analysed)*100/len(assets)) if assets else 0,"category_summary":category_summary,"top_findings":all_findings,"recommendations":recommendations,"alerts":alerts,"total_alerts":len(alerts),"open_alerts":open_alerts,"resolved_alerts":sum(1 for a in alerts if a["status"]=="resolved"),"critical_alerts":critical_alerts,"compliance_findings":compliance_findings,"security_findings":security_findings,"compliance_critical":sum(1 for f in compliance_findings if f["severity"]=="critical"),"compliance_rows":cat_rows("configuration_tuning_compliance"),"security_rows":cat_rows("licensing_security"),"capacity_findings":capacity_findings,"capacity_warnings":sum(1 for f in capacity_findings if f["severity"] in ("warning", "moderate")),"capacity_critical":sum(1 for f in capacity_findings if f["severity"]=="critical")}
 
 
 def _brand_render(data: Dict[str, Any] | None = None) -> Dict[str, str]:
     branding = (data or {}).get("branding") or {}
-    logo = branding.get("logo_data_uri") or _brand_logo_uri()
+    logo = branding.get("logo_data_uri") or ""
+    if logo == _brand_logo_uri():
+        logo = ""
     return {"brand_logo": logo, "brand_css": brand_css(branding), "product_name": branding.get("product_name") or "Baseline"}
 
 

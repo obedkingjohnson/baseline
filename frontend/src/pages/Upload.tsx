@@ -848,8 +848,8 @@ const Upload: FC = () => {
             <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
                         className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
-                    <h1 className="text-h1 text-[#1E293B]">File Upload</h1>
-                    <p className="text-body text-[#64748B] mt-1">Upload diagnostic output files for analysis</p>
+                    <h1 className="text-h1 text-[#1C1917]">Captures</h1>
+                    <p className="mt-2 text-sm text-[#44403C]">Upload a capture, match it to a system, then read the result.</p>
                 </div>
                 <div className="flex flex-wrap gap-2">
                     <Button onClick={() => setShowModal(true)} className="flex items-center gap-2" variant="default">
@@ -858,35 +858,15 @@ const Upload: FC = () => {
                 </div>
             </motion.div>
 
-            <div className="sh-card p-5">
-                <div className="flex flex-col lg:flex-row lg:items-center gap-4">
-                    <div className="lg:w-[210px]"><h2 className="text-sm font-semibold text-[#1E293B]">How diagnostic analysis works</h2><p className="text-xs text-[#64748B] mt-1">Three steps from output file to health result.</p></div>
-                    <div className="grid sm:grid-cols-3 gap-3 flex-1">
-                        {[['1','Upload','Choose the diagnostic output file. Baseline reads its machine identity.'],['2','Match asset','Confirm the detected asset, or register it if it does not exist.'],['3','Analyse','Processing runs automatically. When status is Completed, use View to open the analysis result.']].map(([n,t,d]) => <div key={n} className="rounded-lg border border-[#E2E8F0] p-3 flex gap-3"><span className="w-7 h-7 shrink-0 rounded-full bg-teal-50 text-teal-700 flex items-center justify-center text-xs font-bold">{n}</span><div><div className="text-sm font-semibold text-[#1E293B]">{t}</div><div className="text-xs text-[#64748B] mt-0.5">{d}</div></div></div>)}
+            <dl className="grid w-full grid-cols-2 border-t border-[#1C1917] xl:grid-cols-4">
+                {[['Captures', totalCount, 'files stored'], ['Pending', pendingCount, 'waiting for analysis'], ['Analysed', analysedCount, 'completed'], ['Failed', failedCount, 'need another run']].map(([label, value, note]) => (
+                    <div key={String(label)} className="min-h-[96px] px-4 py-4 first:pl-0">
+                        <dt className="text-sm text-[#1C1917]">{label}</dt>
+                        <dd className="mt-1 text-[28px] font-semibold leading-none tabular-nums text-[#1C1917]">{value}</dd>
+                        <p className="mt-2 text-sm text-[#44403C]">{note}</p>
                     </div>
-                </div>
-            </div>
-
-            {/* Stats */}
-            <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
-                <div className="sh-card flex h-full flex-col p-4">
-                    <div className="text-[13px] text-[#64748B]">Total uploads</div>
-                    <div className="mt-1 text-[22px] font-semibold tabular-nums text-[#1E293B]">{totalCount}</div>
-                </div>
-                <div className="sh-card flex h-full flex-col p-4">
-                    <div className="text-[13px] text-[#64748B]">Pending analysis</div>
-                    <div className="mt-1 text-[22px] font-semibold tabular-nums text-[#D97706]">{pendingCount}</div>
-                </div>
-                <div className="sh-card flex h-full flex-col p-4">
-                    <div className="text-[13px] text-[#64748B]">Analysed</div>
-                    <div className="mt-1 text-[22px] font-semibold tabular-nums text-[#059669]">{analysedCount}</div>
-                </div>
-                <div className="sh-card flex h-full flex-col p-4">
-                    <div className="text-[13px] text-[#64748B]">Failed</div>
-                    <div className="mt-1 text-[22px] font-semibold tabular-nums text-[#DC2626]">{failedCount}</div>
-                </div>
-            </div>
-
+                ))}
+            </dl>
             {matching && (
                 <div className="flex items-center gap-3 bg-[#EFF6FF] border border-[#BFDBFE] rounded-lg p-4">
                     <Loader2 size={18} className="animate-spin text-[#3B82F6]" />

@@ -22,7 +22,7 @@ import SiteInputsCard from '@/components/assets/SiteInputsCard'
 import HealthRing from '@/components/HealthRing'
 import StatusBadge from '@/components/StatusBadge'
 import { useAuth } from '@/contexts/AuthContext'
-import { displayedHealthScore, healthGrade, healthGradeLabel, healthGradeLabelFrom, healthSeverityTextClass, matchingHealthScore, normalizeHealthSeverity, scoreWithExclusions } from '@/utils/healthSeverity'
+import { displayedHealthScore, gradeForScore, healthGrade, healthGradeLabel, healthGradeLabelFrom, healthSeverityTextClass, matchingHealthScore, normalizeHealthSeverity, scoreWithExclusions } from '@/utils/healthSeverity'
 import { collectPerformanceChecks, performanceStatusLabel, resolvePerformanceSeverity, scoreableMetricKeys } from '@/utils/performanceMetrics'
 import { resolvePlatformLabel } from '@/utils/platformLabel'
 import { analysisHasRawCapture, categoryInclusion, groupInclusion, type InclusionState } from '@/utils/scoreExclusions'
@@ -465,15 +465,13 @@ const AssetDetail: FC = () => {
     const checks = Array.isArray(inputs.excluded_checks) ? inputs.excluded_checks.map(String) : []
     const completed = uploads.filter((u) => u.has_analysis)
     const sorted = [...completed].sort((a, b) => outputGeneratedTime(a) - outputGeneratedTime(b))
-    return sorted.slice(-7).map((u) => {
+    return sorted.slice(-30).flatMap((u) => {
       const detail = fileAnalysis[u.upload_id]
       const parsed = withHealthChecks(detail?.parsed_metrics, detail?.health_checks)
       const adjusted = scoreWithExclusions(parsed, categories, checks)
       const headline = adjusted ?? matchingHealthScore(u.analysis_score, u.analysis_status, parsed)
-      return {
-        score: headline.score ?? 0,
-        severity: headline.severity,
-      }
+      if (headline.score === null) return []
+      return [{ score: headline.score, severity: headline.severity }]
     })
   }, [uploads, fileAnalysis, asset])
 
@@ -555,8 +553,18 @@ const AssetDetail: FC = () => {
       : latestAnalysis
         ? matchingHealthScore(latestAnalysis.overall_health_score, latestAnalysis.overall_status, latestParsed)
         : { score: asset.health_score ?? null, severity: normalizeHealthSeverity(asset.status) })
-  const headerSeverity = headerHeadline.severity
-  const headerScore = displayedHealthScore(headerHeadline.score, headerSeverity)
+  const resolvedHeadline = headerHeadline.score == null && asset.health_score != null
+    ? { score: asset.health_score, severity: normalizeHealthSeverity(asset.status) }
+    : headerHeadline
+  const headerSeverity = resolvedHeadline.severity
+  const headerScore = displayedHealthScore(resolvedHeadline.score, headerSeverity)
+  const latestPoint = sparklineData[sparklineData.length - 1]
+  const shownScore = headerScore ?? (latestPoint ? Math.round(latestPoint.score) : null)
+  const shownSeverity = shownScore === null
+    ? headerSeverity
+    : headerSeverity === 'not_assessed'
+      ? gradeForScore(shownScore)
+      : headerSeverity
   const lastChecked = (plausibleCaptureDate(uploads.find((row) => row.has_analysis)?.generated_at)
     || plausibleCaptureDate(uploads.find((row) => row.has_analysis)?.created_at)
     || plausibleCaptureDate(asset.last_check))?.toISOString()
@@ -616,7 +624,7 @@ const AssetDetail: FC = () => {
               <span className="px-2 py-0.5 text-xs font-medium rounded-md bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE]">Raw command output</span>
             )}
             <OSBadge os={asset.os_version || ''} />
-            <StatusBadge severity={headerSeverity} size="lg" />
+            <StatusBadge severity={shownSeverity} size="lg" />
           </div>
           <div className="flex items-center gap-2">
             {perfExportError && <span role="alert" className="text-xs text-[#DC2626]">{perfExportError}</span>}
@@ -650,8 +658,8 @@ const AssetDetail: FC = () => {
             <div>
               <p className="text-sm text-[#1C1917]">Score</p>
               <div className="mt-1 flex items-baseline gap-4">
-                <p className="font-serif text-[56px] leading-none text-[#1C1917]" aria-label={headerScore === null ? undefined : `Health score ${headerScore}/100. Status: ${healthGradeLabel(headerSeverity)}.`}>{headerScore === null ? '-' : headerScore}</p>
-                <StatusBadge severity={headerSeverity} size="lg" />
+                <p className="font-serif text-[56px] leading-none text-[#1C1917]" aria-label={shownScore === null ? undefined : `Health score ${shownScore}/100. Status: ${healthGradeLabel(shownSeverity)}.`}>{shownScore === null ? '-' : shownScore}</p>
+                <StatusBadge severity={shownSeverity} size="lg" />
               </div>
               <p className="mt-2 text-sm text-[#1C1917]">{asset.os_version || getSpecificSystemType(asset.os_version)} · {clientName || 'No client'} · {lastChecked ? `Checked ${formatRelativeTime(lastChecked)}` : 'Not checked'}</p>
             </div>

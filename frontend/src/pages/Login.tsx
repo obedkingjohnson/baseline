@@ -299,20 +299,20 @@ const Login: FC = () => {
   }
 
   return (
-      <div className="min-h-[100dvh] w-screen flex bg-[#F6F5F2]">
+      <div className="grid min-h-[100dvh] w-screen bg-[#F6F5F2] lg:grid-cols-[minmax(0,1fr)_380px]">
         {/* LEFT PANEL */}
         <motion.div
             initial={{ opacity: 0, x: -30 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.5, delay: 0.1, ease: easeOutExpo }}
-            className="w-full min-h-[100dvh] flex flex-col px-6 py-8 md:px-10 md:py-12"
+            className="flex min-h-[100dvh] w-full flex-col px-6 py-8 md:px-16 md:py-12"
         >
-          <div className="max-w-[400px] mx-auto w-full">
+          <div className="w-full">
             {brand.logo_light_data_uri
               ? <img src={brand.logo_light_data_uri} alt={brand.product_name} className="h-9 w-auto" />
               : <BrandLogo className="h-9 w-auto" />}
           </div>
-          <div className="max-w-[400px] mx-auto w-full flex-1 flex flex-col justify-center py-10">
+          <div className="flex w-full flex-1 flex-col justify-center py-10">
 
             <AnimatePresence mode="wait">
 
@@ -329,7 +329,7 @@ const Login: FC = () => {
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.4, delay: 0.2, ease: easeOutExpo }}
-                        className="text-h1 text-[#0F172A] mb-2"
+                        className="text-h1 mb-2 text-[#1C1917]"
                     >
                       {brand.login_title || 'Welcome back'}
                     </motion.h1>
@@ -337,7 +337,7 @@ const Login: FC = () => {
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.4, delay: 0.28, ease: easeOutExpo }}
-                        className="text-body-lg text-[#64748B] mb-8"
+                        className="mb-8 text-sm text-[#44403C]"
                     >
                       {brand.login_text || 'Sign in to your account'}
                     </motion.p>
@@ -500,7 +500,7 @@ const Login: FC = () => {
                           initial={{ opacity: 0, y: 20 }}
                           animate={{ opacity: 1, y: 0 }}
                           transition={{ duration: 0.4, delay: 0.2, ease: easeOutExpo }}
-                          className="text-h1 text-[#0F172A] mb-2"
+                          className="text-h1 mb-2 text-[#1C1917]"
                       >
                         Two-Factor Authentication
                       </motion.h1>
@@ -595,7 +595,7 @@ const Login: FC = () => {
                       exit={{ opacity: 0, x: -20 }}
                       transition={{ duration: 0.2, ease: easeDefault }}
                   >
-                    <h1 className="text-h1 text-[#0F172A] mb-2">Set Your Password</h1>
+                    <h1 className="text-h1 mb-2 text-[#1C1917]">Set Your Password</h1>
                     <p className="text-body-lg text-[#64748B] mb-8">
                       For security, please create a password for your account before continuing.
                     </p>
@@ -661,7 +661,7 @@ const Login: FC = () => {
                       exit={{ opacity: 0, x: -20 }}
                       transition={{ duration: 0.2, ease: easeDefault }}
                   >
-                    <h1 className="text-h1 text-[#0F172A] mb-2">Set Up Two-Factor Authentication</h1>
+                    <h1 className="text-h1 mb-2 text-[#1C1917]">Set Up Two-Factor Authentication</h1>
                     <p className="text-body-lg text-[#64748B] mb-6">
                       Required before you can access Baseline. Open{' '}
                       <span className="font-semibold text-[#1E293B]">Microsoft Authenticator</span>{' '}
@@ -710,6 +710,10 @@ const Login: FC = () => {
             </AnimatePresence>
           </div>
         </motion.div>
+        <aside className="hidden flex-col justify-end border-l border-[#E7E5E4] p-12 lg:flex">
+          <p className="font-serif text-[44px] leading-none text-[#1C1917]">{brand.product_name || 'Baseline'}</p>
+          <p className="mt-4 max-w-[280px] text-sm leading-6 text-[#44403C]">Scores, findings, and the AIX command that fixes each one.</p>
+        </aside>
 
         <style>{`
         @keyframes shake {
