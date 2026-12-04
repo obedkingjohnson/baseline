@@ -4,6 +4,7 @@ import { Activity } from 'lucide-react'
 import DataTable from '@/components/DataTable'
 import EmptyState from '@/components/EmptyState'
 import HealthRing from '@/components/HealthRing'
+import { IconButton } from '@/components/IconButton'
 import LoadingSkeleton from '@/components/LoadingSkeleton'
 import MetricCard from '@/components/MetricCard'
 import PageHeader from '@/components/PageHeader'
@@ -75,6 +76,39 @@ describe('small components', () => {
     render(<HealthRing score={50} severity="critical" />)
     expect(screen.getByText('50')).toBeTruthy()
     expect(screen.queryByText('44')).toBeNull()
+  })
+
+  it('covers the remaining score colours and the shared icon button', () => {
+    const onClick = vi.fn()
+    const { container } = render(
+      <div>
+        <IconButton aria-label="Refresh" onClick={onClick}>R</IconButton>
+        <HealthRing score={96} severity="online" />
+        <HealthRing score={68} severity="warning" />
+        <HealthRing score={81} severity="low" />
+        <HealthRing score={80} severity="custom" />
+        <HealthRing score={50} severity="custom" />
+        <HealthRing score={10} severity="custom" />
+        <StatusBadge severity="nota ssessed" />
+        <StatusBadge severity="critical" />
+        <StatusBadge severity="acknowledged" />
+        <StatusBadge severity="escalated" />
+        <StatusBadge severity="open" />
+      </div>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh' }))
+    expect(onClick).toHaveBeenCalledOnce()
+    expect(screen.getByLabelText('Health score 96/100. Status: Pass.')).toBeTruthy()
+    const strokes = Array.from(container.querySelectorAll('circle')).map((node) => node.getAttribute('stroke'))
+    expect(strokes).toContain('#A6854A')
+    expect(strokes).toContain('#5C7394')
+    expect(strokes).toContain('#4E8A66')
+    expect(strokes).toContain('#A35D58')
+    expect(screen.getByText('Critical').className).toContain('bg-[#F3E4E1]')
+    expect(screen.getByText('Acknowledged').className).toContain('bg-[#F6F4EF]')
+    expect(screen.getByText('Escalated').className).toContain('bg-[#E4EAF1]')
+    expect(screen.getByText('Open').className).toContain('bg-[#F6F4EF]')
+    expect(screen.getByText('Not assessed')).toBeTruthy()
   })
 
   it('keeps a square ring when the surrounding row is taller than the score', () => {
