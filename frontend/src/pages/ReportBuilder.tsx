@@ -154,7 +154,7 @@ const ReportBuilder: FC = () => {
         actions={<Button variant="ghost" asChild><Link to="/reports" className="flex items-center gap-2"><ArrowLeft size={16} />Back to reporting</Link></Button>}
       />
 
-      <div className="sh-card p-4 mb-4 flex flex-wrap items-end gap-4">
+      <div className="mb-8 flex flex-wrap items-end gap-4 border-t border-[#E7E5E4] pt-4">
         {isPlatform && (
           <label className="flex flex-col gap-1"><span className="sh-label">Client</span>
             <AppSelect aria-label="Client" value={clientId}
@@ -190,11 +190,10 @@ const ReportBuilder: FC = () => {
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-[220px_1fr_280px] gap-4">
-        {/* Palette */}
-        <aside className="sh-card p-4" aria-label="Blocks">
-          <h3 className="text-h3 text-[#1E293B] mb-3">Blocks</h3>
-          <ul className="space-y-2">
+      <div className="grid grid-cols-1 lg:grid-cols-[220px_minmax(0,1fr)_320px] gap-8">
+        <aside aria-label="Blocks">
+          <h3 className="text-sm font-medium text-[#171717] mb-3">Blocks</h3>
+          <ul className="space-y-1">
             {(catalog?.types || []).map((t) => {
               const Icon = ICONS[t]
               return (
@@ -206,7 +205,7 @@ const ReportBuilder: FC = () => {
                     onDragStart={(e) => { e.dataTransfer.setData(DRAG_NEW, t); e.dataTransfer.effectAllowed = 'copy' }}
                     onClick={() => add(t)}
                     title={BLOCK_LABELS[t].hint}
-                    className="w-full flex items-center gap-2 rounded-lg border border-[#E2E8F0] px-3 py-2 text-left text-sm hover:border-[#0D9488] hover:bg-[#F0FDFA] cursor-grab disabled:opacity-50"
+                    className="w-full flex items-center gap-2 px-1 py-2 text-left text-sm text-[#171717] hover:bg-[#F5F5F4] cursor-grab disabled:opacity-50"
                   >
                     <Icon size={16} /> {BLOCK_LABELS[t].name}
                   </button>
@@ -214,22 +213,20 @@ const ReportBuilder: FC = () => {
               )
             })}
           </ul>
-          <p className="mt-3 text-xs text-[#64748B]">Drag a block onto the page, or click to add it at the end.</p>
+          <p className="mt-3 text-sm text-[#44403C]">Drag a block onto the page, or click to add it at the end.</p>
         </aside>
 
-        {/* Canvas */}
-        <section className="sh-card p-4 min-h-[420px]" aria-label="Report page"
+        <section className="min-h-[420px] border-l border-[#E7E5E4] pl-6" aria-label="Report page"
                  onDragOver={(e) => blocks.length === 0 && onDragOverSlot(e, 0)}
                  onDrop={(e) => blocks.length === 0 && onDrop(e, 0)}>
           {blocks.length === 0 && (
-            <div className={`h-64 flex items-center justify-center rounded-lg border-2 border-dashed text-sm text-[#64748B] ${dropIndex === 0 ? 'border-[#0D9488] bg-[#F0FDFA]' : 'border-[#E2E8F0]'}`}>
+            <div className={`h-64 flex items-center justify-center text-sm text-[#44403C] ${dropIndex === 0 ? 'bg-[#F5F5F4]' : ''}`}>
               Drop blocks here to start your report
             </div>
           )}
           {blocks.length > 0 && <Slot index={0} />}
           {blocks.map((b, i) => {
             const Icon = ICONS[b.type]
-            const pv = preview?.[i]
             return (
               <div key={b.id}>
                 <div
@@ -237,24 +234,23 @@ const ReportBuilder: FC = () => {
                   draggable={canWrite}
                   onDragStart={(e) => { e.dataTransfer.setData(DRAG_MOVE, String(i)); e.dataTransfer.effectAllowed = 'move' }}
                   onClick={() => setSelected(b.id)}
-                  className={`group rounded-lg border px-3 py-3 bg-white ${selected === b.id ? 'border-[#0D9488] ring-2 ring-[#99F6E4]' : 'border-[#E2E8F0]'}`}
+                  className={`group px-2 py-3 border-t border-[#E7E5E4] ${selected === b.id ? 'bg-[#F5F5F4]' : ''}`}
                 >
                   <div className="flex items-center gap-2">
-                    <GripVertical size={16} className="text-[#94A3B8] cursor-grab" aria-hidden />
+                    <GripVertical size={16} className="text-[#A8A29E] cursor-grab" aria-hidden />
                     <Icon size={16} />
-                    <span className="font-medium text-sm text-[#1E293B] flex-1 truncate">
+                    <span className="font-medium text-sm text-[#171717] flex-1 truncate">
                       {b.title || BLOCK_LABELS[b.type].name}
-                      <span className="ml-2 text-xs font-normal text-[#64748B]">{summary(b, catalog)}</span>
+                      <span className="ml-2 text-sm font-normal text-[#44403C]">{summary(b, catalog)}</span>
                     </span>
                     {canWrite && (
                       <span className="flex gap-1">
-                        <button type="button" aria-label="Move up" disabled={i === 0} onClick={(e) => { e.stopPropagation(); setBlocks((bs) => move(bs, i, i - 1)) }} className="p-1 rounded hover:bg-[#F1F5F9] disabled:opacity-30"><ArrowUp size={14} /></button>
-                        <button type="button" aria-label="Move down" disabled={i === blocks.length - 1} onClick={(e) => { e.stopPropagation(); setBlocks((bs) => move(bs, i, i + 2)) }} className="p-1 rounded hover:bg-[#F1F5F9] disabled:opacity-30"><ArrowDown size={14} /></button>
+                        <button type="button" aria-label="Move up" disabled={i === 0} onClick={(e) => { e.stopPropagation(); setBlocks((bs) => move(bs, i, i - 1)) }} className="p-1 rounded hover:bg-[#F5F5F4] disabled:opacity-30"><ArrowUp size={14} /></button>
+                        <button type="button" aria-label="Move down" disabled={i === blocks.length - 1} onClick={(e) => { e.stopPropagation(); setBlocks((bs) => move(bs, i, i + 2)) }} className="p-1 rounded hover:bg-[#F5F5F4] disabled:opacity-30"><ArrowDown size={14} /></button>
                         <button type="button" aria-label="Remove block" onClick={(e) => { e.stopPropagation(); setBlocks((bs) => remove(bs, b.id)); if (selected === b.id) setSelected(null); setPreview(null) }} className="p-1 rounded hover:bg-[#FEF2F2] text-[#B91C1C]"><Trash2 size={14} /></button>
                       </span>
                     )}
                   </div>
-                  {pv && <PreviewBody block={pv} />}
                 </div>
                 <Slot index={i + 1} />
               </div>
@@ -262,9 +258,21 @@ const ReportBuilder: FC = () => {
           })}
         </section>
 
-        {/* Inspector */}
-        <aside className="sh-card p-4 space-y-3" aria-label="Block settings">
-          <h3 className="text-h3 text-[#1E293B]">Settings</h3>
+        <aside className="space-y-6 border-l border-[#E7E5E4] pl-6" aria-label="Report preview">
+          <div>
+            <h3 className="text-sm font-medium text-[#171717]">Preview</h3>
+            <div className="mt-4 min-h-[220px]" data-testid="report-preview-pane">
+              {!preview && <p className="text-sm text-[#44403C]">The report preview appears here after you preview with live data.</p>}
+              {preview && preview.map((block, index) => (
+                <article key={index} className="border-t border-[#E7E5E4] py-4">
+                  <h4 className="text-sm font-medium text-[#171717]">{block.title || BLOCK_LABELS[block.type as BlockType]?.name || 'Section'}</h4>
+                  <PreviewBody block={block} />
+                </article>
+              ))}
+            </div>
+          </div>
+        <div className="space-y-3 border-t border-[#E7E5E4] pt-4" aria-label="Block settings">
+          <h3 className="text-sm font-medium text-[#171717]">Block settings</h3>
           {!current && <p className="text-sm text-[#64748B]">Select a block to change it.</p>}
           {current && (
             <>
@@ -330,6 +338,7 @@ const ReportBuilder: FC = () => {
               )}
             </>
           )}
+        </div>
         </aside>
       </div>
 

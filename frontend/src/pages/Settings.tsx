@@ -587,25 +587,24 @@ const SettingsPage: FC = () => {
                 <nav
                     data-settings-nav
                     aria-label="Settings sections"
-                    className="w-full md:w-[220px] flex-shrink-0 md:sticky md:top-[calc(4rem+30px)] md:self-start md:max-h-[calc(100dvh-4rem-30px-30px)] md:overflow-y-auto"
+                    className="w-full md:w-[200px] flex-shrink-0 md:sticky md:top-[calc(4rem+30px)] md:self-start md:max-h-[calc(100dvh-4rem-30px-30px)] md:overflow-y-auto"
                 >
-                    <div className="bg-white rounded-xl border border-[#E2E8F0] p-2">
+                    <div className="flex flex-col">
                         {visibleTabs.map((tab) => {
-                            const Icon = tab.icon
                             const isActive = activeTab === tab.id
                             return (
                                 <button key={tab.id} onClick={() => setActiveTab(tab.id)}
-                                        className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium transition-all duration-150 ${isActive ? 'bg-[#ECFDF5] text-accent' : 'text-[#64748B] hover:bg-[#F8FAFC]'}`}>
-                                    <Icon size={18} className={isActive ? 'text-accent' : 'text-[#94A3B8]'} />{tab.label}
+                                        className={`w-full px-1 py-2 text-left text-sm ${isActive ? 'font-medium text-[#171717]' : 'text-[#44403C] hover:text-[#171717]'}`}>
+                                    {tab.label}
                                 </button>
                             )
                         })}
                     </div>
                 </nav>
-                <div data-settings-content className="flex-1 min-w-0">
+                <div data-settings-content className="flex-1 min-w-0 md:border-l md:border-[#E7E5E4] md:pl-8">
                     <AnimatePresence mode="wait">
                         <motion.div key={activeTab} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                                    transition={{ duration: 0.2 }} className="bg-white rounded-xl border border-[#E2E8F0] p-6 md:p-8">
+                                    transition={{ duration: 0.2 }}>
                             {renderTabContent()}
                         </motion.div>
                     </AnimatePresence>

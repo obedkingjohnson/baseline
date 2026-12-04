@@ -393,7 +393,7 @@ const Dashboard: FC = () => {
 
       {error && <div className="mb-5 bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] rounded-lg p-3 text-sm">{error}</div>}
 
-      <div className="sh-card p-4 mb-6">
+      <div className="mb-8 flex flex-col">
         <div className="flex flex-col lg:flex-row lg:items-end gap-4 min-w-0">
           <div className="flex-1 min-w-0">
             <p className="text-sm font-semibold text-[#1E293B]">Dashboard scope</p>
