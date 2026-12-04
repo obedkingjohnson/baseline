@@ -84,7 +84,7 @@ const HARDWARE: Record<string, { cpu: number; mem: number; disk: number; nics: s
 systems.forEach((system) => {
   const spec = HARDWARE[system.id]
   if (!spec) return
-  const categories = system.categories as Record<string, { status?: string; metrics?: Record<string, unknown>; inventory?: { interfaces: { name: string }[] } }>
+  const categories = system.categories as unknown as Record<string, { status?: string; metrics?: Record<string, unknown>; inventory?: { interfaces: { name: string }[] } }>
   const cpu = categories.cpu_processor || (categories.cpu_processor = { status: 'pass', metrics: {} })
   cpu.metrics = cpu.metrics || {}
   if (!cpu.metrics.logical_cpu_count) cpu.metrics.logical_cpu_count = { value: spec.cpu, unit: '' }
