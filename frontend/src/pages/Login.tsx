@@ -3,7 +3,7 @@ import MfaQrCode from '@/components/MfaQrCode';
 import type { FC, FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Mail, Lock, Eye, EyeOff, Activity, FileCode2, Users } from 'lucide-react'
+import { Mail, Lock, Eye, EyeOff } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 import { useBranding } from '@/contexts/BrandingContext'
 import { BrandLogo } from '@/components/Brand'
@@ -308,7 +308,9 @@ const Login: FC = () => {
             className="w-full md:w-[55%] min-w-0 md:min-w-[480px] min-h-[100dvh] bg-white flex flex-col px-6 py-8 md:px-10 md:py-12 lg:px-20 lg:py-16"
         >
           <div className="max-w-[400px] mx-auto w-full">
-            <BrandLogo className="h-9 w-auto" />
+            {brand.logo_light_data_uri
+              ? <img src={brand.logo_light_data_uri} alt={brand.product_name} className="h-9 w-auto" />
+              : <BrandLogo className="h-9 w-auto" />}
           </div>
           <div className="max-w-[400px] mx-auto w-full flex-1 flex flex-col justify-center py-10">
 
@@ -709,50 +711,22 @@ const Login: FC = () => {
           </div>
         </motion.div>
 
-        {/* RIGHT PANEL: navy brand panel, hidden on small screens */}
-        <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.6, delay: 0.2, ease: easeOutExpo }}
-            className="hidden md:flex w-[45%] relative overflow-hidden flex-col justify-end bg-[#0F172A] px-10 lg:px-16 pb-16"
-            aria-hidden={false}
+        <div
+            className="hidden md:flex w-[45%] flex-col justify-between px-10 lg:px-16 py-16 text-white"
+            style={{ backgroundColor: brand.primary_color || '#171717' }}
         >
-          {/* Decorative rings taken from the symbol (flat, no shadows) */}
-          <svg
-              className="absolute -top-[18%] -right-[30%] w-[115%] max-w-[760px] pointer-events-none"
-              viewBox="0 0 64 64"
-              aria-hidden="true"
-          >
-            <circle cx="32" cy="32" r="22" fill="none" stroke="#14B8A6" strokeOpacity="0.06" strokeWidth="9" />
-            <path d="M32 10 A22 22 0 1 1 10.4 36.2" fill="none" stroke="#14B8A6" strokeOpacity="0.1" strokeWidth="9" strokeLinecap="round" />
-            <circle cx="32" cy="32" r="7" fill="#FFFFFF" fillOpacity="0.06" />
-          </svg>
-
-          <div className="relative z-10 max-w-[420px]">
-            <img src="/brand/symbol-dark.svg" alt="" className="w-14 h-14 mb-6" />
-            <h2 className="text-[32px] leading-tight font-bold text-white mb-6">
-              Server health checks
-            </h2>
-            <ul className="flex flex-col gap-3">
-              {[
-                { icon: Activity, text: 'Real time infrastructure monitoring' },
-                { icon: FileCode2, text: 'Automated diagnostic scripting' },
-                { icon: Users, text: 'Multi tenant client management' },
-              ].map((item, i) => (
-                  <motion.li
-                      key={item.text}
-                      initial={{ opacity: 0, y: 12 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.4, delay: 0.5 + i * 0.1, ease: easeOutExpo }}
-                      className="flex items-center gap-3"
-                  >
-                    <item.icon size={18} className="text-[#14B8A6]" aria-hidden="true" />
-                    <span className="text-body text-[#E2E8F0]">{item.text}</span>
-                  </motion.li>
-              ))}
-            </ul>
+          <div className="flex items-center gap-3">
+            {brand.logo_dark_data_uri
+              ? <img src={brand.logo_dark_data_uri} alt="" className="h-8 w-auto" />
+              : <span className="text-lg font-semibold tracking-tight">{brand.product_name || 'Baseline'}</span>}
           </div>
-        </motion.div>
+          <div className="max-w-[420px]">
+            <p className="text-sm mb-3" style={{ color: brand.accent_color || '#E7E5E4' }}>{brand.product_name || 'Baseline'}</p>
+            <h2 className="text-[32px] leading-tight font-semibold tracking-tight text-balance">{brand.login_title || 'Welcome back'}</h2>
+            <p className="mt-4 text-base text-white/90">{brand.login_text || 'Sign in to your account'}</p>
+          </div>
+          <div className="h-1 w-16" style={{ backgroundColor: brand.accent_color || '#FFFFFF' }} />
+        </div>
 
         <style>{`
         @keyframes shake {

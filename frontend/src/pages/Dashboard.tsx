@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import {
   Server, Activity, AlertTriangle, RefreshCw, Clock, ChevronRight,
-  Upload, Building2, FileText, Bell, Loader2, CheckCircle2, X, Inbox,
+  Upload, Building2, FileText, Bell, Loader2, CheckCircle2, X,
 } from 'lucide-react'
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
@@ -275,7 +275,13 @@ const Dashboard: FC = () => {
       { name: 'Resolved', value: filteredAlerts.filter(a => a.status === 'resolved').length, color: '#10B981', query: 'status=resolved' },
     ]
   }, [filteredAlerts])
-  const alertPieData = useMemo(() => alertBreakdownData.filter(x => x.value > 0), [alertBreakdownData])
+  const alertTotal = alertBreakdownData.reduce((sum, item) => sum + item.value, 0)
+  const alertPieData = useMemo(
+    () => (alertTotal === 0
+      ? [{ name: 'None', value: 1, color: '#E7E5E4' }]
+      : alertBreakdownData.filter((item) => item.value > 0)),
+    [alertBreakdownData, alertTotal],
+  )
 
   const healthTrendData = useMemo(() => worstScoreByDay(filteredAssets.map(a => a.history)), [filteredAssets])
 
@@ -418,21 +424,12 @@ const Dashboard: FC = () => {
       <div className={`grid grid-cols-1 ${user?.role !== 'READ_ONLY' ? 'lg:grid-cols-2' : ''} gap-5 mb-5 items-stretch`}>
         <motion.div custom={5} variants={cardVariants} initial="hidden" animate="visible" className="h-full flex">
           <ContentCard className="h-full w-full" title="Alert breakdown" actions={<button onClick={() => navigate('/alerts')} className="text-xs text-[#0D9488] hover:underline">View all events</button>}>
-            <div className="flex h-[339px] items-center gap-5">
+            <div className="flex h-[280px] items-center gap-6">
               <div className="relative h-full min-w-0 flex-1">
-                {filteredAlerts.length === 0 ? (
-                  <div className="flex h-full flex-col items-center justify-center gap-2 text-[#64748B]">
-                    <Inbox size={16} className="text-[#94A3B8]" />
-                    <p className="text-[13px]">No events</p>
-                  </div>
-                ) : (
-                  <>
-                    <ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={alertPieData} cx="50%" cy="50%" innerRadius="60%" outerRadius="80%" paddingAngle={2} dataKey="value" startAngle={90} endAngle={-270} isAnimationActive animationDuration={1000} label={false} labelLine={false}>{alertPieData.map((entry, i) => <Cell key={i} fill={entry.color} stroke="none" />)}</Pie><Tooltip content={<CustomTooltip />} /></PieChart></ResponsiveContainer>
-                    <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center"><div className="text-[22px] leading-none font-bold text-[#1E293B]">{filteredAlerts.length}</div><div className="mt-2 text-[11px] text-[#64748B]">Total events</div></div>
-                  </>
-                )}
+                <ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={alertPieData} cx="50%" cy="50%" innerRadius="62%" outerRadius="82%" paddingAngle={alertTotal === 0 ? 0 : 2} dataKey="value" startAngle={90} endAngle={-270} isAnimationActive={false} label={false} labelLine={false}>{alertPieData.map((entry, i) => <Cell key={i} fill={entry.color} stroke="none" />)}</Pie><Tooltip content={<CustomTooltip />} /></PieChart></ResponsiveContainer>
+                <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center"><div className="text-[22px] leading-none font-semibold text-[#171717]">{alertTotal}</div><div className="mt-1 text-xs text-[#44403C]">Total</div></div>
               </div>
-              <div className="w-[185px] shrink-0 space-y-2">
+              <div className="flex w-[200px] shrink-0 flex-col justify-center gap-1">
                 {alertBreakdownData.map(item => <button key={item.name} onClick={() => openAlertBucket(item.query)} className="group w-full flex items-center gap-2 rounded-md px-2 py-1.5 hover:bg-[#F8FAFC] text-left" title={`View ${item.name.toLowerCase()} events`}><span className="h-2.5 w-2.5 rounded-full shrink-0" style={{ backgroundColor: item.color }} /><span className="text-body-sm text-[#1E293B] flex-1">{item.name}</span><span className="text-xs font-semibold text-[#64748B]">{item.value}</span><ChevronRight size={16} className="text-[#94A3B8] group-hover:text-[#1E293B]" /></button>)}
               </div>
             </div>

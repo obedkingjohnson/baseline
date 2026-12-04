@@ -3,7 +3,6 @@ import AppSelect from '@/components/AppSelect'
 import type { ReactNode } from 'react'
 import { ChevronUp, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/Card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import LoadingSkeleton from './LoadingSkeleton'
 import EmptyState from './EmptyState'
@@ -96,10 +95,10 @@ function DataTable<T>({
 
   const toolbarNode = toolbar ? <div className="sh-table-toolbar">{toolbar}</div> : null
   const frame = (body: ReactNode) => (
-    <Card className={`min-w-0 max-w-full overflow-hidden ${className}`}>
+    <div className={`min-w-0 max-w-full ${className}`}>
       {toolbarNode}
       {body}
-    </Card>
+    </div>
   )
 
   if (isLoading) {

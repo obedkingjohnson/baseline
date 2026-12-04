@@ -285,7 +285,7 @@ const ClientModal: FC<ClientModalProps> = ({ isOpen, onClose, onSuccess, editCli
                          value={form.contact_email} onChange={set('contact_email')} />
                 </Field>
                 <Field label="Contact Phone" required error={phoneInvalid} errorMsg="Phone number is required">
-                  <input type="tel" className={inp(phoneInvalid)} placeholder="+234 801 234 5678"
+                  <input type="tel" className={inp(phoneInvalid)} placeholder="+1 202 555 0142"
                          value={form.contact_phone} onChange={set('contact_phone')} />
                 </Field>
               </div>
@@ -302,11 +302,11 @@ const ClientModal: FC<ClientModalProps> = ({ isOpen, onClose, onSuccess, editCli
                   </Field>
                 </div>
                 <Field label="City" required error={cityInvalid} errorMsg="City is required">
-                  <input type="text" className={inp(cityInvalid)} placeholder="Lagos"
+                  <input type="text" className={inp(cityInvalid)} placeholder="City"
                          value={form.city} onChange={set('city')} />
                 </Field>
                 <Field label="State" required error={stateInvalid} errorMsg="State is required">
-                  <input type="text" className={inp(stateInvalid)} placeholder="Lagos State"
+                  <input type="text" className={inp(stateInvalid)} placeholder="Region"
                          value={form.state} onChange={set('state')} />
                 </Field>
                 <Field label="ZIP Code">

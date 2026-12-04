@@ -7,6 +7,48 @@ import AppSelect from '@/components/AppSelect'
 import { applyBrand } from '@/contexts/BrandingContext'
 
 const label = 'block text-sm font-medium text-foreground mb-1.5'
+const HEX = /^#[0-9A-Fa-f]{6}$/
+
+const ColorField: FC<{ id: string; label: string; value: string; onChange: (value: string) => void }> = ({ id, label: text, value, onChange }) => {
+  const valid = HEX.test(value || '')
+  return (
+    <div>
+      <label className={label} htmlFor={id}>{text}</label>
+      <div className="flex items-center gap-2">
+        <input
+          type="color"
+          aria-label={`${text} swatch`}
+          value={valid ? value : '#171717'}
+          onChange={(event) => onChange(event.target.value.toUpperCase())}
+          className="h-10 w-10 shrink-0 rounded-[4px] border border-border bg-background p-1"
+        />
+        <Input id={id} value={value || ''} onChange={(event) => onChange(event.target.value)} className={valid || !value ? '' : 'border-[#B91C1C]'} />
+      </div>
+      {value && !valid && <p className="mt-1 text-xs text-[#991B1B]">Use a 6 digit hex colour, for example #172554.</p>}
+    </div>
+  )
+}
+
+const LogoDrop: FC<{ id: string; label: string; value?: string | null; onChange: (value: string | null) => void }> = ({ id, label: text, value, onChange }) => (
+  <div>
+    <label className={label} htmlFor={id}>{text}</label>
+    <div className="flex items-center gap-3 rounded-[8px] border border-dashed border-border p-3">
+      {value
+        ? <img src={value} alt="" className="h-10 w-10 rounded-[4px] border border-border object-contain bg-background" />
+        : <div className="h-10 w-10 rounded-[4px] border border-border bg-[#F5F5F4]" />}
+      <div className="flex gap-2">
+        <label className="inline-flex h-8 cursor-pointer items-center rounded-[8px] border border-border px-3 text-sm">
+          {value ? 'Replace' : 'Upload'}
+          <input id={id} type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" className="sr-only" onChange={async (event) => {
+            const file = event.target.files?.[0]
+            if (file) onChange(await fileToDataUri(file))
+          }} />
+        </label>
+        {value && <Button type="button" variant="outline" onClick={() => onChange(null)}>Remove</Button>}
+      </div>
+    </div>
+  </div>
+)
 
 async function fileToDataUri(file: File): Promise<string> {
   const data = await file.arrayBuffer()
@@ -24,6 +66,10 @@ export const BrandingSettings: FC<{ onSave: (m: string) => void; onError: (m: st
   if (!form) return <p className="text-sm">Loading branding</p>
   const set = (key: string, value: string) => setForm({ ...form, [key]: value })
   const save = async () => {
+    if (!HEX.test(form.primary_color || '') || !HEX.test(form.accent_color || '')) {
+      onError('Primary and accent colours must be 6 digit hex values.')
+      return
+    }
     try {
       const saved = await apiFetch('/api/v1/settings/workspace', { method: 'PUT', body: JSON.stringify(form) })
       setForm(saved)
@@ -33,37 +79,11 @@ export const BrandingSettings: FC<{ onSave: (m: string) => void; onError: (m: st
       onError(error?.message || 'Could not save branding')
     }
   }
-  const onFile = async (key: string, file?: File) => {
-    if (!file) return
-    setForm({ ...form, [key]: await fileToDataUri(file) })
-  }
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
+    <div className="grid grid-cols-1 xl:grid-cols-2 gap-8 items-start">
       <div className="space-y-4">
         <h2 className="text-h2 text-balance">Custom brand</h2>
         <p className="text-sm text-foreground">The name, logo and colours used on the sign-in page, emails and reports.</p>
-        <div>
-          <label className={label} htmlFor="org-name">Organisation name</label>
-          <Input id="org-name" value={form.name || ''} onChange={(event) => set('name', event.target.value)} />
-        </div>
-        <div>
-          <label className={label} htmlFor="org-address">Address</label>
-          <Input id="org-address" value={form.address || ''} onChange={(event) => set('address', event.target.value)} />
-        </div>
-        <div className="grid grid-cols-3 gap-3">
-          <div>
-            <label className={label} htmlFor="timezone">Timezone</label>
-            <Input id="timezone" value={form.timezone || ''} onChange={(event) => set('timezone', event.target.value)} />
-          </div>
-          <div>
-            <label className={label} htmlFor="date-format">Date format</label>
-            <Input id="date-format" value={form.date_format || ''} onChange={(event) => set('date_format', event.target.value)} />
-          </div>
-          <div>
-            <label className={label} htmlFor="locale">Locale</label>
-            <Input id="locale" value={form.locale || ''} onChange={(event) => set('locale', event.target.value)} />
-          </div>
-        </div>
         <div>
           <label className={label} htmlFor="product-name">Product name</label>
           <Input id="product-name" value={form.product_name || ''} onChange={(event) => set('product_name', event.target.value)} />
@@ -76,28 +96,13 @@ export const BrandingSettings: FC<{ onSave: (m: string) => void; onError: (m: st
           <label className={label} htmlFor="login-text">Login text</label>
           <Input id="login-text" value={form.login_text || ''} onChange={(event) => set('login_text', event.target.value)} />
         </div>
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className={label} htmlFor="primary-color">Primary</label>
-            <Input id="primary-color" value={form.primary_color || ''} onChange={(event) => set('primary_color', event.target.value)} />
-          </div>
-          <div>
-            <label className={label} htmlFor="accent-color">Accent</label>
-            <Input id="accent-color" value={form.accent_color || ''} onChange={(event) => set('accent_color', event.target.value)} />
-          </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <ColorField id="primary-color" label="Primary" value={form.primary_color || ''} onChange={(value) => set('primary_color', value)} />
+          <ColorField id="accent-color" label="Accent" value={form.accent_color || ''} onChange={(value) => set('accent_color', value)} />
         </div>
-        <div>
-          <label className={label} htmlFor="logo-light">Logo, light background</label>
-          <Input id="logo-light" type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" onChange={(event) => onFile('logo_light_data_uri', event.target.files?.[0])} />
-        </div>
-        <div>
-          <label className={label} htmlFor="logo-dark">Logo, dark background</label>
-          <Input id="logo-dark" type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" onChange={(event) => onFile('logo_dark_data_uri', event.target.files?.[0])} />
-        </div>
-        <div>
-          <label className={label} htmlFor="favicon">Favicon</label>
-          <Input id="favicon" type="file" accept="image/png,image/svg+xml,image/webp" onChange={(event) => onFile('favicon_data_uri', event.target.files?.[0])} />
-        </div>
+        <LogoDrop id="logo-light" label="Logo, light background" value={form.logo_light_data_uri} onChange={(value) => setForm({ ...form, logo_light_data_uri: value })} />
+        <LogoDrop id="logo-dark" label="Logo, dark background" value={form.logo_dark_data_uri} onChange={(value) => setForm({ ...form, logo_dark_data_uri: value })} />
+        <LogoDrop id="favicon" label="Favicon" value={form.favicon_data_uri} onChange={(value) => setForm({ ...form, favicon_data_uri: value })} />
         <div>
           <label className={label} htmlFor="sender">Email sender name</label>
           <Input id="sender" value={form.email_sender_name || ''} onChange={(event) => set('email_sender_name', event.target.value)} />
@@ -108,18 +113,36 @@ export const BrandingSettings: FC<{ onSave: (m: string) => void; onError: (m: st
         </div>
         <div className="flex justify-end"><Button onClick={save}>Save branding</Button></div>
       </div>
-      <div className="rounded-[8px] border border-border bg-[#F5F5F4] p-6 flex flex-col">
-        <p className="text-xs font-medium tracking-wide text-[#44403C] mb-3">PREVIEW</p>
-        <div className="bg-background rounded-[8px] border border-border p-5 flex-1 flex flex-col">
-          <div className="flex items-center justify-between border-b pb-3" style={{ borderColor: form.accent_color }}>
-            {form.logo_light_data_uri ? <img alt="" src={form.logo_light_data_uri} className="h-7" /> : <strong>{form.product_name}</strong>}
-            <span className="text-xs" style={{ color: form.accent_color }}>{form.email_sender_name}</span>
+      <div className="space-y-4">
+        <p className="text-xs font-medium text-[#44403C]">PREVIEW</p>
+        <div className="grid grid-cols-1 gap-4">
+          <div className="overflow-hidden rounded-[8px] border border-border bg-background">
+            <div className="grid grid-cols-5 min-h-[180px]">
+              <div className="col-span-3 p-4">
+                <p className="text-lg font-semibold tracking-tight">{form.login_title}</p>
+                <p className="mt-1 text-sm">{form.login_text}</p>
+                <span className="mt-4 inline-flex h-8 items-center rounded-[8px] px-3 text-sm text-white" style={{ background: HEX.test(form.primary_color || '') ? form.primary_color : '#171717' }}>Sign in</span>
+              </div>
+              <div className="col-span-2 p-4 text-white" style={{ background: HEX.test(form.primary_color || '') ? form.primary_color : '#171717' }}>
+                {form.logo_dark_data_uri ? <img src={form.logo_dark_data_uri} alt="" className="h-6" /> : <strong>{form.product_name}</strong>}
+              </div>
+            </div>
           </div>
-          <h3 className="text-2xl font-semibold tracking-tight mt-6 text-balance">{form.login_title}</h3>
-          <p className="text-sm mt-2 text-foreground">{form.login_text}</p>
-          <div className="mt-auto pt-6">
-            <span className="inline-flex h-8 items-center rounded-[8px] px-3 text-sm text-white" style={{ background: form.primary_color }}>Sign in</span>
+          <div className="flex h-12 items-center gap-3 rounded-[8px] border border-border bg-[#FAFAF9] px-3">
+            {form.logo_light_data_uri ? <img src={form.logo_light_data_uri} alt="" className="h-6" /> : <span className="text-sm font-semibold">{form.product_name}</span>}
+            <span className="text-sm text-[#44403C]">Dashboard</span>
+            <span className="ml-auto inline-flex h-6 items-center rounded-[4px] px-2 text-xs text-white" style={{ background: HEX.test(form.accent_color || '') ? form.accent_color : '#1F2937' }}>Pass</span>
+            <span className="inline-flex h-8 items-center rounded-[8px] px-3 text-sm text-white" style={{ background: HEX.test(form.primary_color || '') ? form.primary_color : '#171717' }}>Save</span>
           </div>
+          <article className="rounded-[8px] border border-border bg-background p-5">
+            <header className="flex items-center justify-between border-b-2 pb-2" style={{ borderColor: HEX.test(form.accent_color || '') ? form.accent_color : '#1F2937' }}>
+              <strong>{form.product_name}</strong>
+              <span className="text-xs">{form.email_sender_name}</span>
+            </header>
+            <h3 className="mt-4 text-2xl font-semibold tracking-tight text-balance">{form.login_title}</h3>
+            <p className="mt-2 text-sm">{form.login_text}</p>
+            <p className="mt-4 text-xs text-[#44403C]">{form.email_footer}</p>
+          </article>
         </div>
       </div>
     </div>
@@ -176,8 +199,12 @@ export const RulebookSettings: FC<{ onSave: (m: string) => void; onError: (m: st
         <p className="text-sm mb-4">Critical, Moderate, Low and Pass are scored. Not assessed and Informational never change a score.</p>
         <div className="space-y-2">
           {grades.map((grade, index) => (
-            <div key={grade.key} className="grid grid-cols-[16px_1fr_140px] items-center gap-3 h-10">
-              <span className="h-3 w-3 rounded-[4px]" style={{ background: grade.color }} />
+            <div key={grade.key} className="grid grid-cols-[40px_1fr_140px] items-center gap-3 min-h-10">
+              <input type="color" aria-label={`${grade.key} swatch`} value={HEX.test(grade.color) ? grade.color : '#171717'} onChange={(event) => {
+                const next = [...grades]
+                next[index] = { ...grade, color: event.target.value.toUpperCase() }
+                setGrades(next)
+              }} className="h-8 w-8 rounded-[4px] border border-border bg-background p-0.5" />
               <Input aria-label={`${grade.key} label`} value={grade.label} onChange={(event) => {
                 const next = [...grades]
                 next[index] = { ...grade, label: event.target.value }

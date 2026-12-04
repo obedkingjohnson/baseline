@@ -1,20 +1,19 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
 import type { FC } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Search, Bell, ChevronDown, Settings, User, LogOut, AlertTriangle, CheckCircle2, Clock3, Loader2, ArrowRight } from 'lucide-react'
+import { Bell, ChevronDown, Settings, User, LogOut, AlertTriangle, CheckCircle2, Clock3, Loader2, ArrowRight } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 import { apiFetch } from '@/utils/api'
 import StatusBadge from '@/components/StatusBadge'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
+import CommandMenu from '@/components/CommandMenu'
 
 
 
 const TopBar: FC = () => {
   const navigate = useNavigate()
   const { user, logout } = useAuth()
-  const [searchQuery, setSearchQuery] = useState('')
   const [showUserMenu, setShowUserMenu] = useState(false)
   const [notificationsOpen, setNotificationsOpen] = useState(false)
   const [notifications, setNotifications] = useState<any[]>([])
@@ -60,18 +59,13 @@ const TopBar: FC = () => {
         <header className="sticky top-0 z-40 h-topbar bg-white border-b border-[#E2E8F0] flex items-center px-8">
           <div className="flex-1 min-w-0" />
           <div className="flex items-center gap-4">
+            <CommandMenu />
             <button type="button" className="h-8 px-3 rounded-[8px] border border-border text-sm text-foreground" onClick={() => {
               const root = document.documentElement
               const next = root.classList.contains('dark') ? 'light' : 'dark'
               root.classList.toggle('dark', next === 'dark')
               localStorage.setItem('baseline-theme', next)
             }}>Theme</button>
-            <div className="relative hidden md:block">
-              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
-              <Input type="text" placeholder="Search systems, clients..." value={searchQuery}
-                     onChange={(e) => setSearchQuery(e.target.value)} className="pl-9 w-[280px]" />
-            </div>
-
             <button onClick={() => setNotificationsOpen(true)}
                     className={`relative size-8 flex items-center justify-center rounded-md border transition-colors ${notificationsOpen ? 'bg-[#F8FAFC] border-[#E2E8F0] text-[#1E293B]' : 'bg-white border-[#E2E8F0] text-[#64748B] hover:bg-[#F8FAFC] hover:text-[#1E293B]'}`}
                     title="Notifications" aria-label="Open notifications">

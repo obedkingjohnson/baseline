@@ -68,7 +68,7 @@ const AnalysisModal: FC<AnalysisModalProps> = ({ isOpen, uploadId, fileName, onC
         setError('')
         setResult(null)
 
-        apiFetch(`/api/v1/upload/${uploadId}/analyze`, { method: 'POST' })
+        apiFetch(`/api/v1/analysis/upload/${uploadId}/analyze`, { method: 'POST' })
             .then((data) => {
                 if (data.status === 'completed') {
                     setResult(data)
@@ -99,7 +99,7 @@ const AnalysisModal: FC<AnalysisModalProps> = ({ isOpen, uploadId, fileName, onC
     const handleTryAgain = useCallback(() => {
         setState('analyzing')
         setError('')
-        apiFetch(`/api/v1/upload/${uploadId}/analyze`, { method: 'POST' })
+        apiFetch(`/api/v1/analysis/upload/${uploadId}/analyze`, { method: 'POST' })
             .then((data) => {
                 if (data.status === 'completed') {
                     setResult(data)

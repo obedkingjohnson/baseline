@@ -39,7 +39,7 @@ async def fetch_user_profile(user_id: str, token: str = "") -> dict:
             "job_title": data.get("job_title") or "",
             "role": data.get("role", ""),
             "mfa_enabled": data.get("mfa_enabled", False),
-            "timezone": "Africa/Lagos",
+            "timezone": "UTC",
             "language": "en",
             "created_at": data.get("created_at"),
         }

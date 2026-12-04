@@ -94,7 +94,59 @@ const OrganizationTab: FC<{ onSave: (m: string) => void; onError: (m: string) =>
                     {saving ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />} Save organisation details
                 </Button>
             </div>
+            <WorkspaceLocale onSave={onSave} onError={onError} />
             <ReportBranding onSave={onSave} onError={onError} />
+        </div>
+    )
+}
+
+const WorkspaceLocale: FC<{ onSave: (m: string) => void; onError: (m: string) => void }> = ({ onSave, onError }) => {
+    const [form, setForm] = useState<{ timezone: string; date_format: string; locale: string; address: string } | null>(null)
+    const [saving, setSaving] = useState(false)
+    useEffect(() => {
+        apiFetch('/api/v1/settings/workspace').then((data) => {
+            if (!data?.product_name) return
+            setForm({
+                timezone: data.timezone || 'UTC',
+                date_format: data.date_format || 'YYYY-MM-DD',
+                locale: data.locale || 'en',
+                address: data.address || '',
+            })
+        }).catch(() => {})
+    }, [])
+    if (!form) return null
+    const save = async () => {
+        setSaving(true)
+        try {
+            const current = await apiFetch('/api/v1/settings/workspace')
+            await apiFetch('/api/v1/settings/workspace', { method: 'PUT', body: JSON.stringify({ ...current, ...form }) })
+            onSave('Workspace details saved')
+        } catch (error: any) {
+            onError(error?.message || 'Could not save workspace details')
+        } finally {
+            setSaving(false)
+        }
+    }
+    return (
+        <div className="space-y-4 pt-2 border-t border-[#F1F5F9]">
+            <h3 className="text-h3 text-[#1E293B]">Workspace</h3>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <label className="text-sm">Timezone
+                    <Input className="mt-1" aria-label="Timezone" value={form.timezone} onChange={(event) => setForm({ ...form, timezone: event.target.value })} />
+                </label>
+                <label className="text-sm">Date format
+                    <Input className="mt-1" aria-label="Date format" value={form.date_format} onChange={(event) => setForm({ ...form, date_format: event.target.value })} />
+                </label>
+                <label className="text-sm">Locale
+                    <Input className="mt-1" aria-label="Locale" value={form.locale} onChange={(event) => setForm({ ...form, locale: event.target.value })} />
+                </label>
+            </div>
+            <label className="block text-sm">Postal address
+                <textarea className="mt-1 w-full min-h-20 rounded-[8px] border border-border px-3 py-2 text-sm" aria-label="Postal address" value={form.address} onChange={(event) => setForm({ ...form, address: event.target.value })} />
+            </label>
+            <div className="flex justify-end">
+                <Button onClick={save} disabled={saving} variant="outline">{saving ? 'Saving' : 'Save workspace'}</Button>
+            </div>
         </div>
     )
 }

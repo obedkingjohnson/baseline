@@ -479,7 +479,7 @@ const UserForm: FC<{ data: UserFormData; onChange: (d: UserFormData) => void; is
               <div>
                 <label className="sh-label">Phone Number</label>
                 <Input className="w-full" value={data.phone}
-                       onChange={(e) => onChange({ ...data, phone: e.target.value })} placeholder="+234 801 234 5678" />
+                       onChange={(e) => onChange({ ...data, phone: e.target.value })} placeholder="+1 202 555 0142" />
               </div>
               <div>
                 <label className="sh-label">Job Title</label>

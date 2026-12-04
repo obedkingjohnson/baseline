@@ -32,7 +32,7 @@ class ProfileResponse(BaseModel):
     job_title: Optional[str] = None
     role: Optional[str] = None
     mfa_enabled: bool = False
-    timezone: str = "Africa/Lagos"
+    timezone: str = "UTC"
     language: str = "en"
     created_at: Optional[datetime] = None
 

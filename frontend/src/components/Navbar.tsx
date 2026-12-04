@@ -1,5 +1,6 @@
 import { BrandSymbol, BrandWordmark } from '@/components/Brand'
 import type { FC } from 'react'
+import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
@@ -17,6 +18,8 @@ import {
 } from 'lucide-react'
 import { useAuth, type UserRole } from '@/contexts/AuthContext'
 import { useBranding } from '@/contexts/BrandingContext'
+import { apiFetch } from '@/utils/api'
+import AppSelect from '@/components/AppSelect'
 
 interface NavItem {
   label: string
@@ -74,6 +77,14 @@ const Navbar: FC<NavbarProps> = ({ collapsed, onToggleCollapse }) => {
   const navigate = useNavigate()
   const { hasRole } = useAuth()
   const brand = useBranding()
+  const [clients, setClients] = useState<{ id: string; name: string }[]>([])
+  useEffect(() => {
+    apiFetch('/api/v1/clients/?page_size=50').then((data) => {
+      const items = Array.isArray(data) ? data : (data?.items || [])
+      setClients(items.map((item: { id: string; name: string }) => ({ id: item.id, name: item.name })))
+    }).catch(() => setClients([]))
+  }, [])
+  const clientValue = location.pathname.startsWith('/clients/') ? location.pathname.split('/')[2] : 'all'
 
   const handleNavClick = (path: string) => {
     navigate(path)
@@ -112,6 +123,18 @@ const Navbar: FC<NavbarProps> = ({ collapsed, onToggleCollapse }) => {
           </span>
         </button>
       </div>
+      {!collapsed && (
+        <div className="px-3 py-3 border-b border-[#E7E5E4]">
+          <AppSelect
+            className="w-full"
+            triggerClassName="w-full"
+            aria-label="Client"
+            value={clients.some((client) => client.id === clientValue) ? clientValue : 'all'}
+            onValueChange={(value) => navigate(value === 'all' ? '/clients' : `/clients/${value}`)}
+            options={[{ value: 'all', label: 'All clients' }, ...clients.map((client) => ({ value: client.id, label: client.name }))]}
+          />
+        </div>
+      )}
 
       {/* Navigation groups */}
       <nav className="flex-1 overflow-y-auto py-4">

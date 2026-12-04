@@ -221,9 +221,9 @@ const ProfileTab: FC<{ onSave: (msg: string) => void; onError: (msg: string) => 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <FormInput label="Full Name" value={fullName} onChange={setFullName} placeholder="Enter your full name" />
                     <FormInput label="Email Address" value={email} readOnly />
-                    <FormInput label="Phone Number" value={phone} onChange={setPhone} placeholder="+234 801 234 5678" />
+                    <FormInput label="Phone Number" value={phone} onChange={setPhone} placeholder="+1 202 555 0142" />
                     <FormInput label="Job Title" value={jobTitle} onChange={setJobTitle} placeholder="e.g. IT Director" />
-                    <FormInput label="Timezone" value="GMT+1 (Africa/Lagos)" readOnly />
+                    <FormInput label="Timezone" value="UTC" readOnly />
                     <FormInput label="Language" value="English" readOnly />
                 </div>
             )}
