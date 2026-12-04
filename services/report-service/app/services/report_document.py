@@ -61,28 +61,28 @@ WHY = {
 }
 
 FIX = {
-    "utilization_percent": "Lower the load or raise entitlement: chdev -l sys0 -a maxuproc, then confirm with lparstat -i",
-    "wait_percent": "Move the hot filesystems off the busy disks, then confirm with vmstat 1 5",
-    "load_average_1m": "Stop the runaway process or add entitlement, then confirm with uptime",
-    "memory_used_percent": "Raise the LPAR memory in the HMC profile, then confirm with svmon -G",
-    "paging_space_used_percent": "Add paging space: chps -s 8 hd6",
-    "page_outs": "Add memory or cut the working set, then confirm with vmstat 1 5",
-    "capacity_percent": "Grow the filesystem: chfs -a size=+2G /var",
-    "max_disk_utilization_percent": "Spread the busy volumes, then confirm with iostat -D 1 2",
-    "read_latency_ms": "Check the path and the array, then confirm with iostat -D 1 2",
-    "write_latency_ms": "Check the path and the array, then confirm with iostat -D 1 2",
-    "missing_physical_volumes": "Return the missing disk to the volume group: cfgmgr, then lspv",
+    "utilization_percent": "Raise the LPAR entitlement: chdev -l sys0 -a maxuproc=4096",
+    "wait_percent": "Move the hot filesystems off the busy disks: migratepv hdisk0 hdisk1",
+    "load_average_1m": "Stop the runaway process, or raise entitlement: chdev -l sys0 -a maxuproc=4096",
+    "memory_used_percent": "Raise the LPAR memory in the HMC profile, then restart the LPAR from that profile",
+    "paging_space_used_percent": "Add a paging space: chps -s 8 hd6",
+    "page_outs": "Add memory in the HMC profile, or cut the working set",
+    "capacity_percent": "Grow /var: chfs -a size=+2G /var",
+    "max_disk_utilization_percent": "Spread the busy volumes: migratepv hdisk0 hdisk1",
+    "read_latency_ms": "Move the hot logical volume off the busy disk: migratepv hdisk1 hdisk3",
+    "write_latency_ms": "Move the hot logical volume off the busy disk: migratepv hdisk1 hdisk3",
+    "missing_physical_volumes": "Return the missing disk to the volume group: cfgmgr",
     "failed_paths": "Restore the failed path: chpath -l hdisk2 -p fscsi0 -s ena",
-    "missing_paths": "Bring the missing path back: cfgmgr, then lspath",
-    "fc_errors": "Reset the adapter after checking the cable: diag, then fcstat fcs0",
-    "error_percent": "Replace the cable or the port, then confirm with entstat -d ent0",
-    "drop_percent": "Raise the adapter buffers or move the traffic, then confirm with entstat -d ent0",
+    "missing_paths": "Bring the missing path back: cfgmgr",
+    "fc_errors": "Reset the adapter after the cable is reseated: diag",
+    "error_percent": "Replace the cable or move the port: chdev -l ent0 -a state=up",
+    "drop_percent": "Raise the adapter buffers: chdev -l ent0 -a rx_size=4096",
     "failed_services": "Restart the failed service: startsrc -s inetd",
     "failed_nodes": "Rejoin the failed node: clstart -m node",
-    "entitlement_consumption_percent": "Raise the entitlement in the HMC profile, then confirm with lparstat -i",
+    "entitlement_consumption_percent": "Raise the entitlement in the HMC profile",
     "boot_age_days": "Schedule the reboot: shutdown -Fr",
-    "failed_devices": "Replace or reconfigure the device: cfgmgr, then errclear -d H 0",
-    "failed_compliance_checks": "Apply the drifted tuning, then confirm with errpt -d H",
+    "failed_devices": "Reconfigure the device: cfgmgr",
+    "failed_compliance_checks": "Apply the drifted tuning from the rulebook",
     "security_findings": "Close remote root login: chuser rlogin=false root",
 }
 
@@ -185,10 +185,11 @@ code, .cmd { font-family: "JetBrains Mono", monospace; font-size: 8.5pt; }
 .track > span.moderate { background: #C4A36A; }
 .track > span.low { background: #8AA0B8; }
 .track > span.pass { background: #7DAA8C; }
-.cover-logo { height: 28px; width: auto; margin-bottom: 8mm; }
+.cover-logo { height: 36px; width: auto; margin-bottom: 10mm; }
 .fact { width: 100%; border-collapse: collapse; margin: 0 0 8px; page-break-inside: avoid; }
-.fact th { width: 92px; font-weight: 600; color: #44403C; border-bottom: 1px solid #E6E1D6; padding: 3px 8px 3px 0; }
-.fact td { border-bottom: 1px solid #E6E1D6; padding: 3px 0; }
+.fact { table-layout: fixed; }
+.fact th { width: 18%; font-weight: 600; color: #44403C; border-bottom: 1px solid #E6E1D6; padding: 3px 8px 3px 0; }
+.fact td { width: 32%; border-bottom: 1px solid #E6E1D6; padding: 3px 8px 3px 0; }
 .dist-n { display: inline-block; width: 28px; text-align: right; font-size: 9pt; }
 .finding { margin: 0 0 10px; page-break-inside: avoid; }
 .finding p { margin: 0 0 3px; }
@@ -203,7 +204,7 @@ code, .cmd { font-family: "JetBrains Mono", monospace; font-size: 8.5pt; }
 .footer { margin-top: 16px; border-top: 1px solid #E6E1D6; padding-top: 6px; color: #57534E; font-size: 8pt; }
 {{ brand_css|safe }}
 </style></head><body>
-<div class="hero">{% if brand_logo %}<img class="logo" src="{{ brand_logo }}" alt="">{% endif %}<div class="brand">{{ product_name }}</div><h1>{{ title }}</h1></div>
+<div class="hero">{% if brand_logo %}<img class="logo" src="{{ brand_logo }}" alt="{{ product_name }}">{% else %}<div class="brand">{{ product_name }}</div>{% endif %}<h1>{{ title }}</h1></div>
 <p class="meta">{{ client_name }}{% if period_label %}. {{ period_label }}: {{ period_text }}{% endif %}. {{ requested_by }}</p>
 {% block content %}{% endblock %}
 <div class="footer">{{ product_name }}. Figures are the latest completed analysis in the selected period.</div>
@@ -247,12 +248,10 @@ EXECUTIVE = r"""{% extends 'base' %}{% block content %}
 <h2>{{ grade|grade_label }}</h2>
 {% for f in data.findings_by_grade[grade] %}
 <table class="fact">
-  <tr><th>Check</th><td>{{ f.metric }} on {{ f.asset }}</td></tr>
-  <tr><th>Recorded</th><td>{{ f.value }}{% if f.unit %} {{ f.unit }}{% endif %}</td></tr>
-  <tr><th>Threshold</th><td>{{ f.threshold }}</td></tr>
-  <tr><th>Why</th><td>{{ f.why }}</td></tr>
-  <tr><th>Fix</th><td>{{ f.fix }}</td></tr>
-  {% if f.confirm %}<tr><th>Confirm</th><td><code>{{ f.confirm }}</code></td></tr>{% endif %}
+  <tr><th>Finding</th><td>{{ f.metric }} on {{ f.asset }}</td><th>Recorded</th><td>{{ f.value }}{% if f.unit %} {{ f.unit }}{% endif %}</td></tr>
+  <tr><th>Threshold</th><td>{{ f.threshold }}</td><th>Why</th><td>{{ f.why }}</td></tr>
+  <tr><th>Fix</th><td colspan="3">{{ f.fix }}</td></tr>
+  {% if f.confirm %}<tr><th>Check</th><td colspan="3"><code>{{ f.confirm }}</code></td></tr>{% endif %}
 </table>
 {% endfor %}
 {% endif %}

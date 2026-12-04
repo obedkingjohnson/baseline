@@ -44,13 +44,13 @@ PASSING = [
 ]
 
 ASSETS = [
-    {"hostname": "aix-lab-01", "os_version": "AIX 7.2", "score": 41, "status": "critical", "generated_at": "04 Dec 2026 09:10 UTC"},
+    {"hostname": "aix-lab-01", "os_version": "AIX 7.2", "score": 39, "status": "critical", "generated_at": "04 Dec 2026 09:10 UTC"},
     {"hostname": "p730-app-02", "os_version": "AIX 7.3", "score": 68, "status": "moderate", "generated_at": "04 Dec 2026 09:14 UTC"},
     {"hostname": "vios-01", "os_version": "VIOS 3.1", "score": 96, "status": "pass", "generated_at": "04 Dec 2026 09:20 UTC"},
 ]
 
 NARRATIVE = (
-    "aix-lab-01 is the worst system at Harbour Trust, score 41, grade Critical, because paging space used is 94%. "
+    "aix-lab-01 is the worst system at Harbour Trust, score 39, grade Critical, because paging space used is 94%. "
     "p730-app-02 is next at 68, grade Moderate, after read latency of 28 ms. "
     "vios-01 is grade Pass at 96. "
     "1 of 3 analysed systems is grade Pass. 2 critical and 2 moderate findings are in this report. "
@@ -65,7 +65,7 @@ def main() -> None:
     counts = {"critical": ("Critical", 1), "moderate": ("Moderate", 1), "low": ("Low", 0), "pass": ("Pass", 1)}
     total = sum(count for _, count in counts.values()) or 1
     data = {
-        "health_score": 41,
+        "health_score": 39,
         "effective_status": "critical",
         "analysed_assets": 3,
         "total_assets": 3,
@@ -90,6 +90,9 @@ def main() -> None:
         cover_logo="data:image/svg+xml;base64," + base64.b64encode(ink).decode(),
         brand_css="",
         client_name="Harbour Trust",
+        period_label="Period",
+        period_text="04 Nov 2026 to 04 Dec 2026",
+        requested_by="Ada Mensah",
         date_range={"start": "04 Nov 2026", "end": "04 Dec 2026"},
         data=data,
         generated_at=datetime.now(timezone.utc).strftime("%d %b %Y"),

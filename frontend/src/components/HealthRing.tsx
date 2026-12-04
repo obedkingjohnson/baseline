@@ -29,20 +29,20 @@ const HealthRing: FC<HealthRingProps> = ({ score, size = 80, strokeWidth = 8, cl
   const normalizedSeverity = String(severity || '').trim().toLowerCase().replace(/[\s_-]+/g, '')
   const explanation = healthScoreExplanation(shown, severity)
   const strokeColor = normalizedSeverity === 'critical' || normalizedSeverity === 'failed'
-    ? '#EF4444'
+    ? '#A35D58'
     : normalizedSeverity === 'moderate' || normalizedSeverity === 'warning' || normalizedSeverity === 'high'
-      ? '#F59E0B'
+      ? '#A6854A'
       : normalizedSeverity === 'low'
-        ? '#3B82F6'
+        ? '#5C7394'
         : normalizedSeverity === 'pass' || normalizedSeverity === 'passed' || normalizedSeverity === 'healthy' || normalizedSeverity === 'online' || normalizedSeverity === 'success'
-          ? '#10B981'
+          ? '#4E8A66'
           : normalizedSeverity === 'notassessed' || normalizedSeverity === 'unknown' || normalizedSeverity === 'maintenance' || !normalizedSeverity
-            ? '#CBD5E1'
+            ? '#C4BFB6'
             : score >= 70
-              ? '#10B981'
+              ? '#4E8A66'
               : score >= 40
-                ? '#F59E0B'
-                : '#EF4444'
+                ? '#A6854A'
+                : '#A35D58'
 
   return (
     <div

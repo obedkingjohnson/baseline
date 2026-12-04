@@ -7,13 +7,13 @@ const CRITICAL = ['critical', 'failed', 'failure', 'error', 'severe']
 const WARNING = ['warning', 'warn', 'degraded', 'high', 'moderate']
 const HEALTHY = ['healthy', 'passed', 'pass', 'ok', 'online', 'success', 'low']
 
-/** Chart and badge colours. Low is blue, matching rulebookGradeTone. */
+/** Muted grade inks for charts. Badges stay on the paler tints in rulebookGradeTone. */
 export const HEALTH_GRADE_COLOR: Record<HealthGrade, string> = {
-  critical: '#EF4444',
-  moderate: '#F59E0B',
-  low: '#3B82F6',
-  pass: '#10B981',
-  not_assessed: '#CBD5E1',
+  critical: '#A35D58',
+  moderate: '#A6854A',
+  low: '#5C7394',
+  pass: '#4E8A66',
+  not_assessed: '#C4BFB6',
 }
 
 export const HEALTH_GRADE_LABEL: Record<Exclude<HealthGrade, 'not_assessed'>, 'Critical' | 'Moderate' | 'Low' | 'Pass'> = {
@@ -300,11 +300,11 @@ export function rulebookGradeLabel(value: unknown): RulebookGradeName | null {
 export function rulebookGradeTone(value: unknown): { label: RulebookGradeName; badge: string; bar: string } | null {
   const label = rulebookGradeLabel(value)
   if (!label) return null
-  if (label === 'Critical') return { label, badge: 'bg-[#FEF2F2] text-[#B91C1C]', bar: 'bg-red-500' }
-  if (label === 'Moderate') return { label, badge: 'bg-[#FEF3C7] text-[#92400E]', bar: 'bg-amber-500' }
-  if (label === 'Low') return { label, badge: 'bg-[#EFF6FF] text-[#1D4ED8]', bar: 'bg-blue-500' }
-  if (label === 'Info') return { label, badge: 'bg-[#EFEBE4] text-[#57534E]', bar: 'bg-slate-300' }
-  return { label, badge: 'bg-[#ECFDF5] text-[#047857]', bar: 'bg-emerald-500' }
+  if (label === 'Critical') return { label, badge: 'bg-[#F3E4E1] text-[#7A534E]', bar: 'bg-[#A35D58]' }
+  if (label === 'Moderate') return { label, badge: 'bg-[#F4EBD7] text-[#7A6848]', bar: 'bg-[#A6854A]' }
+  if (label === 'Low') return { label, badge: 'bg-[#E4EAF1] text-[#3D5278]', bar: 'bg-[#5C7394]' }
+  if (label === 'Info') return { label, badge: 'bg-[#EFEBE4] text-[#57534E]', bar: 'bg-[#C4BFB6]' }
+  return { label, badge: 'bg-[#E3F0E6] text-[#1F6B45]', bar: 'bg-[#4E8A66]' }
 }
 
 export function estateHealth(scores: Array<number | null | undefined>): { worst: number | null; average: number | null; count: number } {

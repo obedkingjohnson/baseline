@@ -14,7 +14,7 @@ import {
   RefreshCw, Eye, Download, Zap, X, SlidersHorizontal, RotateCcw, Save, Check,
 } from 'lucide-react'
 import {
-  ResponsiveContainer, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip,
+  ResponsiveContainer, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ReferenceLine,
 } from 'recharts'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import AppSelect from '@/components/AppSelect'
@@ -89,24 +89,47 @@ function getSpecificSystemType(osVersion?: string): string {
   return match || '-'
 }
 
-function ScoreSparkline({ points }: { points: { score: number; severity: string }[] }) {
+function ScoreSparkline({ points }: { points: { score: number; severity?: string; at?: string }[] }) {
   if (points.length < 2) {
     return <p className="mt-3 text-[13px] text-[#44403C]">{points.length === 0 ? 'No health history yet.' : 'One capture so far. History starts with the next one.'}</p>
   }
-  const w = 240
-  const h = 36
+  const w = 520
+  const h = 72
   const min = Math.min(...points.map((point) => point.score))
   const max = Math.max(...points.map((point) => point.score))
-  const span = max - min || 1
-  const d = points.map((point, index) => {
+  const pad = Math.max(4, Math.round((max - min) * 0.35) || 4)
+  const low = Math.max(0, min - pad)
+  const high = Math.min(100, max + pad)
+  const span = (high - low) || 1
+  const coords = points.map((point, index) => {
     const x = (index / (points.length - 1)) * w
-    const y = h - ((point.score - min) / span) * (h - 4) - 2
-    return `${index === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`
-  }).join(' ')
+    const y = h - ((point.score - low) / span) * (h - 10) - 5
+    return [x, y] as const
+  })
+  const line = coords.map(([x, y], index) => `${index === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`).join(' ')
+  const area = `${line} L${w.toFixed(1)},${h} L0,${h} Z`
+  const last = coords[coords.length - 1]
+  const firstAt = points[0]?.at
+  const lastAt = points[points.length - 1]?.at
+  const stamp = (value?: string) => {
+    if (!value) return ''
+    const date = new Date(value)
+    if (Number.isNaN(date.getTime())) return ''
+    return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+  }
   return (
-    <svg viewBox={`0 0 ${w} ${h}`} className="h-16 w-full" role="img" aria-label="Health history">
-      <path d={d} fill="none" stroke="#1C1917" strokeWidth="1.25" />
-    </svg>
+    <div>
+      <svg viewBox={`0 0 ${w} ${h}`} className="h-[72px] w-full" role="img" aria-label="30-day health score">
+        <path d={area} fill="#E7E0D6" />
+        <path d={line} fill="none" stroke="#1C1917" strokeWidth="1.6" />
+        <circle cx={last[0]} cy={last[1]} r="3" fill="#9C4221" />
+      </svg>
+      <div className="mt-1 flex justify-between text-[12px] text-[#44403C]">
+        <span>{stamp(firstAt) || '30 days ago'}</span>
+        <span>{points.length} days</span>
+        <span>{stamp(lastAt) || 'Latest'}</span>
+      </div>
+    </div>
   )
 }
 
@@ -131,6 +154,7 @@ interface AssetDetailData {
   assessment_inputs?: Record<string, unknown> | null
   created_at?: string
   updated_at?: string
+  score_history?: { score: number; day?: string; timestamp?: string }[]
 }
 
 // Full upload record (every file, analysed or not), same shape as Upload.tsx's history rows
@@ -475,12 +499,20 @@ const AssetDetail: FC = () => {
   }, [uploads, fileAnalysis])
 
   const sparklineData = useMemo(() => {
+    const history = Array.isArray(asset?.score_history) ? asset.score_history : []
+    if (history.length >= 2) {
+      return history.slice(-30).map((point) => ({
+        score: Number(point.score) || 0,
+        severity: '',
+        at: point.timestamp || point.day,
+      }))
+    }
     const inputs = (asset?.assessment_inputs || {}) as { excluded_categories?: unknown; excluded_checks?: unknown }
     const categories = Array.isArray(inputs.excluded_categories) ? inputs.excluded_categories.map(String) : []
     const checks = Array.isArray(inputs.excluded_checks) ? inputs.excluded_checks.map(String) : []
     const completed = uploads.filter((u) => u.has_analysis)
     const sorted = [...completed].sort((a, b) => outputGeneratedTime(a) - outputGeneratedTime(b))
-    return sorted.slice(-7).map((u) => {
+    return sorted.map((u) => {
       const detail = fileAnalysis[u.upload_id]
       const parsed = withHealthChecks(detail?.parsed_metrics, detail?.health_checks)
       const adjusted = scoreWithExclusions(parsed, categories, checks)
@@ -489,6 +521,7 @@ const AssetDetail: FC = () => {
       return {
         score: fromFile ?? headline.score ?? 0,
         severity: headline.severity,
+        at: u.generated_at || u.created_at,
       }
     })
   }, [uploads, fileAnalysis, asset])
@@ -653,16 +686,18 @@ const AssetDetail: FC = () => {
           </div>
         </div>
 
-        <div className="mt-8 flex flex-col gap-8 border-b border-[#E6E1D6] pb-8 lg:flex-row lg:items-end lg:justify-between">
+        <div className="mt-8 grid items-end gap-8 border-b border-[#E6E1D6] pb-8 lg:grid-cols-[auto_minmax(0,1fr)]">
           <div className="flex items-end gap-4">
             <span aria-label={headerScore === null ? undefined : healthScoreExplanation(headerScore, headerSeverity)} className="font-serif text-[72px] leading-none text-[#1C1917] tabular-nums">{headerScore === null ? '-' : headerScore}</span>
             <StatusBadge severity={headerSeverity} size="lg" />
           </div>
-          <div className="w-full max-w-[320px]">
-            <p className="mb-2 text-[13px] text-[#44403C]">30-day score</p>
-            <ScoreSparkline points={sparklineData} />
+          <div className="min-w-0">
+            <div className="mb-1 flex items-baseline justify-between gap-3">
+              <p className="text-[13px] text-[#44403C]">30-day score</p>
+              <p className="text-[13px] text-[#44403C]">{lastChecked ? `Last checked ${formatRelativeTime(lastChecked)}` : 'Never checked'}</p>
+            </div>
+            <ScoreSparkline points={sparklineData.map((point, index) => index === sparklineData.length - 1 && headerScore !== null ? { ...point, score: headerScore } : point)} />
             {sparklineData.length === 1 && <p className="mt-2 text-[13px] text-[#44403C]">Score from the latest upload</p>}
-            <p className="mt-1 text-[13px] text-[#44403C]">{lastChecked ? `Last checked ${formatRelativeTime(lastChecked)}` : 'Never checked'}</p>
           </div>
         </div>
 
@@ -952,7 +987,6 @@ function OverviewTab({ asset, latestAnalysis, previousAnalysis }: { asset: Asset
   const storageText = storageCapacity
       ? withUnit(storageCapacity)
       : driveCount ? `${valueOf(driveCount)} storage device${Number(valueOf(driveCount)) !== 1 ? 's' : ''} (capacity not collected)` : 'No data'
-  const osText = parsed.os_version || parsed.os_level || machine.os_version || machine.oslevel || latestAnalysis?.os_type || asset.os_version || 'No data'
 
   const specs = [
     cpu || asset.cpu_cores ? { label: 'CPU', value: cpu ? `${valueOf(cpu)} logical CPUs` : `${asset.cpu_cores} cores` } : null,
@@ -960,8 +994,7 @@ function OverviewTab({ asset, latestAnalysis, previousAnalysis }: { asset: Asset
     storageText !== 'No data' || asset.disk_gb ? { label: 'Storage', value: storageText !== 'No data' ? storageText : `${asset.disk_gb} GB` } : null,
     networkText !== 'No data' ? { label: 'Network', value: networkText } : null,
     macText !== 'No data' ? { label: 'MAC', value: macText } : null,
-    osText !== 'No data' ? { label: 'OS', value: osText } : null,
-  ].filter((item): item is { label: string; value: string } => Boolean(item))
+  ].filter((item): item is { label: string; value: string } => Boolean(item) && item.label !== 'OS')
 
   return (
       <div className="space-y-10">
@@ -1011,7 +1044,8 @@ const CHECK_LABELS: Record<string, string> = {
 }
 
 function checkLabel(name: string): string {
-  return CHECK_LABELS[name] || name.replace(/_/g, ' ').replace(/^\w/, (letter) => letter.toUpperCase())
+  if (CHECK_LABELS[name]) return CHECK_LABELS[name]
+  return name.replace(/_/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase())
 }
 
 function metricNumber(metric: any): number | null {
@@ -1058,18 +1092,20 @@ function FindingsBoard({ parsed, previous, previousWhen, checks }: { parsed: any
     const delta = Math.round((row.numeric - before) * 10) / 10
     if (delta === 0) return []
     const direction = delta > 0 ? 'up' : 'down'
-    return [`${row.check} ${direction} ${Math.abs(delta)} points since ${when}`]
+    const noun = row.value.includes('%') ? 'points' : (String(row.value).match(/[a-zA-Z%]+/)?.[0] || 'points')
+    return [{ key: row.key, line: `${row.check} ${direction} ${Math.abs(delta)} ${noun} since ${when}` }]
   })
   const groups = ['critical', 'moderate', 'low', 'pass'].filter((grade) => rows.some((row) => row.grade === grade))
   return (
     <div className="space-y-8">
       <div>
         <h3 className="text-[15px] font-medium text-[#1C1917]">Drift since the previous capture</h3>
+        <p className="mt-1 text-[13px] text-[#44403C]">How the reading moved. The table below is the current value, threshold and why.</p>
         {drift.length === 0 ? (
           <p className="mt-2 text-[14px] text-[#44403C]">{previous ? 'No measured value moved since the previous capture.' : 'No earlier capture to compare.'}</p>
         ) : (
-          <ul className="mt-3 divide-y divide-[#E6E1D6] border-y border-[#E6E1D6]">
-            {drift.map((line) => <li key={line} className="py-2 text-[14px] text-[#1C1917]">{line}</li>)}
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {drift.map((item) => <li key={item.key} className="rounded-[6px] bg-[#F6F4EF] px-3 py-1.5 text-[14px] text-[#1C1917]">{item.line}</li>)}
           </ul>
         )}
       </div>
@@ -1082,9 +1118,9 @@ function FindingsBoard({ parsed, previous, previousWhen, checks }: { parsed: any
             <tr><th>Grade</th><th>Check</th><th>Recorded value</th><th>Threshold</th><th>Why it matters</th></tr>
           </thead>
           <tbody>
-            {groups.flatMap((grade) => rows.filter((row) => row.grade === grade).map((row, index) => (
+            {groups.flatMap((grade) => rows.filter((row) => row.grade === grade).map((row) => (
               <tr key={`${grade}-${row.key}`}>
-                <td className="capitalize">{index === 0 ? grade : ''}</td>
+                <td><span className={`inline-flex rounded px-1.5 py-0.5 text-[12px] capitalize ${grade === 'critical' ? 'bg-[#F3E4E1] text-[#7A534E]' : grade === 'moderate' ? 'bg-[#F4EBD7] text-[#7A6848]' : grade === 'low' ? 'bg-[#E4EAF1] text-[#3D5278]' : 'bg-[#E3F0E6] text-[#1F6B45]'}`}>{grade}</span></td>
                 <td>{row.check}</td>
                 <td className="tabular-nums">{row.value}</td>
                 <td className="tabular-nums">{row.threshold}</td>
@@ -1209,6 +1245,16 @@ function PerformanceTab({ uploads, fileAnalysis, asset, canEditScore, onScoresSa
   const shownGrade = shown.severity || (latest?.assessment?.host_grade as string | undefined)
   const rulebook = Boolean(latest?.assessment?.score_model)
 
+  const trendScores = analyses.flatMap((upload) => {
+    const detail = fileAnalysis[upload.upload_id]
+    const parsed = withHealthChecks(detail?.parsed_metrics, detail?.health_checks)
+    const adjusted = scoreWithExclusions(parsed, excludedCategories, excludedChecks)
+    const score = adjusted ? adjusted.score : matchingHealthScore(upload.analysis_score, upload.analysis_status, parsed).score
+    return score === null || score === undefined ? [] : [Number(score)]
+  })
+  const trendLow = trendScores.length ? Math.max(0, Math.floor((Math.min(...trendScores) - 8) / 5) * 5) : 0
+  const trendHigh = trendScores.length ? Math.min(100, Math.ceil((Math.max(...trendScores) + 8) / 5) * 5) : 100
+  const trendDomain: [number, number] = [trendLow, Math.max(trendHigh, trendLow + 20)]
   const scoreTrend = analyses.flatMap(u => {
     const detail = fileAnalysis[u.upload_id]
     const parsed = withHealthChecks(detail?.parsed_metrics, detail?.health_checks)
@@ -1273,9 +1319,7 @@ function PerformanceTab({ uploads, fileAnalysis, asset, canEditScore, onScoresSa
   const visible = availableCategories.filter((category) => {
     const data = categories[category.key]
     if (!data) return false
-    const status = String(data.status || 'not_assessed')
-    const hasMetrics = data.metrics && Object.keys(data.metrics).length > 0
-    return hasMetrics || (status !== 'not_assessed' && status !== 'unknown')
+    return Boolean(data.metrics && Object.keys(data.metrics).length > 0)
   })
   const issues = visible.flatMap(c => Object.entries(categories[c.key]?.metrics || {}).map(([key, raw]: any) => {
     const metric = typeof raw === 'object' && raw ? raw : { value: raw }
@@ -1285,7 +1329,7 @@ function PerformanceTab({ uploads, fileAnalysis, asset, canEditScore, onScoresSa
 
   return <div className="space-y-6">
     <div className="grid grid-cols-1 xl:grid-cols-[1.4fr_.6fr] gap-6">
-      <div className="sh-card p-6"><div className="flex items-start justify-between gap-4 mb-5"><div><h3 className="text-h3 text-[#1C1917]">Health Score Trend</h3><p className="text-xs text-[#57534E] mt-1">One point per analysed output file, ordered by the file's generated time.</p></div><span className="text-xs text-[#6B6560]">{scoreTrend.length} analysis{scoreTrend.length!==1?'es':''}</span></div><div className="h-[230px]"><ResponsiveContainer width="100%" height="100%"><LineChart data={scoreTrend} margin={{ top: 16, right: 12, left: 0, bottom: 0 }}><CartesianGrid strokeDasharray="3 3" stroke="#EFEBE4"/><XAxis dataKey="file" padding={{ left: 36, right: 36 }} tick={{fontSize:11,fill:'#57534E'}} axisLine={false} tickLine={false}/><YAxis domain={[0,100]} width={32} tick={{fontSize:11,fill:'#57534E'}} axisLine={false} tickLine={false}/><Tooltip/><Line type="linear" dataKey="score" stroke="#9C4221" strokeWidth={2} dot={{ r: 6, fill: '#9C4221', stroke: '#fff', strokeWidth: 2 }} activeDot={{ r: 7 }} isAnimationActive={false} name="Health score"/></LineChart></ResponsiveContainer></div></div>
+      <div className="sh-card p-6"><div className="flex items-start justify-between gap-4 mb-5"><div><h3 className="text-h3 text-[#1C1917]">Health Score Trend</h3><p className="text-xs text-[#57534E] mt-1">One point per analysed output file, ordered by the file's generated time.</p></div><span className="text-xs text-[#6B6560]">{scoreTrend.length} analysis{scoreTrend.length!==1?'es':''}</span></div><div className="h-[230px]"><ResponsiveContainer width="100%" height="100%"><LineChart data={scoreTrend} margin={{ top: 16, right: 12, left: 0, bottom: 0 }}><CartesianGrid stroke="#E6E1D6" vertical={false}/><XAxis dataKey="file" padding={{ left: 36, right: 36 }} tick={{fontSize:11,fill:'#57534E'}} axisLine={false} tickLine={false}/><YAxis domain={trendDomain} width={32} tick={{fontSize:11,fill:'#57534E'}} axisLine={false} tickLine={false}/><Tooltip/><ReferenceLine y={40} stroke="#C4A8A4" strokeDasharray="3 3" /><ReferenceLine y={70} stroke="#D4C4A8" strokeDasharray="3 3" /><Line type="linear" dataKey="score" stroke="#9C4221" strokeWidth={1.75} dot={{ r: 3, fill: '#9C4221', stroke: '#fff', strokeWidth: 1 }} activeDot={{ r: 4 }} isAnimationActive={false} name="Health score"/></LineChart></ResponsiveContainer></div></div>
       <div className="sh-card p-6"><h3 className="text-h3 text-[#1C1917]">Latest Evaluation</h3><p className="text-xs text-[#57534E] mt-1 mb-5">{rulebook ? 'Health is the share of collected, enabled checks that pass. Low and Pass count as passing. Info and checks that were not collected are excluded. Severity is the worst enabled collected grade.' : 'The score is the worst included metric on the latest generated file. Pass, Low, Moderate and Critical compare that number with the health score gates, so changing a gate re-grades the same number.'}</p><div className="flex items-baseline gap-3"><span aria-label={shownScore === null ? undefined : healthScoreExplanation(shownScore, shownGrade || headline.severity)} className="font-serif text-[40px] leading-none tabular-nums text-[#1C1917]">{shownScore === null ? '-' : shownScore}</span><StatusBadge severity={shownGrade || headline.severity}/></div>{rulebook && live ? <div className="mt-5 rounded-lg bg-[#F7F5F2] border border-[#E7E3DC] p-3 text-xs text-[#57534E]"><div className="flex justify-between"><span>Checks passed</span><strong className="text-[#1C1917]">{live.passed}</strong></div><div className="flex justify-between mt-1"><span>Failing Critical</span><strong className="text-[#1C1917]">{live.critical}</strong></div><div className="flex justify-between mt-1"><span>Failing Moderate</span><strong className="text-[#1C1917]">{live.moderate}</strong></div></div> : latest?.overall_score_evaluation && <div className="mt-5 rounded-lg bg-[#F7F5F2] border border-[#E7E3DC] p-3 text-xs text-[#57534E]"><div className="flex justify-between"><span>Low below</span><strong className="text-[#1C1917]">{latest.overall_score_evaluation.low_below ?? 85}</strong></div><div className="flex justify-between mt-1"><span>Moderate below</span><strong className="text-[#1C1917]">{latest.overall_score_evaluation.warning_below}</strong></div><div className="flex justify-between mt-1"><span>Critical below</span><strong className="text-[#1C1917]">{latest.overall_score_evaluation.critical_below}</strong></div></div>}</div>
     </div>
     <div className="sh-card p-5"><p className="text-xs text-[#57534E] mb-3">Unticked categories are left out of this asset's score.</p><div className="flex flex-wrap items-center gap-3"><InclusionBox state={allState} disabled={!canEditScore || savingScore} strong label="All metrics" onChange={() => { if (allState === 'on') void persistExclusions(availableCategories.map((category) => category.key), []); else void persistExclusions([], []) }} />{availableCategories.map((category) => <InclusionBox key={category.key} state={categoryState(category.key)} disabled={!canEditScore || savingScore} label={category.label} onChange={() => toggle(category.key)} />)}</div></div>
@@ -1324,10 +1368,10 @@ function PerformanceTab({ uploads, fileAnalysis, asset, canEditScore, onScoresSa
                     </div>
                     {(m.score != null || m.threshold_warning != null || m.threshold_critical != null) && (
                       <div className="mt-4 grid grid-cols-2 gap-2 text-center sm:grid-cols-4">
-                        <div className="rounded-lg bg-slate-50 p-2"><div className="text-[10px] uppercase text-[#6B6560]">Score</div><div className="text-sm font-semibold">{m.score ?? '-'}</div></div>
-                        <div className="rounded-lg bg-blue-50 p-2"><div className="text-[10px] uppercase text-blue-700">Low</div><div className="text-sm font-semibold text-blue-800">{m.threshold_low ?? '-'}</div></div>
-                        <div className="rounded-lg bg-amber-50 p-2"><div className="text-[10px] uppercase text-amber-700">Moderate</div><div className="text-sm font-semibold text-amber-800">{m.threshold_warning ?? '-'}</div></div>
-                        <div className="rounded-lg bg-red-50 p-2"><div className="text-[10px] uppercase text-red-700">Critical</div><div className="text-sm font-semibold text-red-800">{m.threshold_critical ?? '-'}</div></div>
+                        <div className="rounded-lg bg-[#F6F4EF] p-2"><div className="text-[12px] text-[#6B6560]">Score</div><div className="text-sm font-semibold">{m.score ?? '-'}</div></div>
+                        <div className="rounded-lg bg-[#E4EAF1] p-2"><div className="text-[12px] text-[#3D5278]">Low</div><div className="text-sm font-semibold text-[#3D5278]">{m.threshold_low ?? '-'}</div></div>
+                        <div className="rounded-lg bg-[#F4EBD7] p-2"><div className="text-[12px] text-[#7A6848]">Moderate</div><div className="text-sm font-semibold text-[#7A6848]">{m.threshold_warning ?? '-'}</div></div>
+                        <div className="rounded-lg bg-[#F3E4E1] p-2"><div className="text-[12px] text-[#7A534E]">Critical</div><div className="text-sm font-semibold text-[#7A534E]">{m.threshold_critical ?? '-'}</div></div>
                       </div>
                     )}
                   </div>
@@ -1351,7 +1395,7 @@ function AlertsTab({ alerts, uploads }: { alerts: any[]; uploads: AssetUploadRow
       <div className="overflow-x-auto">
       <table className="sh-table min-w-[760px]">
         <thead><tr>{['Alert','Metric evidence','Analysed file','Severity','Status','Created'].map(h => <th key={h}>{h}</th>)}</tr></thead>
-        <tbody>{rows.map((a: any) => <tr key={a.id}><td><p className="font-medium text-[#1C1917]">{a.title}</p><p className="mt-0.5 max-w-[240px] truncate text-[#57534E]">{a.description}</p></td><td><div>{a.metric_key ? a.metric_key.replaceAll('_',' ') : '-'}</div>{a.metric_value !== null && a.metric_value !== undefined && <div className="mt-1 text-[#57534E]">Value {a.metric_value}{a.metric_unit ? ` ${a.metric_unit}` : ''}{a.metric_score !== null && a.metric_score !== undefined ? ` · score ${a.metric_score}` : ''}</div>}</td><td><div className="max-w-[220px] truncate text-[#44403C]" title={fileName(a)}>{fileName(a)}</div></td><td><StatusBadge severity={a.severity}/></td><td><StatusBadge severity={a.status}/></td><td className="whitespace-nowrap text-[#57534E]">{formatRelativeTime(a.created_at)}</td></tr>)}</tbody>
+        <tbody>{rows.map((a: any) => <tr key={a.id}><td><p className="font-medium text-[#1C1917]">{a.title}</p><p className="mt-0.5 max-w-[240px] truncate text-[#57534E]">{a.description}</p></td><td><div>{a.metric_key ? checkLabel(a.metric_key) : '-'}</div>{a.metric_value !== null && a.metric_value !== undefined && <div className="mt-1 text-[#57534E]">Value {a.metric_value}{a.metric_unit ? ` ${a.metric_unit}` : ''}{a.metric_score !== null && a.metric_score !== undefined ? ` · score ${a.metric_score}` : ''}</div>}</td><td><div className="max-w-[220px] truncate text-[#44403C]" title={fileName(a)}>{fileName(a)}</div></td><td><StatusBadge severity={a.severity}/></td><td><StatusBadge severity={a.status}/></td><td className="whitespace-nowrap text-[#57534E]">{formatRelativeTime(a.created_at)}</td></tr>)}</tbody>
       </table>
       </div>
     </div>

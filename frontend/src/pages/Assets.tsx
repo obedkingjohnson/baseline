@@ -329,14 +329,14 @@ const Assets: FC = () => {
   }
 
   const statCards = [
-    { label: 'Total Assets', value: stats.total, sub: `across ${clients.length} clients`, icon: Server, color: 'text-teal-600', bg: 'bg-teal-50' },
-    { label: 'Online', value: stats.online, sub: 'has analysis data', icon: Wifi, color: 'text-emerald-600', bg: 'bg-emerald-50' },
+    { label: 'Total Assets', value: stats.total, sub: `across ${clients.length} clients`, icon: Server, color: 'text-[#44403C]', bg: 'bg-[#F6F4EF]' },
+    { label: 'Online', value: stats.online, sub: 'has analysis data', icon: Wifi, color: 'text-[#4E8A66]', bg: 'bg-[#E3F0E6]' },
     { label: 'Offline', value: stats.offline, sub: 'no analysis yet', icon: WifiOff, color: 'text-[#57534E]', bg: 'bg-[#EFEBE4]' },
-    { label: 'Acknowledged', value: stats.maintenance, sub: 'manually acknowledged', icon: Wrench, color: 'text-blue-600', bg: 'bg-blue-50' },
-    { label: 'Pass', value: stats.pass, sub: 'within range', icon: CheckCircle2, color: 'text-emerald-600', bg: 'bg-emerald-50' },
-    { label: 'Low', value: stats.low, sub: 'passing, low grade', icon: AlertTriangle, color: 'text-blue-600', bg: 'bg-blue-50' },
-    { label: 'Moderate', value: stats.moderate, sub: 'needs review', icon: AlertTriangle, color: 'text-amber-600', bg: 'bg-amber-50' },
-    { label: 'Critical', value: stats.critical, sub: 'needs attention', icon: XCircle, color: 'text-red-600', bg: 'bg-red-50' },
+    { label: 'Acknowledged', value: stats.maintenance, sub: 'manually acknowledged', icon: Wrench, color: 'text-[#5C7394]', bg: 'bg-[#E4EAF1]' },
+    { label: 'Pass', value: stats.pass, sub: 'within range', icon: CheckCircle2, color: 'text-[#4E8A66]', bg: 'bg-[#E3F0E6]' },
+    { label: 'Low', value: stats.low, sub: 'passing, low grade', icon: AlertTriangle, color: 'text-[#5C7394]', bg: 'bg-[#E4EAF1]' },
+    { label: 'Moderate', value: stats.moderate, sub: 'needs review', icon: AlertTriangle, color: 'text-[#A6854A]', bg: 'bg-[#F4EBD7]' },
+    { label: 'Critical', value: stats.critical, sub: 'needs attention', icon: XCircle, color: 'text-[#A35D58]', bg: 'bg-[#F3E4E1]' },
   ]
 
   const listColumns: Column<Asset>[] = [

@@ -468,7 +468,7 @@ const Dashboard: FC = () => {
             </ul>
           )}
         </section>
-        <section className="grid h-full grid-cols-2 gap-px overflow-hidden rounded-[6px] border border-[#E6E1D6] bg-[#E6E1D6] content-stretch">
+        <section className="grid h-full grid-cols-2 grid-rows-[1fr_1fr_auto] gap-px overflow-hidden rounded-[6px] border border-[#E6E1D6] bg-[#E6E1D6]">
           {[
             ['Systems', String(totalSystems)],
             ['Analysed', `${scoredAssets.length}`],
@@ -484,7 +484,7 @@ const Dashboard: FC = () => {
             <p className="text-[12px] text-[#44403C]">Grade mix{avgHealthScore === null ? '' : `, average ${avgHealthScore}`}</p>
             <div className="mt-3 flex h-2 w-full overflow-hidden rounded-[2px] bg-[#E6E1D6]">
               {gradeMix.map((item) => (
-                <div key={item.key} style={{ width: `${(item.value / gradeTotal) * 100}%`, background: item.key === 'critical' ? '#9B2C2C' : item.key === 'moderate' ? '#8A5A12' : item.key === 'low' ? '#3D5278' : '#1F6B45' }} />
+                <div key={item.key} style={{ width: `${(item.value / gradeTotal) * 100}%`, background: item.key === 'critical' ? '#C98984' : item.key === 'moderate' ? '#C4A36A' : item.key === 'low' ? '#8AA0B8' : '#7DAA8C' }} />
               ))}
             </div>
             <div className="mt-3 grid grid-cols-2 gap-2">
@@ -536,7 +536,7 @@ const Dashboard: FC = () => {
           <div className="space-y-4">
             {categoryDetails.map(({ asset, category, metrics, relatedAlerts }) => (
               <div key={asset.id} className="rounded-lg border border-[#E7E3DC] p-4">
-                <div className="flex flex-wrap items-center justify-between gap-3 mb-3"><div><button onClick={() => navigate(`/assets/${asset.id}`)} className="text-sm font-semibold text-[#1C1917] hover:text-[#9C4221]">{asset.hostname}</button><p className="text-[11px] text-[#57534E]">{category?.coverage ? `${category.coverage} coverage` : 'No data collected for this category'}</p></div>{asset.latest_upload_id && <Button onClick={() => navigate(`/upload/${asset.latest_upload_id}/results`)} className="text-xs" variant="ghost">Open analysis</Button>}</div>
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-3"><div><button onClick={() => navigate(`/assets/${asset.id}`)} className="text-sm font-semibold text-[#1C1917] hover:text-[#9C4221]">{asset.hostname}</button><p className="text-[11px] text-[#57534E]">{category?.coverage ? `${category.coverage} coverage` : 'Not collected'}</p></div>{asset.latest_upload_id && <Button onClick={() => navigate(`/upload/${asset.latest_upload_id}/results`)} className="text-xs" variant="ghost">Open analysis</Button>}</div>
                 {metrics.length > 0 ? <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2">{metrics.map(metric => <div key={metric.key} className="rounded-md bg-[#F7F5F2] px-3 py-2"><div className="flex items-center justify-between gap-2"><span className="text-xs text-[#57534E]">{metric.label}</span><StatusBadge severity={metric.severity} size="sm" /></div><p className="mt-1 text-sm text-[#1C1917]">{metric.value ?? '-'} {metric.unit}</p></div>)}</div> : <p className="text-xs text-[#6B6560]">No metric logs were collected for this category in the active analysis.</p>}
                 {relatedAlerts.length > 0 && <div className="mt-3 pt-3 border-t border-[#EFEBE4]"><p className="text-xs font-semibold text-[#44403C] mb-2">Referenced events</p><div className="space-y-1">{relatedAlerts.map(a => <button key={a.id} onClick={() => navigate(`/alerts?event=${a.id}`)} className="w-full text-left text-xs text-[#57534E] hover:text-[#9C4221] hover:bg-[#F7F5F2] rounded px-2 py-1.5"><StatusBadge severity={normalizedAlertSeverity(a.severity)} size="sm" /> <span className="ml-2">{a.title}</span></button>)}</div></div>}
               </div>

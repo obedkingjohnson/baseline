@@ -10,19 +10,19 @@ const clients = [
   { id: 'northwind', name: 'Northwind Power', is_active: true },
 ]
 
-type Metric = { value: number; unit: string; severity: string; threshold_warning?: number; threshold_critical?: number }
+type Metric = { value: number; unit: string; severity: string; threshold_warning?: number; threshold_critical?: number; score?: number }
 
-function metric(value: number, unit: string, severity: string, warning?: number, critical?: number): Metric {
-  return { value, unit, severity, threshold_warning: warning, threshold_critical: critical }
+function metric(value: number, unit: string, severity: string, warning?: number, critical?: number, score?: number): Metric {
+  return { value, unit, severity, threshold_warning: warning, threshold_critical: critical, ...(score === undefined ? {} : { score }) }
 }
 
 const systems = [
   {
     id: 'aix-lab-01', hostname: 'aix-lab-01', tenant_id: 'harbour', machine_id: 'AIX-LAB-01', os_version: 'AIX 7.2',
-    score: 41, status: 'critical',
+    score: 39, status: 'critical',
     categories: {
-      paging_swap: { status: 'critical', metrics: { paging_space_used_percent: metric(94, '%', 'critical', 80, 90) } },
-      filesystem: { status: 'critical', metrics: { capacity_percent: metric(93, '%', 'critical', 80, 90) } },
+      paging_swap: { status: 'critical', metrics: { paging_space_used_percent: metric(94, '%', 'critical', 80, 90, 39) } },
+      filesystem: { status: 'critical', metrics: { capacity_percent: metric(93, '%', 'critical', 80, 90, 39) } },
       cpu_processor: { status: 'moderate', metrics: { logical_cpu_count: { value: 8, unit: '' }, utilization_percent: metric(86, '%', 'moderate', 80, 90) } },
       memory: { status: 'pass', metrics: { configured_memory_mb: { value: 32768, unit: 'mb' }, memory_used_percent: metric(62, '%', 'pass', 85, 95) } },
       disk_storage_performance: { status: 'pass', metrics: { total_storage_gb: { value: 900, unit: 'GB' } } },
@@ -33,7 +33,7 @@ const systems = [
     id: 'p730-app-02', hostname: 'p730-app-02', tenant_id: 'harbour', machine_id: 'P730-APP-02', os_version: 'AIX 7.3',
     score: 68, status: 'moderate',
     categories: {
-      disk_storage_performance: { status: 'moderate', metrics: { read_latency_ms: metric(28, 'ms', 'moderate', 15, 30) } },
+      disk_storage_performance: { status: 'moderate', metrics: { read_latency_ms: metric(28, 'ms', 'moderate', 15, 30, 68) } },
       cpu_processor: { status: 'pass', metrics: { utilization_percent: metric(44, '%', 'pass', 80, 90) } },
     },
   },
@@ -41,7 +41,7 @@ const systems = [
     id: 'vios-01', hostname: 'vios-01', tenant_id: 'harbour', machine_id: 'VIOS-01', os_version: 'VIOS 3.1',
     score: 96, status: 'pass',
     categories: {
-      cpu_processor: { status: 'pass', metrics: { utilization_percent: metric(18, '%', 'pass', 80, 90) } },
+      cpu_processor: { status: 'pass', metrics: { utilization_percent: metric(18, '%', 'pass', 80, 90, 96) } },
       memory: { status: 'pass', metrics: { memory_used_percent: metric(41, '%', 'pass', 85, 95) } },
     },
   },
@@ -49,7 +49,7 @@ const systems = [
     id: 'p740-db-01', hostname: 'p740-db-01', tenant_id: 'meridian', machine_id: 'P740-DB-01', os_version: 'AIX 7.3',
     score: 52, status: 'critical',
     categories: {
-      memory: { status: 'critical', metrics: { memory_used_percent: metric(97, '%', 'critical', 85, 95) } },
+      memory: { status: 'critical', metrics: { memory_used_percent: metric(97, '%', 'critical', 85, 95, 52) } },
       mpio_multipathing: { status: 'moderate', metrics: { failed_paths: metric(1, 'count', 'moderate', 1, 2) } },
       filesystem: { status: 'pass', metrics: { capacity_percent: metric(61, '%', 'pass', 80, 90) } },
     },
@@ -58,7 +58,7 @@ const systems = [
     id: 'p740-mq-01', hostname: 'p740-mq-01', tenant_id: 'meridian', machine_id: 'P740-MQ-01', os_version: 'AIX 7.2',
     score: 81, status: 'low',
     categories: {
-      network: { status: 'low', metrics: { error_percent: metric(1.4, '%', 'low', 1, 5) } },
+      network: { status: 'low', metrics: { error_percent: metric(1.4, '%', 'low', 1, 5, 81) } },
       cpu_processor: { status: 'pass', metrics: { utilization_percent: metric(33, '%', 'pass', 80, 90) } },
     },
   },
@@ -66,11 +66,38 @@ const systems = [
     id: 'e870-batch-01', hostname: 'e870-batch-01', tenant_id: 'northwind', machine_id: 'E870-BATCH-01', os_version: 'AIX 7.3',
     score: 94, status: 'pass',
     categories: {
-      cpu_processor: { status: 'pass', metrics: { utilization_percent: metric(22, '%', 'pass', 80, 90) } },
+      cpu_processor: { status: 'pass', metrics: { utilization_percent: metric(22, '%', 'pass', 80, 90, 94) } },
       paging_swap: { status: 'pass', metrics: { paging_space_used_percent: metric(12, '%', 'pass', 80, 90) } },
     },
   },
 ]
+
+const HARDWARE: Record<string, { cpu: number; mem: number; disk: number; nics: string[] }> = {
+  'aix-lab-01': { cpu: 8, mem: 32768, disk: 900, nics: ['ent0', 'ent1'] },
+  'p730-app-02': { cpu: 16, mem: 65536, disk: 1200, nics: ['ent0', 'ent2'] },
+  'vios-01': { cpu: 4, mem: 16384, disk: 300, nics: ['ent0'] },
+  'p740-db-01': { cpu: 32, mem: 131072, disk: 2400, nics: ['ent0', 'ent1', 'ent2'] },
+  'p740-mq-01': { cpu: 8, mem: 32768, disk: 600, nics: ['ent0', 'ent1'] },
+  'e870-batch-01': { cpu: 24, mem: 98304, disk: 1800, nics: ['ent0', 'ent4'] },
+}
+
+systems.forEach((system) => {
+  const spec = HARDWARE[system.id]
+  if (!spec) return
+  const categories = system.categories as Record<string, { status?: string; metrics?: Record<string, unknown>; inventory?: { interfaces: { name: string }[] } }>
+  const cpu = categories.cpu_processor || (categories.cpu_processor = { status: 'pass', metrics: {} })
+  cpu.metrics = cpu.metrics || {}
+  if (!cpu.metrics.logical_cpu_count) cpu.metrics.logical_cpu_count = { value: spec.cpu, unit: '' }
+  const memory = categories.memory || (categories.memory = { status: 'pass', metrics: {} })
+  memory.metrics = memory.metrics || {}
+  if (!memory.metrics.configured_memory_mb) memory.metrics.configured_memory_mb = { value: spec.mem, unit: 'mb' }
+  const disk = categories.disk_storage_performance || (categories.disk_storage_performance = { status: 'pass', metrics: {} })
+  disk.metrics = disk.metrics || {}
+  if (!disk.metrics.total_storage_gb) disk.metrics.total_storage_gb = { value: spec.disk, unit: 'GB' }
+  const network = categories.network || (categories.network = { status: 'pass', metrics: {} })
+  network.metrics = network.metrics || {}
+  if (!network.inventory) network.inventory = { interfaces: spec.nics.map((name) => ({ name })) }
+})
 
 function history(score: number) {
   const points = []
@@ -156,8 +183,14 @@ export function installDemo() {
     if (path.includes('/settings/organization')) return json({ name: 'Baseline', legal_name: 'Baseline' })
     if (path.includes('/settings/profile')) return json({ full_name: 'Ada Mensah', email: 'ada@harbour.example', role: 'PLATFORM_ADMIN' })
     if (path.includes('/settings/integrations')) return json({ items: [{ name: 'Twilio SMS', configured: false }] })
-    if (path.includes('/clients/') && path.includes('/system-groups')) return json([])
-    if (path.includes('/clients/') && path.includes('/business-units')) return json([])
+    if (path.includes('/clients/') && path.includes('/system-groups')) {
+      const clientId = path.split('/clients/')[1]?.split('/')[0] || 'harbour'
+      return json([{ id: `sg-${clientId}`, name: 'AIX estate', business_unit_id: `bu-${clientId}`, client_id: clientId }])
+    }
+    if (path.includes('/clients/') && path.includes('/business-units')) {
+      const clientId = path.split('/clients/')[1]?.split('/')[0] || 'harbour'
+      return json([{ id: `bu-${clientId}`, name: 'Operations', client_id: clientId, created_at: '2026-06-02T09:00:00Z' }])
+    }
     if (/\/clients\/[^/?]+$/.test(path)) {
       const id = path.split('/').pop() || ''
       return json(clients.find((client) => client.id === id) || clients[0])
@@ -183,9 +216,13 @@ export function installDemo() {
       const days = previous ? Number(raw.match(/~d(\d+)/)?.[1] || 7) : 0
       const categories = JSON.parse(JSON.stringify(system.categories))
       const paging = categories.paging_swap?.metrics?.paging_space_used_percent
-      if (previous && paging) paging.value = Math.max(10, paging.value - Math.round(days * 12 / 7))
+      if (previous && paging) paging.value = Math.max(10, paging.value - 12)
       const cpu = categories.cpu_processor?.metrics?.utilization_percent
       if (previous && cpu) cpu.value = Math.max(10, cpu.value - 8)
+      const filesystem = categories.filesystem?.metrics?.capacity_percent
+      if (previous && filesystem) filesystem.value = Math.max(40, filesystem.value - 6)
+      const latency = categories.disk_storage_performance?.metrics?.read_latency_ms
+      if (previous && latency) latency.value = Math.max(4, latency.value - 9)
       return json({
         overall_health_score: system.score,
         overall_status: system.status,
@@ -197,9 +234,13 @@ export function installDemo() {
       const id = path.split('/assets/')[1]?.split('?')[0]
       const system = asset(id || '')
       if (!system) return json({ detail: 'Not found' }, 404)
-      return json({ ...system, status: 'ONLINE', health_score: system.score, system_type: 'AIX' })
+      return json({ ...system, status: 'ONLINE', health_score: system.score, system_type: 'AIX', score_history: history(system.score) })
     }
-    if (path.includes('/assets')) return json(page(systems.map((system) => ({ ...system, status: 'ONLINE', health_score: system.score, system_type: 'AIX' }))))
+    if (path.includes('/assets')) {
+      const clientId = new URL(path, 'http://demo.local').searchParams.get('client_id')
+      const list = systems.filter((system) => !clientId || system.tenant_id === clientId)
+      return json(page(list.map((system) => ({ ...system, status: 'ONLINE', health_score: system.score, system_type: 'AIX', system_group_id: `sg-${system.tenant_id}` }))))
+    }
     if (path.includes('/alerts/policies')) return json({ items: [{ id: 'pol-1', name: 'Page on critical', severity_filter: 'critical', is_active: true, escalation_delay_minutes: 15, notify_channels: ['email'], client_id: 'harbour' }] })
     if (path.includes('/maintenance-windows')) return json([{ id: 'mw-1', name: 'Quarterly firmware', asset_id: 'aix-lab-01', starts_at: new Date(Date.now() + DAY).toISOString(), ends_at: new Date(Date.now() + DAY + 4 * 3600000).toISOString(), client_id: 'harbour' }])
     if (path.includes('/oncall')) return json([{ id: 'oc-1', user_name: 'Ada Mensah', name: 'Primary', paused: false }])
