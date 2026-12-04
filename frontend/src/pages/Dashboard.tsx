@@ -30,7 +30,7 @@ const cardVariants = {
   }),
 }
 
-function timeAgo(dateStr: string): string {
+export function timeAgo(dateStr: string): string {
   const now = new Date()
   const then = new Date(dateStr)
   const diffSec = Math.max(0, Math.floor((now.getTime() - then.getTime()) / 1000))
@@ -40,19 +40,19 @@ function timeAgo(dateStr: string): string {
   return `${Math.floor(diffSec / 86400)}d ago`
 }
 
-function outputGeneratedTime(analysis: any): number {
+export function outputGeneratedTime(analysis: any): number {
   return analysis?.generated_at ? new Date(analysis.generated_at).getTime() : 0
 }
 
-function dayKey(iso: string): string {
+export function dayKey(iso: string): string {
   return new Date(iso).toISOString().slice(0, 10)
 }
 
-function trendTimestamp(analysis: any): string | null {
+export function trendTimestamp(analysis: any): string | null {
   return analysis?.completed_at || analysis?.created_at || analysis?.generated_at || null
 }
 
-const CustomTooltip = ({ active, payload, label }: any) => {
+export const CustomTooltip = ({ active, payload, label }: any) => {
   if (!active || !payload?.length) return null
   return (
     <div className="bg-white rounded-lg shadow-dropdown border border-[#E2E8F0] px-3 py-2">
@@ -442,7 +442,7 @@ const Dashboard: FC = () => {
         </motion.div>
       </div>
 
-      {categoryChartData.some((row) => row.Critical || row.Moderate || row.Low || row.Pass) && <motion.div custom={4} variants={cardVariants} initial="hidden" animate="visible" className="mb-5">
+      <motion.div custom={4} variants={cardVariants} initial="hidden" animate="visible" className="mb-5">
         <ContentCard title="System Performance Events" actions={<span className="text-sm text-[#44403C]">Latest category status</span>}>
           <div className="h-[250px] mb-5">
             <ResponsiveContainer width="100%" height="100%">
@@ -460,7 +460,7 @@ const Dashboard: FC = () => {
             </ResponsiveContainer>
           </div>
         </ContentCard>
-      </motion.div>}
+      </motion.div>
 
       {selectedCategory && (
         <div className="sh-card p-5 mb-5">
