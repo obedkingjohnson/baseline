@@ -9,7 +9,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import {
   ArrowLeft, ChevronRight, Monitor, Server, Cpu, MemoryStick,
   HardDrive, Wifi, Trash2, Activity, 
-  AlertTriangle, Clock, FileText,
+  AlertTriangle, FileText,
   BarChart3, Loader2, FolderOpen, ChevronDown, 
   RefreshCw, Eye, Download, Zap, X, SlidersHorizontal, RotateCcw, Save, Check,
 } from 'lucide-react'
@@ -22,7 +22,7 @@ import SiteInputsCard from '@/components/assets/SiteInputsCard'
 import HealthRing from '@/components/HealthRing'
 import StatusBadge from '@/components/StatusBadge'
 import { useAuth } from '@/contexts/AuthContext'
-import { displayedHealthScore, healthGrade, healthGradeLabelFrom, healthSeverityLabel, healthSeverityTextClass, matchingHealthScore, normalizeHealthSeverity, scoreWithExclusions } from '@/utils/healthSeverity'
+import { displayedHealthScore, healthGrade, healthGradeLabelFrom, healthSeverityTextClass, matchingHealthScore, normalizeHealthSeverity, scoreWithExclusions } from '@/utils/healthSeverity'
 import { collectPerformanceChecks, performanceStatusLabel, resolvePerformanceSeverity, scoreableMetricKeys } from '@/utils/performanceMetrics'
 import { resolvePlatformLabel } from '@/utils/platformLabel'
 import { analysisHasRawCapture, categoryInclusion, groupInclusion, type InclusionState } from '@/utils/scoreExclusions'
@@ -197,11 +197,6 @@ interface MetricValue {
   threshold_critical?: number
   raw?: string
 }
-
-function severityLabel(value?: string | null): string {
-  return healthSeverityLabel(value)
-}
-
 
 function getUploadStatusBadgeClass(s: string): string {
   const map: Record<string, string> = {
@@ -650,59 +645,38 @@ const AssetDetail: FC = () => {
           </div>
         </motion.div>
 
-        {/* System Overview Card */}
-        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }} className="sh-card p-6">
-          <div className="flex flex-col lg:flex-row gap-6">
-            <div className="flex-1">
-              <h3 className="text-h3 text-[#1E293B] mb-4">System information</h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3 min-w-0">
-                <InfoRow label="Hostname" value={asset.hostname} />
-                <InfoRow label="Machine ID" value={asset.machine_id || '-'} />
-                <InfoRow label="OS Version" value={asset.os_version || '-'} />
-                <InfoRow label="System Type" value={getSpecificSystemType(asset.os_version)} />
-                <InfoRow label="Status" value={severityLabel(headerSeverity)} />
-                <InfoRow label="Client" value={clientName || '-'} />
-                <InfoRow label="Business Unit" value={businessUnitName || '-'} />
-                <InfoRow label="System Group" value={systemGroupName || '-'} />
-                <ViosPairField asset={asset} canEdit={user?.role === 'PLATFORM_ADMIN' || user?.role === 'CLIENT_ADMIN'} onSaved={(partner) => setAsset({ ...asset, vios_partner_id: partner })} />
+        <section className="mt-6 border-t border-[#1C1917] pt-5">
+          <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+            <div>
+              <p className="text-sm text-[#1C1917]">Score</p>
+              <div className="mt-1 flex items-baseline gap-4">
+                <p className="font-serif text-[56px] leading-none text-[#1C1917]">{headerScore === null ? '-' : headerScore}</p>
+                <StatusBadge severity={headerSeverity} size="lg" />
               </div>
+              <p className="mt-2 text-sm text-[#1C1917]">{asset.os_version || getSpecificSystemType(asset.os_version)} · {clientName || 'No client'} · {lastChecked ? `Checked ${formatRelativeTime(lastChecked)}` : 'Not checked'}</p>
             </div>
-            <div className="lg:w-[240px] flex-shrink-0 flex flex-col items-center">
-              {headerScore === null ? (
-                  <NilHealthRing size={120} strokeWidth={8} />
-              ) : (
-                  <HealthRing score={headerScore} severity={headerSeverity} size={120} strokeWidth={8} />
-              )}
-              <div className="w-full mt-4">
-                {sparklineData.length === 0 ? (
-                    <p className="text-caption text-[#64748B] text-center">No analysed uploads yet</p>
-                ) : (
-                    <>
-                      <div className="h-10 flex items-end gap-0.5 justify-center">
-                        {sparklineData.map((point, i) => (
-                            <div key={i}
-                                 className={`w-3 rounded-sm ${point.severity === 'critical' ? 'bg-red-400' : point.severity === 'warning' ? 'bg-amber-400' : point.severity === 'healthy' ? 'bg-emerald-400' : 'bg-slate-300'}`}
-                                 style={{ height: `${Math.max(6, Math.min(100, point.score))}%` }}
-                                 title={`${Math.round(point.score)} · ${severityLabel(point.severity)}`} />
-                        ))}
-                      </div>
-                      <p className="text-caption text-[#64748B] text-center mt-1">{sparklineData.length === 1 ? 'Score from the latest upload' : 'Score history from uploads'}</p>
-                    </>
+            <div className="min-w-0 flex-1 lg:max-w-[480px]">
+              <p className="mb-2 text-sm text-[#1C1917]">Health history</p>
+              <ScoreSparkline points={sparklineData} />
+              <div className="mt-2 flex flex-wrap gap-2 text-sm text-[#1C1917]">
+                {sparklineData.length >= 2 && sparklineData[sparklineData.length - 1].score !== sparklineData[0].score && (
+                  <span>Score moved from {Math.round(sparklineData[0].score)} to {Math.round(sparklineData[sparklineData.length - 1].score)}.</span>
                 )}
+                {latestParsed?.hostname_mismatch ? <span>Hostname in the capture does not match this system.</span> : <span>Hostname matches the capture.</span>}
               </div>
-              <div className="flex items-center gap-1 mt-3 text-caption text-[#64748B]">
-                <Clock size={12} />
-                {lastChecked ? `Last checked ${formatRelativeTime(lastChecked)}` : 'Never checked'}
-              </div>
-              {uploads.length > 0 && (
-                  <div className="flex items-center gap-1 mt-1 text-caption text-[#0D9488]">
-                    <FolderOpen size={12} />
-                    {uploads.length} diagnostic file{uploads.length !== 1 ? 's' : ''} uploaded
-                  </div>
-              )}
             </div>
           </div>
-        </motion.div>
+          <div className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-sm text-[#1C1917]">
+            <span>Machine {asset.machine_id || '-'}</span>
+            <span>Unit {businessUnitName || '-'}</span>
+            <span>Group {systemGroupName || '-'}</span>
+            <span>{uploads.length} capture{uploads.length === 1 ? '' : 's'}</span>
+          </div>
+          <div className="mt-3">
+            <ViosPairField asset={asset} canEdit={user?.role === 'PLATFORM_ADMIN' || user?.role === 'CLIENT_ADMIN'} onSaved={(partner) => setAsset({ ...asset, vios_partner_id: partner })} />
+          </div>
+        </section>
+        <FindingsByGrade parsed={latestParsed} />
 
         {user?.role === 'PLATFORM_ADMIN' && (
           <SiteInputsCard assetId={asset.id} inputs={asset.assessment_inputs || null} onSaved={loadAsset} />
@@ -1302,12 +1276,76 @@ function AnalysisHistoryTab({ uploads, alerts, fileAnalysis }: { uploads: AssetU
 
 // ─── Shared Helpers ──────────────────────────────────────────────
 
-function InfoRow({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
+function ScoreSparkline({ points }: { points: { score: number }[] }) {
+  if (points.length === 0) return <p className="text-sm text-[#1C1917]">No analysed uploads yet.</p>
+  const width = 320
+  const height = 48
+  const min = 0
+  const max = 100
+  const step = points.length === 1 ? 0 : width / (points.length - 1)
+  const coords = points.map((point, index) => {
+    const x = index * step
+    const y = height - ((point.score - min) / (max - min)) * (height - 4) - 2
+    return `${x},${y}`
+  }).join(' ')
   return (
-      <div className="flex flex-col">
-        <span className="text-caption text-[#64748B]">{label}</span>
-        <span className={`text-body-sm text-[#1E293B] font-medium ${mono ? 'font-mono' : ''}`}>{value}</span>
-      </div>
+    <svg viewBox={`0 0 ${width} ${height}`} className="h-12 w-full" role="img" aria-label="Health history">
+      <polyline points={coords} fill="none" stroke="#1C1917" strokeWidth="1.5" />
+    </svg>
+  )
+}
+
+function FindingsByGrade({ parsed }: { parsed: any }) {
+  const checks = parsed?.assessment?.checks
+  const rows: { grade: string; check: string; attribute: string; value: string; action: string }[] = []
+  if (Array.isArray(checks)) {
+    for (const check of checks) {
+      const title = String(check?.title || check?.check_id || 'Check')
+      for (const issue of check?.issues || []) {
+        const grade = String(issue?.grade || 'Info')
+        if (grade === 'Pass' || grade === 'Info') continue
+        rows.push({
+          grade,
+          check: title,
+          attribute: String(issue?.attribute || ''),
+          value: String(issue?.value || ''),
+          action: String(issue?.action || ''),
+        })
+      }
+    }
+  }
+  if (!rows.length) {
+    return (
+      <section className="mt-8">
+        <h2 className="text-sm font-medium text-[#1C1917]">Findings</h2>
+        <p className="mt-2 text-sm text-[#1C1917]">No critical, moderate, or low findings on the latest capture.</p>
+      </section>
+    )
+  }
+  return (
+    <section className="mt-8">
+      <h2 className="text-sm font-medium text-[#1C1917]">Findings</h2>
+      <table className="mt-3 w-full text-sm text-[#1C1917]">
+        <thead>
+          <tr className="border-b border-[#1C1917] text-left">
+            <th className="py-2 pr-3 font-medium">Grade</th>
+            <th className="py-2 pr-3 font-medium">Check</th>
+            <th className="py-2 pr-3 font-medium">Value</th>
+            <th className="py-2 font-medium">Fix</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row, index) => (
+            <tr key={index} className="border-b border-[#E7E5E4]">
+              <td className="py-2 pr-3">{row.grade}</td>
+              <td className="py-2 pr-3">{row.check}{row.attribute ? `, ${row.attribute}` : ''}</td>
+              <td className="py-2 pr-3">{row.value || '-'}</td>
+              <td className="py-2">{row.action || '-'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
   )
 }
 

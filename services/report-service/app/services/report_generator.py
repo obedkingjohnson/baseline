@@ -36,14 +36,15 @@ BASE = r"""
   @bottom-right { content: counter(page) " / " counter(pages); color: #44403C; font-size: 8pt; font-family: "Liberation Sans", "DejaVu Sans", sans-serif; }
 }
 * { box-sizing: border-box; }
-body { margin: 0; color: #1C1917; font-family: "Liberation Sans", "DejaVu Sans", sans-serif; font-size: 9.5pt; line-height: 1.45; }
+{{ font_css|safe }}
+body { margin: 0; color: #1C1917; font-family: "Instrument Sans", "Liberation Sans", sans-serif; font-size: 9.5pt; line-height: 1.45; }
 .cover { page-break-after: always; min-height: 250mm; }
-.cover h1 { font-family: "Liberation Serif", "DejaVu Serif", Georgia, serif; font-size: 36pt; font-weight: 400; line-height: 1.05; margin: 18mm 0 6mm; }
+.cover h1 { font-family: "Instrument Serif", "Liberation Serif", serif; font-size: 36pt; font-weight: 400; line-height: 1.05; margin: 18mm 0 6mm; }
 .kicker { font-size: 10pt; color: #44403C; margin: 0; }
-.score { font-family: "Liberation Serif", "DejaVu Serif", Georgia, serif; font-size: 64pt; line-height: 0.9; margin: 12mm 0 2mm; }
+.score { font-family: "Instrument Serif", "Liberation Serif", serif; font-size: 64pt; line-height: 0.9; margin: 12mm 0 2mm; }
 .meta { margin-top: 14mm; font-size: 10pt; }
 .meta div { margin: 0 0 3mm; }
-h2 { font-family: "Liberation Serif", "DejaVu Serif", Georgia, serif; font-size: 16pt; font-weight: 400; margin: 8mm 0 3mm; }
+h2 { font-family: "Instrument Serif", "Liberation Serif", serif; font-size: 16pt; font-weight: 400; margin: 8mm 0 3mm; }
 .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8mm; margin: 4mm 0 6mm; }
 .card { border-top: 1px solid #1C1917; padding-top: 2mm; }
 .kpi-label { color: #44403C; font-size: 9pt; }
@@ -87,7 +88,13 @@ EXECUTIVE = r"""{% extends 'base' %}{% block header %}{% endblock %}{% block con
   <h1>Health audit</h1>
   <p>{{ client_name }}</p>
   <p class="score">{{ data.health_score }}</p>
-  <p>Worst score out of 100. Grade: {{ data.effective_status|grade_label }}.</p>
+  <p>Grade {{ data.effective_status|grade_label }}. Worst score out of 100.</p>
+  <div class="grid">
+    <div class="card"><div class="kpi-label">Systems</div><div class="kpi-value">{{ data.total_assets }}</div></div>
+    <div class="card"><div class="kpi-label">Analysed</div><div class="kpi-value">{{ data.analysed_assets }}</div></div>
+    <div class="card"><div class="kpi-label">Open alerts</div><div class="kpi-value">{{ data.open_alerts }}</div></div>
+    <div class="card"><div class="kpi-label">Critical</div><div class="kpi-value">{{ data.critical_alerts }}</div></div>
+  </div>
   <div class="meta">
     <div>Period: {{ date_range.start }} to {{ date_range.end }}</div>
     <div>Prepared: {{ generated_at }}</div>
@@ -118,7 +125,7 @@ EXECUTIVE = r"""{% extends 'base' %}{% block header %}{% endblock %}{% block con
 </table>
 <h2>Findings</h2>
 {% if data.audit_findings %}
-{% for grade in ['critical', 'moderate', 'low', 'pass', 'info'] %}
+{% for grade in ['critical', 'moderate', 'low'] %}
 {% set rows = data.audit_findings|selectattr('severity', 'equalto', grade)|list %}
 {% if rows %}
 <h2>{{ 'Info' if grade == 'info' else grade|grade_label }}</h2>
@@ -126,14 +133,22 @@ EXECUTIVE = r"""{% extends 'base' %}{% block header %}{% endblock %}{% block con
 <div class="finding">
   <strong>{{ row.asset }}</strong>. {{ row.check }}{% if row.attribute %}, {{ row.attribute }}{% endif %}.
   Value: {{ row.value or 'not recorded' }}.
-  {% if row.action %}Action: {{ row.action }}{% endif %}
+  {% if row.action and row.action != 'None.' %}Fix: {{ row.action }}{% endif %}
   {% if row.note %}<div class="small">{{ row.note }}</div>{% endif %}
 </div>
 {% endfor %}
 {% endif %}
 {% endfor %}
-{% else %}
-<p>No check results were stored for this period.</p>
+{% endif %}
+{% set passes = data.audit_findings|selectattr('severity', 'equalto', 'pass')|list %}
+{% if passes %}
+<h2>Passing checks</h2>
+<table>
+  <tr><th>System</th><th>Check</th><th>Value</th></tr>
+  {% for row in passes %}
+  <tr><td>{{ row.asset }}</td><td>{{ row.check }}{% if row.attribute %}, {{ row.attribute }}{% endif %}</td><td>{{ row.value }}</td></tr>
+  {% endfor %}
+</table>
 {% endif %}
 {% if data.asset_issues %}
 <h2>Metrics outside Pass</h2>
@@ -144,11 +159,13 @@ EXECUTIVE = r"""{% extends 'base' %}{% block header %}{% endblock %}{% block con
   {% endfor %}
 </table>
 {% endif %}
+{% if data.total_alerts %}
 <h2>Alerts</h2>
 <table>
   <tr><th>Critical</th><th>Moderate</th><th>Informational</th><th>Open</th><th>Acknowledged</th><th>Resolved</th></tr>
   <tr><td>{{ data.alert_breakdown.critical }}</td><td>{{ data.alert_breakdown.warning }}</td><td>{{ data.alert_breakdown.informational }}</td><td>{{ data.alert_breakdown.open }}</td><td>{{ data.alert_breakdown.acknowledged }}</td><td>{{ data.alert_breakdown.resolved }}</td></tr>
 </table>
+{% endif %}
 <h2>Actions</h2>
 {% for r in data.recommendations %}<div class="rec">{{ r }}</div>{% endfor %}
 {% endblock %}"""
@@ -225,7 +242,29 @@ def _alert_label(value: object) -> str:
     return health_grade_label(value)
 
 
+def _embedded_fonts() -> str:
+    import base64
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parent / "fonts"
+    faces = (
+        ("instrument-sans-400.woff", "Instrument Sans"),
+        ("instrument-serif-400.woff", "Instrument Serif"),
+    )
+    css = []
+    for filename, family in faces:
+        path = root / filename
+        if not path.is_file():
+            continue
+        payload = base64.b64encode(path.read_bytes()).decode()
+        css.append(
+            f"@font-face{{font-family:'{family}';src:url(data:font/woff;base64,{payload}) format('woff');font-weight:400;font-style:normal;}}"
+        )
+    return "".join(css)
+
+
 _jinja_env = Environment(loader=DictLoader(_TEMPLATES), autoescape=True)
+_jinja_env.globals["font_css"] = _embedded_fonts()
 _jinja_env.filters["grade_label"] = _grade_label
 _jinja_env.filters["alert_label"] = _alert_label
 # The custom template embeds the data set with |tojson; ids and timestamps are
@@ -469,10 +508,13 @@ async def gather_data(template_type: ReportTemplateType, client_id: uuid.UUID, d
         f" {open_alerts} alerts are open, {critical_alerts} of them critical."
         if open_alerts else " No alerts are open in this period."
     )
+    ranked_assets = sorted(analysed, key=lambda item: item["score"] if item["score"] is not None else 101)
+    worst_names = ", ".join(f"{item['hostname']} at {round(item['score'])}" for item in ranked_assets[:3] if item.get("score") is not None)
+    worst_sentence = f" Lowest scores: {worst_names}." if worst_names else ""
     executive_narrative = (
         f"{client_name} has {len(assets)} {system_word}. {len(analysed)} {analysed_word} a completed analysis. "
         f"Worst score is {health_score}/100. Grade is {health_grade_label(effective_status)}."
-        f"{mean_sentence}{alert_sentence}"
+        f"{mean_sentence}{worst_sentence}{alert_sentence}"
     )
     recommendations=[]
     for line in audit_findings:
