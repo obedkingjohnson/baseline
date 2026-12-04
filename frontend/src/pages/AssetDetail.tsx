@@ -96,7 +96,7 @@ function ScoreSparkline({ points }: { points: { score: number; severity?: string
   }
   return (
     <div>
-      <svg viewBox={`0 0 ${w} ${h}`} className="h-[72px] w-full" role="img" aria-label="30-day health score">
+      <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" className="block h-[72px] w-full" role="img" aria-label="30-day health score">
         <path d={area} fill="#E7E0D6" />
         <path d={line} fill="none" stroke="#1C1917" strokeWidth="1.6" />
         <circle cx={last[0]} cy={last[1]} r="3" fill="#9C4221" />
@@ -661,7 +661,7 @@ const AssetDetail: FC = () => {
         </div>
 
         {/* Tabs */}
-        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25, delay: 0.1 }}>
+        <motion.div initial={{ y: 4 }} animate={{ y: 0 }} transition={{ duration: 0.15 }}>
           <Tabs value={activeTab} onValueChange={setActiveTab}>
             <TabsList className="bg-transparent border-b border-[#E7E3DC] rounded-none w-full h-auto p-0 gap-0 flex-wrap">
               {tabs.map((tab) => (

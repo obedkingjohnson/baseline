@@ -281,7 +281,7 @@ const ClientDetail: FC = () => {
 
   return (
       <div className="space-y-6">
-        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
+        <motion.div initial={{ y: 4 }} animate={{ y: 0 }} transition={{ duration: 0.15 }}>
           <Button onClick={() => navigate('/clients')} className="text-[#57534E] text-sm flex items-center gap-1 mb-3 px-2 -ml-2" variant="ghost">
             <ArrowLeft size={14} /> Clients
           </Button>
@@ -293,7 +293,7 @@ const ClientDetail: FC = () => {
         </motion.div>
 
         {/* Overview */}
-        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="sh-card p-6">
+        <motion.div initial={{ y: 4 }} animate={{ y: 0 }} transition={{ duration: 0.15 }} className="sh-card p-6">
           <div className="flex flex-col lg:flex-row gap-6">
             <div className="flex-1">
               <div className="flex items-center gap-3 mb-2">
@@ -356,7 +356,7 @@ const ClientDetail: FC = () => {
         </motion.div>
 
         {/* Tabs */}
-        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
+        <motion.div initial={{ y: 4 }} animate={{ y: 0 }} transition={{ duration: 0.15 }}>
           <Tabs value={activeTab} onValueChange={setActiveTab}>
             <TabsList className="bg-transparent border-b border-[#E7E3DC] rounded-none w-full h-auto p-0 gap-0">
               {[

@@ -249,16 +249,24 @@ export function installDemo() {
     if (path.includes('/alerts/groups')) return json([{ id: 'g-1', category: 'paging', severity: 'critical', asset_id: 'aix-lab-01', count: 2 }])
     if (path.includes('/alerts')) return json(page(alerts))
     if (path.includes('/upload')) {
+      const captures = [
+        { id: 'aix-lab-01', name: 'aix-lab-01.txt', size: 186432, hours: 2, upload_id: 'up-aix-lab-01' },
+        { id: 'aix-lab-01', name: 'aix-lab-01-27nov.txt', size: 241120, hours: 24 * 7, upload_id: 'up-aix-lab-01~d7' },
+        { id: 'p730-app-02', name: 'p730-app-02.nmon', size: 89412, hours: 26, upload_id: 'up-p730-app-02' },
+        { id: 'vios-01', name: 'vios-01.out', size: 51204, hours: 24 * 3, upload_id: 'up-vios-01' },
+        { id: 'p740-db-01', name: 'p740-db-01.tar.gz', size: 734003, hours: 24 * 2 + 5, upload_id: 'up-p740-db-01' },
+        { id: 'p740-mq-01', name: 'p740-mq-01.txt', size: 128844, hours: 24 * 9, upload_id: 'up-p740-mq-01' },
+        { id: 'e870-batch-01', name: 'e870-batch-01.snap', size: 64012, hours: 24 * 4 + 8, upload_id: 'up-e870-batch-01' },
+      ]
       const wanted = new URL(path, 'http://demo.local').searchParams.get('asset_id')
-      const source = wanted ? systems.filter((system) => system.id === wanted) : systems.slice(0, 4)
-      const rows = source.flatMap((system) => [0, 7].map((days) => ({
-        upload_id: days === 0 ? `up-${system.id}` : `up-${system.id}~d${days}`,
-        original_name: system.id === 'aix-lab-01' ? 'aix-lab-01.txt' : `${system.hostname}.tar.gz`,
-        file_size: 180000,
+      const rows = captures.filter((row) => !wanted || row.id === wanted).map((row) => ({
+        upload_id: row.upload_id,
+        original_name: row.name,
+        file_size: row.size,
         status: 'completed',
-        created_at: new Date(Date.now() - days * DAY).toISOString(),
-        asset_id: system.id,
-      })))
+        created_at: new Date(Date.now() - row.hours * 3600000).toISOString(),
+        asset_id: row.id,
+      }))
       return json(page(rows))
     }
     if (path.includes('/reports/builder/catalog')) return json({ types: ['kpi', 'table', 'chart', 'text', 'findings', 'recommendations'], kpis: [{ key: 'worst_score', label: 'Worst score' }], datasets: [{ key: 'assets', label: 'Systems', columns: [{ key: 'hostname', label: 'System' }] }], series: [{ key: 'scores', label: 'Scores' }], max_blocks: 40 })

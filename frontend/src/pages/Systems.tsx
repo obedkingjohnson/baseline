@@ -429,12 +429,12 @@ const Systems: FC = () => {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                {statCards.map((stat, i) => (
+                {statCards.map((stat) => (
                     <motion.div
                         key={stat.label}
-                        initial={{ opacity: 0, y: 12 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.25, delay: i * 0.05, ease: easeOutExpo }}
+                        initial={{ y: 4 }}
+                        animate={{ y: 0 }}
+                        transition={{ duration: 0.15, ease: easeOutExpo }}
                         className="sh-card p-5 flex items-center gap-4"
                     >
                         <div className={`w-11 h-11 rounded-full ${stat.bg} flex items-center justify-center flex-shrink-0`}>

@@ -50,11 +50,11 @@ function weeklyTicks(dates: string[]): string[] {
 }
 
 const cardVariants = {
-  hidden: { opacity: 0, y: 16 },
-  visible: (i: number) => ({
-    opacity: 1, y: 0,
-    transition: { delay: i * 0.06, duration: 0.25, ease: [0.4, 0, 0.2, 1] as [number, number, number, number] },
-  }),
+  hidden: { y: 4 },
+  visible: {
+    y: 0,
+    transition: { duration: 0.15, ease: [0.4, 0, 0.2, 1] as [number, number, number, number] },
+  },
 }
 
 function timeAgo(dateStr: string): string {
@@ -566,7 +566,7 @@ const Dashboard: FC = () => {
         </div>
       )}
 
-      <motion.div custom={6} variants={cardVariants} initial="hidden" animate="visible" className="mb-8">
+      <motion.div variants={cardVariants} initial="hidden" animate="visible" className="mb-8">
         <ContentCard title="Health trend" actions={<span className="text-body-sm text-[#57534E]">Worst score per client, {selectionLabel}</span>}>
           <div className="h-[300px]">{healthTrend.data.length === 0 ? <div className="h-full flex items-center justify-center text-body-sm text-[#44403C]">No analysed output files yet, so there is no trend to draw.</div> : (
             <ResponsiveContainer width="100%" height="100%">
@@ -579,7 +579,7 @@ const Dashboard: FC = () => {
                 <ReferenceLine y={40} stroke="#C4A8A4" strokeDasharray="3 3" label={{ value: 'Critical', fill: '#7A534E', fontSize: 11 }} />
                 <ReferenceLine y={70} stroke="#D4C4A8" strokeDasharray="3 3" label={{ value: 'Moderate', fill: '#7A6848', fontSize: 11 }} />
                 {healthTrend.names.map((name, index) => (
-                  <Line key={name} type="monotone" dataKey={name} name={name} stroke={SERIES_INK[index % SERIES_INK.length]} strokeWidth={1.75} dot={false} connectNulls isAnimationActive={false} />
+                  <Line key={name} type="linear" dataKey={name} name={name} stroke={SERIES_INK[index % SERIES_INK.length]} strokeWidth={2} dot={false} connectNulls isAnimationActive={false} />
                 ))}
               </LineChart>
             </ResponsiveContainer>
@@ -587,10 +587,10 @@ const Dashboard: FC = () => {
         </ContentCard>
       </motion.div>
 
-      <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
+      <motion.div initial={{ y: 4 }} animate={{ y: 0 }} transition={{ duration: 0.15 }} className="mb-6">
         <DataTable columns={clientColumns} data={clientRows} keyExtractor={row => row.id} pageSize={8} sortable toolbar={<><h2 className="text-h3 font-semibold text-[#1C1917]">Client Systems Overview</h2><Button onClick={() => navigate('/clients')} className="text-xs flex items-center gap-1" variant="ghost">View All Clients<ChevronRight size={14} /></Button></>} />
       </motion.div>
-      <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
+      <motion.div initial={{ y: 4 }} animate={{ y: 0 }} transition={{ duration: 0.15 }}>
         <DataTable columns={alertColumns} data={alertRows} keyExtractor={row => row.id} pageSize={6} sortable toolbar={<><h2 className="text-h3 font-semibold text-[#1C1917]">Recent Events</h2><Button onClick={() => navigate('/alerts')} className="text-xs flex items-center gap-1" variant="ghost">View All<ChevronRight size={14} /></Button></>} />
       </motion.div>
     </div>

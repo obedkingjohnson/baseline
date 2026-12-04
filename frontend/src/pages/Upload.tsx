@@ -845,7 +845,7 @@ const Upload: FC = () => {
 
     return (
         <div className="space-y-6">
-            <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
+            <motion.div initial={{ y: 4 }} animate={{ y: 0 }} transition={{ duration: 0.15 }}
                         className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
                     <h1 className="text-h1 text-[#1C1917]">File Upload</h1>
@@ -875,15 +875,15 @@ const Upload: FC = () => {
                 </div>
                 <div className="sh-card flex h-full flex-col p-4">
                     <div className="text-[13px] text-[#57534E]">Pending analysis</div>
-                    <div className="mt-1 text-[22px] font-semibold tabular-nums text-[#D97706]">{pendingCount}</div>
+                    <div className="mt-1 text-[22px] font-semibold tabular-nums text-[#A6854A]">{pendingCount}</div>
                 </div>
                 <div className="sh-card flex h-full flex-col p-4">
                     <div className="text-[13px] text-[#57534E]">Analysed</div>
-                    <div className="mt-1 text-[22px] font-semibold tabular-nums text-[#059669]">{analysedCount}</div>
+                    <div className="mt-1 text-[22px] font-semibold tabular-nums text-[#4E8A66]">{analysedCount}</div>
                 </div>
                 <div className="sh-card flex h-full flex-col p-4">
                     <div className="text-[13px] text-[#57534E]">Failed</div>
-                    <div className="mt-1 text-[22px] font-semibold tabular-nums text-[#DC2626]">{failedCount}</div>
+                    <div className="mt-1 text-[22px] font-semibold tabular-nums text-[#A35D58]">{failedCount}</div>
                 </div>
             </div>
 

@@ -60,12 +60,12 @@ interface Client { id: string; name: string }
 type SystemTypeMap = Record<string, { enum: string; versions: string[] }>
 
 const containerVariants = {
-  hidden: { opacity: 0 },
-  show: { opacity: 1, transition: { staggerChildren: 0.04 } },
+  hidden: {},
+  show: { transition: { duration: 0.15 } },
 }
 const itemVariants = {
-  hidden: { opacity: 0, y: 12 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.25, ease: [0.4, 0, 0.2, 1] as [number, number, number, number] } },
+  hidden: { y: 4 },
+  show: { y: 0, transition: { duration: 0.15, ease: [0.4, 0, 0.2, 1] as [number, number, number, number] } },
 }
 
 function getStatusDotColor(status: string): string {
@@ -397,9 +397,9 @@ const Assets: FC = () => {
   ]
 
   return (
-      <div className="space-y-6">
+      <div className="space-y-4">
         {/* Header */}
-        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
+        <motion.div initial={{ y: 4 }} animate={{ y: 0 }} transition={{ duration: 0.15 }}
                     className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <h1 className="text-h1 text-[#1C1917]">Asset Inventory</h1>
@@ -437,8 +437,8 @@ const Assets: FC = () => {
         </motion.div>
 
         {/* Search & Filters */}
-        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.25, delay: 0.15 }} className="space-y-3">
+        <motion.div initial={{ y: 4 }} animate={{ y: 0 }}
+                    transition={{ duration: 0.15 }} className="space-y-3">
           <div className="flex flex-col sm:flex-row gap-3">
             <div className="relative flex-1 max-w-md">
               <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B6560]" />
@@ -566,7 +566,7 @@ const Assets: FC = () => {
                     )}
                   </motion.div>
               ) : (
-                  <motion.div key="list" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                  <motion.div key="list" initial={{ y: 4 }} animate={{ y: 0 }} transition={{ duration: 0.15 }}>
                     <DataTable columns={listColumns} data={filteredAssets} keyExtractor={(row) => row.id}
                                emptyTitle="No assets found"
                                emptyMessage={searchQuery ? 'Try adjusting your search or filters' : 'Assets are registered from the Client detail page'}

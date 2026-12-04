@@ -98,10 +98,11 @@ const Navbar: FC<NavbarProps> = ({ collapsed, onToggleCollapse }) => {
 
   return (
     <aside
-      className={`fixed left-0 top-0 h-screen bg-[#F6F4EF] border-r border-[#E6E1D6] flex flex-col transition-all duration-300 ease-out z-50 ${
+      className={`sticky top-0 z-40 flex min-h-screen shrink-0 flex-col self-stretch border-r border-[#E6E1D6] bg-[#F6F4EF] transition-[width] duration-150 ease-out ${
         collapsed ? 'w-sidebar-collapsed' : 'w-sidebar'
       }`}
     >
+      <div className="sticky top-0 flex h-screen flex-col">
       {/* Logo area. The collapse control lives here so it stays reachable when the rail is narrow. */}
       <div className={`flex items-center h-[52px] ${collapsed ? 'justify-center px-2' : 'gap-2 px-3'}`}>
         {!collapsed && (
@@ -195,6 +196,7 @@ const Navbar: FC<NavbarProps> = ({ collapsed, onToggleCollapse }) => {
           <Settings size={16} className="flex-shrink-0" />
           {!collapsed && <span>Settings</span>}
         </button>
+      </div>
       </div>
 
     </aside>

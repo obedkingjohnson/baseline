@@ -134,10 +134,10 @@ const ACTION_LABELS: Record<TimelineAction, string> = {
 }
 
 const ACTION_COLORS: Record<TimelineAction, string> = {
-  created: '#EF4444',
-  acknowledged: '#3B82F6',
-  escalated: '#8B5CF6',
-  resolved: '#10B981',
+  created: '#A35D58',
+  acknowledged: '#44403C',
+  escalated: '#5C7394',
+  resolved: '#44403C',
   superseded: '#57534E',
   notified: '#9C4221',
 }
@@ -167,13 +167,13 @@ function SeverityToggle({ value, onChange }: { value: SeverityFilter; onChange: 
 const easeOutExpo = [0.16, 1, 0.3, 1] as [number, number, number, number]
 
 const staggerContainer = {
-  hidden: { opacity: 0 },
-  show: { opacity: 1, transition: { staggerChildren: 0.08 } },
+  hidden: {},
+  show: { transition: { duration: 0.15 } },
 }
 
 const fadeUp = {
-  hidden: { opacity: 0, y: 16 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.25, ease: easeOutExpo } },
+  hidden: { y: 4 },
+  show: { y: 0, transition: { duration: 0.15, ease: easeOutExpo } },
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────
@@ -656,25 +656,15 @@ const AlertsPage: FC = () => {
 
   // ── Table Columns ──
 
-  const fileLabel = (name: string | null) => {
-    const full = name || 'Legacy alert'
-    return { shown: full, full }
-  }
   const clientCell = (r: AlertRecord) => (
     <div className="min-w-0">
       <div className="break-words text-sm text-[#1C1917]">{clientName(r.client_id)}</div>
       <div className="truncate text-xs text-[#57534E]">{assetName(r.asset_id)}</div>
     </div>
   )
-  const idCell = (r: AlertRecord) => {
-    const file = fileLabel(r.source_filename)
-    return (
-      <div className="min-w-0">
-        <div className="truncate text-sm tabular-nums text-[#1C1917]" title={r.id}>{r.id.slice(0, 8).toUpperCase()}</div>
-        <div className="whitespace-normal text-xs text-[#57534E] [overflow-wrap:anywhere]" title={file.full}>{file.shown}</div>
-      </div>
-    )
-  }
+  const idCell = (r: AlertRecord) => (
+    <div className="truncate text-sm tabular-nums text-[#1C1917]" title={r.id}>{r.id.slice(0, 8).toUpperCase()}</div>
+  )
   const withClientName = (rows: AlertRecord[]) => rows.map((row) => ({ ...row, clientName: clientName(row.client_id) }))
 
   const activeColumns: Column<AlertRecord & { clientName: string }>[] = [
@@ -736,11 +726,11 @@ const AlertsPage: FC = () => {
 
         {/* Alert severity and lifecycle are intentionally separate. */}
         <motion.div variants={staggerContainer} initial="hidden" animate="show" className="mb-6 grid grid-cols-5 gap-3">
-          <AlertStatCard label="Critical" value={String(criticalCount)} icon={AlertOctagon} iconBg="bg-[#FEF2F2]" iconColor="#EF4444" />
-          <AlertStatCard label="Moderate" value={String(warningCount)} icon={AlertTriangle} iconBg="bg-[#FEF3C7]" iconColor="#F59E0B" />
-          <AlertStatCard label="Informational" value={String(informationalCount)} icon={AlertCircle} iconBg="bg-[#EFF6FF]" iconColor="#3B82F6" />
-          <AlertStatCard label="Acknowledged" value={String(ackCount)} icon={CheckCheck} iconBg="bg-[#F5F3FF]" iconColor="#7C3AED" />
-          <AlertStatCard label="Resolved" value={String(resolvedAlerts.length)} icon={CheckCircle2} iconBg="bg-[#ECFDF5]" iconColor="#9C4221" />
+          <AlertStatCard label="Critical" value={String(criticalCount)} icon={AlertOctagon} iconBg="bg-[#F3E4E1]" iconColor="#A35D58" />
+          <AlertStatCard label="Moderate" value={String(warningCount)} icon={AlertTriangle} iconBg="bg-[#F4EBD7]" iconColor="#A6854A" />
+          <AlertStatCard label="Informational" value={String(informationalCount)} icon={AlertCircle} iconBg="bg-[#F6F4EF]" iconColor="#44403C" />
+          <AlertStatCard label="Acknowledged" value={String(ackCount)} icon={CheckCheck} iconBg="bg-[#F6F4EF]" iconColor="#44403C" />
+          <AlertStatCard label="Resolved" value={String(resolvedAlerts.length)} icon={CheckCircle2} iconBg="bg-[#F6F4EF]" iconColor="#44403C" />
         </motion.div>
 
         {/* ─── Tabs ─────────────────────────────────────────────────── */}

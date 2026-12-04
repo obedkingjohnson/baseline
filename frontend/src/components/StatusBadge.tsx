@@ -107,9 +107,9 @@ const severityConfig: Record<string, { bg: string; text: string; border: string;
     label: 'Resolved',
   },
   escalated: {
-    bg: 'bg-[#F3E8FF]',
-    text: 'text-[#7E22CE]',
-    border: 'border-[#D8B4FE]',
+    bg: 'bg-[#E4EAF1]',
+    text: 'text-[#3D5278]',
+    border: 'border-[#D3DCE6]',
     label: 'Escalated',
   },
   superseded: {

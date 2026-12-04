@@ -111,9 +111,9 @@ function groupScripts(scripts: ScriptRecord[], clients: Client[]): ScriptGroup[]
 // ─── Stat Card ───────────────────────────────────────────────────
 
 const StatCard: FC<{ icon: typeof FileCode; iconBg: string; iconColor: string; value: string; label: string; subtext?: string; index: number }> =
-    ({ value, label, subtext, index }) => (
-        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: index * 0.08, duration: 0.25, ease: easeOutExpo }} className="sh-card flex h-full flex-col p-4">
+    ({ value, label, subtext }) => (
+        <motion.div initial={{ y: 4 }} animate={{ y: 0 }}
+                    transition={{ duration: 0.15, ease: easeOutExpo }} className="sh-card flex h-full flex-col p-4">
           <div className="text-[13px] text-[#57534E]">{label}</div>
           <div className="mt-1 text-[22px] font-semibold tabular-nums text-[#1C1917]">{value}</div>
           {subtext && <div className="text-[12px] text-[#6B6560] mt-1">{subtext}</div>}
@@ -717,7 +717,7 @@ const Scripts: FC = () => {
             </div>
         )}
 
-        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.25, ease: easeOutExpo }}>
+        <motion.div initial={{ y: 4 }} animate={{ y: 0 }} transition={{ duration: 0.15, ease: easeOutExpo }}>
           <DataTable
               columns={columns}
               data={filteredGroups}

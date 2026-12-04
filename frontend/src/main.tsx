@@ -1,4 +1,5 @@
 import { createRoot } from 'react-dom/client'
+import { MotionConfig } from 'framer-motion'
 import { HashRouter } from 'react-router-dom'
 // Fonts are self-hosted: the CSP allows fonts from this origin only.
 import '@fontsource/instrument-sans/400.css'
@@ -18,7 +19,9 @@ if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-s
 }
 
 createRoot(document.getElementById('root')!).render(
-  <HashRouter>
-    <App />
-  </HashRouter>,
+  <MotionConfig reducedMotion="user" transition={{ duration: 0.15 }}>
+    <HashRouter>
+      <App />
+    </HashRouter>
+  </MotionConfig>,
 )

@@ -29,9 +29,7 @@ const Layout: FC<LayoutProps> = ({ children }) => {
 
       {/* Main content area */}
       <div
-        className={`min-w-0 flex-1 flex flex-col transition-all duration-300 ease-out ${
-          sidebarCollapsed ? 'ml-sidebar-collapsed' : 'ml-sidebar'
-        }`}
+        className="flex min-w-0 flex-1 flex-col"
       >
         <TopBar />
         <OnboardingChecklist />

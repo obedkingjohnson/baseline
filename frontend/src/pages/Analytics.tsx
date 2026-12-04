@@ -316,7 +316,7 @@ const Analytics: FC = () => {
 
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 mt-6 items-stretch">
       <ContentCard className="flex h-full flex-col" contentClassName="flex min-h-0 flex-1 flex-col" title="Estate health distribution">
-        <div className="flex flex-1 flex-col justify-center gap-3 py-2">
+        <div className="flex flex-col items-stretch justify-start gap-3">
           {distribution.map((row) => {
             const peak = Math.max(...distribution.map((item) => item.count), 1)
             return (

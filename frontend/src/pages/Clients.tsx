@@ -87,13 +87,13 @@ const INDUSTRIES = [
 ]
 
 const containerVariants = {
-  hidden: { opacity: 0 },
-  show: { opacity: 1, transition: { staggerChildren: 0.06 } },
+  hidden: {},
+  show: { transition: { duration: 0.15 } },
 }
 
 const itemVariants = {
-  hidden: { opacity: 0, y: 16 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.25, ease: [0.4, 0, 0.2, 1] as [number, number, number, number] } },
+  hidden: { y: 4 },
+  show: { y: 0, transition: { duration: 0.15, ease: [0.4, 0, 0.2, 1] as [number, number, number, number] } },
 }
 
 // Size shared between the real HealthRing and the nil-state placeholder,
@@ -546,7 +546,7 @@ const Clients: FC = () => {
   return (
       <div className="space-y-6">
         {/* Header */}
-        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}
+        <motion.div initial={{ y: 4 }} animate={{ y: 0 }} transition={{ duration: 0.15 }}
                     className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <h1 className="text-h1 text-[#1C1917]">Client Management</h1>
@@ -578,8 +578,7 @@ const Clients: FC = () => {
         </motion.div>
 
         {/* Search & Filter */}
-        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.25, delay: 0.15 }} className="flex flex-col sm:flex-row gap-3">
+        <motion.div initial={{ y: 4 }} animate={{ y: 0 }} transition={{ duration: 0.15 }} className="flex flex-col sm:flex-row gap-3">
           <div className="relative flex-1 max-w-md">
             <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B6560]" />
             <Input type="text" placeholder="Search clients..." value={searchQuery}

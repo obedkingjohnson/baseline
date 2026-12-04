@@ -49,16 +49,13 @@ import {
 const easeOutExpo = [0.16, 1, 0.3, 1] as [number, number, number, number]
 
 const staggerContainer = {
-    hidden: { opacity: 0 },
-    show: {
-        opacity: 1,
-        transition: { staggerChildren: 0.06 },
-    },
+    hidden: {},
+    show: { transition: { duration: 0.15 } },
 }
 
 const cardUp = {
-    hidden: { opacity: 0, y: 12 },
-    show: { opacity: 1, y: 0, transition: { duration: 0.25, ease: easeOutExpo } },
+    hidden: { y: 4 },
+    show: { y: 0, transition: { duration: 0.15, ease: easeOutExpo } },
 }
 
 // ─── Types (mirrors app/schemas/report.py) ─────────────────────────

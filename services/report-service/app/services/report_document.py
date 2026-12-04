@@ -169,7 +169,10 @@ body { font-family: "Instrument Sans", sans-serif; color: #1C1917; font-size: 9.
 .hero .brand { font-size: 9pt; }
 .hero .logo { height: 22px; width: auto; display: block; }
 .cover { padding-top: 8mm; }
-.cover h1 { font-family: "Instrument Serif", serif; font-weight: 400; font-size: 36pt; line-height: 1.05; margin: 0 0 8px; }
+.cover h1 { font-family: "Instrument Serif", serif; font-weight: 400; font-size: 36pt; line-height: 1.05; margin: 0 0 8mm; }
+.cover-meta { margin: 0 0 10mm; }
+.cover-meta td { width: 50%; }
+.fix-cmd { display: block; margin-top: 4px; }
 .cover .client { font-size: 14pt; margin: 0 0 4px; }
 .cover .when { color: #44403C; margin: 0 0 18px; }
 .grade-lockup { margin: 10mm 0; }
@@ -235,12 +238,11 @@ code, .cmd { font-family: "JetBrains Mono", monospace; font-size: 8.5pt; }
 EXECUTIVE = r"""{% extends 'base' %}{% block meta %}{% endblock %}{% block content %}
 <section class="cover">
   {% if cover_logo %}<img class="cover-logo" src="{{ cover_logo }}" alt="{{ product_name }}">{% endif %}
-  <table class="meta-row"><tr>
-    <td><div class="k">Client</div><div>{{ client_name }}</div></td>
+  <h1>{{ client_name }}</h1>
+  <table class="meta-row cover-meta"><tr>
     <td><div class="k">Period</div><div>{{ date_range.start }} to {{ date_range.end }}</div></td>
     <td><div class="k">Prepared for</div><div>{{ requested_by }}</div></td>
   </tr></table>
-  <h1>{{ client_name }}</h1>
   <div class="grade-lockup">
     <span class="grade-letter">{{ data.effective_status|grade_label }}</span>
     <span class="grade-score">{{ data.health_score }}</span>
@@ -275,7 +277,7 @@ EXECUTIVE = r"""{% extends 'base' %}{% block meta %}{% endblock %}{% block conte
 <table class="fact">
   <tr><th>Finding</th><td>{{ f.metric }} on {{ f.asset }}</td><th>Recorded</th><td>{{ f.value }}{% if f.unit %} {{ f.unit }}{% endif %}</td></tr>
   <tr><th>Threshold</th><td>{{ f.threshold }}</td><th>Why</th><td>{{ f.why }}</td></tr>
-  <tr><th>Fix</th><td colspan="3">{{ f.fix_text or f.fix }}{% if f.fix_cmd %} <code>{{ f.fix_cmd }}</code>{% endif %}</td></tr>
+  <tr><th>Fix</th><td colspan="3">{{ f.fix_text or f.fix }}{% if f.fix_cmd %}<span class="fix-cmd"><code>{{ f.fix_cmd }}</code></span>{% endif %}</td></tr>
   {% if f.confirm %}<tr><th>Check</th><td colspan="3"><code>{{ f.confirm }}</code></td></tr>{% endif %}
 </table>
 {% endfor %}
