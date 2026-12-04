@@ -8,7 +8,7 @@ import {
 } from 'lucide-react'
 import {
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  LineChart, Line, ReferenceLine,
+  LineChart, Line, ReferenceLine, Legend,
 } from 'recharts'
 import ContentCard from '@/components/ContentCard'
 import DataTable from '@/components/DataTable'
@@ -26,6 +26,27 @@ const GRADE_TINT: Record<string, string> = {
   Moderate: '#F4EBD7',
   Low: '#E4EAF1',
   Pass: '#E3F0E6',
+}
+
+const SERIES_INK = ['#A35D58', '#A6854A', '#4E8A66']
+
+function formatTrendDay(value: string): string {
+  const date = new Date(`${value}T00:00:00Z`)
+  if (Number.isNaN(date.getTime())) return value
+  return `${date.getUTCDate()} ${date.toLocaleString('en-GB', { month: 'short', timeZone: 'UTC' })}`
+}
+
+function weeklyTicks(dates: string[]): string[] {
+  if (!dates.length) return []
+  const picked: string[] = []
+  for (let index = 0; index < dates.length; index += 7) picked.push(dates[index])
+  const last = dates[dates.length - 1]
+  if (picked[picked.length - 1] !== last) {
+    const gap = dates.length - 1 - dates.indexOf(picked[picked.length - 1])
+    if (gap < 4) picked[picked.length - 1] = last
+    else picked.push(last)
+  }
+  return picked
 }
 
 const cardVariants = {
@@ -300,7 +321,7 @@ const Dashboard: FC = () => {
     const scores = data.flatMap((row) => names.map((name) => row[name])).filter((value): value is number => typeof value === 'number')
     const low = scores.length ? Math.max(0, Math.floor((Math.min(...scores) - 8) / 5) * 5) : 0
     const high = scores.length ? Math.min(100, Math.ceil((Math.max(...scores) + 8) / 5) * 5) : 100
-    return { names, data, domain: [low, Math.max(high, low + 20)] as [number, number] }
+    return { names, data, ticks: weeklyTicks(days), domain: [low, Math.max(high, low + 20)] as [number, number] }
   }, [filteredAssets])
 
   const categoryChartData = useMemo(() => PERFORMANCE_CATEGORIES.map(category => {
@@ -547,7 +568,22 @@ const Dashboard: FC = () => {
 
       <motion.div custom={6} variants={cardVariants} initial="hidden" animate="visible" className="mb-8">
         <ContentCard title="Health trend" actions={<span className="text-body-sm text-[#57534E]">Worst score per client, {selectionLabel}</span>}>
-          <div className="h-[280px]">{healthTrend.data.length === 0 ? <div className="h-full flex items-center justify-center text-body-sm text-[#44403C]">No analysed output files yet, so there is no trend to draw.</div> : <ResponsiveContainer width="100%" height="100%"><LineChart data={healthTrend.data} margin={{ top: 12, right: 12, left: 0, bottom: 0 }}><CartesianGrid stroke="#E6E1D6" vertical={false} /><XAxis dataKey="date" tick={{ fontSize: 12, fill: '#44403C' }} axisLine={{ stroke: '#E6E1D6' }} tickLine={false} tickFormatter={(v: string) => { const d = new Date(v); return `${d.getDate()} ${d.toLocaleString('en', { month: 'short' })}` }} /><YAxis domain={healthTrend.domain} tick={{ fontSize: 12, fill: '#44403C' }} axisLine={false} tickLine={false} /><Tooltip content={<CustomTooltip />} /><ReferenceLine y={40} stroke="#C4A8A4" strokeDasharray="3 3" label={{ value: 'Critical', fill: '#7A534E', fontSize: 11 }} /><ReferenceLine y={70} stroke="#D4C4A8" strokeDasharray="3 3" label={{ value: 'Moderate', fill: '#7A6848', fontSize: 11 }} />{healthTrend.names.map((name, index) => <Line key={name} type="monotone" dataKey={name} stroke={['#1C1917', '#9C4221', '#3D5278'][index % 3]} strokeWidth={1.5} dot={false} connectNulls />)}</LineChart></ResponsiveContainer>}</div>
+          <div className="h-[300px]">{healthTrend.data.length === 0 ? <div className="h-full flex items-center justify-center text-body-sm text-[#44403C]">No analysed output files yet, so there is no trend to draw.</div> : (
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={healthTrend.data} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
+                <CartesianGrid stroke="#E6E1D6" vertical={false} />
+                <XAxis dataKey="date" ticks={healthTrend.ticks} interval={0} tick={{ fontSize: 12, fill: '#44403C' }} axisLine={{ stroke: '#E6E1D6' }} tickLine={false} tickFormatter={formatTrendDay} />
+                <YAxis domain={healthTrend.domain} tick={{ fontSize: 12, fill: '#44403C' }} axisLine={false} tickLine={false} />
+                <Tooltip content={<CustomTooltip />} />
+                <Legend verticalAlign="top" align="right" iconType="plainline" wrapperStyle={{ fontSize: 12, color: '#44403C', paddingBottom: 8 }} />
+                <ReferenceLine y={40} stroke="#C4A8A4" strokeDasharray="3 3" label={{ value: 'Critical', fill: '#7A534E', fontSize: 11 }} />
+                <ReferenceLine y={70} stroke="#D4C4A8" strokeDasharray="3 3" label={{ value: 'Moderate', fill: '#7A6848', fontSize: 11 }} />
+                {healthTrend.names.map((name, index) => (
+                  <Line key={name} type="monotone" dataKey={name} name={name} stroke={SERIES_INK[index % SERIES_INK.length]} strokeWidth={1.75} dot={false} connectNulls isAnimationActive={false} />
+                ))}
+              </LineChart>
+            </ResponsiveContainer>
+          )}</div>
         </ContentCard>
       </motion.div>
 

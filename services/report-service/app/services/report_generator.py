@@ -28,7 +28,7 @@ from services.shared.health_scoring import canonical_severity, health_grade, hea
 
 logger = logging.getLogger(__name__)
 
-from app.services.report_document import BASE, EXECUTIVE, COMPLIANCE, CAPACITY, INCIDENT, CUSTOM, why_for, fix_for, check_for, metric_label
+from app.services.report_document import BASE, EXECUTIVE, COMPLIANCE, CAPACITY, INCIDENT, CUSTOM, why_for, fix_for, fix_parts, check_for, metric_label
 
 from app.services.builder import TEMPLATE as BUILDER  # noqa: E402
 
@@ -349,7 +349,7 @@ async def gather_data(template_type: ReportTemplateType, client_id: uuid.UUID, d
                     "category": category_label(key), "metric": shown, "metric_key": name,
                     "value": metric.get("value"), "unit": metric.get("unit") or "",
                     "severity": sev, "warning": metric.get("threshold_warning"), "critical": metric.get("threshold_critical"),
-                    "why": why_for(name), "fix": fix_for(name), "confirm": check_for(name),
+                    "why": why_for(name), "fix": fix_for(name), "fix_text": fix_parts(name)[0], "fix_cmd": fix_parts(name)[1], "confirm": check_for(name),
                 }
                 threshold = metric.get("threshold_critical") if sev == "critical" else metric.get("threshold_warning")
                 row["threshold"] = threshold if threshold is not None else "-"

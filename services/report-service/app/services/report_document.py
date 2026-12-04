@@ -60,30 +60,34 @@ WHY = {
     "security_findings": "These security findings are still open on the system.",
 }
 
+# Prose, then the command an AIX 7.2 or 7.3 admin would run.
+# chps -s grows an existing paging space. mkps creates one.
+# Entitled capacity is an HMC change. maxuproc is a process limit, not entitlement.
+# en0 is the interface. ent0 is the adapter.
 FIX = {
-    "utilization_percent": "Raise the LPAR entitlement: chdev -l sys0 -a maxuproc=4096",
-    "wait_percent": "Move the hot filesystems off the busy disks: migratepv hdisk0 hdisk1",
-    "load_average_1m": "Stop the runaway process, or raise entitlement: chdev -l sys0 -a maxuproc=4096",
-    "memory_used_percent": "Raise the LPAR memory in the HMC profile, then restart the LPAR from that profile",
-    "paging_space_used_percent": "Add a paging space: chps -s 8 hd6",
-    "page_outs": "Add memory in the HMC profile, or cut the working set",
-    "capacity_percent": "Grow /var: chfs -a size=+2G /var",
-    "max_disk_utilization_percent": "Spread the busy volumes: migratepv hdisk0 hdisk1",
-    "read_latency_ms": "Move the hot logical volume off the busy disk: migratepv hdisk1 hdisk3",
-    "write_latency_ms": "Move the hot logical volume off the busy disk: migratepv hdisk1 hdisk3",
-    "missing_physical_volumes": "Return the missing disk to the volume group: cfgmgr",
-    "failed_paths": "Restore the failed path: chpath -l hdisk2 -p fscsi0 -s ena",
-    "missing_paths": "Bring the missing path back: cfgmgr",
-    "fc_errors": "Reset the adapter after the cable is reseated: diag",
-    "error_percent": "Replace the cable or move the port: chdev -l ent0 -a state=up",
-    "drop_percent": "Raise the adapter buffers: chdev -l ent0 -a rx_size=4096",
-    "failed_services": "Restart the failed service: startsrc -s inetd",
-    "failed_nodes": "Rejoin the failed node: clstart -m node",
-    "entitlement_consumption_percent": "Raise the entitlement in the HMC profile",
-    "boot_age_days": "Schedule the reboot: shutdown -Fr",
-    "failed_devices": "Reconfigure the device: cfgmgr",
-    "failed_compliance_checks": "Apply the drifted tuning from the rulebook",
-    "security_findings": "Close remote root login: chuser rlogin=false root",
+    "utilization_percent": ("Raise entitled capacity on the HMC", "chhwres -r proc -m <managed-system> -o a -p <lpar> --procunits 0.5"),
+    "wait_percent": ("Move the busy logical volume off the hot disk", "migratepv -l lvdata hdisk0 hdisk1"),
+    "load_average_1m": ("Stop the runaway process, or raise entitled capacity on the HMC", "chhwres -r proc -m <managed-system> -o a -p <lpar> --procunits 0.5"),
+    "memory_used_percent": ("Add memory on the HMC", "chhwres -r mem -m <managed-system> -o a -p <lpar> -q 4096"),
+    "paging_space_used_percent": ("Grow paging space hd6 by 8 LPs", "chps -s 8 hd6"),
+    "page_outs": ("Add memory on the HMC", "chhwres -r mem -m <managed-system> -o a -p <lpar> -q 4096"),
+    "capacity_percent": ("Grow /var", "chfs -a size=+2G /var"),
+    "max_disk_utilization_percent": ("Move the busy logical volume to a quieter disk", "migratepv -l lvdata hdisk0 hdisk1"),
+    "read_latency_ms": ("Move the hot logical volume off the busy disk", "migratepv -l lvdata hdisk1 hdisk3"),
+    "write_latency_ms": ("Move the hot logical volume off the busy disk", "migratepv -l lvdata hdisk1 hdisk3"),
+    "missing_physical_volumes": ("Rediscover the disk, then vary on the volume group", "cfgmgr"),
+    "failed_paths": ("Enable the failed path", "chpath -l hdisk2 -p fscsi0 -s ena"),
+    "missing_paths": ("Rediscover the missing path", "cfgmgr"),
+    "fc_errors": ("Reconfigure the fibre adapter after the cable is reseated", "cfgmgr -l fcs0"),
+    "error_percent": ("Bring the interface up after the cable is replaced", "chdev -l en0 -a state=up"),
+    "drop_percent": ("Raise the adapter receive queue for the next boot", "chdev -l ent0 -a rx_que_sz=8192 -P"),
+    "failed_services": ("Restart the failed service", "startsrc -s inetd"),
+    "failed_nodes": ("Start cluster services on the node", "clstart -m <node>"),
+    "entitlement_consumption_percent": ("Raise entitled capacity on the HMC", "chhwres -r proc -m <managed-system> -o a -p <lpar> --procunits 0.5"),
+    "boot_age_days": ("Reboot at the next window", "shutdown -Fr"),
+    "failed_devices": ("Reconfigure the failed device", "cfgmgr"),
+    "failed_compliance_checks": ("Set the drifted tunable back to the rulebook value", "no -p -o <tunable>=<value>"),
+    "security_findings": ("Close remote root login", "chuser rlogin=false root"),
 }
 
 CHECK = {
@@ -104,7 +108,7 @@ CHECK = {
     "error_percent": "entstat -d ent0",
     "drop_percent": "entstat -d ent0",
     "failed_services": "lssrc -a",
-    "failed_nodes": "cldump",
+    "failed_nodes": "clRGinfo",
     "entitlement_consumption_percent": "lparstat -i",
     "boot_age_days": "uptime",
     "failed_devices": "errpt",
@@ -132,8 +136,18 @@ def why_for(metric_key: str) -> str:
     return text or "The recorded value is past the threshold for this grade."
 
 
+def fix_parts(metric_key: str) -> tuple[str, str]:
+    item = FIX.get(str(metric_key or ""))
+    if not item:
+        return "", ""
+    return item
+
+
 def fix_for(metric_key: str) -> str:
-    return FIX.get(str(metric_key or ""), "")
+    text, command = fix_parts(metric_key)
+    if text and command:
+        return f"{text}: {command}"
+    return text or command
 
 
 def check_for(metric_key: str) -> str:
@@ -169,10 +183,11 @@ body { font-family: "Instrument Sans", sans-serif; color: #1C1917; font-size: 9.
 h2 { font-family: "Instrument Serif", serif; font-weight: 400; font-size: 18pt; margin: 16px 0 8px; padding-bottom: 4px; border-bottom: 1px solid #E6E1D6; }
 h3 { font-family: "Instrument Serif", serif; font-weight: 400; font-size: 13pt; margin: 12px 0 4px; }
 p { margin: 0 0 8px; }
-.meta { margin-top: 8px; font-size: 8.5pt; }
-.meta strong { display: block; color: #C4A090; font-size: 8pt; font-weight: 600; }
+.meta-row { width: 100%; border-collapse: collapse; margin: 8px 0 0; }
+.meta-row td { width: 33%; border: 0; padding: 0 16px 0 0; vertical-align: top; }
+.meta-row .k { color: #44403C; font-size: 8pt; font-weight: 600; }
 table { width: 100%; border-collapse: collapse; margin: 4px 0 10px; font-size: 8.5pt; }
-th { text-align: left; font-weight: 600; color: #44403C; padding: 6px 8px 6px 0; border-bottom: 1px solid #1C1917; background: transparent; }
+th { text-align: left; font-weight: 600; color: #44403C; padding: 6px 8px 6px 0; border-bottom: 1px solid #1C1917; background: transparent; vertical-align: top; }
 td { padding: 5px 8px 5px 0; border-bottom: 1px solid #E6E1D6; vertical-align: top; }
 .small { font-size: 8pt; color: #44403C; }
 code, .cmd { font-family: "JetBrains Mono", monospace; font-size: 8.5pt; }
@@ -188,8 +203,8 @@ code, .cmd { font-family: "JetBrains Mono", monospace; font-size: 8.5pt; }
 .cover-logo { height: 36px; width: auto; margin-bottom: 10mm; }
 .fact { width: 100%; border-collapse: collapse; margin: 0 0 8px; page-break-inside: avoid; }
 .fact { table-layout: fixed; }
-.fact th { width: 18%; font-weight: 600; color: #44403C; border-bottom: 1px solid #E6E1D6; padding: 3px 8px 3px 0; }
-.fact td { width: 32%; border-bottom: 1px solid #E6E1D6; padding: 3px 8px 3px 0; }
+.fact th { width: 18%; font-weight: 600; color: #44403C; border-bottom: 1px solid #E6E1D6; padding: 4px 8px 4px 0; vertical-align: top; }
+.fact td { width: 32%; border-bottom: 1px solid #E6E1D6; padding: 4px 8px 4px 0; vertical-align: top; }
 .dist-n { display: inline-block; width: 28px; text-align: right; font-size: 9pt; }
 .finding { margin: 0 0 10px; page-break-inside: avoid; }
 .finding p { margin: 0 0 3px; }
@@ -204,17 +219,27 @@ code, .cmd { font-family: "JetBrains Mono", monospace; font-size: 8.5pt; }
 .footer { margin-top: 16px; border-top: 1px solid #E6E1D6; padding-top: 6px; color: #57534E; font-size: 8pt; }
 {{ brand_css|safe }}
 </style></head><body>
-<div class="hero">{% if brand_logo %}<img class="logo" src="{{ brand_logo }}" alt="{{ product_name }}">{% else %}<div class="brand">{{ product_name }}</div>{% endif %}<h1>{{ title }}</h1></div>
-<p class="meta">{{ client_name }}{% if period_label %}. {{ period_label }}: {{ period_text }}{% endif %}. {{ requested_by }}</p>
+<div class="hero">{% if brand_logo and not cover_logo %}<img class="logo" src="{{ brand_logo }}" alt="{{ product_name }}">{% elif not cover_logo %}<div class="brand">{{ product_name }}</div>{% endif %}<h1>{{ title }}</h1></div>
+{% block meta %}
+<table class="meta-row"><tr>
+  <td><div class="k">Client</div><div>{{ client_name }}</div></td>
+  {% if period_label %}<td><div class="k">{{ period_label }}</div><div>{{ period_text }}</div></td>{% endif %}
+  <td><div class="k">Prepared for</div><div>{{ requested_by }}</div></td>
+</tr></table>
+{% endblock %}
 {% block content %}{% endblock %}
 <div class="footer">{{ product_name }}. Figures are the latest completed analysis in the selected period.</div>
 </body></html>
 """
 
-EXECUTIVE = r"""{% extends 'base' %}{% block content %}
+EXECUTIVE = r"""{% extends 'base' %}{% block meta %}{% endblock %}{% block content %}
 <section class="cover">
   {% if cover_logo %}<img class="cover-logo" src="{{ cover_logo }}" alt="{{ product_name }}">{% endif %}
-  <p class="when">{{ date_range.start }} to {{ date_range.end }}</p>
+  <table class="meta-row"><tr>
+    <td><div class="k">Client</div><div>{{ client_name }}</div></td>
+    <td><div class="k">Period</div><div>{{ date_range.start }} to {{ date_range.end }}</div></td>
+    <td><div class="k">Prepared for</div><div>{{ requested_by }}</div></td>
+  </tr></table>
   <h1>{{ client_name }}</h1>
   <div class="grade-lockup">
     <span class="grade-letter">{{ data.effective_status|grade_label }}</span>
@@ -250,7 +275,7 @@ EXECUTIVE = r"""{% extends 'base' %}{% block content %}
 <table class="fact">
   <tr><th>Finding</th><td>{{ f.metric }} on {{ f.asset }}</td><th>Recorded</th><td>{{ f.value }}{% if f.unit %} {{ f.unit }}{% endif %}</td></tr>
   <tr><th>Threshold</th><td>{{ f.threshold }}</td><th>Why</th><td>{{ f.why }}</td></tr>
-  <tr><th>Fix</th><td colspan="3">{{ f.fix }}</td></tr>
+  <tr><th>Fix</th><td colspan="3">{{ f.fix_text or f.fix }}{% if f.fix_cmd %} <code>{{ f.fix_cmd }}</code>{% endif %}</td></tr>
   {% if f.confirm %}<tr><th>Check</th><td colspan="3"><code>{{ f.confirm }}</code></td></tr>{% endif %}
 </table>
 {% endfor %}

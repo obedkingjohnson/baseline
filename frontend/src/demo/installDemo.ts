@@ -101,14 +101,16 @@ systems.forEach((system) => {
 
 function history(score: number) {
   const points = []
-  const start = Date.now() - 29 * DAY
-  for (let i = 0; i < 30; i += 1) {
-    const wave = Math.round(Math.sin(i / 4) * 6 + ((i % 5) - 2))
-    const day = new Date(start + i * DAY)
+  const end = new Date()
+  end.setUTCHours(12, 0, 0, 0)
+  for (let ago = 29; ago >= 0; ago -= 1) {
+    const day = new Date(end.getTime() - ago * DAY)
+    const index = 29 - ago
+    const wave = Math.round(Math.sin(index / 3.2) * 7 + ((index % 5) - 2))
     points.push({
       day: day.toISOString().slice(0, 10),
       timestamp: day.toISOString(),
-      score: Math.max(8, Math.min(99, score + wave - (i > 24 ? 4 : 0))),
+      score: Math.max(8, Math.min(99, score + wave)),
     })
   }
   points[points.length - 1].score = score

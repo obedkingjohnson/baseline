@@ -643,13 +643,15 @@ const AssetDetail: FC = () => {
           </div>
         </div>
 
-        <div className="mt-8 grid items-end gap-8 border-b border-[#E6E1D6] pb-8 lg:grid-cols-[auto_minmax(0,1fr)]">
-          <div className="flex items-end gap-4">
-            <span aria-label={headerScore === null ? undefined : healthScoreExplanation(headerScore, headerSeverity)} className="font-serif text-[72px] leading-none text-[#1C1917] tabular-nums">{headerScore === null ? '-' : headerScore}</span>
-            <StatusBadge severity={headerSeverity} size="lg" />
+        <div className="mt-8 grid items-start gap-8 border-b border-[#E6E1D6] pb-8 lg:grid-cols-[auto_minmax(0,1fr)]">
+          <div className="pt-[22px]">
+            <div className="flex items-end gap-3">
+              <span aria-label={headerScore === null ? undefined : healthScoreExplanation(headerScore, headerSeverity)} className="font-serif text-[72px] leading-none text-[#1C1917] tabular-nums">{headerScore === null ? '-' : headerScore}</span>
+              <StatusBadge severity={headerSeverity} size="lg" className="mb-1.5" />
+            </div>
           </div>
           <div className="min-w-0">
-            <div className="mb-1 flex items-baseline justify-between gap-3">
+            <div className="mb-1 flex h-[18px] items-baseline justify-between gap-3">
               <p className="text-[13px] text-[#44403C]">30-day score</p>
               <p className="text-[13px] text-[#44403C]">{lastChecked ? `Last checked ${formatRelativeTime(lastChecked)}` : 'Never checked'}</p>
             </div>
@@ -1050,7 +1052,7 @@ function FindingsBoard({ parsed, previous, previousWhen, checks }: { parsed: any
     if (delta === 0) return []
     const direction = delta > 0 ? 'up' : 'down'
     const noun = row.value.includes('%') ? 'points' : (String(row.value).match(/[a-zA-Z%]+/)?.[0] || 'points')
-    return [{ key: row.key, line: `${row.check} ${direction} ${Math.abs(delta)} ${noun} since ${when}` }]
+    return [{ key: row.key, up: delta > 0, worse: delta > 0, line: `${row.check} ${direction} ${Math.abs(delta)} ${noun} since ${when}` }]
   })
   const groups = ['critical', 'moderate', 'low', 'pass'].filter((grade) => rows.some((row) => row.grade === grade))
   return (
@@ -1062,7 +1064,14 @@ function FindingsBoard({ parsed, previous, previousWhen, checks }: { parsed: any
           <p className="mt-2 text-[14px] text-[#44403C]">{previous ? 'No measured value moved since the previous capture.' : 'No earlier capture to compare.'}</p>
         ) : (
           <ul className="mt-3 flex flex-wrap gap-2">
-            {drift.map((item) => <li key={item.key} className="rounded-[6px] bg-[#F6F4EF] px-3 py-1.5 text-[14px] text-[#1C1917]">{item.line}</li>)}
+            {drift.map((item) => (
+              <li key={item.key} className={`inline-flex items-center gap-2 rounded-[6px] px-3 py-1.5 text-[14px] ${item.worse ? 'bg-[#F3E4E1] text-[#7A534E]' : 'bg-[#E3F0E6] text-[#1F6B45]'}`}>
+                <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true" className="shrink-0">
+                  {item.up ? <path d="M5 1.5 L8.5 8 H1.5 Z" fill="currentColor" /> : <path d="M1.5 2 H8.5 L5 8.5 Z" fill="currentColor" />}
+                </svg>
+                {item.line}
+              </li>
+            ))}
           </ul>
         )}
       </div>

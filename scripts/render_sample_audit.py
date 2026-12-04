@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "services" / "report-service"))
 
-from app.services.report_document import BASE, EXECUTIVE, check_for, fix_for, metric_label, why_for  # noqa: E402
+from app.services.report_document import BASE, EXECUTIVE, check_for, fix_for, fix_parts, metric_label, why_for  # noqa: E402
 from services.shared.health_scoring import health_grade_label  # noqa: E402
 
 
@@ -20,7 +20,8 @@ def row(asset, metric, value, unit, severity, warning, critical):
     return {
         "asset": asset, "metric": metric_label(metric), "metric_key": metric,
         "value": value, "unit": unit, "severity": severity,
-        "threshold": threshold, "why": why_for(metric), "fix": fix_for(metric), "confirm": check_for(metric),
+        "threshold": threshold, "why": why_for(metric), "fix": fix_for(metric),
+        "fix_text": fix_parts(metric)[0], "fix_cmd": fix_parts(metric)[1], "confirm": check_for(metric),
     }
 
 
