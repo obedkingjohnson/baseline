@@ -22,7 +22,7 @@ import SiteInputsCard from '@/components/assets/SiteInputsCard'
 import HealthRing from '@/components/HealthRing'
 import StatusBadge from '@/components/StatusBadge'
 import { useAuth } from '@/contexts/AuthContext'
-import { displayedHealthScore, healthGrade, healthGradeLabelFrom, healthSeverityTextClass, matchingHealthScore, normalizeHealthSeverity, scoreWithExclusions } from '@/utils/healthSeverity'
+import { displayedHealthScore, healthGrade, healthGradeLabel, healthGradeLabelFrom, healthSeverityTextClass, matchingHealthScore, normalizeHealthSeverity, scoreWithExclusions } from '@/utils/healthSeverity'
 import { collectPerformanceChecks, performanceStatusLabel, resolvePerformanceSeverity, scoreableMetricKeys } from '@/utils/performanceMetrics'
 import { resolvePlatformLabel } from '@/utils/platformLabel'
 import { analysisHasRawCapture, categoryInclusion, groupInclusion, type InclusionState } from '@/utils/scoreExclusions'
@@ -650,7 +650,7 @@ const AssetDetail: FC = () => {
             <div>
               <p className="text-sm text-[#1C1917]">Score</p>
               <div className="mt-1 flex items-baseline gap-4">
-                <p className="font-serif text-[56px] leading-none text-[#1C1917]">{headerScore === null ? '-' : headerScore}</p>
+                <p className="font-serif text-[56px] leading-none text-[#1C1917]" aria-label={headerScore === null ? undefined : `Health score ${headerScore}/100. Status: ${healthGradeLabel(headerSeverity)}.`}>{headerScore === null ? '-' : headerScore}</p>
                 <StatusBadge severity={headerSeverity} size="lg" />
               </div>
               <p className="mt-2 text-sm text-[#1C1917]">{asset.os_version || getSpecificSystemType(asset.os_version)} · {clientName || 'No client'} · {lastChecked ? `Checked ${formatRelativeTime(lastChecked)}` : 'Not checked'}</p>
@@ -658,6 +658,7 @@ const AssetDetail: FC = () => {
             <div className="min-w-0 flex-1 lg:max-w-[480px]">
               <p className="mb-2 text-sm text-[#1C1917]">Health history</p>
               <ScoreSparkline points={sparklineData} />
+              <p className="mt-1 text-sm text-[#1C1917]">{sparklineData.length === 1 ? 'Score from the latest upload' : 'Score history from uploads'}</p>
               <div className="mt-2 flex flex-wrap gap-2 text-sm text-[#1C1917]">
                 {sparklineData.length >= 2 && sparklineData[sparklineData.length - 1].score !== sparklineData[0].score && (
                   <span>Score moved from {Math.round(sparklineData[0].score)} to {Math.round(sparklineData[sparklineData.length - 1].score)}.</span>
