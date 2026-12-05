@@ -296,7 +296,12 @@ export function installDemo() {
     ]))
     if (path.includes('/scripts')) return json(page([{ id: 'sc-1', name: 'aix-snap', current: { version: '1.4.2' }, updated_at: new Date().toISOString() }]))
     if (path.includes('/system-types')) return json({ items: [{ id: 'aix', code: 'AIX', name: 'AIX', label: 'AIX', is_active: true, versions: [{ id: 'aix72', label: '7.2' }, { id: 'aix73', label: '7.3' }] }, { id: 'vios', code: 'VIOS', name: 'VIOS', label: 'VIOS', is_active: true, versions: [{ id: 'v31', label: '3.1' }] }] })
-    if (path.includes('/auth/security-policy')) return json({ min_length: 12, require_mfa: true, session_timeout_minutes: 30 })
+    if (path.includes('/auth/security-policy')) return json({
+      password: { min_length: 12, require_upper: true, require_lower: true, require_digit: true, require_symbol: true, expiry_days: 0 },
+      session: { timeout_minutes: 30 },
+      api_keys: { enabled: true, max_per_user: 5, max_lifetime_days: 90 },
+    })
+    if (path.includes('/auth/retention-policy')) return json({ audit_days: 365, erase_deactivated_after_days: 0, health_days: 395, reports_days: 730, uploads_days: 395 })
     if (path.includes('/auth/api-keys')) return json([])
     if (path.includes('/auth/login-history')) return json({ items: [] })
     if (path.includes('/settings/notifications')) return json({ email_enabled: true })

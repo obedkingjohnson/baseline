@@ -227,7 +227,7 @@ export const RulebookSettings: FC<{ onSave: (m: string) => void; onError: (m: st
         <div className="flex justify-end mt-4"><Button onClick={saveGrades}>Save grades</Button></div>
       </section>
       <section>
-        <div className="flex items-end justify-between gap-3 mb-4">
+        <div className="flex items-start justify-between gap-3 mb-4">
           <div className="flex-1 max-w-sm">
             <label className={label} htmlFor="rulebook-name">New rulebook</label>
             <Input id="rulebook-name" value={name} onChange={(event) => setName(event.target.value)} />
@@ -237,7 +237,7 @@ export const RulebookSettings: FC<{ onSave: (m: string) => void; onError: (m: st
               Import
               <input className="sr-only" type="file" accept=".json,.yaml,.yml" onChange={(event) => importBook(event.target.files?.[0])} />
             </label>
-            <Button onClick={create}>Create rulebook</Button>
+            <Button onClick={create} className="self-end">Create rulebook</Button>
           </div>
         </div>
         <table className="w-full text-sm">
@@ -290,13 +290,13 @@ export const ReportTemplateSettings: FC<{ onSave: (m: string) => void; onError: 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
       <div className="space-y-4">
-        <div className="flex items-end gap-2">
+        <div className="flex items-start gap-2">
           <div className="flex-1">
             <label className={label}>Template</label>
             <AppSelect className="w-full" aria-label="Template" value={draft.id || ''} onValueChange={(id) => setDraft(templates.find((item) => item.id === id) || draft)}
               options={templates.filter((item) => item.id).map((item) => ({ value: item.id, label: item.name }))} />
           </div>
-          <Button variant="outline" onClick={() => setDraft({ name: 'New template', intro: 'Prepared for {{client_name}} on {{date}}.', conclusion: 'Score {{score}}.', header: '{{product_name}}', footer: '{{product_name}}', sections: draft.sections, is_default: false })}>New template</Button>
+          <Button variant="outline" className="self-end" onClick={() => setDraft({ name: 'New template', intro: 'Prepared for {{client_name}} on {{date}}.', conclusion: 'Score {{score}}.', header: '{{product_name}}', footer: '{{product_name}}', sections: draft.sections, is_default: false })}>New template</Button>
         </div>
         <div>
           <label className={label} htmlFor="tpl-name">Name</label>

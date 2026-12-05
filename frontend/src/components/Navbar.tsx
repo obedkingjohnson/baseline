@@ -31,6 +31,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 
 interface NavItem {
   label: string
@@ -125,13 +126,12 @@ function initials(name?: string, email?: string) {
 }
 
 function ProfileAvatar({ user }: { user: AuthUser | null }) {
-  if (user?.avatar) {
-    return <img src={user.avatar} alt="" className="size-8 rounded-lg object-cover bg-[#EFEBE4]" />
-  }
+  const mark = 'bg-[#E7E3DC] text-[11px] font-medium text-[#1C1917]'
   return (
-    <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#E7E3DC] text-[11px] font-medium text-[#1C1917]">
-      {initials(user?.name, user?.email)}
-    </span>
+    <Avatar size="sm" className={mark}>
+      {user?.avatar ? <AvatarImage src={user.avatar} alt="" className="object-cover" /> : null}
+      <AvatarFallback className={mark}>{initials(user?.name, user?.email)}</AvatarFallback>
+    </Avatar>
   )
 }
 
