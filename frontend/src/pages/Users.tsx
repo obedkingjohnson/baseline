@@ -475,7 +475,7 @@ const UserForm: FC<{ data: UserFormData; onChange: (d: UserFormData) => void; is
                 <div className="flex items-center justify-between gap-3">
                   <div>
                     <div className="text-sm font-medium text-[#1C1917]">Send invite email</div>
-                    <div className="text-xs text-[#57534E]">Email a link to set their own password.</div>
+                    <div className="text-[11px] leading-4 text-[#57534E]">Email a link to set their own password.</div>
                   </div>
                   <button type="button" aria-pressed={sendInvite} aria-label="Send invite email"
                           onClick={() => onSendInvite(!sendInvite)}
@@ -489,7 +489,7 @@ const UserForm: FC<{ data: UserFormData; onChange: (d: UserFormData) => void; is
                   <label className="sh-label">Password <span className="text-[#EF4444]">*</span></label>
                   <Input className="w-full" type="password" value={data.password}
                          onChange={(e) => onChange({ ...data, password: e.target.value })} placeholder="Temporary password, changed at first sign-in" />
-                  <p className="text-xs text-[#57534E] mt-1">It must meet the password policy in Settings.</p>
+                  <p className="text-[11px] leading-4 text-[#57534E] mt-1">It must meet the password policy in Settings.</p>
                 </div>
             )}
             <div className="grid grid-cols-2 gap-3">
@@ -564,7 +564,7 @@ const UserForm: FC<{ data: UserFormData; onChange: (d: UserFormData) => void; is
             <div className="flex items-center justify-between">
               <div>
                 <div className="text-sm font-medium text-[#1C1917]">Microsoft Authenticator MFA</div>
-                <div className="text-xs text-[#57534E]">User must enrol via Microsoft Authenticator on first login</div>
+                <div className="text-[11px] leading-4 text-[#57534E]">User must enrol via Microsoft Authenticator on first login</div>
               </div>
               <button type="button"
                       onClick={() => onChange({ ...data, mfa_enabled: !data.mfa_enabled })}
