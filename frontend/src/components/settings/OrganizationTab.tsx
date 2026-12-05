@@ -213,7 +213,7 @@ const ReportBranding: FC<{ onSave: (m: string) => void; onError: (m: string) => 
                     <AppSelect className="mt-1 w-full" triggerClassName="w-full" aria-label="Client" value={clientId} placeholder="Select a client" onValueChange={(v) => { setClientId(v); if (v) load(v) }} options={clients.map((c) => ({ value: c.id, label: c.name }))} />
                 </label>
             )}
-            <div className="flex flex-wrap gap-4 items-end">
+            <div className="flex flex-wrap items-start gap-4">
                 <label className="text-xs text-[#57534E]">Primary
                     <input type="color" aria-label="Primary colour" className="block mt-1 h-9 w-16" value={primary} onChange={(e) => setPrimary(e.target.value)} />
                 </label>

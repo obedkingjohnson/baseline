@@ -21,6 +21,7 @@ import { BrandingSettings, NotificationTemplateSettings, ReportTemplateSettings,
 import { AIX_HEALTH_CATEGORIES, catalogueLow } from '@/config/healthCatalog'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Avatar, AvatarFallback, avatarRadiusClass } from '@/components/ui/avatar'
 
 
 
@@ -196,10 +197,12 @@ const ProfileTab: FC<{ onSave: (msg: string) => void; onError: (msg: string) => 
         <div className="space-y-6">
             <div className="flex items-center gap-4 mb-6">
                 <div className="relative group">
-                    <div className="w-20 h-20 rounded-[18.75%] bg-[#171717] flex items-center justify-center text-white text-2xl font-semibold">
-                        {fullName ? fullName.split(' ').map((n) => n[0]).join('').slice(0, 2) : '?'}
-                    </div>
-                    <div className="absolute inset-0 rounded-[18.75%] bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
+                    <Avatar size="lg" className="bg-[#171717] text-2xl font-semibold text-white">
+                        <AvatarFallback className="bg-[#171717] text-2xl font-semibold text-white">
+                            {fullName ? fullName.split(' ').map((n) => n[0]).join('').slice(0, 2) : '?'}
+                        </AvatarFallback>
+                    </Avatar>
+                    <div className={`absolute inset-0 ${avatarRadiusClass.lg} bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer`}>
                         <Camera size={20} className="text-white" />
                     </div>
                 </div>
@@ -207,7 +210,7 @@ const ProfileTab: FC<{ onSave: (msg: string) => void; onError: (msg: string) => 
                     <h2 className="text-h2 text-[#1C1917]">{fullName || 'Loading...'}</h2>
                     <div className="text-sm text-[#171717]">{email}</div>
                     {user?.role && (
-                        <div className="mt-1 inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA]">
+                        <div className="mt-1 inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-[#FEF2F2] text-[#B91C1C]">
                             {roleLabel[user.role] || user.role}
                         </div>
                     )}
@@ -497,7 +500,7 @@ const ThresholdsTab: FC<{ onSave: () => void }> = ({ onSave }) => {
             <div><div className="font-medium text-[#171717]">System-type default thresholds</div><p className="text-sm text-[#44403C] mt-1">These values are the fallback policy for assets of the selected system type. An individual asset can override any metric from its own Thresholds tab without changing the defaults for the rest of the estate.</p></div>
         </div>
         {error && <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-sm text-amber-800">{error}</div>}
-        <div className="sh-card p-5 flex flex-col md:flex-row md:items-end gap-4">
+        <div className="sh-card p-5 flex flex-col md:flex-row md:items-start gap-4">
             <div className="flex-1 max-w-md">
               <label className="sh-label">System type</label>
               <AppSelect className="w-full" aria-label="System type" value={systemType} onValueChange={setSystemType}

@@ -19,6 +19,7 @@ import RowActionsMenu from '@/components/RowActionsMenu'
 import DataTable from '@/components/DataTable'
 import type { Column } from '@/components/DataTable'
 import { Button } from '@/components/ui/button'
+import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { OverlayCloseButton } from '@/components/OverlayCloseButton'
 import { Input } from '@/components/ui/input'
 
@@ -72,12 +73,12 @@ const ROLE_DISPLAY: Record<string, string> = {
   AUDITOR: 'Auditor',
 }
 
-const ROLE_BADGE_STYLES: Record<string, { bg: string; text: string; border: string }> = {
-  PLATFORM_ADMIN: { bg: 'bg-[#FEF2F2]', text: 'text-[#B91C1C]', border: 'border-[#FECACA]' },
-  CLIENT_ADMIN: { bg: 'bg-[#FEF3C7]', text: 'text-[#B45309]', border: 'border-[#FDE68A]' },
-  OPERATOR: { bg: 'bg-[#EFF6FF]', text: 'text-[#1D4ED8]', border: 'border-[#BFDBFE]' },
-  READ_ONLY: { bg: 'bg-[#EFEBE4]', text: 'text-[#57534E]', border: 'border-[#E7E3DC]' },
-  AUDITOR: { bg: 'bg-[#F3E8FF]', text: 'text-[#7C3AED]', border: 'border-[#E9D5FF]' },
+const ROLE_BADGE_STYLES: Record<string, { bg: string; text: string }> = {
+  PLATFORM_ADMIN: { bg: 'bg-[#FEF2F2]', text: 'text-[#B91C1C]' },
+  CLIENT_ADMIN: { bg: 'bg-[#FEF3C7]', text: 'text-[#B45309]' },
+  OPERATOR: { bg: 'bg-[#EFF6FF]', text: 'text-[#1D4ED8]' },
+  READ_ONLY: { bg: 'bg-[#EFEBE4]', text: 'text-[#57534E]' },
+  AUDITOR: { bg: 'bg-[#F3E8FF]', text: 'text-[#7C3AED]' },
 }
 
 const PREDEFINED_ROLES = [
@@ -304,7 +305,7 @@ const RoleBadge: FC<{ role: string; onClick?: () => void }> = ({ role, onClick }
   const styles = ROLE_BADGE_STYLES[role] || ROLE_BADGE_STYLES['READ_ONLY']
   return (
       <button onClick={onClick}
-              className={`inline-flex items-center font-medium border rounded-md px-2 py-0.5 text-xs ${styles.bg} ${styles.text} ${styles.border} ${onClick ? 'cursor-pointer' : 'cursor-default'}`}>
+              className={`inline-flex items-center font-medium rounded-md px-2 py-0.5 text-xs ${styles.bg} ${styles.text} ${onClick ? 'cursor-pointer' : 'cursor-default'}`}>
         {ROLE_DISPLAY[role] || role}
       </button>
   )
@@ -381,9 +382,11 @@ const UserDetailModal: FC<{ user: PlatformUser | null; open: boolean; onClose: (
       <Modal open={open} onClose={onClose} title={user.full_name || user.email} maxWidth="600px">
         <div className="space-y-5">
           <div className="flex items-start gap-4">
-            <div className="w-14 h-14 rounded-[18.75%] bg-[#171717] flex items-center justify-center text-white text-lg font-semibold flex-shrink-0">
-              {(user.full_name || user.email).split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase()}
-            </div>
+            <Avatar size="md" className="bg-[#171717] text-lg font-semibold text-white">
+              <AvatarFallback className="bg-[#171717] text-lg font-semibold text-white">
+                {(user.full_name || user.email).split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase()}
+              </AvatarFallback>
+            </Avatar>
             <div className="flex-1">
               <div className="flex items-center gap-2 mb-1 flex-wrap">
                 <h3 className="text-h3 text-[#1C1917]">{user.full_name || '-'}</h3>
@@ -847,9 +850,11 @@ const UsersPage: FC = () => {
       key: 'email', header: 'User', sortable: true, width: '240px',
       render: (u) => (
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-[#171717] flex items-center justify-center text-white text-xs font-semibold flex-shrink-0">
-              {(u.full_name || u.email).split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase()}
-            </div>
+            <Avatar size="sm" className="bg-[#171717] text-xs font-semibold text-white">
+              <AvatarFallback className="bg-[#171717] text-xs font-semibold text-white">
+                {(u.full_name || u.email).split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase()}
+              </AvatarFallback>
+            </Avatar>
             <div>
               <div className="text-sm font-medium text-[#1C1917]">{u.full_name || '-'}</div>
               <div className="text-xs text-[#57534E]">{u.email}</div>

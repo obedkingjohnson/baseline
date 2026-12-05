@@ -128,7 +128,7 @@ const SecurityTab: FC<{ role: string; onSave: (m: string) => void; onError: (m: 
                 <section className="space-y-3">
                     <h3 className="text-h3 text-[#1C1917]">Password and session policy</h3>
                     {!isPlatform && <p className="text-xs text-[#57534E]">Set by the platform administrator.</p>}
-                    <div className="grid md:grid-cols-3 gap-4">
+                    <div className="grid md:grid-cols-3 items-start gap-4">
                         <Num id="pw-min" label="Minimum length" value={pw.min_length} min={8} max={128} disabled={!isPlatform} onChange={(n) => setPw({ min_length: n })} />
                         <Num id="pw-expiry" label="Password expiry (days)" value={pw.expiry_days} max={3650} disabled={!isPlatform} hint="0 means passwords never expire" onChange={(n) => setPw({ expiry_days: n })} />
                         <Num id="session-timeout" label="Session timeout (minutes)" value={policy.session.timeout_minutes} min={5} max={43200} disabled={!isPlatform}
@@ -144,12 +144,14 @@ const SecurityTab: FC<{ role: string; onSave: (m: string) => void; onError: (m: 
                     {isPlatform && (
                         <>
                             <h4 className="text-sm font-semibold text-[#1C1917] pt-2">API keys</h4>
-                            <div className="grid md:grid-cols-3 gap-4 items-end">
+                            <div className="space-y-4">
                                 <Check_ label="Allow API keys" checked={policy.api_keys.enabled} onChange={(b) => setPolicy({ ...policy, api_keys: { ...policy.api_keys, enabled: b } })} />
-                                <Num id="ak-max" label="Keys per user" value={policy.api_keys.max_per_user} min={1} max={100} onChange={(n) => setPolicy({ ...policy, api_keys: { ...policy.api_keys, max_per_user: n } })} />
-                                <Num id="ak-life" label="Longest key lifetime (days)" value={policy.api_keys.max_lifetime_days} max={3650} hint="0 allows keys that never expire" onChange={(n) => setPolicy({ ...policy, api_keys: { ...policy.api_keys, max_lifetime_days: n } })} />
+                                <div className="grid md:grid-cols-2 gap-4 items-start">
+                                    <Num id="ak-max" label="Keys per user" value={policy.api_keys.max_per_user} min={1} max={100} onChange={(n) => setPolicy({ ...policy, api_keys: { ...policy.api_keys, max_per_user: n } })} />
+                                    <Num id="ak-life" label="Longest key lifetime (days)" value={policy.api_keys.max_lifetime_days} max={3650} hint="0 allows keys that never expire" onChange={(n) => setPolicy({ ...policy, api_keys: { ...policy.api_keys, max_lifetime_days: n } })} />
+                                </div>
+                                <Button onClick={savePolicy} disabled={saving} className="w-fit flex items-center gap-2" variant="default"><Save size={14} /> Save security policy</Button>
                             </div>
-                            <Button onClick={savePolicy} disabled={saving} className="flex items-center gap-2" variant="default"><Save size={14} /> Save security policy</Button>
                         </>
                     )}
                 </section>
@@ -188,10 +190,10 @@ const SecurityTab: FC<{ role: string; onSave: (m: string) => void; onError: (m: 
                 )}
                 </div>
                 {policy?.api_keys.enabled === false ? <p className="text-xs text-[#B45309]">API keys are turned off by the platform administrator.</p> : (
-                    <div className="flex flex-wrap gap-2 items-end">
+                    <div className="flex flex-wrap items-start gap-2">
                         <div><label htmlFor="ak-name" className="sh-label">Key name</label><Input id="ak-name" value={newKeyName} onChange={(e) => setNewKeyName(e.target.value)} placeholder="e.g. monitoring script" /></div>
                         <div><label htmlFor="ak-days" className="sh-label">Expires after (days)</label><Input id="ak-days" type="number" min={1} max={3650} className="w-28" value={newKeyDays} onChange={(e) => setNewKeyDays(Number(e.target.value))} /></div>
-                        <Button onClick={createKey} className="text-sm flex items-center gap-2" variant="outline"><Plus size={14} /> Create key</Button>
+                        <Button onClick={createKey} className="w-fit self-end text-sm flex items-center gap-2" variant="outline"><Plus size={14} /> Create key</Button>
                     </div>
                 )}
             </section>
@@ -200,7 +202,7 @@ const SecurityTab: FC<{ role: string; onSave: (m: string) => void; onError: (m: 
                 <section className="space-y-3">
                     <h3 className="text-h3 text-[#1C1917]">Data retention</h3>
                     <p className="text-xs text-[#57534E]">Data older than these periods is deleted by the daily clean-up. 0 keeps data forever.</p>
-                    <div className="grid md:grid-cols-2 gap-4">
+                    <div className="grid md:grid-cols-2 items-start gap-4">
                         <Num id="ret-audit" label="Audit log (days)" value={retention.audit_days} max={36500} disabled={!isPlatform} hint="At least 365, or 0" onChange={(n) => setRetention({ ...retention, audit_days: n })} />
                         <Num id="ret-health" label="Health metrics and scores (days)" value={retention.health_days} max={36500} disabled={!isPlatform} onChange={(n) => setRetention({ ...retention, health_days: n })} />
                         <Num id="ret-reports" label="Generated reports (days)" value={retention.reports_days} max={36500} disabled={!isPlatform} onChange={(n) => setRetention({ ...retention, reports_days: n })} />
