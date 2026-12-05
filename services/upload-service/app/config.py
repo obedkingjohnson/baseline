@@ -48,5 +48,12 @@ class Settings(SharedSettings):
     # Presigned URL expiry (seconds)
     presigned_url_expiry: int = 3600
 
+    # Automatic collection limits. Tokens are created in Settings, not here.
+    collection_report_max_mb: int = 100
+    collection_metrics_max_bytes: int = 65536
+    collection_enrol_per_minute: int = 30
+    collection_report_per_hour: int = 10
+    collection_metrics_per_minute: int = 120
+
 
 settings = Settings()

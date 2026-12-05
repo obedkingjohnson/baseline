@@ -17,6 +17,7 @@ import SecurityTab from '@/components/settings/SecurityTab'
 import MyDataExport from '@/components/settings/MyDataExport'
 import MfaPanel from '@/components/settings/MfaPanel'
 import AssessmentTab from '@/components/settings/AssessmentTab'
+import CollectionTab from '@/components/settings/CollectionTab'
 import { BrandingSettings, NotificationTemplateSettings, ReportTemplateSettings, RulebookSettings } from '@/components/settings/Customisation'
 import { AIX_HEALTH_CATEGORIES, catalogueLow } from '@/config/healthCatalog'
 import { Button } from '@/components/ui/button'
@@ -127,6 +128,7 @@ const tabs: TabDef[] = [
     { id: 'integrations', label: 'Integrations', icon: Plug, roles: ['PLATFORM_ADMIN'] },
     { id: 'security', label: 'Security', icon: Shield },
     { id: 'privacy', label: 'Privacy', icon: Shield },
+    { id: 'collection', label: 'Automatic collection', icon: Bell, roles: ['PLATFORM_ADMIN', 'CLIENT_ADMIN'] },
 ]
 
 // ═══════════════════════════════════════════════════════════════════
@@ -573,6 +575,7 @@ const SettingsPage: FC = () => {
             case 'integrations': return <IntegrationsTab onSave={showToast} onError={(m) => showToast(m, 'error')} />
             case 'privacy': return <div className="sh-card p-6"><h3 className="text-h3 text-[#1C1917] mb-1">Privacy choices</h3><p className="text-sm text-[#57534E] mb-4">Choose how we may contact you and use your data. You can change these at any time.</p><PrivacyConsents onError={(m) => showToast(m, 'error')} /><div className="mt-6"><MyDataExport onError={(m) => showToast(m, 'error')} /></div></div>
             case 'security': return <SecurityTab role={userRole} onSave={showToast} onError={(m) => showToast(m, 'error')} />
+            case 'collection': return <CollectionTab onSave={showToast} onError={(m) => showToast(m, 'error')} />
             default: return <ProfileTab onSave={showToast} onError={(m) => showToast(m, 'error')} />
         }
     }
@@ -594,7 +597,7 @@ const SettingsPage: FC = () => {
                 >
                     {[
                         ['Account', ['profile', 'security', 'privacy']],
-                        ['Organisation', ['organization', 'branding', 'notifications']],
+                        ['Organisation', ['organization', 'branding', 'notifications', 'collection']],
                         ['Health', ['rulebooks', 'thresholds', 'assessment']],
                         ['Workspace', ['integrations', 'report-templates']],
                     ].map(([group, ids]) => {

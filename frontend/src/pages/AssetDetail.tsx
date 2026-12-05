@@ -28,6 +28,8 @@ import { analysisHasRawCapture, categoryInclusion, groupInclusion, type Inclusio
 import { formatCaptureStamp, plausibleCaptureDate } from '@/utils/captureTime'
 import { presentUploadPreview } from '@/utils/uploadPreview'
 import { Button } from '@/components/ui/button'
+import CollectionNote from '@/components/assets/CollectionNote'
+import { useCollectionRefresh } from '@/hooks/useCollectionRefresh'
 import { OverlayCloseButton } from '@/components/OverlayCloseButton'
 import { Input } from '@/components/ui/input'
 
@@ -369,6 +371,7 @@ const AssetDetail: FC = () => {
   }, [id])
 
   useEffect(() => { loadAsset() }, [loadAsset])
+  useCollectionRefresh(() => { void loadAsset(true) })
 
   // ─── Actions on upload rows ───────────────────────────────────
 
@@ -575,6 +578,7 @@ const AssetDetail: FC = () => {
     || plausibleCaptureDate(uploads.find((row) => row.has_analysis)?.created_at)
     || plausibleCaptureDate(asset.last_check))?.toISOString()
   const canEditSite = user?.role === 'PLATFORM_ADMIN'
+  const canEditCollection = user?.role === 'PLATFORM_ADMIN' || user?.role === 'CLIENT_ADMIN'
   const hasRawCapture = uploads.some((row) => analysisHasRawCapture(fileAnalysis[row.upload_id], row.original_name))
   const reassess = async () => {
     if (!canEditSite || !hasRawCapture || reassessing) return
@@ -639,6 +643,7 @@ const AssetDetail: FC = () => {
                         title={!perf.latestUpload ? 'No analysed output file to export yet' : perfVisible.length === 0 ? 'No collected categories to export yet' : undefined} />
           </div>
         </div>
+        {id && <CollectionNote assetId={id} canEdit={canEditCollection} />}
 
         <div className="mt-8 grid items-start gap-8 border-b border-[#E6E1D6] pb-8 lg:grid-cols-[auto_minmax(0,1fr)]">
           <div className="pt-[22px]">

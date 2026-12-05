@@ -23,6 +23,7 @@ RUN pip install --no-deps -r requirements.lock
 
 COPY services/shared/ ./services/shared/
 COPY services/upload-service/app/ ./app/
+COPY collectors/baseline-agent.py ./collectors/baseline-agent.py
 
 USER app
 EXPOSE 8004

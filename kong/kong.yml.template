@@ -198,6 +198,16 @@ routes:
       - PUT
       - PATCH
 
+  - name: collect-routes
+    service: upload-service
+    paths:
+      - /api/v1/collect
+    strip_path: false
+    preserve_host: false
+    protocols:
+      - http
+      - https
+
   - name: analysis-routes
     service: upload-service
     paths:
@@ -238,6 +248,7 @@ routes:
       - /api/v1/alerts/source-asset
       - /api/v1/alerts/apply-latest
       - /api/v1/alerts/promote-latest
+      - /api/v1/alerts/collection-stale
       - /api/v1/upload/by-asset
       - ~/api/v1/analysis/by-asset/[^/]+/reevaluate-thresholds$
     strip_path: false
@@ -511,6 +522,26 @@ plugins:
       hide_client_headers: false
       fault_tolerant: true
       hide_client_headers: false
+
+  - name: rate-limiting
+    route: collect-routes
+    config:
+      minute: 1200
+      limit_by: ip
+      policy: redis
+      redis_host: redis
+      redis_port: 6379
+      redis_password: "${REDIS_PASSWORD}"
+      redis_timeout: 2000
+      fault_tolerant: true
+      hide_client_headers: false
+
+  - name: request-size-limiting
+    route: collect-routes
+    config:
+      allowed_payload_size: 100
+      size_unit: megabytes
+      require_content_length: false
 
   - name: rate-limiting
     route: analysis-routes

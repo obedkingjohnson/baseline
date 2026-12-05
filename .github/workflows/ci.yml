@@ -44,6 +44,15 @@ jobs:
       - run: python -m pytest -c ../../pytest.ini tests -q --cov=app --cov-config=../../.coveragerc --cov-fail-under=80
         working-directory: services/${{ matrix.service }}-service
 
+  agent:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install pytest
+      - run: python -m pytest collectors/test_agent.py -q
+
   shared:
     runs-on: ubuntu-24.04
     steps:

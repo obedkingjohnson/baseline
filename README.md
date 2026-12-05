@@ -120,6 +120,26 @@ tests/                end-to-end and load tests
 docs/                 server requirements and benchmarks
 ```
 
+## Automatic collection
+
+Uploads stay available for every client and asset. Automatic collection is off until you turn it on.
+
+In Settings, Automatic collection, each client has one default:
+
+- **Off.** Nothing is installed. Operators keep downloading the script from Scripts, running it, and uploading the zip.
+- **Scheduled collector.** The same script package runs on a timer and posts the report.
+- **Always-on agent.** A small Python program stays running and posts a short sample on an interval (60 seconds unless you change it). A full grade still runs about once an hour.
+
+Each asset can inherit that default, turn automation off, or pick the other mode. An asset set to Off rejects automated ingestion even when the enrolment token is valid. A manual upload is still accepted.
+
+Generate an enrolment token in that Settings section. It is shown once, inside the install command, and only its hash is stored. Revoking or generating a new token stops the old one. The first run on a server exchanges the token for an asset credential.
+
+Linux scheduled install is a systemd timer. Linux always-on install is a systemd service. Windows uses a Task Scheduler task that runs at startup as SYSTEM (a Python script cannot register as a Service Control Manager service without a second binary). Uninstall commands are next to the install commands.
+
+The host needs Python 3 and HTTPS to this server. The scheduled job also needs a script package on the Scripts page for that client. The package should write its JSON or zip into the directory named by `BASELINE_OUTPUT_DIR`, or print JSON to stdout.
+
+Copy the commands from Settings rather than inventing them. They point at this server's public HTTPS address.
+
 ## Security notes
 
 - Secrets live only in the server `.env` (git-ignored, `chmod 600`). Services refuse to start outside development when a secret is missing, short or a placeholder.

@@ -10,6 +10,7 @@ import uuid
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import get_settings
@@ -30,6 +31,7 @@ from app.services.alert_service import (
     acknowledge_alert,
     apply_latest_alerts,
     create_alert,
+    set_collection_stale,
     create_policy,
     delete_policy,
     delete_alerts_by_source_upload,
@@ -197,6 +199,22 @@ async def apply_latest_alert_set(
 ):
     """Internal pipeline endpoint. The latest generated file owns open alerts."""
     return await apply_latest_alerts(session, data)
+
+
+class _CollectionStaleBody(BaseModel):
+    asset_id: uuid.UUID
+    client_id: uuid.UUID
+    hostname: str = ""
+    open: bool
+
+
+@router.post("/collection-stale", dependencies=[Depends(make_internal_auth(get_settings()))])
+async def collection_stale_alert(body: _CollectionStaleBody, session: AsyncSession = Depends(get_db)) -> dict:
+    """Internal. Open or resolve the check-in alert for one asset."""
+    return await set_collection_stale(
+        session, asset_id=body.asset_id, client_id=body.client_id,
+        hostname=body.hostname, open_alert=body.open,
+    )
 
 
 @router.post("/promote-latest", dependencies=[Depends(make_internal_auth(get_settings()))])
