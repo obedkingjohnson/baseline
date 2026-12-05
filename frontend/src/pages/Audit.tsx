@@ -24,6 +24,7 @@ import { downloadTablePdf } from '@/lib/download'
 import AppSelect from '@/components/AppSelect'
 import { apiFetch } from '@/utils/api'
 import { Button } from '@/components/ui/button'
+import { DateTimePicker } from '@/components/DateTimePicker'
 import { Input } from '@/components/ui/input'
 
 
@@ -311,11 +312,11 @@ const AuditPage: FC = () => {
                     </div>
                     <div>
                       <label className="sh-label">From</label>
-                      <Input className="w-full" type="date" value={dateFrom} onChange={(e) => { setDateFrom(e.target.value); setPage(1) }} />
+                      <DateTimePicker className="w-full" mode="date" value={dateFrom} onChange={(value) => { setDateFrom(value); setPage(1) }} />
                     </div>
                     <div>
                       <label className="sh-label">To</label>
-                      <Input className="w-full" type="date" value={dateTo} onChange={(e) => { setDateTo(e.target.value); setPage(1) }} />
+                      <DateTimePicker className="w-full" mode="date" value={dateTo} onChange={(value) => { setDateTo(value); setPage(1) }} />
                     </div>
                   </div>
                   <div className="mt-4 flex justify-end">

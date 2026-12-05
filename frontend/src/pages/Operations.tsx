@@ -7,6 +7,7 @@ import ConfirmModal from '@/components/ConfirmModal'
 import { useAuth } from '@/contexts/AuthContext'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { DateTimePicker } from '@/components/DateTimePicker'
 
 
 
@@ -220,8 +221,8 @@ const Operations: FC = () => {
                                         options={[{ value: '', label: 'All assets for the client' }, ...clientAssets.map((a) => ({ value: a.id, label: a.hostname }))]} /></div>
                                 <div><label htmlFor="mw-name" className="sh-label">Name</label><Input id="mw-name" className="w-full" value={wf.name} onChange={(e) => setWf({ ...wf, name: e.target.value })} /></div>
                                 <div><label htmlFor="mw-reason" className="sh-label">Reason</label><Input id="mw-reason" className="w-full" value={wf.reason} onChange={(e) => setWf({ ...wf, reason: e.target.value })} /></div>
-                                <div><label htmlFor="mw-start" className="sh-label">Starts</label><Input id="mw-start" type="datetime-local" className="w-full" value={wf.starts_at} onChange={(e) => setWf({ ...wf, starts_at: e.target.value })} /></div>
-                                <div><label htmlFor="mw-end" className="sh-label">Ends</label><Input id="mw-end" type="datetime-local" className="w-full" value={wf.ends_at} onChange={(e) => setWf({ ...wf, ends_at: e.target.value })} /></div>
+                                <div><label htmlFor="mw-start" className="sh-label">Starts</label><DateTimePicker id="mw-start" mode="datetime" className="w-full" value={wf.starts_at} onChange={(starts_at) => setWf({ ...wf, starts_at })} /></div>
+                                <div><label htmlFor="mw-end" className="sh-label">Ends</label><DateTimePicker id="mw-end" mode="datetime" className="w-full" value={wf.ends_at} onChange={(ends_at) => setWf({ ...wf, ends_at })} /></div>
                                 {formError && <p role="alert" className="text-xs text-[#DC2626]">{formError}</p>}
                                 {editingWindowId ? (
                                     <div className="flex items-center gap-2">
@@ -274,7 +275,7 @@ const Operations: FC = () => {
                                 {clientSelect(sf.client_id, (v) => setSf({ ...sf, client_id: v }), 'oc-client')}
                                 <div><label htmlFor="oc-name" className="sh-label">Name</label><Input id="oc-name" className="w-full" value={sf.name} onChange={(e) => setSf({ ...sf, name: e.target.value })} /></div>
                                 <div><label htmlFor="oc-hours" className="sh-label">Shift length (hours)</label><Input id="oc-hours" type="number" min={1} max={744} className="w-full" value={sf.rotation_hours} onChange={(e) => setSf({ ...sf, rotation_hours: Number(e.target.value) })} /></div>
-                                <div><label htmlFor="oc-start" className="sh-label">First shift starts</label><Input id="oc-start" type="datetime-local" className="w-full" value={sf.starts_at} onChange={(e) => setSf({ ...sf, starts_at: e.target.value })} /></div>
+                                <div><label htmlFor="oc-start" className="sh-label">First shift starts</label><DateTimePicker id="oc-start" mode="datetime" className="w-full" value={sf.starts_at} onChange={(starts_at) => setSf({ ...sf, starts_at })} /></div>
                                 <div><label htmlFor="oc-members" className="sh-label">People, in order</label>
                                     <textarea id="oc-members" rows={4} className="sh-input w-full text-xs" placeholder={'One per line: name, email, phone (+447700900123)'} value={sf.members} onChange={(e) => setSf({ ...sf, members: e.target.value })} /></div>
                                 {formError && <p role="alert" className="text-xs text-[#DC2626]">{formError}</p>}

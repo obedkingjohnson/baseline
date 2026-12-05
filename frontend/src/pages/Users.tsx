@@ -19,6 +19,7 @@ import RowActionsMenu from '@/components/RowActionsMenu'
 import DataTable from '@/components/DataTable'
 import type { Column } from '@/components/DataTable'
 import { Button } from '@/components/ui/button'
+import { OverlayCloseButton } from '@/components/OverlayCloseButton'
 import { Input } from '@/components/ui/input'
 
 
@@ -168,7 +169,7 @@ const Modal: FC<{ open: boolean; onClose: () => void; title: string; children: R
                     className="relative bg-white rounded-card shadow-modal overflow-hidden max-h-[85vh] flex flex-col z-10">
           <div className="flex items-center justify-between px-6 py-4 border-b border-[#EFEBE4]">
             <h2 className="text-h2 text-[#1C1917]">{title}</h2>
-            <button onClick={onClose} className="p-1.5 rounded-md text-[#57534E] hover:bg-[#EFEBE4]"><X size={18} /></button>
+            <OverlayCloseButton onClick={onClose} />
           </div>
           <div className="overflow-y-auto flex-1 p-6">{children}</div>
         </motion.div>

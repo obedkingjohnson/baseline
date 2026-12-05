@@ -5,6 +5,7 @@ import { Loader2, RotateCcw, Save } from 'lucide-react'
 import AppSelect from '@/components/AppSelect'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { DateTimePicker } from '@/components/DateTimePicker'
 
 
 
@@ -143,9 +144,9 @@ const AssessmentTab: FC<{ onSave: (msg: string) => void; onError: (msg: string) 
           {data.vios_support.map((row, index) => (
             <div key={row.stream} className="grid grid-cols-1 sm:grid-cols-[8rem_1fr_auto] gap-2 items-center">
               <div className="text-sm text-[#1C1917]">{row.stream}{row.estimated ? ' (est.)' : ''}</div>
-              <Input type="date" className="w-full" value={row.end_of_fix_support} onChange={(e) => {
+              <DateTimePicker mode="date" className="w-full" aria-label={`${row.stream} end of fix support`} value={row.end_of_fix_support} onChange={(end_of_fix_support) => {
                 const vios_support = data.vios_support.slice()
-                vios_support[index] = { ...row, end_of_fix_support: e.target.value }
+                vios_support[index] = { ...row, end_of_fix_support }
                 setData({ ...data, vios_support })
               }} />
               <span className="text-xs text-[#57534E]">End of fix support</span>

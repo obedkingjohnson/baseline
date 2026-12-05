@@ -14,6 +14,7 @@ import StatusBadge from '@/components/StatusBadge'
 import { useAuth } from '@/contexts/AuthContext'
 import { displayedHealthScore, healthGradeFrom, worstHealthGrade } from '@/utils/healthSeverity'
 import { Button } from '@/components/ui/button'
+import { OverlayCloseButton } from '@/components/OverlayCloseButton'
 import { Input } from '@/components/ui/input'
 
 
@@ -238,7 +239,7 @@ const ClientModal: FC<ClientModalProps> = ({ isOpen, onClose, onSuccess, editCli
 
           <div className="flex items-center justify-between px-6 py-4 border-b border-[#EFEBE4]">
             <h2 className="text-h2 text-[#1C1917]">{isEdit ? 'Edit Client' : 'Add New Client'}</h2>
-            <button onClick={onClose} className="p-1.5 rounded-md text-[#6B6560] hover:bg-[#EFEBE4]"><X size={18} /></button>
+            <OverlayCloseButton onClick={onClose} />
           </div>
 
           <div className="overflow-y-auto max-h-[calc(85vh-130px)] p-6 space-y-5">
@@ -348,7 +349,7 @@ const ManageModal: FC<{ client: ClientRecord | null; isOpen: boolean; onClose: (
                   <h2 className="text-h2 text-[#1C1917]">{client.name}</h2>
                   {client.industry && <p className="text-body-sm text-[#57534E] mt-0.5">{client.industry}</p>}
                 </div>
-                <button onClick={onClose} className="p-1.5 rounded-md text-[#6B6560] hover:bg-[#EFEBE4]"><X size={18} /></button>
+                <OverlayCloseButton onClick={onClose} />
               </div>
               <div className="p-6 space-y-4">
                 <div className="grid grid-cols-2 gap-4">

@@ -1,8 +1,7 @@
-import { useState, useRef, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import type { FC } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { Bell, ChevronDown, Settings, User, LogOut, AlertTriangle, CheckCircle2, Clock3, Loader2, ArrowRight } from 'lucide-react'
-import { useAuth } from '@/contexts/AuthContext'
+import { Bell, AlertTriangle, CheckCircle2, Clock3, Loader2, ArrowRight } from 'lucide-react'
 import { apiFetch } from '@/utils/api'
 import StatusBadge from '@/components/StatusBadge'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
@@ -40,20 +39,9 @@ function crumbLabel(path: string): string {
 const TopBar: FC = () => {
   const navigate = useNavigate()
   const location = useLocation()
-  const { user, logout } = useAuth()
-  const [showUserMenu, setShowUserMenu] = useState(false)
   const [notificationsOpen, setNotificationsOpen] = useState(false)
   const [notifications, setNotifications] = useState<any[]>([])
   const [notificationsLoading, setNotificationsLoading] = useState(false)
-  const menuRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    function handleClickOutside(e: MouseEvent) {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) setShowUserMenu(false)
-    }
-    document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
-  }, [])
 
   const loadNotifications = useCallback(async () => {
     setNotificationsLoading(true)
@@ -98,32 +86,12 @@ const TopBar: FC = () => {
                   </span>
               )}
             </button>
-
-            <div className="relative" ref={menuRef}>
-              <button onClick={() => setShowUserMenu((v) => !v)} className="flex items-center gap-2 p-1 rounded-lg hover:bg-[#EFEBE4] transition-colors">
-                <img src={user?.avatar || '/avatar-default.svg'} alt="" className="w-8 h-8 rounded-full bg-[#EFEBE4]" />
-                <ChevronDown size={14} className="text-[#6B6560]" />
-              </button>
-              {showUserMenu && (
-                  <div className="absolute right-0 top-full mt-2 w-48 bg-white rounded-lg border border-[#E7E3DC] shadow-dropdown py-1 animate-slide-in-right origin-top-right">
-                    <div className="px-3 py-2 border-b border-[#EFEBE4]" title={`${user?.name || ''} · ${user?.email || ''}`}>
-                      <div className="text-sm font-medium text-[#1C1917] truncate">{user?.name}</div>
-                      <div className="text-xs text-[#6B6560] truncate">{user?.email}</div>
-                    </div>
-                    <button onClick={() => { navigate('/settings'); setShowUserMenu(false) }} className="flex items-center gap-2 w-full px-3 py-2 text-sm text-[#1C1917] hover:bg-[#F7F5F2] transition-colors"><User size={14}/>Profile</button>
-                    <button onClick={() => { navigate('/settings'); setShowUserMenu(false) }} className="flex items-center gap-2 w-full px-3 py-2 text-sm text-[#1C1917] hover:bg-[#F7F5F2] transition-colors"><Settings size={14}/>Settings</button>
-                    <div className="border-t border-[#EFEBE4] mt-1 pt-1">
-                      <button onClick={() => { logout(); setShowUserMenu(false) }} className="flex items-center gap-2 w-full px-3 py-2 text-sm text-[#991B1B] hover:bg-[#FEF2F2] transition-colors"><LogOut size={14}/>Sign Out</button>
-                    </div>
-                  </div>
-              )}
-            </div>
           </div>
         </header>
 
         <Sheet open={notificationsOpen} onOpenChange={setNotificationsOpen}>
           <SheetContent side="right" className="sm:max-w-[430px] w-full p-0 gap-0 bg-white">
-            <SheetHeader className="px-6 py-5 border-b border-[#E7E3DC]">
+            <SheetHeader className="border-b border-[#E7E3DC] py-5">
               <div className="flex items-center gap-3 pr-8">
                 <div className="w-10 h-10 rounded-[8px] bg-[#F4F4F5] text-[#171717] flex items-center justify-center"><Bell size={19}/></div>
                 <div>

@@ -9,9 +9,10 @@ import type { FC } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Button } from '@/components/ui/button'
+import { OverlayCloseButton } from '@/components/OverlayCloseButton'
 import { Input } from '@/components/ui/input'
 import {
-    CloudUpload, FileText, CheckCircle, X, Trash2,
+    CloudUpload, FileText, CheckCircle, Trash2,
     AlertTriangle, Download, Eye, RefreshCw,
     Loader2, Plus, Server, CheckCircle2, XCircle, Activity,
 } from 'lucide-react'
@@ -310,7 +311,7 @@ const UploadModal: FC<UploadModalProps> = ({ isOpen, onClose, onProceed }) => {
                         <h2 className="text-h2 text-[#1C1917]">Upload Diagnostic Output</h2>
                         <p className="text-caption text-[#57534E] mt-0.5">We will automatically detect the asset from the file</p>
                     </div>
-                    <button onClick={onClose} className="p-1.5 rounded-md text-[#6B6560] hover:bg-[#EFEBE4]"><X size={18} /></button>
+                    <OverlayCloseButton onClick={onClose} />
                 </div>
 
                 <div className="p-6">
@@ -498,8 +499,7 @@ const AnalysisModal: FC<AnalysisModalProps> = ({ isOpen, uploadId, fileName, onC
                         initial={{ scale: 0.9, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }}
                         transition={{ type: 'spring', damping: 25, stiffness: 300 }}>
                 {state !== 'analyzing' && (
-                    <button onClick={onClose}
-                            className="absolute top-3 right-3 p-1.5 rounded-lg text-[#6B6560] hover:text-[#1C1917] hover:bg-[#EFEBE4] z-10"><X size={18} /></button>
+                    <OverlayCloseButton onClick={onClose} className="absolute top-4 right-4 z-10" />
                 )}
 
                 {/* ANALYZING */}
@@ -1028,7 +1028,7 @@ const Upload: FC = () => {
                                     className="relative bg-white rounded-card shadow-modal w-full max-w-[800px] max-h-[80vh] overflow-hidden z-10">
                             <div className="flex items-center justify-between px-6 py-4 border-b border-[#EFEBE4]">
                                 <h2 className="text-h2 text-[#1C1917] truncate">{viewContent.name}</h2>
-                                <button onClick={() => setViewContent(null)} className="p-1.5 rounded-md text-[#6B6560] hover:bg-[#EFEBE4]"><X size={18} /></button>
+                                <OverlayCloseButton onClick={() => setViewContent(null)} />
                             </div>
                             <div className="overflow-auto max-h-[calc(80vh-70px)] p-6">
                                 <pre data-testid="upload-file-preview" className="max-w-full font-mono text-xs text-[#1C1917] whitespace-pre-wrap break-words leading-relaxed">{viewContent.content}</pre>

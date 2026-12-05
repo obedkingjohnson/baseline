@@ -14,7 +14,7 @@ const ConfirmModal: FC<{
 }> = ({ open, title, message, confirmLabel, confirmClass, icon, onConfirm, onCancel, loading }) => {
   return (
     <Dialog open={open} onOpenChange={(next) => { if (!next) onCancel() }}>
-      <DialogContent showCloseButton={false} className="max-w-[420px] gap-0 p-6" aria-label={title}>
+      <DialogContent className="max-w-[420px] gap-0 p-6" aria-label={title}>
         <DialogHeader className="flex-row items-center gap-3 space-y-0 text-left">
           {icon}
           <DialogTitle className="text-h2 font-semibold text-[#1C1917]">{title}</DialogTitle>

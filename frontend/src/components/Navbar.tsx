@@ -1,6 +1,7 @@
 import { BrandSymbol, BrandWordmark } from '@/components/Brand'
-import type { FC } from 'react'
-import { useEffect, useState } from 'react'
+import type { FC, ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
@@ -16,11 +17,20 @@ import {
   CalendarClock,
   PanelLeft,
   Settings,
+  ChevronUp,
+  LogOut,
+  User,
 } from 'lucide-react'
 import { useAuth, type UserRole } from '@/contexts/AuthContext'
+import type { User as AuthUser } from '@/contexts/AuthContext'
 import { useBranding } from '@/contexts/BrandingContext'
-import { apiFetch } from '@/utils/api'
-import AppSelect from '@/components/AppSelect'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 
 interface NavItem {
   label: string
@@ -64,9 +74,66 @@ const navGroups: NavGroup[] = [
   },
 ]
 
-const navItemBase = 'group flex min-w-0 w-full items-center gap-2.5 h-9 px-2.5 rounded-[6px] text-[13px] transition-colors duration-150 ease-out cursor-pointer'
+const navItemBase = 'group flex min-w-0 items-center gap-2.5 rounded-[6px] text-[13px] transition-colors duration-150 ease-out cursor-pointer'
 const navItemDefault = 'text-[#44403C] hover:bg-[#EFEBE4] hover:text-[#1C1917]'
 const navItemActive = 'text-[#171717] bg-white font-medium'
+
+const ROLE_LABEL: Record<string, string> = {
+  PLATFORM_ADMIN: 'Platform Admin',
+  CLIENT_ADMIN: 'Client Admin',
+  OPERATOR: 'Operator',
+  READ_ONLY: 'Read only',
+  AUDITOR: 'Auditor',
+}
+
+function RailTooltip({ open, anchorRef, children }: { open: boolean; anchorRef: { current: HTMLElement | null }; children: ReactNode }) {
+  const [box, setBox] = useState<{ top: number; left: number } | null>(null)
+  useLayoutEffect(() => {
+    const anchor = anchorRef.current
+    if (!open || !anchor) return
+    const place = () => {
+      const rect = anchor.getBoundingClientRect()
+      setBox({ top: rect.top + rect.height / 2, left: rect.right + 8 })
+    }
+    place()
+    window.addEventListener('scroll', place, true)
+    window.addEventListener('resize', place)
+    return () => {
+      window.removeEventListener('scroll', place, true)
+      window.removeEventListener('resize', place)
+    }
+  }, [open, anchorRef])
+  if (!open || !box) return null
+  return createPortal(
+    <span
+      role="tooltip"
+      style={{ top: box.top, left: box.left }}
+      className="pointer-events-none fixed z-[9999] -translate-y-1/2 whitespace-nowrap rounded-md border border-[#E7E3DC] bg-white px-2 py-1 text-xs text-[#1C1917]"
+    >
+      {children}
+    </span>,
+    document.body,
+  )
+}
+
+function initials(name?: string, email?: string) {
+  const source = (name || email || '').trim()
+  const parts = source.split(/\s+/).filter(Boolean)
+  if (parts.length >= 2) return `${parts[0][0]}${parts[1][0]}`.toUpperCase()
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
+  return '?'
+}
+
+function ProfileAvatar({ user }: { user: AuthUser | null }) {
+  if (user?.avatar) {
+    return <img src={user.avatar} alt="" className="size-8 rounded-lg object-cover bg-[#EFEBE4]" />
+  }
+  return (
+    <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#E7E3DC] text-[11px] font-medium text-[#1C1917]">
+      {initials(user?.name, user?.email)}
+    </span>
+  )
+}
 
 interface NavbarProps {
   collapsed: boolean
@@ -76,25 +143,18 @@ interface NavbarProps {
 const Navbar: FC<NavbarProps> = ({ collapsed, onToggleCollapse }) => {
   const location = useLocation()
   const navigate = useNavigate()
-  const { hasRole } = useAuth()
+  const { hasRole, user, logout } = useAuth()
   const brand = useBranding()
-  const [clients, setClients] = useState<{ id: string; name: string }[]>([])
-  useEffect(() => {
-    apiFetch('/api/v1/clients/?page_size=50').then((data) => {
-      const items = Array.isArray(data) ? data : (data?.items || [])
-      setClients(items.map((item: { id: string; name: string }) => ({ id: item.id, name: item.name })))
-    }).catch(() => setClients([]))
-  }, [])
-  const clientValue = location.pathname.startsWith('/clients/') ? location.pathname.split('/')[2] : 'all'
-
-  const handleNavClick = (path: string) => {
-    navigate(path)
-  }
+  const [accountOpen, setAccountOpen] = useState(false)
+  const expandRef = useRef<HTMLButtonElement>(null)
+  const [expandTip, setExpandTip] = useState(false)
 
   const filteredGroups = navGroups.map((group) => ({
     ...group,
     items: group.items.filter((item) => hasRole(item.roles)),
   })).filter((group) => group.items.length > 0)
+
+  const secondary = user?.email || (user?.role ? ROLE_LABEL[user.role] || user.role : '')
 
   return (
     <aside
@@ -103,27 +163,34 @@ const Navbar: FC<NavbarProps> = ({ collapsed, onToggleCollapse }) => {
       }`}
     >
       <div className="sticky top-0 flex h-screen flex-col">
-      {/* Logo area. Collapsed, the centred symbol is the expand control. */}
-      <div className={`flex items-center h-[52px] ${collapsed ? 'justify-center px-2' : 'gap-2 px-3'}`}>
+      <div className={`flex h-[52px] items-center ${collapsed ? 'justify-center' : 'gap-2 px-2'}`}>
         {collapsed ? (
+          <>
           <button
+            ref={expandRef}
             type="button"
             onClick={onToggleCollapse}
+            onMouseEnter={() => setExpandTip(true)}
+            onMouseLeave={() => setExpandTip(false)}
+            onFocus={() => setExpandTip(true)}
+            onBlur={() => setExpandTip(false)}
             aria-label="Expand sidebar"
-            className="group/collapse relative flex h-8 w-full items-center justify-center rounded-lg text-[#57534E] hover:bg-[#F5F5F4] transition-colors"
+            className="group/collapse relative flex h-9 w-9 items-center justify-center rounded-[6px] text-[#57534E] outline-none hover:bg-[#EFEBE4] hover:text-[#171717] focus-visible:bg-[#EFEBE4]"
           >
-            {brand.logo_light_data_uri
-              ? <img src={brand.logo_light_data_uri} alt="" className="h-7 max-w-[40px] w-auto object-contain" />
-              : <BrandSymbol className="w-7 h-auto" alt="" />}
-            <span role="tooltip" className="pointer-events-none absolute right-0 top-full z-[9999] mt-1 whitespace-nowrap rounded-md border border-[#E7E3DC] bg-white px-2 py-1 text-xs text-[#1C1917] opacity-0 group-hover/collapse:opacity-100 group-focus-visible/collapse:opacity-100">
-              Expand sidebar
+            <span className="absolute inset-0 flex items-center justify-center group-hover/collapse:opacity-0 group-focus-visible/collapse:opacity-0">
+              {brand.logo_light_data_uri
+                ? <img src={brand.logo_light_data_uri} alt="" className="h-7 max-w-[28px] w-auto object-contain" />
+                : <BrandSymbol className="w-7 h-auto" alt="" />}
             </span>
+            <PanelLeft size={18} strokeWidth={1.75} className="opacity-0 group-hover/collapse:opacity-100 group-focus-visible/collapse:opacity-100" />
           </button>
+          <RailTooltip open={expandTip} anchorRef={expandRef}>Expand sidebar</RailTooltip>
+          </>
         ) : (
           <>
-            <div className="flex items-center gap-3 overflow-hidden min-w-0 flex-1">
+            <div className="flex min-w-0 flex-1 items-center gap-2.5 overflow-hidden">
               {brand.logo_light_data_uri ? <img src={brand.logo_light_data_uri} alt="" className="h-7 w-auto" /> : <BrandSymbol className="w-7 h-auto shrink-0" alt="" />}
-              <span className="text-base whitespace-nowrap overflow-hidden">
+              <span className="overflow-hidden whitespace-nowrap text-base">
                 <BrandWordmark name={brand.product_name} />
               </span>
             </div>
@@ -131,7 +198,7 @@ const Navbar: FC<NavbarProps> = ({ collapsed, onToggleCollapse }) => {
               type="button"
               onClick={onToggleCollapse}
               aria-label="Collapse sidebar"
-              className="group/collapse relative w-8 h-8 flex-shrink-0 flex items-center justify-center rounded-lg text-[#57534E] hover:text-[#171717] hover:bg-[#F5F5F4] transition-colors"
+              className="group/collapse relative flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#57534E] transition-colors hover:bg-[#F5F5F4] hover:text-[#171717]"
             >
               <PanelLeft size={18} strokeWidth={1.75} />
               <span role="tooltip" className="pointer-events-none absolute right-0 top-full z-[9999] mt-1 whitespace-nowrap rounded-md border border-[#E7E3DC] bg-white px-2 py-1 text-xs text-[#1C1917] opacity-0 group-hover/collapse:opacity-100 group-focus-visible/collapse:opacity-100">
@@ -141,21 +208,9 @@ const Navbar: FC<NavbarProps> = ({ collapsed, onToggleCollapse }) => {
           </>
         )}
       </div>
-      {!collapsed && (
-        <div className="min-w-0 px-3 pb-2">
-          <AppSelect
-            className="w-full"
-            triggerClassName="w-full"
-            aria-label="Client"
-            value={clients.some((client) => client.id === clientValue) ? clientValue : 'all'}
-            onValueChange={(value) => navigate(value === 'all' ? '/clients' : `/clients/${value}`)}
-            options={[{ value: 'all', label: 'All clients' }, ...clients.map((client) => ({ value: client.id, label: client.name }))]}
-          />
-        </div>
-      )}
 
-      {/* Navigation groups. Padding lives on the nav, not as a margin on a full-width row, so the active highlight cannot spill out and open a horizontal scrollbar. */}
-      <nav className="flex-1 overflow-x-hidden overflow-y-auto px-2 py-4">
+      <nav className="min-h-0 flex-1 overflow-hidden">
+        <div className={`sidebar-scroll py-4 ${collapsed ? '' : 'px-2'}`}>
         {filteredGroups.map((group, gi) => (
           <div key={group.label} className={gi > 0 ? 'mt-8' : ''}>
             <AnimatePresence>
@@ -164,7 +219,7 @@ const Navbar: FC<NavbarProps> = ({ collapsed, onToggleCollapse }) => {
                   initial={{ opacity: 0, height: 0 }}
                   animate={{ opacity: 1, height: 'auto' }}
                   exit={{ opacity: 0, height: 0 }}
-                  className="px-2.5 mb-2"
+                  className="mb-2 px-2.5"
                 >
                   <span className="text-[12px] font-medium text-[#57534E]">
                     {group.label}
@@ -181,18 +236,19 @@ const Navbar: FC<NavbarProps> = ({ collapsed, onToggleCollapse }) => {
               return (
                 <button
                   key={item.path}
-                  onClick={() => handleNavClick(item.path)}
+                  type="button"
+                  onClick={() => navigate(item.path)}
                   title={collapsed ? item.label : undefined}
-                  className={`${navItemBase} ${isActive ? navItemActive : navItemDefault}`}
+                  className={`${navItemBase} ${collapsed ? 'mx-auto h-9 w-9 justify-center' : 'h-9 w-full px-2.5'} ${isActive ? navItemActive : navItemDefault}`}
                 >
-                  <Icon size={20} className={`flex-shrink-0 ${isActive ? 'text-[#171717]' : 'text-[#57534E] group-hover:text-[#171717]'}`} />
+                  <Icon size={20} className={`shrink-0 ${isActive ? 'text-[#171717]' : 'text-[#57534E] group-hover:text-[#171717]'}`} />
                   <AnimatePresence>
                     {!collapsed && (
                       <motion.span
                         initial={{ opacity: 0, width: 0 }}
                         animate={{ opacity: 1, width: 'auto' }}
                         exit={{ opacity: 0, width: 0 }}
-                        className="whitespace-nowrap overflow-hidden text-left"
+                        className="overflow-hidden whitespace-nowrap text-left"
                       >
                         {item.label}
                       </motion.span>
@@ -204,19 +260,53 @@ const Navbar: FC<NavbarProps> = ({ collapsed, onToggleCollapse }) => {
             </div>
           </div>
         ))}
+        </div>
       </nav>
-      <div className="px-2 pb-3">
-        <button
-          type="button"
-          onClick={() => navigate('/settings')}
-          className={`${navItemBase} ${location.pathname.startsWith('/settings') ? navItemActive : navItemDefault}`}
-        >
-          <Settings size={16} className="flex-shrink-0" />
-          {!collapsed && <span>Settings</span>}
-        </button>
+      <div className={collapsed ? 'flex justify-center pb-3' : 'px-2 pb-3'}>
+        <DropdownMenu open={accountOpen} onOpenChange={setAccountOpen}>
+          <DropdownMenuTrigger asChild>
+            <button
+              type="button"
+              aria-label="Account menu"
+              className={collapsed
+                ? 'flex items-center justify-center rounded-lg outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(23,23,23,0.16)]'
+                : 'flex w-full items-center gap-2.5 rounded-[6px] px-2.5 py-1.5 text-left outline-none hover:bg-[#EFEBE4] focus-visible:ring-[3px] focus-visible:ring-[rgba(23,23,23,0.16)] data-[state=open]:bg-[#EFEBE4]'}
+            >
+              <ProfileAvatar user={user} />
+              {!collapsed && (
+                <>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[13px] font-medium text-[#1C1917]">{user?.name || 'Account'}</span>
+                    {secondary && <span className="block truncate text-[12px] text-[#6B6560]">{secondary}</span>}
+                  </span>
+                  <ChevronUp size={16} className="shrink-0 text-[#6B6560]" />
+                </>
+              )}
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent
+            side={collapsed ? 'right' : 'top'}
+            align={collapsed ? 'end' : 'start'}
+            sideOffset={8}
+            className={`${collapsed ? 'w-[212px]' : 'w-[var(--radix-dropdown-menu-trigger-width)]'} rounded-lg border border-[#E7E3DC] bg-white p-2 shadow-none`}
+          >
+            {user?.email && (
+              <div className="truncate px-3 py-2 text-[12px] text-[#6B6560]">{user.email}</div>
+            )}
+            <DropdownMenuItem className="cursor-pointer rounded-md px-3 py-2.5 text-[13px]" onSelect={() => navigate('/settings')}>
+              <User size={16} /> Profile
+            </DropdownMenuItem>
+            <DropdownMenuItem className="cursor-pointer rounded-md px-3 py-2.5 text-[13px]" onSelect={() => navigate('/settings')}>
+              <Settings size={16} /> Settings
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem className="cursor-pointer rounded-md px-3 py-2.5 text-[13px] text-[#991B1B] focus:text-[#991B1B]" onSelect={() => logout()}>
+              <LogOut size={16} /> Sign out
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
       </div>
-
     </aside>
   )
 }
