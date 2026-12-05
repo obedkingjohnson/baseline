@@ -187,6 +187,7 @@ export function DateTimePicker({
         align="start"
         sideOffset={4}
         collisionPadding={8}
+        onOpenAutoFocus={(event) => event.preventDefault()}
         onInteractOutside={(event) => {
           const target = event.target
           const element = target instanceof Element ? target : target instanceof Node ? target.parentElement : null
@@ -227,8 +228,8 @@ export function DateTimePicker({
                     onClick={() => setDraft(draft ? withTime(day, draft) : day)}
                     onKeyDown={(event) => moveDraft(day, event)}
                     className={cn(
-                      'flex h-8 w-full items-center justify-center rounded-md text-[12px] outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(23,23,23,0.16)]',
-                      selected ? 'bg-[#171717] text-white' : inMonth ? 'text-[#1C1917] hover:bg-[#F6F4EF]' : 'text-[#C4BFB8] hover:bg-[#F6F4EF]',
+                      'flex h-8 w-full items-center justify-center rounded-md bg-transparent text-[12px] outline-none focus:bg-transparent focus-visible:bg-transparent focus-visible:ring-[3px] focus-visible:ring-[rgba(23,23,23,0.16)]',
+                      selected ? 'bg-[#171717] text-white focus:bg-[#171717] focus-visible:bg-[#171717]' : inMonth ? 'text-[#1C1917] hover:bg-[#F6F4EF]' : 'text-[#C4BFB8] hover:bg-[#F6F4EF]',
                       isToday && !selected && 'ring-1 ring-inset ring-[#E7E3DC]',
                     )}
                   >

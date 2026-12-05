@@ -1,6 +1,7 @@
 import { BrandSymbol, BrandWordmark } from '@/components/Brand'
-import type { FC } from 'react'
-import { useState } from 'react'
+import type { FC, ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
@@ -85,6 +86,36 @@ const ROLE_LABEL: Record<string, string> = {
   AUDITOR: 'Auditor',
 }
 
+function RailTooltip({ open, anchorRef, children }: { open: boolean; anchorRef: { current: HTMLElement | null }; children: ReactNode }) {
+  const [box, setBox] = useState<{ top: number; left: number } | null>(null)
+  useLayoutEffect(() => {
+    const anchor = anchorRef.current
+    if (!open || !anchor) return
+    const place = () => {
+      const rect = anchor.getBoundingClientRect()
+      setBox({ top: rect.top + rect.height / 2, left: rect.right + 8 })
+    }
+    place()
+    window.addEventListener('scroll', place, true)
+    window.addEventListener('resize', place)
+    return () => {
+      window.removeEventListener('scroll', place, true)
+      window.removeEventListener('resize', place)
+    }
+  }, [open, anchorRef])
+  if (!open || !box) return null
+  return createPortal(
+    <span
+      role="tooltip"
+      style={{ top: box.top, left: box.left }}
+      className="pointer-events-none fixed z-[9999] -translate-y-1/2 whitespace-nowrap rounded-md border border-[#E7E3DC] bg-white px-2 py-1 text-xs text-[#1C1917]"
+    >
+      {children}
+    </span>,
+    document.body,
+  )
+}
+
 function initials(name?: string, email?: string) {
   const source = (name || email || '').trim()
   const parts = source.split(/\s+/).filter(Boolean)
@@ -115,6 +146,8 @@ const Navbar: FC<NavbarProps> = ({ collapsed, onToggleCollapse }) => {
   const { hasRole, user, logout } = useAuth()
   const brand = useBranding()
   const [accountOpen, setAccountOpen] = useState(false)
+  const expandRef = useRef<HTMLButtonElement>(null)
+  const [expandTip, setExpandTip] = useState(false)
 
   const filteredGroups = navGroups.map((group) => ({
     ...group,
@@ -132,9 +165,15 @@ const Navbar: FC<NavbarProps> = ({ collapsed, onToggleCollapse }) => {
       <div className="sticky top-0 flex h-screen flex-col">
       <div className={`flex h-[52px] items-center ${collapsed ? 'justify-center' : 'gap-2 px-2'}`}>
         {collapsed ? (
+          <>
           <button
+            ref={expandRef}
             type="button"
             onClick={onToggleCollapse}
+            onMouseEnter={() => setExpandTip(true)}
+            onMouseLeave={() => setExpandTip(false)}
+            onFocus={() => setExpandTip(true)}
+            onBlur={() => setExpandTip(false)}
             aria-label="Expand sidebar"
             className="group/collapse relative flex h-9 w-9 items-center justify-center rounded-[6px] text-[#57534E] outline-none hover:bg-[#EFEBE4] hover:text-[#171717] focus-visible:bg-[#EFEBE4]"
           >
@@ -144,10 +183,9 @@ const Navbar: FC<NavbarProps> = ({ collapsed, onToggleCollapse }) => {
                 : <BrandSymbol className="w-7 h-auto" alt="" />}
             </span>
             <PanelLeft size={18} strokeWidth={1.75} className="opacity-0 group-hover/collapse:opacity-100 group-focus-visible/collapse:opacity-100" />
-            <span role="tooltip" className="pointer-events-none absolute left-full top-1/2 z-[9999] ml-2 -translate-y-1/2 whitespace-nowrap rounded-md border border-[#E7E3DC] bg-white px-2 py-1 text-xs text-[#1C1917] opacity-0 group-hover/collapse:opacity-100 group-focus-visible/collapse:opacity-100">
-              Expand sidebar
-            </span>
           </button>
+          <RailTooltip open={expandTip} anchorRef={expandRef}>Expand sidebar</RailTooltip>
+          </>
         ) : (
           <>
             <div className="flex min-w-0 flex-1 items-center gap-2.5 overflow-hidden">
@@ -181,7 +219,7 @@ const Navbar: FC<NavbarProps> = ({ collapsed, onToggleCollapse }) => {
                   initial={{ opacity: 0, height: 0 }}
                   animate={{ opacity: 1, height: 'auto' }}
                   exit={{ opacity: 0, height: 0 }}
-                  className="mb-2 pl-10 pr-2.5"
+                  className="mb-2 px-2.5"
                 >
                   <span className="text-[12px] font-medium text-[#57534E]">
                     {group.label}

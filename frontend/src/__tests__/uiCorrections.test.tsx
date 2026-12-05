@@ -35,6 +35,19 @@ describe('date time picker', () => {
     expect(field.value).toBe('2030-01-01T10:00')
   })
 
+  it('leaves every day unfilled when the field is empty', () => {
+    render(<DateTimePicker aria-label="Starts" mode="datetime" value="" onChange={() => {}} />)
+    fireEvent.click(screen.getByLabelText('Starts'))
+    expect(screen.queryAllByRole('button', { pressed: true })).toHaveLength(0)
+    const today = new Date()
+    const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+    const todayButton = screen.getByRole('button', { name: `${today.getDate()} ${months[today.getMonth()]} ${today.getFullYear()}` })
+    expect(todayButton.className).toContain('ring-[#E7E3DC]')
+    expect(todayButton.className).not.toContain('bg-[#171717]')
+    fireEvent.focus(screen.getByRole('button', { name: `1 ${months[today.getMonth()]} ${today.getFullYear()}` }))
+    expect(screen.getByRole('button', { name: `1 ${months[today.getMonth()]} ${today.getFullYear()}` }).className).not.toContain('bg-[#171717]')
+  })
+
   it('commits a picked day from the panel and clears it', () => {
     render(<PickerHarness mode="date" />)
     fireEvent.click(screen.getByLabelText('Starts'))
@@ -83,7 +96,11 @@ describe('sidebar profile', () => {
     const { default: Navbar } = await import('@/components/Navbar')
     render(<MemoryRouter><Navbar collapsed onToggleCollapse={() => {}} /></MemoryRouter>)
     const expand = screen.getByRole('button', { name: 'Expand sidebar' })
-    expect(expand.textContent).toMatch(/Expand sidebar/)
+    fireEvent.focus(expand)
+    const tip = screen.getByRole('tooltip')
+    expect(tip.textContent).toBe('Expand sidebar')
+    expect(tip.className).toContain('fixed')
+    expect(tip.className).toContain('z-[9999]')
     expect(screen.getByRole('button', { name: 'Account menu' })).toBeTruthy()
   })
 })
