@@ -19,6 +19,8 @@ describe('Guide route', () => {
     renderGuide('/guide#assets')
     expect(screen.queryByText('Missing route')).toBeNull()
     expect(screen.getByRole('heading', { level: 1, name: 'Guide' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'How Baseline works' })).toBeTruthy()
+    expect(document.getElementById('overview')?.closest('section')?.textContent || '').not.toContain('Keep a script')
     expect(document.getElementById('assets')?.tagName).toBe('H2')
     expect(screen.getByRole('link', { name: 'Assets' }).getAttribute('aria-current')).toBe('location')
     expect(screen.getByRole('link', { name: 'Assets' }).getAttribute('href') || '').toContain('#assets')
