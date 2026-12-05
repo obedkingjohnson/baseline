@@ -94,11 +94,20 @@ function hexToHsl(hex: string): string | null {
   return `${h} ${Math.round(s * 100)}% ${Math.round(l * 100)}%`
 }
 
-/** The product is light. A system dark preference must not add .dark. */
+function systemIsDark(): boolean {
+  try {
+    return window.matchMedia('(prefers-color-scheme: dark)').matches
+  } catch {
+    return false
+  }
+}
+
+/** Drop the old .dark class. Follow the system scheme so form controls match it. */
 export function lockLightTheme() {
   const root = document.documentElement
   root.classList.remove('dark')
-  root.style.colorScheme = 'light'
+  root.removeAttribute('data-theme')
+  root.style.colorScheme = systemIsDark() ? 'dark' : 'light'
 }
 
 export function applyBrand(brand: PublicBrand) {

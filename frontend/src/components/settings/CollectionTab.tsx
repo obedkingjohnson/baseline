@@ -235,7 +235,7 @@ const CollectionTab: FC<{ onSave: (message: string) => void; onError: (message: 
       </div>
       <div>
         <label className="sh-label">Client default</label>
-        <AppSelect aria-label="Client default" value={mode} onValueChange={setMode} options={CLIENT_MODES} />
+        <AppSelect className="w-full" aria-label="Client default" value={mode} onValueChange={setMode} options={CLIENT_MODES} />
         <p className="mt-1 text-xs text-[#57534E]" data-testid="collection-mode-value">Assets that inherit use this. Uploads stay available.</p>
       </div>
       {mode === 'scheduled' && (
