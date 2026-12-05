@@ -28,7 +28,7 @@ import { analysisHasRawCapture, categoryInclusion, groupInclusion, type Inclusio
 import { formatCaptureStamp, plausibleCaptureDate } from '@/utils/captureTime'
 import { presentUploadPreview } from '@/utils/uploadPreview'
 import { Button } from '@/components/ui/button'
-import CollectionNote from '@/components/assets/CollectionNote'
+import { CollectionModeField, CollectionSamples } from '@/components/assets/CollectionNote'
 import { useCollectionRefresh } from '@/hooks/useCollectionRefresh'
 import { OverlayCloseButton } from '@/components/OverlayCloseButton'
 import { Input } from '@/components/ui/input'
@@ -643,7 +643,6 @@ const AssetDetail: FC = () => {
                         title={!perf.latestUpload ? 'No analysed output file to export yet' : perfVisible.length === 0 ? 'No collected categories to export yet' : undefined} />
           </div>
         </div>
-        {id && <CollectionNote assetId={id} canEdit={canEditCollection} />}
 
         <div className="mt-8 grid items-start gap-8 border-b border-[#E6E1D6] pb-8 lg:grid-cols-[auto_minmax(0,1fr)]">
           <div className="pt-[22px]">
@@ -693,7 +692,8 @@ const AssetDetail: FC = () => {
               />
             </TabsContent>
 
-            <TabsContent value="performance" className="mt-6">
+            <TabsContent value="performance" className="mt-6 space-y-6">
+              {id && <CollectionSamples assetId={id} />}
               <PerformanceTab uploads={uploads} fileAnalysis={fileAnalysis} asset={asset} canEditScore={user?.role === 'PLATFORM_ADMIN'} onScoresSaved={() => loadAsset(true)} />
             </TabsContent>
 
@@ -702,6 +702,7 @@ const AssetDetail: FC = () => {
             </TabsContent>
 
             <TabsContent value="thresholds" className="mt-6 space-y-8">
+              {id && canEditCollection && <CollectionModeField assetId={id} />}
               {user?.role === 'PLATFORM_ADMIN' && (
                 <SiteInputsCard assetId={asset.id} inputs={asset.assessment_inputs || null} onSaved={loadAsset} />
               )}

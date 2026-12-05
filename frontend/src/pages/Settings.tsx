@@ -34,7 +34,7 @@ const Toast: FC<{ message: string; type?: 'success' | 'error'; onClose: () => vo
     return (
         <motion.div initial={{ x: 100, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: 100, opacity: 0 }}
                     transition={{ duration: 0.3, ease: 'easeOut' }}
-                    className={`fixed top-4 right-4 z-[8000] px-4 py-3 rounded-lg border shadow-lg flex items-center gap-2 ${bg}`}>
+                    className={`fixed top-16 right-4 z-[8000] px-4 py-3 rounded-lg border shadow-lg flex items-center gap-2 ${bg}`}>
             {type === 'success' ? <CheckCircle2 size={16} /> : <XCircle size={16} />}
             <span className="text-sm font-medium">{message}</span>
             <button onClick={onClose} className="ml-2 hover:opacity-70"><X size={14} /></button>

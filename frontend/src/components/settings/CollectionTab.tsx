@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import type { FC } from 'react'
 import { apiFetch } from '@/utils/api'
 import AppSelect from '@/components/AppSelect'
+import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/button'
 
 const CLIENT_MODES = [
@@ -82,20 +83,38 @@ function when(value?: string | null) {
   return date.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
 }
 
+const STATUS_PILL: Record<string, { label: string; className: string }> = {
+  online: { label: 'Online', className: 'border-[#D3E4D8] bg-[#E3F0E6] text-[#1F6B45]' },
+  stale: { label: 'Stale', className: 'border-[#E6D7BE] bg-[#F4EBD7] text-[#7A6848]' },
+  offline: { label: 'Offline', className: 'border-[#E7E3DC] bg-[#EFEBE4] text-[#57534E]' },
+  enrolled: { label: 'Enrolled', className: 'border-[#D3DCE6] bg-[#E4EAF1] text-[#3D5278]' },
+  paused: { label: 'Paused', className: 'border-[#E7E3DC] bg-[#EFEBE4] text-[#57534E]' },
+}
+
+const StatusPill: FC<{ status?: string | null }> = ({ status }) => {
+  if (!status) return null
+  const known = STATUS_PILL[status.toLowerCase()]
+  const label = known?.label || status.charAt(0).toUpperCase() + status.slice(1)
+  const className = known?.className || STATUS_PILL.offline.className
+  return <Badge variant="outline" className={`px-2 py-0.5 text-xs font-medium ${className}`}>{label}</Badge>
+}
+
 const CommandBlock: FC<{ label: string; text: string }> = ({ label, text }) => {
   const [copied, setCopied] = useState(false)
   return (
     <div>
       <label className="sh-label">{label}</label>
-      <div className="flex items-start gap-2">
-        <pre className="min-w-0 flex-1 overflow-x-auto rounded-lg border border-[#E7E3DC] bg-white px-3 py-2 text-[12px] text-[#1C1917]" data-testid={`command-${label}`}>{text}</pre>
-        <Button type="button" variant="outline" className="h-8 shrink-0" onClick={() => {
+      <div className="flex items-center gap-2">
+        <input readOnly value={text} title={text} data-testid={`command-${label}`} className="sh-input min-w-0 flex-1 truncate bg-white text-[#1C1917]" />
+        <Button type="button" variant="outline" className="h-8 shrink-0 rounded-lg bg-white text-[#1C1917]" onClick={() => {
           void navigator.clipboard?.writeText(text).then(() => { setCopied(true); window.setTimeout(() => setCopied(false), 1500) })
         }}>{copied ? 'Copied' : 'Copy'}</Button>
       </div>
     </div>
   )
 }
+
+const primaryButton = 'h-8 rounded-lg bg-[#171717] text-white hover:bg-[#292524]'
 
 const CollectionTab: FC<{ onSave: (message: string) => void; onError: (message: string) => void }> = ({ onSave, onError }) => {
   const [view, setView] = useState<View | null>(null)
@@ -209,15 +228,14 @@ const CollectionTab: FC<{ onSave: (message: string) => void; onError: (message: 
         <h3 className="text-sm font-semibold text-[#1C1917]">Automatic collection</h3>
         <p className="mt-1 text-xs text-[#57534E]">Uploads from the Upload page stay available either way.</p>
       </div>
-      {view.clients.length > 1 && (
-        <div>
-          <label className="sh-label">Client</label>
-          <AppSelect className="w-full" aria-label="Client" value={clientId} onValueChange={(value) => apply(view, value)} options={view.clients.map((row) => ({ value: row.id, label: row.name }))} />
-        </div>
-      )}
+      <div>
+        <label className="sh-label">Client</label>
+        <AppSelect aria-label="Client" value={clientId} onValueChange={(value) => apply(view, value)} options={view.clients.map((row) => ({ value: row.id, label: row.name }))} />
+        <p className="mt-1 text-xs text-[#57534E]">Default, token and assets below are for this client.</p>
+      </div>
       <div>
         <label className="sh-label">Client default</label>
-        <AppSelect className="w-full" aria-label="Client default" value={mode} onValueChange={setMode} options={CLIENT_MODES} />
+        <AppSelect aria-label="Client default" value={mode} onValueChange={setMode} options={CLIENT_MODES} />
         <p className="mt-1 text-xs text-[#57534E]" data-testid="collection-mode-value">Assets that inherit use this. Uploads stay available.</p>
       </div>
       {mode === 'scheduled' && (
@@ -241,13 +259,13 @@ const CollectionTab: FC<{ onSave: (message: string) => void; onError: (message: 
           <p className="mt-1 text-xs text-[#57534E]">Raise an alert when a check-in is later than this.</p>
         </div>
       )}
-      <Button type="button" onClick={() => { void save() }} disabled={saving}>{saving ? 'Saving' : 'Save'}</Button>
+      <Button type="button" className={primaryButton} onClick={() => { void save() }} disabled={saving}>{saving ? 'Saving' : 'Save'}</Button>
       <div>
         <label className="sh-label">Enrolment token</label>
         <div className="flex items-center gap-2">
-          <input className="sh-input min-w-0 flex-1" readOnly value={revealed || current.token?.prefix || 'No token'} data-testid="enrolment-token" />
-          <Button type="button" variant="outline" className="h-8" onClick={() => { void generate() }}>Generate</Button>
-          <Button type="button" variant="outline" className="h-8" onClick={() => { void revoke() }} disabled={!current.token && !revealed}>Revoke</Button>
+          <input className="sh-input min-w-0 flex-1 bg-white text-[#1C1917]" readOnly value={revealed || current.token?.prefix || 'No token'} data-testid="enrolment-token" />
+          <Button type="button" className={primaryButton} onClick={() => { void generate() }}>Generate</Button>
+          <Button type="button" variant="outline" className="h-8 rounded-lg bg-white text-[#1C1917]" onClick={() => { void revoke() }} disabled={!current.token && !revealed}>Revoke</Button>
         </div>
         <p className="mt-1 text-xs text-[#57534E]">Shown once. Generating a new token revokes the previous one.</p>
       </div>
@@ -290,14 +308,14 @@ const CollectionTab: FC<{ onSave: (message: string) => void; onError: (message: 
             )}
             {current.assets.map((asset) => (
               <tr key={asset.id}>
-                <td>{asset.hostname}</td>
+                <td className="whitespace-nowrap">{asset.hostname}</td>
                 <td>
                   <AppSelect size="sm" aria-label={`Mode for ${asset.hostname}`} value={asset.mode} onValueChange={(value) => { void setAssetMode(asset.id, value) }} options={ASSET_MODES} />
                 </td>
-                <td>{asset.effective_label}</td>
-                <td>{when(asset.last_check_in)}</td>
-                <td>{asset.version || ''}</td>
-                <td>{asset.status || ''}</td>
+                <td className="whitespace-nowrap">{asset.effective_label}</td>
+                <td className="whitespace-nowrap">{when(asset.last_check_in)}</td>
+                <td className="whitespace-nowrap">{asset.version || ''}</td>
+                <td><StatusPill status={asset.status} /></td>
               </tr>
             ))}
           </tbody>

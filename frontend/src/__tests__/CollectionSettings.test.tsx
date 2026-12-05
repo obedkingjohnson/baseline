@@ -35,7 +35,7 @@ const scheduledView = {
         uninstall: { linux: 'curl linux-uninstall', windows: 'powershell windows-uninstall' },
       },
     },
-    assets: [{ ...offView.clients[0].assets[0], effective_mode: 'scheduled', effective_label: 'Scheduled collector' }],
+    assets: [{ ...offView.clients[0].assets[0], effective_mode: 'scheduled', effective_label: 'Scheduled collector', status: 'online' }],
   }],
 }
 
@@ -61,7 +61,9 @@ describe('automatic collection settings', () => {
   it('stays off with no install commands and explains auto refresh', async () => {
     apiFetch.mockResolvedValue(offView)
     render(<CollectionTab onSave={vi.fn()} onError={vi.fn()} />)
-    expect(await screen.findByTestId('collection-mode-value')).toBeTruthy()
+    expect(await screen.findByLabelText('Client')).toBeTruthy()
+    expect((screen.getByRole('button', { name: 'Save' }) as HTMLButtonElement).disabled).toBe(false)
+    expect((screen.getByRole('button', { name: 'Generate' }) as HTMLButtonElement).disabled).toBe(false)
     expect(screen.queryByTestId('commands-scheduled')).toBeNull()
     expect(screen.getByTestId('auto-refresh-note').textContent).toMatch(/once an asset uses/)
     expect(screen.getByTestId('collection-assets').textContent).toMatch(/aix-lab-01/)
@@ -71,14 +73,16 @@ describe('automatic collection settings', () => {
   it('shows scheduled install commands', async () => {
     apiFetch.mockResolvedValue(scheduledView)
     render(<CollectionTab onSave={vi.fn()} onError={vi.fn()} />)
-    expect((await screen.findByTestId('command-Linux install')).textContent).toMatch(/curl linux-install/)
+    expect((await screen.findByTestId('command-Linux install') as HTMLInputElement).value).toMatch(/curl linux-install/)
+    expect((screen.getByTestId('command-Windows install') as HTMLInputElement).value).toBe('powershell windows-install')
     expect(screen.getByTestId('collection-assets').textContent).toMatch(/Scheduled collector/)
+    expect(screen.getByText('Online')).toBeTruthy()
   })
 
   it('shows always-on install commands', async () => {
     apiFetch.mockResolvedValue(alwaysView)
     render(<CollectionTab onSave={vi.fn()} onError={vi.fn()} />)
-    expect((await screen.findByTestId('command-Linux install')).textContent).toMatch(/curl agent-install/)
+    expect((await screen.findByTestId('command-Linux install') as HTMLInputElement).value).toMatch(/curl agent-install/)
   })
 
   it('shows a generated token once', async () => {
