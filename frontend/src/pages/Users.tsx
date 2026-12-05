@@ -475,7 +475,7 @@ const UserForm: FC<{ data: UserFormData; onChange: (d: UserFormData) => void; is
                 <div className="flex items-center justify-between gap-3">
                   <div>
                     <div className="text-sm font-medium text-[#1C1917]">Send invite email</div>
-                    <div className="text-xs text-[#57534E]">Email a link so they choose a password. Leave this off to create the account with a temporary password.</div>
+                    <div className="text-xs text-[#57534E]">Email a link to set their own password.</div>
                   </div>
                   <button type="button" aria-pressed={sendInvite} aria-label="Send invite email"
                           onClick={() => onSendInvite(!sendInvite)}
