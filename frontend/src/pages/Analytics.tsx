@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback, useMemo } from 'react'
 import type { FC } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
-  Building2, ChevronDown, ChevronRight, Info, Loader2,
+  Building2, ChevronDown, ChevronRight, Loader2,
   Search, Server,
 } from 'lucide-react'
 import ContentCard from '@/components/ContentCard'
@@ -140,7 +140,6 @@ const Analytics: FC = () => {
   const navigate = useNavigate()
   const [expandedClients, setExpandedClients] = useState<Set<string>>(new Set())
   const [expandedAsset, setExpandedAsset] = useState<string | null>(null)
-  const [showScoringInfo, setShowScoringInfo] = useState(false)
 
   const loadData = useCallback(async () => {
     setLoading(true); setError('')
@@ -285,8 +284,6 @@ const Analytics: FC = () => {
               { value: 'moderate', label: 'Moderate' }, { value: 'low', label: 'Low' }, { value: 'pass', label: 'Pass' },
             ]} />
         </div>
-        <button onClick={()=>setShowScoringInfo(v=>!v)} className="mt-4 inline-flex items-center gap-2 text-sm text-slate-500 hover:text-teal-700"><Info size={15}/>How this page is organised</button>
-        <AnimatePresence>{showScoringInfo && <motion.div initial={{height:0,opacity:0}} animate={{height:'auto',opacity:1}} exit={{height:0,opacity:0}} className="overflow-hidden"><div className="mt-3 rounded-xl bg-slate-50 border border-slate-200 p-4 text-sm text-slate-600">Assets are grouped by client. Each asset shows one compact status tile for each of the 16 canonical metric categories plus an overall score. Categories that were not collected stay neutral and do not reduce health. Threshold configuration has moved to the individual Asset page; system-type defaults live in Settings.</div></motion.div>}</AnimatePresence>
       </div>
       <div className="sh-card flex items-center gap-4 p-4">{aggregate === null ? <div className="flex aspect-square shrink-0 items-center justify-center rounded-full border-[7px] border-[#EFEBE4] text-lg text-[#6B6560]" style={{ width: 82, height: 82 }}>-</div> : <HealthRing score={aggregate} severity={aggregateSeverity} size={82} strokeWidth={7}/>}<div className="min-w-0"><div className="text-overline text-slate-500">Worst filtered score</div><div className="text-h2 text-slate-800">{aggregate ?? '-'}<span className="text-sm text-slate-400"> / 100</span></div><div className="text-xs text-slate-500 mt-1">{buckets.pass} pass · {buckets.low} low · {buckets.moderate} moderate · {buckets.critical} critical{estate.average !== null ? ` · average ${estate.average}` : ''}</div></div></div>
     </div>

@@ -13,6 +13,7 @@ const DESTINATIONS = [
   { label: 'Report builder', path: '/reports/builder' },
   { label: 'Members', path: '/users' },
   { label: 'Settings', path: '/settings' },
+  { label: 'Guide', path: '/guide' },
   { label: 'Audit', path: '/audit' },
 ]
 
