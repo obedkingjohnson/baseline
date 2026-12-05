@@ -111,3 +111,22 @@ def test_policies(client, tenant):
 
 def test_health(client):
     assert client.get("/health").status_code == 200
+
+
+def test_collection_stale_opens_once_and_resolves(client, tenant):
+    cid, aid, _ca, _op, ro = tenant
+    body = {"asset_id": aid, "client_id": cid, "hostname": "web-01", "open": True}
+    assert client.post("/api/v1/alerts/collection-stale", json=body).status_code == 401
+    first = client.post("/api/v1/alerts/collection-stale", headers=I, json=body)
+    assert first.status_code == 200, first.text
+    assert first.json()["created"] == 1
+    again = client.post("/api/v1/alerts/collection-stale", headers=I, json=body)
+    assert again.json()["created"] == 0
+    listed = client.get("/api/v1/alerts/", headers=ro, params={"asset_id": aid}).json()
+    match = [item for item in listed["items"] if item.get("metric_key") == "collection.check_in"]
+    assert match and match[0]["status"] == "open"
+    closed = client.post("/api/v1/alerts/collection-stale", headers=I, json={**body, "open": False})
+    assert closed.json()["resolved"] == 1
+    listed = client.get("/api/v1/alerts/", headers=ro, params={"asset_id": aid}).json()
+    match = [item for item in listed["items"] if item.get("metric_key") == "collection.check_in"]
+    assert match and match[0]["status"] == "resolved"

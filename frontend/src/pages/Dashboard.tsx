@@ -19,6 +19,7 @@ import AppSelect from '@/components/AppSelect'
 import { AIX_HEALTH_CATEGORIES, normalizeCategoryKey } from '@/config/healthCatalog'
 import { displayedHealthScore, estateHealth, healthGradeFrom, HEALTH_GRADE_LABEL, worstScoreByDay } from '@/utils/healthSeverity'
 import { Button } from '@/components/ui/button'
+import { useCollectionRefresh } from '@/hooks/useCollectionRefresh'
 
 
 const GRADE_TINT: Record<string, string> = {
@@ -238,6 +239,7 @@ const Dashboard: FC = () => {
   }, [])
 
   useEffect(() => { setLoading(true); loadData().finally(() => setLoading(false)) }, [loadData])
+  useCollectionRefresh(loadData)
   const clientAssets = useMemo(() => selectedClientId === 'all' ? enrichedAssets : enrichedAssets.filter(a => a.client_id === selectedClientId), [enrichedAssets, selectedClientId])
   const filteredAssets = useMemo(() => selectedAssetId === 'all' ? clientAssets : clientAssets.filter(a => a.id === selectedAssetId), [clientAssets, selectedAssetId])
   const filteredAssetIds = useMemo(() => new Set(filteredAssets.map(a => a.id)), [filteredAssets])

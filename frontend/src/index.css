@@ -72,11 +72,9 @@
   }
 
   /*
-   * No dark theme. System dark mode used to add .dark and swap only these
-   * tokens (--foreground, --background, --primary-foreground, --input, --muted)
-   * while page surfaces and the white-label primary stayed light. That made
-   * button labels, the search field and the setup drawer illegible.
-   * Keep every token on the light values above.
+   * Light tokens live here. System dark mode used to add .dark and swap only
+   * a few of them, which left dark type on dark buttons. That class stays off.
+   * A full surface remap for prefers-color-scheme: dark is further down.
    */
 
   * {
@@ -248,6 +246,28 @@
   .sh-table-footer {
     @apply flex flex-col gap-3 border-t border-[#E7E3DC] px-4 py-3 sm:flex-row sm:items-center sm:justify-between;
   }
+}
+
+/* System dark. Surfaces and type move together so labels stay readable.
+   The old .dark class is not used: it only recolored a few tokens. */
+@media (prefers-color-scheme: dark) {
+  html { color-scheme: dark; }
+  body { background-color: #12110f; color: #f5f5f4; }
+  .bg-white { background-color: #1c1917; }
+  .bg-\[\#F3F4F6\], .bg-\[\#F6F4EF\] { background-color: #12110f; }
+  .bg-\[\#F7F5F2\], .bg-\[\#F4F4F5\], .bg-\[\#F5F5F4\], .bg-\[\#EFEBE4\] { background-color: #292524; }
+  .text-\[\#1C1917\], .text-\[\#171717\] { color: #f5f5f4; }
+  .text-\[\#44403C\], .text-\[\#57534E\], .text-\[\#6B6560\], .text-\[\#6B7280\] { color: #d6d3d1; }
+  .border-\[\#E7E3DC\], .border-\[\#E6E1D6\], .border-\[\#E5E7EB\], .border-\[\#F0F0F0\], .border-\[\#EFEBE4\] { border-color: #44403c; }
+  .sh-input { background-color: #292524; color: #f5f5f4; border-color: #44403c; }
+  .sh-label, .sh-table, .sh-table tbody td { color: #f5f5f4; }
+  .sh-table thead th { color: #d6d3d1; border-color: #44403c; }
+  .sh-table tbody td { border-color: #44403c; }
+  .sh-table tbody tr:hover td { background-color: #292524; }
+  .hover\:bg-\[\#F7F5F2\]:hover, .hover\:bg-\[\#F5F5F4\]:hover, .hover\:bg-white:hover { background-color: #292524; }
+  .hover\:text-\[\#171717\]:hover, .hover\:text-\[\#1C1917\]:hover { color: #f5f5f4; }
+  button.bg-\[\#171717\] { background-color: #f5f5f4; color: #171717; }
+  button.bg-\[\#171717\]:hover { background-color: #e7e5e4; color: #171717; }
 }
 
 @layer utilities {

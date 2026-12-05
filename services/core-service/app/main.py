@@ -10,7 +10,7 @@ from fastapi.responses import JSONResponse
 
 from services.shared import rls
 from app.config import settings
-from app.database import engine
+from app.database import async_session_factory, engine
 from app.routers.assets import router as assets_router
 from app.routers.clients import router as clients_router
 from app.routers.system_types import router as system_types_router
@@ -18,6 +18,7 @@ from app.routers.scripts import router as scripts_router
 from app.routers.settings import router as settings_router
 from app.routers.assessment_settings import router as assessment_settings_router
 from app.routers.workspace import router as workspace_router
+from app.routers.collection import router as collection_router
 from services.shared.models.base import Base  # noqa: F401  (registers models on the metadata)
 
 
@@ -65,9 +66,28 @@ async def lifespan(app: FastAPI):
         from app.services.zoho_crm import sync_loop
 
         crm_task = asyncio.create_task(sync_loop(settings.zoho_crm_sync_interval_minutes))
+    stale_task = None
+    if settings.environment != "test":
+        import asyncio
+
+        from app.services.collection_admin import sweep_stale
+
+        async def _stale_loop():
+            while True:
+                try:
+                    async with async_session_factory() as session:
+                        with rls.system_context():
+                            await sweep_stale(session, settings)
+                except Exception:
+                    logger.warning("stale check-in sweep failed")
+                await asyncio.sleep(60)
+
+        stale_task = asyncio.create_task(_stale_loop())
     yield
     if crm_task:
         crm_task.cancel()
+    if stale_task:
+        stale_task.cancel()
     logger.info("core-service shutting down ...")
     await engine.dispose()
 
@@ -96,6 +116,7 @@ app.include_router(scripts_router, prefix="/api/v1")
 app.include_router(settings_router, prefix="/api/v1")
 app.include_router(assessment_settings_router, prefix="/api/v1")
 app.include_router(workspace_router, prefix="/api/v1")
+app.include_router(collection_router, prefix="/api/v1")
 
 
 # ---------------------------------------------------------------------------

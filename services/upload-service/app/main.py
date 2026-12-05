@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
-from app.routers import upload, analysis
+from app.routers import upload, analysis, collect
 
 
 @asynccontextmanager
@@ -67,6 +67,8 @@ app.include_router(
     analysis.router,
     prefix="/api/v1",
 )
+
+app.include_router(collect.router, prefix="/api/v1")
 
 
 # ---------------------------------------------------------------------------

@@ -28,6 +28,8 @@ import { analysisHasRawCapture, categoryInclusion, groupInclusion, type Inclusio
 import { formatCaptureStamp, plausibleCaptureDate } from '@/utils/captureTime'
 import { presentUploadPreview } from '@/utils/uploadPreview'
 import { Button } from '@/components/ui/button'
+import { CollectionModeField, CollectionSamples } from '@/components/assets/CollectionNote'
+import { useCollectionRefresh } from '@/hooks/useCollectionRefresh'
 import { OverlayCloseButton } from '@/components/OverlayCloseButton'
 import { Input } from '@/components/ui/input'
 
@@ -369,6 +371,7 @@ const AssetDetail: FC = () => {
   }, [id])
 
   useEffect(() => { loadAsset() }, [loadAsset])
+  useCollectionRefresh(() => { void loadAsset(true) })
 
   // ─── Actions on upload rows ───────────────────────────────────
 
@@ -575,6 +578,7 @@ const AssetDetail: FC = () => {
     || plausibleCaptureDate(uploads.find((row) => row.has_analysis)?.created_at)
     || plausibleCaptureDate(asset.last_check))?.toISOString()
   const canEditSite = user?.role === 'PLATFORM_ADMIN'
+  const canEditCollection = user?.role === 'PLATFORM_ADMIN' || user?.role === 'CLIENT_ADMIN'
   const hasRawCapture = uploads.some((row) => analysisHasRawCapture(fileAnalysis[row.upload_id], row.original_name))
   const reassess = async () => {
     if (!canEditSite || !hasRawCapture || reassessing) return
@@ -688,7 +692,8 @@ const AssetDetail: FC = () => {
               />
             </TabsContent>
 
-            <TabsContent value="performance" className="mt-6">
+            <TabsContent value="performance" className="mt-6 space-y-6">
+              {id && <CollectionSamples assetId={id} />}
               <PerformanceTab uploads={uploads} fileAnalysis={fileAnalysis} asset={asset} canEditScore={user?.role === 'PLATFORM_ADMIN'} onScoresSaved={() => loadAsset(true)} />
             </TabsContent>
 
@@ -697,6 +702,7 @@ const AssetDetail: FC = () => {
             </TabsContent>
 
             <TabsContent value="thresholds" className="mt-6 space-y-8">
+              {id && canEditCollection && <CollectionModeField assetId={id} />}
               {user?.role === 'PLATFORM_ADMIN' && (
                 <SiteInputsCard assetId={asset.id} inputs={asset.assessment_inputs || null} onSaved={loadAsset} />
               )}

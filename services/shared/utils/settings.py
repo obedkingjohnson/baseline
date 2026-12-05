@@ -73,6 +73,8 @@ class SharedSettings(BaseSettings):
     # Application
     debug: bool = False
     environment: str = Field(default="production", validation_alias=AliasChoices("ENVIRONMENT", "AUTH_ENVIRONMENT"))
+    # Public HTTPS origin used in automatic collection install commands.
+    public_origin: str = "https://baseline.example.com"
 
     @model_validator(mode="after")
     def _check_secrets(self):

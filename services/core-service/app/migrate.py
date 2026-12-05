@@ -10,11 +10,21 @@ from services.shared.rls import column_policy, parent_policy
 import app.models  # noqa: F401  (registers the core models on Base)
 from app.models.asset import Asset
 from app.models.client import BusinessUnit, Client, SystemGroup
+from app.models.collection import (
+    AssetAgent,
+    AssetCollectionSettings,
+    CollectionClientSettings,
+    CollectionPreference,
+    CollectionSample,
+    EnrolmentToken,
+)
 from app.models.script import Script
 from app.models.system_type import SystemType, SystemVersion
 
 TABLES = [Client.__table__, BusinessUnit.__table__, SystemGroup.__table__, Asset.__table__,
-          Script.__table__, SystemType.__table__, SystemVersion.__table__]
+          Script.__table__, SystemType.__table__, SystemVersion.__table__,
+          CollectionClientSettings.__table__, AssetCollectionSettings.__table__, EnrolmentToken.__table__,
+          AssetAgent.__table__, CollectionSample.__table__, CollectionPreference.__table__]
 
 POLICIES = [
     column_policy("rulebooks", "client_id", shared_when_null=True),
@@ -25,6 +35,14 @@ POLICIES = [
     column_policy("assets", "tenant_id"),
     # Scripts without a client are shared reference scripts.
     column_policy("scripts", "client_id", shared_when_null=True),
+    column_policy("collection_client_settings", "client_id"),
+    column_policy("asset_collection_settings", "client_id"),
+    column_policy("enrolment_tokens", "client_id"),
+    column_policy("asset_agents", "client_id"),
+    column_policy("collection_samples", "client_id"),
+    # A platform administrator has no client id. Their preference row is visible
+    # through the platform-admin policy. Tenant rows stay on client_id.
+    column_policy("collection_preferences", "client_id"),
 ]
 
 

@@ -733,3 +733,37 @@ async def delete_policy(session: AsyncSession, policy_id) -> None:
     await session.delete(policy)
     await session.commit()
     logger.info("AlertPolicy %s deleted", policy_id)
+
+
+_OPEN_STATES = (AlertStatus.OPEN, AlertStatus.ACKNOWLEDGED, AlertStatus.ESCALATED)
+_STALE_METRIC = "collection.check_in"
+
+
+async def set_collection_stale(session: AsyncSession, *, asset_id, client_id, hostname: str, open_alert: bool) -> dict:
+    """Open or resolve the single check-in alert for an asset."""
+    rows = (await session.execute(
+        select(Alert).where(
+            Alert.asset_id == asset_id,
+            Alert.metric_key == _STALE_METRIC,
+            Alert.status.in_(_OPEN_STATES),
+        )
+    )).scalars().all()
+    if open_alert:
+        if rows:
+            return {"created": 0, "resolved": 0, "id": str(rows[0].id)}
+        name = (hostname or "This asset")[:200]
+        alert = await create_alert(session, AlertCreate(
+            asset_id=asset_id,
+            client_id=client_id,
+            severity="warning",
+            title="Check-in is overdue",
+            description=f"{name} has not checked in within the stale window.",
+            metric_key=_STALE_METRIC,
+            category_key="collection",
+        ))
+        return {"created": 1, "resolved": 0, "id": str(alert.id)}
+    resolved = 0
+    for alert in rows:
+        await resolve_alert(session, alert.id, note="Check-in resumed.")
+        resolved += 1
+    return {"created": 0, "resolved": resolved}

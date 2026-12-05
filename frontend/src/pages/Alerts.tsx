@@ -4,6 +4,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useAuth } from '@/contexts/AuthContext'
 import { apiFetch, apiFetchAll } from '@/utils/api'
+import { useCollectionRefresh } from '@/hooks/useCollectionRefresh'
 import { normalizeCategoryKey } from '@/config/healthCatalog'
 import {
   Bell,
@@ -360,8 +361,8 @@ const AlertsPage: FC = () => {
 
   // ── Data loading ──
 
-  const loadData = useCallback(async () => {
-    setLoading(true)
+  const loadData = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true)
     setPageError('')
     try {
       const [alertItems, policiesRes, clientsRes, assetItems] = await Promise.all([
@@ -382,6 +383,7 @@ const AlertsPage: FC = () => {
   }, [])
 
   useEffect(() => { loadData() }, [loadData])
+  useCollectionRefresh(() => { void loadData(true) })
 
   const clientName = useCallback((id?: string | null) => {
     if (!id) return 'Unknown Client'
@@ -720,7 +722,7 @@ const AlertsPage: FC = () => {
         {pageError && (
             <div className="flex items-center gap-2 bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] rounded-lg p-3 text-sm mb-4">
               <AlertCircle size={16} />{pageError}
-              <button onClick={loadData} className="ml-auto underline">Retry</button>
+              <button onClick={() => { void loadData() }} className="ml-auto underline">Retry</button>
             </div>
         )}
 

@@ -16,6 +16,7 @@ import { apiFetch, apiFetchAll } from '@/utils/api'
 import AppSelect from '@/components/AppSelect'
 import { displayedHealthScore, healthGradeBadgeClass, healthGradeFrom, healthGradeLabelFrom, scoreWithExclusions } from '@/utils/healthSeverity'
 import { Button } from '@/components/ui/button'
+import { useCollectionRefresh } from '@/hooks/useCollectionRefresh'
 import { Input } from '@/components/ui/input'
 
 
@@ -191,8 +192,8 @@ const Assets: FC = () => {
   const [deleteTarget, setDeleteTarget] = useState<Asset | null>(null)
   const [deleteLoading, setDeleteLoading] = useState(false)
 
-  const loadData = useCallback(async () => {
-    setLoading(true)
+  const loadData = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true)
     setError('')
     try {
       const [rawAssets, clientList, systemTypesData] = await Promise.all([
@@ -253,6 +254,7 @@ const Assets: FC = () => {
   }, [])
 
   useEffect(() => { loadData() }, [loadData])
+  useCollectionRefresh(() => { void loadData(true) })
 
   const filteredAssets = useMemo(() => {
     let result = [...assets]
