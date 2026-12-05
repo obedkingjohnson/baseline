@@ -88,14 +88,12 @@ describe('page exports', () => {
     expect(screen.queryByText(/Export page/)).toBeNull()
   })
 
-  it('Asset detail: Refresh then Export performance in the header, no Export PDF button', async () => {
+  it('Asset detail: Export performance is in the header, with no Refresh or Export PDF button', async () => {
     const { default: Page } = await import('@/pages/AssetDetail')
     render(<MemoryRouter initialEntries={['/assets/a1']}><Routes><Route path="/assets/:id" element={<Page />} /></Routes></MemoryRouter>)
     const exportBtn = await screen.findByRole('button', { name: 'Export performance' })
-    const refresh = screen.getByRole('button', { name: 'Refresh' })
-    expect(refresh.getAttribute('data-variant')).toBe('outline')
+    expect(screen.queryByRole('button', { name: 'Refresh' })).toBeNull()
     expect(exportBtn.getAttribute('data-variant')).toBe('default')
-    expect(refresh.compareDocumentPosition(exportBtn) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect((exportBtn as HTMLButtonElement).disabled).toBe(true) // no analysed file in this fixture
     expect(screen.queryByText('Export PDF')).toBeNull()
   })

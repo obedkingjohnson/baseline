@@ -766,7 +766,7 @@ const AlertsPage: FC = () => {
                     { value: 'acknowledged', label: 'Acknowledged' }, { value: 'escalated', label: 'Escalated' },
                     { value: 'superseded', label: 'Superseded' },
                   ]} /></div>
-                <div className="w-[118px] shrink min-w-[96px]"><AppSelect size="sm" className="w-full" triggerClassName="!w-full" aria-label="Filter by client" value={clientFilter} onValueChange={setClientFilter}
+                <div className="min-w-[220px] max-w-[20rem] shrink-0"><AppSelect size="sm" className="w-full" triggerClassName="!w-full" aria-label="Filter by client" value={clientFilter} onValueChange={setClientFilter}
                   options={[{ value: 'all', label: 'All Clients' }, ...clients.map(c => ({ value: c.id, label: c.name }))]} /></div>
                 <div className="w-[118px] shrink min-w-[96px]"><AppSelect size="sm" className="w-full" triggerClassName="!w-full" aria-label="Filter by system" value={assetFilter} onValueChange={setAssetFilter}
                   options={[{ value: 'all', label: 'All Systems' },
@@ -800,7 +800,7 @@ const AlertsPage: FC = () => {
                     { value: 'all', label: 'All Status' }, { value: 'resolved', label: 'Resolved' },
                     { value: 'superseded', label: 'Superseded' },
                   ]} /></div>
-                <div className="w-[118px] shrink min-w-[96px]"><AppSelect size="sm" className="w-full" triggerClassName="!w-full" aria-label="Filter by client" value={clientFilter} onValueChange={setClientFilter}
+                <div className="min-w-[220px] max-w-[20rem] shrink-0"><AppSelect size="sm" className="w-full" triggerClassName="!w-full" aria-label="Filter by client" value={clientFilter} onValueChange={setClientFilter}
                   options={[{ value: 'all', label: 'All Clients' }, ...clients.map(c => ({ value: c.id, label: c.name }))]} /></div>
                 <div className="w-[118px] shrink min-w-[96px]"><AppSelect size="sm" className="w-full" triggerClassName="!w-full" aria-label="Filter by system" value={assetFilter} onValueChange={setAssetFilter}
                   options={[{ value: 'all', label: 'All Systems' },

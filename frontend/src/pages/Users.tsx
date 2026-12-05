@@ -11,7 +11,7 @@ import {
   Users, UserCheck, Shield, UserPlus, Search,
   Pencil, KeyRound, Eye, X, Check,
   ChevronDown, Mail, Building2, Lock, Trash2,
-  Loader2, Power, AlertCircle, RefreshCw, Copy, ShieldOff, Download, UserX, FileCheck,
+  Loader2, Power, AlertCircle, Copy, ShieldOff, Download, UserX, FileCheck,
 } from 'lucide-react'
 import PageHeader from '@/components/PageHeader'
 import AppSelect from '@/components/AppSelect'
@@ -450,7 +450,7 @@ const emptyForm: UserFormData = {
   role: '', client_id: '', mfa_enabled: true, is_active: true, custom_role_id: '',
 }
 
-const UserForm: FC<{ data: UserFormData; onChange: (d: UserFormData) => void; isEdit?: boolean; clients: Client[]; actorRole?: string; customRoles?: CustomRole[] }> = ({ data, onChange, isEdit, clients, actorRole, customRoles = [] }) => {
+const UserForm: FC<{ data: UserFormData; onChange: (d: UserFormData) => void; isEdit?: boolean; clients: Client[]; actorRole?: string; customRoles?: CustomRole[]; sendInvite?: boolean; onSendInvite?: (value: boolean) => void }> = ({ data, onChange, isEdit, clients, actorRole, customRoles = [], sendInvite = false, onSendInvite }) => {
   const actorIsClientAdmin = actorRole === 'CLIENT_ADMIN'
   const isAllClientsRole = !actorIsClientAdmin && (data.role === 'PLATFORM_ADMIN' || data.role === 'AUDITOR')
   const roleChoices = actorIsClientAdmin ? PREDEFINED_ROLES.filter((r) => r.value !== 'PLATFORM_ADMIN') : PREDEFINED_ROLES
@@ -471,12 +471,25 @@ const UserForm: FC<{ data: UserFormData; onChange: (d: UserFormData) => void; is
                      onChange={(e) => onChange({ ...data, email: e.target.value })} placeholder="user@company.com"
                      disabled={isEdit} />
             </div>
-            {!isEdit && (
+            {!isEdit && onSendInvite && (
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <div className="text-sm font-medium text-[#1C1917]">Send invite email</div>
+                    <div className="text-xs text-[#57534E]">Email a link to set their own password.</div>
+                  </div>
+                  <button type="button" aria-pressed={sendInvite} aria-label="Send invite email"
+                          onClick={() => onSendInvite(!sendInvite)}
+                          className={`relative w-11 h-6 shrink-0 rounded-full transition-colors duration-200 focus:outline-none ${sendInvite ? 'bg-accent' : 'bg-[#CBD5E1]'}`}>
+                    <span className={`absolute top-[2px] w-5 h-5 rounded-full bg-white shadow transition-all duration-200 ${sendInvite ? 'left-[22px]' : 'left-[2px]'}`} />
+                  </button>
+                </div>
+            )}
+            {!isEdit && !sendInvite && (
                 <div>
                   <label className="sh-label">Password <span className="text-[#EF4444]">*</span></label>
                   <Input className="w-full" type="password" value={data.password}
                          onChange={(e) => onChange({ ...data, password: e.target.value })} placeholder="Temporary password, changed at first sign-in" />
-                  <p className="text-xs text-[#57534E] mt-1">It must meet the password policy in Settings. The user is asked to choose their own password when they first sign in.</p>
+                  <p className="text-xs text-[#57534E] mt-1">It must meet the password policy in Settings.</p>
                 </div>
             )}
             <div className="grid grid-cols-2 gap-3">
@@ -585,7 +598,7 @@ const UsersPage: FC = () => {
   const { user: me } = useAuth()
   const actorRole = me?.role
   const [view, setView] = useState<'users' | 'roles'>('users')
-  const [inviteRole, setInviteRole] = useState('OPERATOR')
+  const [sendInvite, setSendInvite] = useState(false)
   const [customRoles, setCustomRoles] = useState<CustomRole[]>([])
   const [mfaResetTarget, setMfaResetTarget] = useState<PlatformUser | null>(null)
   const [eraseTarget, setEraseTarget] = useState<PlatformUser | null>(null)
@@ -667,10 +680,22 @@ const UsersPage: FC = () => {
     mfaEnabled: users.filter((u) => u.mfa_enabled).length,
   }), [users])
 
+  const closeAdd = () => { setShowAddModal(false); setFormData(emptyForm); setSendInvite(false) }
+
   const handleAdd = async () => {
-    if (!formData.email || !formData.password || !formData.role) return
+    if (!formData.email || !formData.role || (!sendInvite && !formData.password)) return
     setFormLoading(true)
     try {
+      if (sendInvite) {
+        const result = await apiFetch('/api/v1/users/invites', {
+          method: 'POST',
+          body: JSON.stringify({ email: formData.email, role: formData.role }),
+        })
+        closeAdd()
+        if (result?.accept_url) window.alert(`Invite link: ${result.accept_url}`)
+        else showToast('Invite sent')
+        return
+      }
       const created = await apiFetch('/api/v1/users/', {
         method: 'POST',
         body: JSON.stringify({
@@ -684,9 +709,9 @@ const UsersPage: FC = () => {
         }),
       })
       if (formData.custom_role_id && created?.id) await assignCustomRole(created.id, formData.custom_role_id)
-      setShowAddModal(false)
-      setFormData(emptyForm)
-      showToast(`${formData.full_name || formData.email} added. They will be asked to change the password at first sign-in.`)
+      const addedName = formData.full_name || formData.email
+      closeAdd()
+      showToast(`${addedName} added. They will be asked to change the password at first sign-in.`)
       await loadUsers()
     } catch (e: any) {
       showToast(e.message || 'Failed to create user', 'error')
@@ -1015,14 +1040,14 @@ const UsersPage: FC = () => {
         <TempPasswordModal password={tempPassword} onClose={() => setTempPassword(null)} />
 
         {/* Add Modal */}
-        <Modal open={showAddModal} onClose={() => { setShowAddModal(false); setFormData(emptyForm) }} title="Add New User">
-          <UserForm data={formData} onChange={setFormData} clients={clients} actorRole={actorRole} customRoles={customRoles} />
+        <Modal open={showAddModal} onClose={closeAdd} title="Add New User">
+          <UserForm data={formData} onChange={setFormData} clients={clients} actorRole={actorRole} customRoles={customRoles} sendInvite={sendInvite} onSendInvite={setSendInvite} />
           <div className="flex items-center justify-end gap-2 mt-6 pt-4 border-t border-[#EFEBE4]">
-            <Button onClick={() => { setShowAddModal(false); setFormData(emptyForm) }} variant="ghost">Cancel</Button>
-            <Button onClick={handleAdd} disabled={!formData.email || !formData.password || !formData.role || formLoading}
+            <Button onClick={closeAdd} variant="ghost">Cancel</Button>
+            <Button onClick={handleAdd} disabled={!formData.email || !formData.role || (!sendInvite && !formData.password) || formLoading}
                     className="flex items-center gap-2" variant="default">
               {formLoading && <Loader2 size={14} className="animate-spin" />}
-              Add User
+              {sendInvite ? 'Send invite' : 'Add User'}
             </Button>
           </div>
         </Modal>
@@ -1042,50 +1067,11 @@ const UsersPage: FC = () => {
         <PageHeader title="Members"
                     subtitle={actorRole === 'CLIENT_ADMIN' ? 'Manage the users in your organisation and their access' : 'Manage platform users and their access levels'}
                     actions={
-                      <div className="flex items-center gap-2">
-                        <Button onClick={loadUsers} className="flex items-center gap-2" variant="outline">
-                          <RefreshCw size={16} />
-                          Refresh
-                        </Button>
-                        <Button onClick={() => setShowAddModal(true)} className="flex items-center gap-2" variant="default">
-                          <UserPlus size={16} /> Add User
-                        </Button>
-                      </div>
+                      <Button onClick={() => setShowAddModal(true)} className="flex items-center gap-2" variant="default">
+                        <UserPlus size={16} /> Add User
+                      </Button>
                     }
         />
-
-        {(actorRole === 'PLATFORM_ADMIN' || actorRole === 'CLIENT_ADMIN') && (
-          <form className="mb-6 flex flex-wrap items-end gap-3" onSubmit={async (event) => {
-            event.preventDefault()
-            const data = new FormData(event.currentTarget)
-            try {
-              const result = await apiFetch('/api/v1/users/invites', { method: 'POST', body: JSON.stringify({
-                email: data.get('email'), role: data.get('role') || 'OPERATOR',
-              }) })
-              window.alert(result.accept_url ? `Invite link: ${result.accept_url}` : 'Invite sent')
-              event.currentTarget.reset()
-            } catch (error: any) {
-              window.alert(error?.message || 'Could not send the invite')
-            }
-          }}>
-            <label className="block">
-              <span className="mb-1 block text-[13px] font-medium leading-5 text-[#44403C]">Email</span>
-              <input name="email" type="email" required placeholder="name@client.com" className="sh-input block w-[260px]" />
-            </label>
-            <div>
-              <span className="mb-1 block text-[13px] font-medium leading-5 text-[#44403C]">Role</span>
-              <AppSelect aria-label="Invite role" value={inviteRole} onValueChange={setInviteRole} options={[
-                { value: 'OPERATOR', label: 'Operator' },
-                { value: 'READ_ONLY', label: 'Read only' },
-                { value: 'CLIENT_ADMIN', label: 'Client administrator' },
-                { value: 'AUDITOR', label: 'Auditor' },
-                ...(actorRole === 'PLATFORM_ADMIN' ? [{ value: 'PLATFORM_ADMIN', label: 'Platform administrator' }] : []),
-              ]} />
-              <input type="hidden" name="role" value={inviteRole} />
-            </div>
-            <Button type="submit" className="h-8">Invite</Button>
-          </form>
-        )}
 
         <div className="flex gap-2 border-b border-[#E7E3DC] mb-6" role="tablist">
           {([['users', 'Users'], ['roles', 'Custom roles']] as const).map(([key, label]) => (

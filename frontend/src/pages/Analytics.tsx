@@ -273,8 +273,8 @@ const Analytics: FC = () => {
       <div className="sh-card p-5">
         <div className="flex flex-wrap gap-4 items-center">
           <div className="relative flex-1 min-w-[220px]"><Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"/><Input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search asset, client or system type" className="w-full pl-9"/></div>
-          <AppSelect aria-label="Filter by client" value={clientFilter} onValueChange={setClientFilter}
-            options={[{ value: 'all', label: 'All clients' }, ...clients.map(c => ({ value: c.id, label: c.name }))]} />
+          <div className="min-w-[220px] max-w-[20rem] shrink-0"><AppSelect className="w-full" triggerClassName="!w-full" aria-label="Filter by client" value={clientFilter} onValueChange={setClientFilter}
+            options={[{ value: 'all', label: 'All clients' }, ...clients.map(c => ({ value: c.id, label: c.name }))]} /></div>
           <AppSelect aria-label="Filter by asset" value={assetFilter} onValueChange={setAssetFilter}
             options={[{ value: 'all', label: 'All assets' }, ...rows.filter(r => clientFilter === 'all' || r.client_id === clientFilter).map(r => ({ value: r.id, label: r.hostname }))]} />
           <AppSelect aria-label="Filter by system type" value={systemTypeFilter} onValueChange={setSystemTypeFilter}

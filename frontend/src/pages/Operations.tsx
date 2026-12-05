@@ -277,7 +277,7 @@ const Operations: FC = () => {
                                 <div><label htmlFor="oc-hours" className="sh-label">Shift length (hours)</label><Input id="oc-hours" type="number" min={1} max={744} className="w-full" value={sf.rotation_hours} onChange={(e) => setSf({ ...sf, rotation_hours: Number(e.target.value) })} /></div>
                                 <div><label htmlFor="oc-start" className="sh-label">First shift starts</label><DateTimePicker id="oc-start" mode="datetime" className="w-full" value={sf.starts_at} onChange={(starts_at) => setSf({ ...sf, starts_at })} /></div>
                                 <div><label htmlFor="oc-members" className="sh-label">People, in order</label>
-                                    <textarea id="oc-members" rows={4} className="sh-input w-full text-xs" placeholder={'One per line: name, email, phone (+447700900123)'} value={sf.members} onChange={(e) => setSf({ ...sf, members: e.target.value })} /></div>
+                                    <textarea id="oc-members" rows={4} className="sh-input w-full resize-y text-xs" placeholder={'One per line: name, email, phone (+447700900123)'} value={sf.members} onChange={(e) => setSf({ ...sf, members: e.target.value })} /></div>
                                 {formError && <p role="alert" className="text-xs text-[#DC2626]">{formError}</p>}
                                 <Button type="submit" className="flex items-center gap-2" variant="default"><Plus size={14} /> Add rotation</Button>
                             </form>

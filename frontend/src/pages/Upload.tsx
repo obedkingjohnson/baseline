@@ -915,9 +915,6 @@ const Upload: FC = () => {
             <div className="sh-card overflow-hidden">
                 <div className="sh-table-toolbar">
                     <h2 className="text-h2 text-[#1C1917]">Upload history</h2>
-                    <button onClick={loadHistory} className="p-1.5 rounded-md text-[#57534E] hover:bg-[#EFEBE4]">
-                        <RefreshCw size={15} />
-                    </button>
                 </div>
 
                 {historyLoading ? (

@@ -619,10 +619,6 @@ const AssetDetail: FC = () => {
           </div>
           <div className="flex items-center gap-2 shrink-0">
             {perfExportError && <span role="alert" className="text-xs text-[#DC2626]">{perfExportError}</span>}
-            <Button onClick={() => { void loadAsset() }} className="flex items-center gap-2" variant="outline">
-              <RefreshCw size={16} />
-              Refresh
-            </Button>
             {canEditSite && (
               <span className="relative inline-flex group">
                 <Button type="button" onClick={() => { void reassess() }} disabled={!hasRawCapture || reassessing}

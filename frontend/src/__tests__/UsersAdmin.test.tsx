@@ -39,10 +39,44 @@ const openMenu = async () => {
 }
 
 describe('Users page for a client admin', () => {
+    it('sends an email invite from Add User and has no inline invite row', async () => {
+        const alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => {})
+        apiFetch.mockImplementation(async (p: string, opts?: any) => {
+            if (p === '/api/v1/users/invites') return { accept_url: 'https://baseline.example/accept-invite?token=abc' }
+            if (p.startsWith('/api/v1/users/?')) return { items: [ada], total: 1 }
+            if (p.startsWith('/api/v1/clients/')) return { items: [{ id: 'c1', name: 'Acme' }] }
+            if (p === '/api/v1/users/custom-roles' && !opts) return roles
+            return {}
+        })
+        render(<MemoryRouter><Users /></MemoryRouter>)
+        await screen.findAllByText('Ada Lovelace')
+        expect(screen.queryByRole('button', { name: 'Invite' })).toBeNull()
+        expect(screen.queryByLabelText('Invite role')).toBeNull()
+        expect(screen.queryByRole('button', { name: 'Refresh' })).toBeNull()
+        fireEvent.click(screen.getByRole('button', { name: 'Add User' }))
+        expect(screen.getByPlaceholderText('Temporary password, changed at first sign-in')).toBeTruthy()
+        expect(screen.getByText('It must meet the password policy in Settings.')).toBeTruthy()
+        fireEvent.click(screen.getByRole('button', { name: 'Send invite email' }))
+        expect(screen.queryByPlaceholderText('Temporary password, changed at first sign-in')).toBeNull()
+        expect(screen.queryByText('It must meet the password policy in Settings.')).toBeNull()
+        expect(screen.getByText('Email a link to set their own password.')).toBeTruthy()
+        fireEvent.change(screen.getByPlaceholderText('user@company.com'), { target: { value: 'new@example.com' } })
+        fireEvent.click(screen.getByText(/Execute health checks/))
+        fireEvent.click(screen.getByRole('button', { name: 'Send invite' }))
+        await waitFor(() => expect(apiFetch).toHaveBeenCalledWith('/api/v1/users/invites', {
+            method: 'POST', body: JSON.stringify({ email: 'new@example.com', role: 'OPERATOR' }),
+        }))
+        expect(alertSpy).toHaveBeenCalledWith('Invite link: https://baseline.example/accept-invite?token=abc')
+        alertSpy.mockRestore()
+    })
+
     it('does not offer the platform admin role or a client picker', async () => {
         render(<MemoryRouter><Users /></MemoryRouter>)
         await screen.findAllByText('Ada Lovelace')
         fireEvent.click(screen.getByText('Add User'))
+        expect(screen.getByText('It must meet the password policy in Settings.')).toBeTruthy()
+        expect(screen.queryByText(/choose their own password/)).toBeNull()
+        expect(screen.getByPlaceholderText('Temporary password, changed at first sign-in')).toBeTruthy()
         expect(screen.queryByText('Platform Administrator')).toBeNull()
         fireEvent.click(screen.getByText(/Execute health checks/))
         expect(screen.queryByText('Client Assignment')).toBeNull()

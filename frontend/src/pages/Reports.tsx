@@ -876,9 +876,6 @@ const ReportsPage: FC = () => {
                                     { value: 'failed', label: 'Failed' },
                                 ]}
                             />
-                            <Button onClick={() => fetchReports()} className="p-1.5" title="Refresh" variant="ghost">
-                                <RefreshCw size={14} className={reportsLoading ? 'animate-spin' : ''} />
-                            </Button>
                         </div>
                     </>
                 }
@@ -906,9 +903,6 @@ const ReportsPage: FC = () => {
                     toolbar={
                         <>
                             <h2 className="text-h2 text-[#1C1917]">Scheduled Reports</h2>
-                            <Button onClick={() => fetchSchedules()} className="p-1.5" title="Refresh" variant="ghost">
-                                <RefreshCw size={14} className={schedulesLoading ? 'animate-spin' : ''} />
-                            </Button>
                         </>
                     }
                     columns={scheduleColumns}

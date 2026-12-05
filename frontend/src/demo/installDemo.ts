@@ -245,7 +245,7 @@ export function installDemo() {
     }
     if (path.includes('/alerts/policies')) return json({ items: [{ id: 'pol-1', name: 'Page on critical', severity_filter: 'critical', is_active: true, escalation_delay_minutes: 15, notify_channels: ['email'], client_id: 'harbour' }] })
     if (path.includes('/maintenance-windows')) return json([{ id: 'mw-1', name: 'Quarterly firmware', asset_id: 'aix-lab-01', starts_at: new Date(Date.now() + DAY).toISOString(), ends_at: new Date(Date.now() + DAY + 4 * 3600000).toISOString(), client_id: 'harbour' }])
-    if (path.includes('/oncall')) return json([{ id: 'oc-1', user_name: 'Ada Mensah', name: 'Primary', paused: false }])
+    if (path.includes('/oncall')) return json([{ id: 'oc-1', user_name: 'Ada Mensah', name: 'Primary', paused: false, members: [], client_id: 'harbour', rotation_hours: 168, is_active: true }])
     if (path.includes('/alerts/groups')) return json([{ id: 'g-1', category: 'paging', severity: 'critical', asset_id: 'aix-lab-01', count: 2 }])
     if (path.includes('/alerts')) return json(page(alerts))
     if (path.includes('/upload')) {
