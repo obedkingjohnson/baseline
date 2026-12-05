@@ -71,7 +71,7 @@ const OrganizationTab: FC<{ onSave: (m: string) => void; onError: (m: string) =>
                 <Field id="country" label="Country" org={org} set={setOrg} />
                 <div className="md:col-span-2">
                     <label htmlFor="org-description" className="sh-label">Description</label>
-                    <textarea id="org-description" rows={3} className="sh-input w-full" value={org.description} onChange={(e) => setOrg({ ...org, description: e.target.value })} />
+                    <textarea id="org-description" rows={4} className="sh-input w-full resize-y" value={org.description} onChange={(e) => setOrg({ ...org, description: e.target.value })} />
                 </div>
             </div>
             <h3 className="text-h3 text-[#1C1917]">Contacts</h3>

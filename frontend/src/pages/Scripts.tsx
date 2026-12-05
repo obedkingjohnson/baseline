@@ -5,7 +5,6 @@ import { motion } from 'framer-motion'
 import {
   Plus, Download, History, FileCode, Clock, Monitor,
   Trash2, Upload, Tag, Loader2, AlertCircle,
-  RefreshCw,
 } from 'lucide-react'
 import PageHeader from '@/components/PageHeader'
 import AppSelect from '@/components/AppSelect'
@@ -369,7 +368,7 @@ const UploadModal: FC<UploadModalProps> = ({ isOpen, onClose, onSuccess, clients
             {/* Description */}
             <div>
               <label className="sh-label">{mode === 'version' ? 'Release Notes' : 'Description'}</label>
-              <textarea className="sh-input w-full resize-none" rows={3}
+              <textarea className="sh-input w-full resize-y" rows={4}
                         placeholder={mode === 'version' ? "What changed in this version?" : "Describe what this script does..."}
                         value={description} onChange={(e) => setDescription(e.target.value)} maxLength={500} />
             </div>
@@ -722,12 +721,7 @@ const Scripts: FC = () => {
               emptyMessage="Upload your first diagnostic script to get started"
               emptyAction={{ label: 'Upload Script', onClick: openNewUpload }}
               toolbar={
-                <>
-                  <h2 className="text-h2 text-[#1C1917]">Script History</h2>
-                  <button onClick={loadData} className="rounded-md p-1.5 text-[#57534E] hover:bg-[#EFEBE4]">
-                    <RefreshCw size={15} />
-                  </button>
-                </>
+                <h2 className="text-h2 text-[#1C1917]">Script History</h2>
               }
           />
         </motion.div>

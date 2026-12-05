@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   Plus, Search, Server, Wifi, WifiOff, AlertTriangle, Wrench,
-  LayoutGrid, List, Monitor, X, Trash2, ChevronDown,
+  LayoutGrid, List, Monitor, X, Trash2,
   Eye, Loader2, AlertCircle, CheckCircle2, XCircle,
 } from 'lucide-react'
 import { healthScoreExplanation } from '@/components/HealthRing'
@@ -188,7 +188,6 @@ const Assets: FC = () => {
   const [selectedOS, setSelectedOS] = useState('all')
   const [selectedClient, setSelectedClient] = useState('all')
   const [selectedSystemType, setSelectedSystemType] = useState('all')
-  const [showFilters, setShowFilters] = useState(false)
   const [deleteTarget, setDeleteTarget] = useState<Asset | null>(null)
   const [deleteLoading, setDeleteLoading] = useState(false)
 
@@ -429,56 +428,38 @@ const Assets: FC = () => {
           ))}
         </motion.div>
 
-        {/* Search & Filters */}
-        <motion.div initial={{ y: 4 }} animate={{ y: 0 }}
-                    transition={{ duration: 0.15 }} className="space-y-3">
-          <div className="flex flex-col sm:flex-row gap-3">
-            <div className="relative flex-1 max-w-md">
-              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B6560]" />
-              <Input type="text" placeholder="Search hostname, machine ID, client..." value={searchQuery}
-                     onChange={(e) => setSearchQuery(e.target.value)} className="w-full pl-9" />
-              {searchQuery && (
-                  <button onClick={() => setSearchQuery('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6B6560] hover:text-[#1C1917]">
-                    <X size={14} />
-                  </button>
-              )}
-            </div>
-            <Button onClick={() => setShowFilters(!showFilters)}
-                    className={`text-sm flex items-center gap-1 ${showFilters ? 'border-accent text-accent' : ''}`} variant="outline">
-              Filters <ChevronDown size={14} className={`transition-transform ${showFilters ? 'rotate-180' : ''}`} />
-            </Button>
-          </div>
-
-          <AnimatePresence>
-            {showFilters && (
-                <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }}
-                            exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.2 }} className="overflow-hidden">
-                  <div className="sh-card p-4 flex flex-wrap gap-4">
-                    <AppSelect aria-label="Filter by status" value={selectedStatus} onValueChange={setSelectedStatus}
-                      options={[
-                        { value: 'all', label: 'All Status' }, { value: 'online', label: 'Online' },
-                        { value: 'pass', label: 'Pass' }, { value: 'low', label: 'Low' },
-                        { value: 'moderate', label: 'Moderate' }, { value: 'critical', label: 'Critical' },
-                        { value: 'offline', label: 'Offline' }, { value: 'maintenance', label: 'Acknowledged' },
-                      ]} />
-                    {/* Loaded dynamically from GET /api/v1/system-types/, same
-                        source ClientDetail.tsx already uses , was previously a hardcoded list of 5 fixed options. */}
-                    <AppSelect aria-label="Filter by OS type" value={selectedOS} onValueChange={setSelectedOS}
-                      options={[
-                        { value: 'all', label: 'All OS Types' },
-                        ...Object.keys(systemTypeMap).map((code) => ({ value: code, label: code })),
-                      ]} />
-                    <AppSelect aria-label="Filter by client" value={selectedClient} onValueChange={setSelectedClient}
-                      options={[{ value: 'all', label: 'All clients' }, ...clients.map((c) => ({ value: c.id, label: c.name }))]} />
-                    <AppSelect aria-label="Filter by system type" value={selectedSystemType} onValueChange={setSelectedSystemType}
-                      options={[{ value: 'all', label: 'All system types' }, ...[...new Set(assets.map((a) => a.system_type).filter(Boolean))].map((t) => ({ value: String(t), label: String(t) }))]} />
-                    <Button onClick={() => { setSelectedStatus('all'); setSelectedOS('all'); setSelectedClient('all'); setSelectedSystemType('all'); setSearchQuery('') }}
-                            className="text-sm" variant="ghost">Reset</Button>
-                  </div>
-                </motion.div>
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="relative min-w-[12rem] flex-1">
+            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B6560]" />
+            <Input type="text" placeholder="Search hostname, machine ID, client..." value={searchQuery}
+                   onChange={(e) => setSearchQuery(e.target.value)} className="h-8 w-full rounded-lg pl-9" />
+            {searchQuery && (
+                <button onClick={() => setSearchQuery('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6B6560] hover:text-[#1C1917]">
+                  <X size={14} />
+                </button>
             )}
-          </AnimatePresence>
-        </motion.div>
+          </div>
+          <AppSelect size="sm" aria-label="Filter by status" value={selectedStatus} onValueChange={setSelectedStatus}
+            options={[
+              { value: 'all', label: 'All Status' }, { value: 'online', label: 'Online' },
+              { value: 'pass', label: 'Pass' }, { value: 'low', label: 'Low' },
+              { value: 'moderate', label: 'Moderate' }, { value: 'critical', label: 'Critical' },
+              { value: 'offline', label: 'Offline' }, { value: 'maintenance', label: 'Acknowledged' },
+            ]} />
+          <AppSelect size="sm" aria-label="Filter by OS type" value={selectedOS} onValueChange={setSelectedOS}
+            options={[
+              { value: 'all', label: 'All OS Types' },
+              ...Object.keys(systemTypeMap).map((code) => ({ value: code, label: code })),
+            ]} />
+          <div className="min-w-[220px] max-w-[20rem] shrink-0">
+            <AppSelect size="sm" className="w-full" triggerClassName="!w-full" aria-label="Filter by client" value={selectedClient} onValueChange={setSelectedClient}
+              options={[{ value: 'all', label: 'All clients' }, ...clients.map((c) => ({ value: c.id, label: c.name }))]} />
+          </div>
+          <AppSelect size="sm" aria-label="Filter by system type" value={selectedSystemType} onValueChange={setSelectedSystemType}
+            options={[{ value: 'all', label: 'All system types' }, ...[...new Set(assets.map((a) => a.system_type).filter(Boolean))].map((t) => ({ value: String(t), label: String(t) }))]} />
+          <button type="button" onClick={() => { setSelectedStatus('all'); setSelectedOS('all'); setSelectedClient('all'); setSelectedSystemType('all'); setSearchQuery('') }}
+                  className="h-8 px-2 text-sm text-[#57534E] hover:text-[#1C1917]">Reset</button>
+        </div>
 
         {error && (
             <div className="flex items-center gap-2 bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] rounded-lg p-3 text-sm">

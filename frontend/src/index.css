@@ -208,6 +208,14 @@
     @apply h-8 border border-[#E7E3DC] rounded-lg bg-white px-3 text-[13px] transition-colors duration-150 placeholder:text-[#6B6560] focus:outline-none focus:border-[#6B6560];
   }
 
+  textarea.sh-input {
+    height: auto;
+    min-height: calc(4 * 1.25rem + 1rem);
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+    resize: vertical;
+  }
+
   .sh-label {
     @apply text-[13px] font-medium text-[#1C1917] mb-1 block;
   }

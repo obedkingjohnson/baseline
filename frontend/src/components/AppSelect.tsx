@@ -64,6 +64,7 @@ export const AppSelect: FC<AppSelectProps> = ({
   // ch units track the longest label; +2.75rem covers equal padding and chevron.
   const minWidth = `calc(${Math.max(longest, 6)}ch + 2.75rem)`
 
+  const selectedLabel = options.find((o) => o.value === value)?.label
   const toInternal = (v: string) => (v === '' ? EMPTY : v)
   const fromInternal = (v: string) => (v === EMPTY ? '' : v)
   const hasEmptyOption = options.some((o) => o.value === '')
@@ -80,6 +81,7 @@ export const AppSelect: FC<AppSelectProps> = ({
       <SelectTrigger
         id={id}
         aria-label={ariaLabel}
+        title={selectedLabel ? String(selectedLabel) : placeholder}
         size={size}
         style={fill ? undefined : { minWidth }}
         className={cn(
@@ -129,12 +131,13 @@ export const AppSelect: FC<AppSelectProps> = ({
             key={toInternal(o.value) || o.label}
             value={toInternal(o.value)}
             disabled={o.disabled}
+            title={String(o.label)}
             className={cn(
               'whitespace-nowrap cursor-pointer focus:bg-[#F7F5F2] focus:text-[#1C1917]',
               itemClassName,
             )}
           >
-            {o.label}
+            <span className="block max-w-[20rem] truncate" title={String(o.label)}>{o.label}</span>
           </SelectItem>
         ))}
       </SelectContent>
