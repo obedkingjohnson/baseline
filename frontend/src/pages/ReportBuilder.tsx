@@ -11,6 +11,7 @@ import { apiFetch } from '@/utils/api'
 import { useAuth } from '@/contexts/AuthContext'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { DateTimePicker } from '@/components/DateTimePicker'
 import {
   BLOCK_LABELS, createBlock, humanise, insertAt, move, normaliseCatalog, problems, remove, toPayload, update,
   type Block, type BlockType, type Catalog,
@@ -176,10 +177,10 @@ const ReportBuilder: FC = () => {
           <Input aria-label="Subtitle" value={description} maxLength={300} onChange={(e) => setDescription(e.target.value)} disabled={!canWrite} />
         </label>
         <label className="flex flex-col gap-1"><span className="sh-label">From</span>
-          <Input aria-label="From" type="date" value={range.start} onChange={(e) => setRange({ ...range, start: e.target.value })} />
+          <DateTimePicker aria-label="From" mode="date" value={range.start} onChange={(start) => setRange({ ...range, start })} />
         </label>
         <label className="flex flex-col gap-1"><span className="sh-label">To</span>
-          <Input aria-label="To" type="date" value={range.end} onChange={(e) => setRange({ ...range, end: e.target.value })} />
+          <DateTimePicker aria-label="To" mode="date" value={range.end} onChange={(end) => setRange({ ...range, end })} />
         </label>
       </div>
 

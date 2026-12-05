@@ -36,13 +36,16 @@ import ReportExportMenu from '@/components/ReportExportMenu'
 import { useAuth } from '@/contexts/AuthContext'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { DateTimePicker } from '@/components/DateTimePicker'
 import {
     Dialog,
+    DialogClose,
     DialogContent,
     DialogHeader,
     DialogTitle,
     DialogFooter,
 } from '@/components/ui/dialog'
+import { OverlayCloseButton } from '@/components/OverlayCloseButton'
 
 // ─── Animation config ─────────────────────────────────────────────
 
@@ -919,12 +922,12 @@ const ReportsPage: FC = () => {
 
             {/* ─── Generate Report Modal ────────────────────────────────── */}
             <Dialog open={generateOpen} onOpenChange={setGenerateOpen}>
-                <DialogContent className="max-w-[560px] max-h-[85vh] overflow-y-auto">
+                <DialogContent className="flex max-h-[85vh] max-w-[560px] flex-col overflow-hidden">
                     <DialogHeader>
                         <DialogTitle className="text-h2 text-[#1C1917]">Generate Report</DialogTitle>
                     </DialogHeader>
 
-                    <div className="space-y-4 mt-2">
+                    <div className="mt-2 min-h-0 flex-1 space-y-4 overflow-y-auto">
                         {generateError && (
                             <div className="flex items-center gap-2 text-body-sm text-[#B91C1C] bg-[#FEF2F2] border border-[#FECACA] rounded-lg px-3 py-2">
                                 <AlertCircle size={14} />
@@ -982,8 +985,8 @@ const ReportsPage: FC = () => {
                         <div>
                             <label className="sh-label">Date Range</label>
                             <div className="grid grid-cols-2 gap-4 min-w-0">
-                                <Input type="date" value={dateStart} onChange={e => setDateStart(e.target.value)} className="w-full min-w-0" />
-                                <Input type="date" value={dateEnd} onChange={e => setDateEnd(e.target.value)} className="w-full min-w-0" />
+                                <DateTimePicker mode="date" aria-label="Date range start" value={dateStart} onChange={setDateStart} className="w-full min-w-0" />
+                                <DateTimePicker mode="date" aria-label="Date range end" value={dateEnd} onChange={setDateEnd} className="w-full min-w-0" />
                             </div>
                         </div>
                     </div>
@@ -1013,12 +1016,12 @@ const ReportsPage: FC = () => {
 
             {/* ─── Schedule Report Modal ────────────────────────────────── */}
             <Dialog open={scheduleOpen} onOpenChange={setScheduleOpen}>
-                <DialogContent className="max-w-[560px] max-h-[85vh] overflow-y-auto">
+                <DialogContent className="flex max-h-[85vh] max-w-[560px] flex-col overflow-hidden">
                     <DialogHeader>
                         <DialogTitle className="text-h2 text-[#1C1917]">Schedule Report</DialogTitle>
                     </DialogHeader>
 
-                    <div className="space-y-4 mt-2">
+                    <div className="mt-2 min-h-0 flex-1 space-y-4 overflow-y-auto">
                         {scheduleFormError && (
                             <div className="flex items-center gap-2 text-body-sm text-[#B91C1C] bg-[#FEF2F2] border border-[#FECACA] rounded-lg px-3 py-2">
                                 <AlertCircle size={14} />
@@ -1082,10 +1085,11 @@ const ReportsPage: FC = () => {
 
                         <div>
                             <label className="sh-label">First Run</label>
-                            <Input
-                                type="datetime-local"
+                            <DateTimePicker
+                                mode="datetime"
+                                aria-label="First run"
                                 value={scheduleNextRun}
-                                onChange={e => setScheduleNextRun(e.target.value)}
+                                onChange={setScheduleNextRun}
                                 className="w-full"
                             />
                         </div>
@@ -1144,7 +1148,7 @@ const ReportsPage: FC = () => {
 
             {/* ─── Report Preview Modal ─────────────────────────────────── */}
             <Dialog open={previewOpen} onOpenChange={setPreviewOpen}>
-                <DialogContent className="max-w-[900px] max-h-[90vh] overflow-y-auto p-0">
+                <DialogContent showCloseButton={false} className="max-w-[900px] max-h-[90vh] overflow-y-auto p-0">
                     {previewReport && (
                         <div className="flex flex-col">
                             <div className="sticky top-0 z-10 bg-white border-b border-[#E7E3DC] px-6 py-4 flex items-center justify-between">
@@ -1156,8 +1160,9 @@ const ReportsPage: FC = () => {
                                         {clientName(previewReport.client_id)} &middot; Requested {formatDateTime(previewReport.created_at)}
                                     </p>
                                 </div>
-                                {previewReport.status === 'completed' && previewUrl && (
-                                    <div className="flex flex-wrap items-center justify-end gap-2">
+                                <div className="flex flex-wrap items-center justify-end gap-2">
+                                    {previewReport.status === 'completed' && previewUrl && (
+                                        <>
                                         <ReportExportMenu reportId={previewReport.id}
                                                           baseName={`Baseline-Pro_${templateLabel(previewReport.template_name).replace(/\s+/g, '-')}_${previewReport.id.slice(0, 8)}`} />
                                         <Button asChild>
@@ -1171,8 +1176,12 @@ const ReportsPage: FC = () => {
                                                 <ExternalLink size={16} />
                                             </a>
                                         </Button>
-                                    </div>
-                                )}
+                                        </>
+                                    )}
+                                    <DialogClose asChild>
+                                        <OverlayCloseButton />
+                                    </DialogClose>
+                                </div>
                             </div>
 
                             <div className="p-8 bg-[#F7F5F2] min-h-[400px]">

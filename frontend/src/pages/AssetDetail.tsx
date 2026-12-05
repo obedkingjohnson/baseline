@@ -28,6 +28,7 @@ import { analysisHasRawCapture, categoryInclusion, groupInclusion, type Inclusio
 import { formatCaptureStamp, plausibleCaptureDate } from '@/utils/captureTime'
 import { presentUploadPreview } from '@/utils/uploadPreview'
 import { Button } from '@/components/ui/button'
+import { OverlayCloseButton } from '@/components/OverlayCloseButton'
 import { Input } from '@/components/ui/input'
 
 
@@ -725,7 +726,7 @@ const AssetDetail: FC = () => {
                             className="relative bg-white rounded-card shadow-modal w-full max-w-[800px] max-h-[80vh] overflow-hidden z-10">
                   <div className="flex items-center justify-between px-6 py-4 border-b border-[#EFEBE4]">
                     <h2 className="text-h2 text-[#1C1917] truncate">{viewContent.name}</h2>
-                    <button onClick={() => setViewContent(null)} className="p-1.5 rounded-md text-[#6B6560] hover:bg-[#EFEBE4]"><X size={18} /></button>
+                    <OverlayCloseButton onClick={() => setViewContent(null)} />
                   </div>
                   <div className="overflow-auto max-h-[calc(80vh-70px)] p-6">
                     <pre data-testid="upload-file-preview" className="max-w-full font-mono text-xs text-[#1C1917] whitespace-pre-wrap break-words leading-relaxed">{viewContent.content}</pre>

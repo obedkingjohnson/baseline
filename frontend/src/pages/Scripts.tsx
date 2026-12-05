@@ -4,7 +4,7 @@ import type { FC } from 'react'
 import { motion } from 'framer-motion'
 import {
   Plus, Download, History, FileCode, Clock, Monitor,
-  Trash2, X, Upload, Tag, Loader2, AlertCircle,
+  Trash2, Upload, Tag, Loader2, AlertCircle,
   RefreshCw,
 } from 'lucide-react'
 import PageHeader from '@/components/PageHeader'
@@ -14,6 +14,7 @@ import StatusBadge from '@/components/StatusBadge'
 import type { Column } from '@/components/DataTable'
 import { useAuth } from '@/contexts/AuthContext'
 import { Button } from '@/components/ui/button'
+import { OverlayCloseButton } from '@/components/OverlayCloseButton'
 import { Input } from '@/components/ui/input'
 
 
@@ -261,7 +262,7 @@ const UploadModal: FC<UploadModalProps> = ({ isOpen, onClose, onSuccess, clients
                   </p>
               )}
             </div>
-            <button onClick={onClose} className="p-1.5 rounded-md text-[#6B6560] hover:bg-[#EFEBE4]"><X size={18} /></button>
+            <OverlayCloseButton onClick={onClose} />
           </div>
 
           {/* Body */}
@@ -441,7 +442,7 @@ const VersionHistoryModal: FC<{
               <h2 className="text-h2 text-[#1C1917]">Version History</h2>
               <p className="text-body-sm text-[#57534E] mt-0.5">{group.name}, {group.versions.length} version{group.versions.length !== 1 ? 's' : ''}</p>
             </div>
-            <button onClick={onClose} className="p-1.5 rounded-md text-[#6B6560] hover:bg-[#EFEBE4]"><X size={18} /></button>
+            <OverlayCloseButton onClick={onClose} />
           </div>
           <div className="overflow-y-auto max-h-[calc(80vh-145px)] p-6">
             <div className="relative">

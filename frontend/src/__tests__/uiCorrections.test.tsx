@@ -1,0 +1,89 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
+import { useState } from 'react'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { DateTimePicker, formatPickerLabel, formatPickerValue, parsePickerValue } from '@/components/DateTimePicker'
+
+const auth: any = {
+  isAuthenticated: true,
+  user: { id: 'u1', email: 'ada@harbour.example', name: 'Ada Mensah', role: 'PLATFORM_ADMIN' },
+  hasRole: () => true,
+  logout: vi.fn(),
+}
+vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => auth }))
+vi.mock('@/contexts/BrandingContext', () => ({ useBranding: () => ({ product_name: 'Baseline', logo_light_data_uri: '' }) }))
+
+afterEach(() => { cleanup() })
+
+function PickerHarness({ mode = 'datetime' as 'datetime' | 'date' }) {
+  const [value, setValue] = useState(mode === 'date' ? '2026-12-05' : '2026-12-05T17:00')
+  return <DateTimePicker aria-label="Starts" mode={mode} value={value} onChange={setValue} />
+}
+
+describe('date time picker', () => {
+  it('keeps the datetime-local string and shows a readable label', () => {
+    const parsed = parsePickerValue('2026-12-05T17:00', 'datetime')!
+    expect(formatPickerValue(parsed, 'datetime')).toBe('2026-12-05T17:00')
+    expect(formatPickerLabel(parsed, 'datetime')).toBe('5 Dec 2026, 17:00')
+    expect(formatPickerValue(parsed, 'date')).toBe('2026-12-05')
+    render(<PickerHarness />)
+    const field = screen.getByLabelText('Starts') as HTMLInputElement
+    expect(field.value).toBe('2026-12-05T17:00')
+    expect(screen.getByText('5 Dec 2026, 17:00')).toBeTruthy()
+    fireEvent.change(field, { target: { value: '2030-01-01T10:00' } })
+    expect(field.value).toBe('2030-01-01T10:00')
+  })
+
+  it('commits a picked day from the panel and clears it', () => {
+    render(<PickerHarness mode="date" />)
+    fireEvent.click(screen.getByLabelText('Starts'))
+    fireEvent.click(screen.getByRole('button', { name: '6 December 2026' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }))
+    expect((screen.getByLabelText('Starts') as HTMLInputElement).value).toBe('2026-12-06')
+    fireEvent.click(screen.getByLabelText('Starts'))
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }))
+    expect((screen.getByLabelText('Starts') as HTMLInputElement).value).toBe('')
+  })
+})
+
+describe('shared close button', () => {
+  it('uses the clients modal close control, without a teal focus ring', () => {
+    render(
+      <Dialog open>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Create Escalation Policy</DialogTitle></DialogHeader>
+        </DialogContent>
+      </Dialog>,
+    )
+    const close = screen.getByRole('button', { name: 'Close' })
+    expect(close.className).toContain('rounded-md')
+    expect(close.className).toContain('hover:bg-[#EFEBE4]')
+    expect(close.className).toContain('p-1.5')
+    expect(close.className).not.toContain('ring-ring')
+    expect(close.className).toContain('focus-visible:ring-[3px]')
+    expect(close.querySelector('svg')).toBeTruthy()
+  })
+})
+
+describe('sidebar profile', () => {
+  it('drops the client switcher and puts the account menu at the bottom', async () => {
+    const { default: Navbar } = await import('@/components/Navbar')
+    render(<MemoryRouter><Navbar collapsed={false} onToggleCollapse={() => {}} /></MemoryRouter>)
+    expect(screen.queryByRole('combobox', { name: 'Client' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Settings' })).toBeNull()
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Account menu' }), { key: 'Enter' })
+    expect(screen.getAllByText('ada@harbour.example').length).toBeGreaterThan(1)
+    expect(screen.getByRole('menuitem', { name: 'Settings' })).toBeTruthy()
+    expect(screen.getByRole('menuitem', { name: 'Sign out' })).toBeTruthy()
+    expect(screen.getByRole('menuitem', { name: 'Profile' })).toBeTruthy()
+  })
+
+  it('swaps the collapsed logo for the expand icon', async () => {
+    const { default: Navbar } = await import('@/components/Navbar')
+    render(<MemoryRouter><Navbar collapsed onToggleCollapse={() => {}} /></MemoryRouter>)
+    const expand = screen.getByRole('button', { name: 'Expand sidebar' })
+    expect(expand.textContent).toMatch(/Expand sidebar/)
+    expect(screen.getByRole('button', { name: 'Account menu' })).toBeTruthy()
+  })
+})

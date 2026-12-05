@@ -38,7 +38,7 @@ export default function OnboardingChecklist() {
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetContent>
-        <SheetHeader className="px-6">
+        <SheetHeader>
           <SheetTitle>Set up Baseline</SheetTitle>
         </SheetHeader>
         <ol className="mt-2 space-y-4 px-6">

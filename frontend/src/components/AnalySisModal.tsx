@@ -5,8 +5,9 @@ import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
     Loader2, CheckCircle2, XCircle, FileSearch,
-    X, ArrowRight, RotateCcw, 
+    ArrowRight, RotateCcw, 
 } from 'lucide-react'
+import { OverlayCloseButton } from '@/components/OverlayCloseButton'
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL ?? '')
 
@@ -151,12 +152,7 @@ const AnalysisModal: FC<AnalysisModalProps> = ({ isOpen, uploadId, fileName, onC
                     >
                         {/* Close button */}
                         {state !== 'analyzing' && (
-                            <button
-                                onClick={onClose}
-                                className="absolute top-3 right-3 p-1.5 rounded-lg text-[#6B6560] hover:text-[#1C1917] hover:bg-[#EFEBE4] transition-colors z-10"
-                            >
-                                <X size={18} />
-                            </button>
+                            <OverlayCloseButton onClick={onClose} className="absolute top-4 right-4 z-10" />
                         )}
 
                         {/* ─── ANALYZING STATE ─── */}

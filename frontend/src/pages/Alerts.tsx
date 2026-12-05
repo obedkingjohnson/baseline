@@ -896,7 +896,7 @@ const AlertsPage: FC = () => {
           <SheetContent className="w-full sm:max-w-lg overflow-y-auto">
             {selectedAlert && (
                 <div className="flex flex-col h-full">
-                  <SheetHeader className="px-6 py-4 border-b border-[#EFEBE4]">
+                  <SheetHeader className="border-b border-[#EFEBE4]">
                     <div className="flex items-center gap-2">
                       <StatusBadge severity={selectedAlert.severity} />
                       <AlertStatusBadge status={selectedAlert.status} />

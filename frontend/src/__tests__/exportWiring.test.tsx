@@ -150,16 +150,19 @@ describe('page exports', () => {
     expect(container).toBeTruthy()
   })
 
-  it('Dashboard: Auto, then countdown, then a Refresh button', async () => {
+  it('Dashboard: refresh split button keeps the 30s default and can turn auto off', async () => {
+    localStorage.removeItem('baseline_overview_refresh_seconds')
     auth.user = { ...auth.user, role: 'PLATFORM_ADMIN', clientId: undefined }
     const { default: Page } = await import('@/pages/Dashboard')
     render(<MemoryRouter><Page /></MemoryRouter>)
     const refresh = await screen.findByRole('button', { name: 'Refresh' })
     expect(refresh.getAttribute('data-variant')).toBe('outline')
-    const row = refresh.parentElement!
-    const kids = Array.from(row.children)
-    expect(kids[0].textContent).toBe('Auto')
-    expect(kids[1].textContent).toMatch(/^\d+s$|Refreshing/)
-    expect(kids[2]).toBe(refresh)
+    expect(refresh.textContent).toMatch(/Refresh\s*·\s*30s/)
+    expect(screen.getByText(/Updated/)).toBeTruthy()
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Refresh interval' }), { key: 'Enter' })
+    fireEvent.click(await screen.findByRole('menuitemradio', { name: 'Off' }))
+    expect(screen.getByRole('button', { name: 'Refresh' }).textContent).toBe('Refresh')
+    expect(localStorage.getItem('baseline_overview_refresh_seconds')).toBe('0')
+    localStorage.removeItem('baseline_overview_refresh_seconds')
   })
 })

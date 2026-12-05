@@ -135,14 +135,14 @@ const SystemTypeModal: FC<{
 
     return (
         <Dialog open={open} onOpenChange={o => !o && onClose()}>
-            <DialogContent className="max-w-[560px] max-h-[85vh] overflow-y-auto">
+            <DialogContent className="flex max-h-[85vh] max-w-[560px] flex-col overflow-hidden">
                 <DialogHeader>
                     <DialogTitle className="text-h2 text-[#1C1917]">
                         {editTarget ? 'Edit System Type' : 'Add System Type'}
                     </DialogTitle>
                 </DialogHeader>
 
-                <div className="space-y-4 mt-2">
+                <div className="mt-2 min-h-0 flex-1 space-y-4 overflow-y-auto">
                     {error && (
                         <div className="flex items-center gap-2 text-body-sm text-[#B91C1C] bg-[#FEF2F2] border border-[#FECACA] rounded-lg px-3 py-2">
                             <AlertCircle size={14} />

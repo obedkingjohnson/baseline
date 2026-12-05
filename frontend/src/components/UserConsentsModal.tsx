@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Loader2, X } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
+import { OverlayCloseButton } from '@/components/OverlayCloseButton'
 import { apiFetch } from '@/utils/api'
 import { Button } from '@/components/ui/button'
 
@@ -50,7 +51,7 @@ export default function UserConsentsModal({ user, onClose, onSaved, onError }: {
             <div className="bg-white rounded-lg shadow-xl w-full max-w-[600px] p-6 space-y-4">
                 <div className="flex items-center justify-between">
                     <h3 className="text-lg font-semibold text-[#1C1917]">Privacy choices for {name}</h3>
-                    <button onClick={onClose} aria-label="Close" className="p-1.5 rounded-md text-[#57534E] hover:bg-[#EFEBE4]"><X size={18} /></button>
+                    <OverlayCloseButton onClick={onClose} />
                 </div>
                 <p className="text-xs text-[#57534E]">Record a withdrawal the person sent you outside the app. Only the person can give consent, from their own Settings page.</p>
                 {loading ? <Loader2 size={18} className="animate-spin text-[#57534E]" /> : (
