@@ -150,19 +150,15 @@ describe('page exports', () => {
     expect(container).toBeTruthy()
   })
 
-  it('Dashboard: refresh split button keeps the 30s default and can turn auto off', async () => {
+  it('Dashboard: header is title and subtitle only', async () => {
     localStorage.removeItem('baseline_overview_refresh_seconds')
     auth.user = { ...auth.user, role: 'PLATFORM_ADMIN', clientId: undefined }
     const { default: Page } = await import('@/pages/Dashboard')
     render(<MemoryRouter><Page /></MemoryRouter>)
-    const refresh = await screen.findByRole('button', { name: 'Refresh' })
-    expect(refresh.getAttribute('data-variant')).toBe('outline')
-    expect(refresh.textContent).toMatch(/Refresh\s*·\s*30s/)
-    expect(screen.getByText(/Updated/)).toBeTruthy()
-    fireEvent.keyDown(screen.getByRole('button', { name: 'Refresh interval' }), { key: 'Enter' })
-    fireEvent.click(await screen.findByRole('menuitemradio', { name: 'Off' }))
-    expect(screen.getByRole('button', { name: 'Refresh' }).textContent).toBe('Refresh')
-    expect(localStorage.getItem('baseline_overview_refresh_seconds')).toBe('0')
-    localStorage.removeItem('baseline_overview_refresh_seconds')
+    expect(await screen.findByRole('heading', { name: 'Overview' })).toBeTruthy()
+    expect(screen.queryByText(/Updated/)).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Refresh' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Refresh interval' })).toBeNull()
+    expect(localStorage.getItem('baseline_overview_refresh_seconds')).toBeNull()
   })
 })

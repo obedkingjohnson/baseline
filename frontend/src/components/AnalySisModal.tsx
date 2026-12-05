@@ -159,7 +159,7 @@ const AnalysisModal: FC<AnalysisModalProps> = ({ isOpen, uploadId, fileName, onC
                         {state === 'analyzing' && (
                             <div className="p-8 text-center">
                                 <motion.div
-                                    className="w-20 h-20 mx-auto mb-5 rounded-full bg-[#E0F2FE] flex items-center justify-center"
+                                    className="w-20 h-20 mx-auto mb-5 rounded-lg bg-[#E0F2FE] flex items-center justify-center"
                                     animate={{ rotate: 360 }}
                                     transition={{ duration: 2, repeat: Infinity, ease: 'linear' }}
                                 >
@@ -197,7 +197,7 @@ const AnalysisModal: FC<AnalysisModalProps> = ({ isOpen, uploadId, fileName, onC
                         {state === 'completed' && (
                             <div className="p-8 text-center">
                                 <motion.div
-                                    className="w-20 h-20 mx-auto mb-5 rounded-full bg-[#DCFCE7] flex items-center justify-center"
+                                    className="w-20 h-20 mx-auto mb-5 rounded-lg bg-[#DCFCE7] flex items-center justify-center"
                                     initial={{ scale: 0 }}
                                     animate={{ scale: 1 }}
                                     transition={{ type: 'spring', damping: 12, stiffness: 200 }}
@@ -258,7 +258,7 @@ const AnalysisModal: FC<AnalysisModalProps> = ({ isOpen, uploadId, fileName, onC
                         {state === 'failed' && (
                             <div className="p-8 text-center">
                                 <motion.div
-                                    className="w-20 h-20 mx-auto mb-5 rounded-full bg-[#FEF2F2] flex items-center justify-center"
+                                    className="w-20 h-20 mx-auto mb-5 rounded-lg bg-[#FEF2F2] flex items-center justify-center"
                                     initial={{ scale: 0 }}
                                     animate={{ scale: 1 }}
                                     transition={{ type: 'spring', damping: 12, stiffness: 200 }}

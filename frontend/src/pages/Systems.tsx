@@ -437,7 +437,7 @@ const Systems: FC = () => {
                         transition={{ duration: 0.15, ease: easeOutExpo }}
                         className="sh-card p-5 flex items-center gap-4"
                     >
-                        <div className={`w-11 h-11 rounded-full ${stat.bg} flex items-center justify-center flex-shrink-0`}>
+                        <div className={`w-11 h-11 rounded-lg ${stat.bg} flex items-center justify-center flex-shrink-0`}>
                             <stat.icon size={20} style={{ color: stat.color }} />
                         </div>
                         <div>

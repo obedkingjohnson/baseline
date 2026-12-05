@@ -99,7 +99,7 @@ const SSOCallback: FC = () => {
                             initial={{ opacity: 0, scale: 0.8 }}
                             animate={{ opacity: 1, scale: 1 }}
                             transition={{ duration: 0.4, delay: 0.1, ease: easeOutExpo }}
-                            className="w-16 h-16 rounded-full bg-[#FEF2F2] border border-[#FECACA] flex items-center justify-center"
+                            className="w-16 h-16 rounded-lg bg-[#FEF2F2] border border-[#FECACA] flex items-center justify-center"
                         >
                             <svg className="w-8 h-8 text-[#EF4444]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -119,7 +119,7 @@ const SSOCallback: FC = () => {
                             initial={{ opacity: 0, scale: 0.8 }}
                             animate={{ opacity: 1, scale: 1 }}
                             transition={{ duration: 0.4, delay: 0.1, ease: easeOutExpo }}
-                            className="w-16 h-16 rounded-full bg-[#F0FDF9] border border-[#F4F4F5] flex items-center justify-center"
+                            className="w-16 h-16 rounded-lg bg-[#F0FDF9] border border-[#F4F4F5] flex items-center justify-center"
                         >
                             <span className="w-8 h-8 border-[3px] border-[#F4F4F5] border-t-[#171717] rounded-full animate-spin" />
                         </motion.div>

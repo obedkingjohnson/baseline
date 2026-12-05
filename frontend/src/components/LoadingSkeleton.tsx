@@ -12,7 +12,7 @@ const LoadingSkeleton: FC<LoadingSkeletonProps> = ({ variant = 'text', rows = 4,
   if (variant === 'metric') {
     return (
       <div className={`bg-white rounded-card shadow-card p-6 ${className}`}>
-        <div className={`${shimmerClass} h-10 w-10 rounded-full mb-4`} />
+        <div className={`${shimmerClass} h-10 w-10 rounded-lg mb-4`} />
         <div className={`${shimmerClass} h-3 w-20 mb-3`} />
         <div className={`${shimmerClass} h-8 w-24 mb-2`} />
         <div className={`${shimmerClass} h-3 w-16`} />

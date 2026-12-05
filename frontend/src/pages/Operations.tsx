@@ -241,7 +241,7 @@ const Operations: FC = () => {
             <ConfirmModal open={!!deleteWindowTarget} title="Delete maintenance window"
                           message={`This will permanently delete the maintenance window "${deleteWindowTarget?.name || ''}". Alerts in its scope will notify and escalate as normal again.`}
                           confirmLabel="Delete window" confirmClass="bg-[#EF4444] hover:bg-[#DC2626]"
-                          icon={<div className="w-10 h-10 rounded-full bg-[#FEF2F2] flex items-center justify-center flex-shrink-0"><Trash2 size={18} className="text-[#EF4444]" /></div>}
+                          icon={<div className="w-10 h-10 rounded-lg bg-[#FEF2F2] flex items-center justify-center flex-shrink-0"><Trash2 size={18} className="text-[#EF4444]" /></div>}
                           onConfirm={confirmDeleteWindow} onCancel={() => setDeleteWindowTarget(null)} loading={deletingWindow} />
 
             {!loading && tab === 'oncall' && (

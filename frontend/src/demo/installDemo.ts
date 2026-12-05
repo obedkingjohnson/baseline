@@ -271,7 +271,13 @@ export function installDemo() {
     }
     if (path.includes('/reports/builder/catalog')) return json({ types: ['kpi', 'table', 'chart', 'text', 'findings', 'recommendations'], kpis: [{ key: 'worst_score', label: 'Worst score' }], datasets: [{ key: 'assets', label: 'Systems', columns: [{ key: 'hostname', label: 'System' }] }], series: [{ key: 'scores', label: 'Scores' }], max_blocks: 40 })
     if (path.includes('/reports/builder')) return json({ items: [] })
-    if (path.includes('/reports/templates')) return json([{ id: 'tpl-exec', name: 'executive', description: 'Health audit' }])
+    if (path.includes('/reports/templates')) return json([
+      { id: 'tpl-exec', name: 'executive', description: 'High-level health overview with key metrics and trends for leadership' },
+      { id: 'tpl-comp', name: 'compliance', description: 'Detailed compliance status with control checks and audit findings' },
+      { id: 'tpl-cap', name: 'capacity', description: 'Resource utilisation with growth projections and exhaustion forecasts' },
+      { id: 'tpl-inc', name: 'incident', description: 'Incident timeline, severity breakdown, and mean time to resolution' },
+      { id: 'tpl-custom', name: 'custom', description: 'Ad-hoc report built from arbitrary parameters' },
+    ])
     if (path.includes('/reports/schedules')) return json([])
     if (path.includes('/reports')) return json(page([{ id: 'rep-1', template_name: 'executive', client_id: 'harbour', status: 'completed', created_at: new Date().toISOString(), completed_at: new Date().toISOString(), file_size: 240000 }]))
     if (path.includes('/users/custom-roles')) return json([])

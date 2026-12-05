@@ -566,7 +566,7 @@ const Clients: FC = () => {
           {statCards.map((stat) => (
               <motion.div key={stat.label} variants={itemVariants} className="sh-card sh-card-hover p-5">
                 <div className="flex items-center gap-3">
-                  <div className={`w-10 h-10 rounded-full ${stat.bg} flex items-center justify-center`}>
+                  <div className={`w-10 h-10 rounded-lg ${stat.bg} flex items-center justify-center`}>
                     <stat.icon size={20} className={stat.color} />
                   </div>
                   <div>
