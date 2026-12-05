@@ -804,7 +804,7 @@ const ReportsPage: FC = () => {
                                     <Icon size={16} className="text-[#57534E]" />
 
                                     <h3 className="text-h3 text-[#1C1917] mt-3">{tpl.meta.label}</h3>
-                                    <p className="text-body-sm text-[#57534E] mt-1 line-clamp-2">
+                                    <p className="text-body-sm text-[#57534E] mt-1">
                                         {tpl.description || tpl.meta.description}
                                     </p>
 
