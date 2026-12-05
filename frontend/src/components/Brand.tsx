@@ -8,9 +8,21 @@ export const BrandLogo: FC<{ variant?: 'light' | 'dark'; className?: string; nam
   </span>
 )
 
-/** Default Baseline symbol. It is wide, so size it by width. */
+/** Default Baseline symbol. The stroke follows currentColor so it stays legible on a dark surface. The dot stays the brand sand. */
 export const BrandSymbol: FC<{ variant?: 'light' | 'dark'; className?: string; alt?: string }> = ({ className = 'w-7 h-auto', alt = 'Baseline' }) => (
-  <img src="/brand/symbol.svg" alt={alt} className={className} />
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="-0.7 9.8 50.7 26.4"
+    width="50.7"
+    height="26.4"
+    role={alt ? 'img' : undefined}
+    aria-label={alt || undefined}
+    aria-hidden={alt ? undefined : true}
+    className={`brand-symbol text-[#111317] ${className}`}
+  >
+    <path d="M3.5 32 H9 C17 32 16.5 14 24 14 C31.5 14 31 32 39 32" fill="none" stroke="currentColor" strokeWidth="4.4" strokeLinecap="round" strokeLinejoin="round" />
+    <circle cx="45" cy="32" r="3" fill="#B8AA92" />
+  </svg>
 )
 
 /** Product name. Organisation branding replaces the default. */
