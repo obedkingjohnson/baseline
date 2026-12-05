@@ -387,7 +387,7 @@ interface QueueItemData {
 const QueueItem: FC<{ item: QueueItemData; onRemove: (id: string) => void }> = ({ item, onRemove }) => (
     <motion.div layout initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}
                 className="flex items-center gap-4 px-5 py-3 border-b border-[#EFEBE4] last:border-b-0">
-        <div className="w-9 h-9 rounded-full bg-[#E0F2FE] flex items-center justify-center flex-shrink-0">
+        <div className="w-9 h-9 rounded-lg bg-[#E0F2FE] flex items-center justify-center flex-shrink-0">
             <FileText size={16} className="text-[#0284C7]" />
         </div>
         <div className="flex-1 min-w-0">
@@ -505,7 +505,7 @@ const AnalysisModal: FC<AnalysisModalProps> = ({ isOpen, uploadId, fileName, onC
                 {/* ANALYZING */}
                 {state === 'analyzing' && (
                     <div className="p-8 text-center">
-                        <motion.div className="w-20 h-20 mx-auto mb-5 rounded-full bg-[#E0F2FE] flex items-center justify-center"
+                        <motion.div className="w-20 h-20 mx-auto mb-5 rounded-lg bg-[#E0F2FE] flex items-center justify-center"
                                     animate={{ rotate: 360 }} transition={{ duration: 2, repeat: Infinity, ease: 'linear' }}>
                             <Activity size={36} className="text-[#0284C7]" />
                         </motion.div>
@@ -526,7 +526,7 @@ const AnalysisModal: FC<AnalysisModalProps> = ({ isOpen, uploadId, fileName, onC
                 {/* COMPLETED */}
                 {state === 'completed' && (
                     <div className="p-8 text-center">
-                        <motion.div className="w-20 h-20 mx-auto mb-5 rounded-full bg-[#DCFCE7] flex items-center justify-center"
+                        <motion.div className="w-20 h-20 mx-auto mb-5 rounded-lg bg-[#DCFCE7] flex items-center justify-center"
                                     initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', damping: 12 }}>
                             <CheckCircle2 size={40} className="text-[#16A34A]" />
                         </motion.div>
@@ -567,7 +567,7 @@ const AnalysisModal: FC<AnalysisModalProps> = ({ isOpen, uploadId, fileName, onC
                 {/* FAILED */}
                 {state === 'failed' && (
                     <div className="p-8 text-center">
-                        <motion.div className="w-20 h-20 mx-auto mb-5 rounded-full bg-[#FEF2F2] flex items-center justify-center"
+                        <motion.div className="w-20 h-20 mx-auto mb-5 rounded-lg bg-[#FEF2F2] flex items-center justify-center"
                                     initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', damping: 12 }}>
                             <XCircle size={40} className="text-[#DC2626]" />
                         </motion.div>
@@ -862,7 +862,7 @@ const Upload: FC = () => {
                 <div className="flex flex-col lg:flex-row lg:items-center gap-4">
                     <div className="lg:w-[210px]"><h2 className="text-sm font-semibold text-[#1C1917]">How diagnostic analysis works</h2><p className="text-xs text-[#57534E] mt-1">Three steps from output file to health result.</p></div>
                     <div className="grid sm:grid-cols-3 gap-3 flex-1">
-                        {[['1','Upload','Choose the diagnostic output file. Baseline reads its machine identity.'],['2','Match asset','Confirm the detected asset, or register it if it does not exist.'],['3','Analyse','Processing runs automatically. When status is Completed, use View to open the analysis result.']].map(([n,t,d]) => <div key={n} className="rounded-lg border border-[#E7E3DC] p-3 flex gap-3"><span className="w-7 h-7 shrink-0 rounded-full bg-teal-50 text-teal-700 flex items-center justify-center text-xs font-bold">{n}</span><div><div className="text-sm font-semibold text-[#1C1917]">{t}</div><div className="text-xs text-[#57534E] mt-0.5">{d}</div></div></div>)}
+                        {[['1','Upload','Choose the diagnostic output file. Baseline reads its machine identity.'],['2','Match asset','Confirm the detected asset, or register it if it does not exist.'],['3','Analyse','Processing runs automatically. When status is Completed, use View to open the analysis result.']].map(([n,t,d]) => <div key={n} className="rounded-lg border border-[#E7E3DC] p-3 flex gap-3"><span className="w-7 h-7 shrink-0 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center text-xs font-bold">{n}</span><div><div className="text-sm font-semibold text-[#1C1917]">{t}</div><div className="text-xs text-[#57534E] mt-0.5">{d}</div></div></div>)}
                     </div>
                 </div>
             </div>
@@ -1059,7 +1059,7 @@ const Upload: FC = () => {
                         <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
                                     className="relative bg-white rounded-card shadow-modal w-full max-w-[480px] z-10 p-6">
                             <div className="flex items-center gap-3 mb-4">
-                                <div className="w-10 h-10 rounded-full bg-[#FEF2F2] flex items-center justify-center flex-shrink-0">
+                                <div className="w-10 h-10 rounded-lg bg-[#FEF2F2] flex items-center justify-center flex-shrink-0">
                                     <Trash2 size={18} className="text-[#EF4444]" />
                                 </div>
                                 <h2 className="text-h2 text-[#1C1917]">Delete Upload</h2>

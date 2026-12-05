@@ -223,7 +223,7 @@ const DeleteModal: FC<{ user: PlatformUser | null; onConfirm: () => void; onCanc
         <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
                     className="relative bg-white rounded-card shadow-modal w-full max-w-[480px] z-10 p-6">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 rounded-full bg-[#FEF2F2] flex items-center justify-center flex-shrink-0">
+            <div className="w-10 h-10 rounded-lg bg-[#FEF2F2] flex items-center justify-center flex-shrink-0">
               <Trash2 size={18} className="text-[#EF4444]" />
             </div>
             <h2 className="text-h2 text-[#1C1917]">Delete User</h2>
@@ -276,7 +276,7 @@ const TempPasswordModal: FC<{ password: string | null; onClose: () => void }> = 
         <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
                     className="relative bg-white rounded-card shadow-modal w-full max-w-[420px] z-10 p-6">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 rounded-full bg-[#EFF6FF] flex items-center justify-center flex-shrink-0">
+            <div className="w-10 h-10 rounded-lg bg-[#EFF6FF] flex items-center justify-center flex-shrink-0">
               <KeyRound size={18} className="text-[#1D4ED8]" />
             </div>
             <h2 className="text-h2 text-[#1C1917]">Temporary Password</h2>
@@ -354,7 +354,7 @@ const PermissionMatrixModal: FC<{ role: string; open: boolean; onClose: () => vo
                       return (
                           <td key={perm} className="text-center">
                             {hasPerm ? (
-                                <div className="inline-flex items-center justify-center w-6 h-6 rounded-full" style={{ backgroundColor: color + '20' }}>
+                                <div className="inline-flex items-center justify-center w-6 h-6 rounded-lg" style={{ backgroundColor: color + '20' }}>
                                   <Check size={14} style={{ color }} />
                                 </div>
                             ) : <span className="text-[#CBD5E1]">-</span>}
@@ -381,7 +381,7 @@ const UserDetailModal: FC<{ user: PlatformUser | null; open: boolean; onClose: (
       <Modal open={open} onClose={onClose} title={user.full_name || user.email} maxWidth="600px">
         <div className="space-y-5">
           <div className="flex items-start gap-4">
-            <div className="w-14 h-14 rounded-full bg-[#171717] flex items-center justify-center text-white text-lg font-semibold flex-shrink-0">
+            <div className="w-14 h-14 rounded-[18.75%] bg-[#171717] flex items-center justify-center text-white text-lg font-semibold flex-shrink-0">
               {(user.full_name || user.email).split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase()}
             </div>
             <div className="flex-1">
@@ -847,7 +847,7 @@ const UsersPage: FC = () => {
       key: 'email', header: 'User', sortable: true, width: '240px',
       render: (u) => (
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-full bg-[#171717] flex items-center justify-center text-white text-xs font-semibold flex-shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-[#171717] flex items-center justify-center text-white text-xs font-semibold flex-shrink-0">
               {(u.full_name || u.email).split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase()}
             </div>
             <div>
@@ -975,32 +975,32 @@ const UsersPage: FC = () => {
         <ConfirmModal open={!!deactivateTarget} title="Deactivate Account"
                       message={`This will immediately revoke ${deactivateTarget?.full_name || deactivateTarget?.email}'s access to Baseline. They cannot log in until reactivated.`}
                       confirmLabel="Deactivate" confirmClass="bg-[#F59E0B] hover:bg-[#D97706]"
-                      icon={<div className="w-10 h-10 rounded-full bg-[#FEF3C7] flex items-center justify-center flex-shrink-0"><Lock size={18} className="text-[#B45309]" /></div>}
+                      icon={<div className="w-10 h-10 rounded-lg bg-[#FEF3C7] flex items-center justify-center flex-shrink-0"><Lock size={18} className="text-[#B45309]" /></div>}
                       onConfirm={handleDeactivate} onCancel={() => setDeactivateTarget(null)} loading={actionLoading} />
 
         <ConfirmModal open={!!activateTarget} title="Reactivate Account"
                       message={`This will restore ${activateTarget?.full_name || activateTarget?.email}'s access to Baseline. They will be able to log in immediately.`}
                       confirmLabel="Reactivate"
-                      icon={<div className="w-10 h-10 rounded-full bg-[#ECFDF5] flex items-center justify-center flex-shrink-0"><Power size={18} className="text-[#047857]" /></div>}
+                      icon={<div className="w-10 h-10 rounded-lg bg-[#ECFDF5] flex items-center justify-center flex-shrink-0"><Power size={18} className="text-[#047857]" /></div>}
                       onConfirm={handleActivate} onCancel={() => setActivateTarget(null)} loading={actionLoading} />
 
         <ConfirmModal open={!!resetPasswordTarget} title="Reset Password"
                       message={`A temporary password will be generated for ${resetPasswordTarget?.full_name || resetPasswordTarget?.email}. Share it with them securely. They must change it on next login.`}
                       confirmLabel="Generate Password"
-                      icon={<div className="w-10 h-10 rounded-full bg-[#EFF6FF] flex items-center justify-center flex-shrink-0"><KeyRound size={18} className="text-[#1D4ED8]" /></div>}
+                      icon={<div className="w-10 h-10 rounded-lg bg-[#EFF6FF] flex items-center justify-center flex-shrink-0"><KeyRound size={18} className="text-[#1D4ED8]" /></div>}
                       onConfirm={handleResetPassword} onCancel={() => setResetPasswordTarget(null)} loading={actionLoading} />
 
         <ConfirmModal open={!!mfaResetTarget} title="Reset MFA"
                       message={`This removes ${mfaResetTarget?.full_name || mfaResetTarget?.email}'s authenticator and signs them out everywhere. They set up MFA again at their next sign-in.`}
                       confirmLabel="Reset MFA"
-                      icon={<div className="w-10 h-10 rounded-full bg-[#EFF6FF] flex items-center justify-center flex-shrink-0"><ShieldOff size={18} className="text-[#1D4ED8]" /></div>}
+                      icon={<div className="w-10 h-10 rounded-lg bg-[#EFF6FF] flex items-center justify-center flex-shrink-0"><ShieldOff size={18} className="text-[#1D4ED8]" /></div>}
                       onConfirm={handleResetMfa} onCancel={() => setMfaResetTarget(null)} loading={actionLoading} />
 
         <ConfirmModal open={!!eraseTarget} title="Erase personal data"
                       message={`This permanently anonymises ${eraseTarget?.full_name || eraseTarget?.email} (name, email, phone, sign-in details) and deactivates the account. Audit records keep only an anonymous reference. This cannot be undone.`}
                       confirmLabel="Erase permanently"
                       confirmClass="bg-[#DC2626] hover:bg-[#B91C1C] text-white"
-                      icon={<div className="w-10 h-10 rounded-full bg-[#FEF2F2] flex items-center justify-center flex-shrink-0"><UserX size={18} className="text-[#B91C1C]" /></div>}
+                      icon={<div className="w-10 h-10 rounded-lg bg-[#FEF2F2] flex items-center justify-center flex-shrink-0"><UserX size={18} className="text-[#B91C1C]" /></div>}
                       onConfirm={handleErase} onCancel={() => setEraseTarget(null)} loading={actionLoading} />
 
         <UserConsentsModal user={consentTarget} onClose={() => setConsentTarget(null)}

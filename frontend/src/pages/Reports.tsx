@@ -795,12 +795,12 @@ const ReportsPage: FC = () => {
                         variants={staggerContainer}
                         initial="hidden"
                         animate="show"
-                        className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-5"
+                        className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5"
                     >
                         {templateCards.map(tpl => {
                             const Icon = tpl.meta.icon
                             return (
-                                <motion.div key={tpl.id} variants={cardUp} className="sh-card sh-card-hover p-6 flex flex-col">
+                                <motion.div key={tpl.id} variants={cardUp} className="sh-card sh-card-hover p-6 flex h-full flex-col">
                                     <Icon size={16} className="text-[#57534E]" />
 
                                     <h3 className="text-h3 text-[#1C1917] mt-3">{tpl.meta.label}</h3>
@@ -812,13 +812,15 @@ const ReportsPage: FC = () => {
                                         {tpl.lastGenerated ? `Last generated: ${formatDateTime(tpl.lastGenerated)}` : 'Never generated'}
                                     </div>
 
-                                    <Button
-                                        onClick={() => openGenerateModal(tpl.id)}
-                                        className="mt-4 w-full border border-[#171717] text-[#171717] hover:bg-[rgba(23,23,23,0.06)] flex items-center justify-center gap-2 text-sm font-medium rounded-button py-2 transition-all duration-150"
-                                     variant="ghost">
-                                        <Play size={14} />
-                                        Generate Now
-                                    </Button>
+                                    <div className="mt-auto pt-4">
+                                        <Button
+                                            onClick={() => openGenerateModal(tpl.id)}
+                                            className="border border-[#171717] text-[#171717] hover:bg-[rgba(23,23,23,0.06)] flex items-center justify-center gap-2 text-sm font-medium rounded-button py-2 transition-all duration-150"
+                                            variant="ghost">
+                                            <Play size={14} />
+                                            Generate Now
+                                        </Button>
+                                    </div>
                                 </motion.div>
                             )
                         })}

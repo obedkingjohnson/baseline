@@ -117,7 +117,7 @@ const DangerConfirmModal: FC<{
         <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
                     className="relative bg-white rounded-card shadow-modal w-full max-w-[480px] z-10 p-6">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 rounded-full bg-[#FEF2F2] flex items-center justify-center flex-shrink-0">
+            <div className="w-10 h-10 rounded-lg bg-[#FEF2F2] flex items-center justify-center flex-shrink-0">
               <Trash2 size={18} className="text-[#EF4444]" />
             </div>
             <h2 className="text-h2 text-[#1C1917]">{title}</h2>
@@ -304,7 +304,7 @@ const ClientDetail: FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
                 {(client.contact_name || client.contact_email || client.contact_phone) && (
                     <div className="flex items-start gap-3">
-                      <div className="w-8 h-8 rounded-full bg-teal-50 flex items-center justify-center flex-shrink-0">
+                      <div className="w-8 h-8 rounded-lg bg-teal-50 flex items-center justify-center flex-shrink-0">
                         <Monitor size={14} className="text-teal-600" />
                       </div>
                       <div>
@@ -317,7 +317,7 @@ const ClientDetail: FC = () => {
                 )}
                 {address && (address.street || address.city) && (
                     <div className="flex items-start gap-3">
-                      <div className="w-8 h-8 rounded-full bg-blue-50 flex items-center justify-center flex-shrink-0">
+                      <div className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center flex-shrink-0">
                         <MapPin size={14} className="text-blue-600" />
                       </div>
                       <div>
@@ -1045,7 +1045,7 @@ const ActivityTab: FC<{
             <div className="relative space-y-0 before:absolute before:left-[13px] before:top-3 before:bottom-3 before:w-[2px] before:bg-[#E7E3DC]">
               {events.map((event) => (
                   <div key={event.id} className="relative flex items-start gap-4 py-3">
-                    <div className={`relative z-10 w-7 h-7 rounded-full ${getColor(event.type)} flex items-center justify-center text-white flex-shrink-0`}>
+                    <div className={`relative z-10 w-7 h-7 rounded-lg ${getColor(event.type)} flex items-center justify-center text-white flex-shrink-0`}>
                       {getIcon(event.type)}
                     </div>
                     <div className="flex-1">

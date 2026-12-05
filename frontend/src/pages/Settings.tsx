@@ -196,10 +196,10 @@ const ProfileTab: FC<{ onSave: (msg: string) => void; onError: (msg: string) => 
         <div className="space-y-6">
             <div className="flex items-center gap-4 mb-6">
                 <div className="relative group">
-                    <div className="w-20 h-20 rounded-full bg-[#171717] flex items-center justify-center text-white text-2xl font-semibold">
+                    <div className="w-20 h-20 rounded-[18.75%] bg-[#171717] flex items-center justify-center text-white text-2xl font-semibold">
                         {fullName ? fullName.split(' ').map((n) => n[0]).join('').slice(0, 2) : '?'}
                     </div>
-                    <div className="absolute inset-0 rounded-full bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
+                    <div className="absolute inset-0 rounded-[18.75%] bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
                         <Camera size={20} className="text-white" />
                     </div>
                 </div>

@@ -450,7 +450,7 @@ const VersionHistoryModal: FC<{
               <div className="space-y-5">
                 {group.versions.map((v, i) => (
                     <div key={v.id} className="relative flex items-start gap-4 pl-1">
-                      <div className="w-9 h-9 rounded-full bg-[#ECFDF5] border-2 border-white flex items-center justify-center flex-shrink-0 relative z-10">
+                      <div className="w-9 h-9 rounded-lg bg-[#ECFDF5] border-2 border-white flex items-center justify-center flex-shrink-0 relative z-10">
                         <Tag size={14} className="text-[#171717]" />
                       </div>
                       <div className="flex-1 min-w-0 pt-0.5">

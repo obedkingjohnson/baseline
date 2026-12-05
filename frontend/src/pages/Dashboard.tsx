@@ -4,7 +4,7 @@ import type { FC } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import {
-  RefreshCw, ChevronDown, ChevronRight, Loader2, X,
+  ChevronRight, Loader2, X,
 } from 'lucide-react'
 import {
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
@@ -19,10 +19,6 @@ import AppSelect from '@/components/AppSelect'
 import { AIX_HEALTH_CATEGORIES, normalizeCategoryKey } from '@/config/healthCatalog'
 import { displayedHealthScore, estateHealth, healthGradeFrom, HEALTH_GRADE_LABEL, worstScoreByDay } from '@/utils/healthSeverity'
 import { Button } from '@/components/ui/button'
-import { ButtonGroup } from '@/components/ui/button-group'
-import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
 
 
 const GRADE_TINT: Record<string, string> = {
@@ -158,64 +154,6 @@ function categoryMatches(alertCategory: string | null | undefined, key: string):
   return normalizeCategoryKey(alertCategory) === normalizeCategoryKey(key)
 }
 
-const REFRESH_STORAGE_KEY = 'baseline_overview_refresh_seconds'
-const REFRESH_CHOICES = [
-  { seconds: 0, label: 'Off' },
-  { seconds: 10, label: '10s' },
-  { seconds: 30, label: '30s' },
-  { seconds: 60, label: '1m' },
-  { seconds: 300, label: '5m' },
-] as const
-
-function readRefreshSeconds() {
-  try {
-    const raw = localStorage.getItem(REFRESH_STORAGE_KEY)
-    if (raw == null) return 30
-    const seconds = Number(raw)
-    if (REFRESH_CHOICES.some((choice) => choice.seconds === seconds)) return seconds
-  } catch { /* preference stays at the default */ }
-  return 30
-}
-
-function useAutoRefresh(onRefresh?: () => void) {
-  const [intervalSeconds, setIntervalSecondsState] = useState(readRefreshSeconds)
-  const [countdown, setCountdown] = useState(intervalSeconds || 30)
-  const [isRefreshing, setIsRefreshing] = useState(false)
-  const enabled = intervalSeconds > 0
-  const setIntervalSeconds = useCallback((seconds: number) => {
-    setIntervalSecondsState(seconds)
-    setCountdown(seconds || 30)
-    try { localStorage.setItem(REFRESH_STORAGE_KEY, String(seconds)) } catch { /* ignore quota */ }
-  }, [])
-  const triggerRefresh = useCallback(async () => {
-    setIsRefreshing(true)
-    await onRefresh?.()
-    setIsRefreshing(false)
-    setCountdown(intervalSeconds || 30)
-  }, [intervalSeconds, onRefresh])
-  useEffect(() => {
-    if (!enabled) return
-    const timer = setInterval(() => {
-      setCountdown((c) => {
-        if (c <= 1) { void triggerRefresh(); return intervalSeconds }
-        return c - 1
-      })
-    }, 1000)
-    return () => clearInterval(timer)
-  }, [enabled, intervalSeconds, triggerRefresh])
-  return { countdown, isRefreshing, enabled, intervalSeconds, setIntervalSeconds, triggerRefresh }
-}
-
-function formatUpdated(updatedAt: number | null, now: number) {
-  if (updatedAt == null) return 'Updated just now'
-  const seconds = Math.max(0, Math.floor((now - updatedAt) / 1000))
-  if (seconds < 5) return 'Updated just now'
-  if (seconds < 60) return `Updated ${seconds}s ago`
-  const minutes = Math.floor(seconds / 60)
-  if (minutes < 60) return `Updated ${minutes}m ago`
-  return `Updated ${Math.floor(minutes / 60)}h ago`
-}
-
 const Dashboard: FC = () => {
   const navigate = useNavigate()
   const [loading, setLoading] = useState(true)
@@ -226,7 +164,6 @@ const Dashboard: FC = () => {
   const [selectedClientId, setSelectedClientId] = useState('all')
   const [selectedAssetId, setSelectedAssetId] = useState('all')
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null)
-  const [updatedAt, setUpdatedAt] = useState<number | null>(null)
   const loadData = useCallback(async () => {
     setError('')
     try {
@@ -295,21 +232,12 @@ const Dashboard: FC = () => {
       setClients(clientList)
       setEnrichedAssets(enriched)
       setAlerts(alertItems)
-      setUpdatedAt(Date.now())
     } catch (e: any) {
       setError(e.message || 'Failed to load dashboard data')
     }
   }, [])
 
   useEffect(() => { setLoading(true); loadData().finally(() => setLoading(false)) }, [loadData])
-  const { isRefreshing, intervalSeconds, setIntervalSeconds, triggerRefresh } = useAutoRefresh(loadData)
-  const [now, setNow] = useState(() => Date.now())
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 1000)
-    return () => window.clearInterval(timer)
-  }, [])
-  const refreshLabel = REFRESH_CHOICES.find((choice) => choice.seconds === intervalSeconds)?.label ?? '30s'
-
   const clientAssets = useMemo(() => selectedClientId === 'all' ? enrichedAssets : enrichedAssets.filter(a => a.client_id === selectedClientId), [enrichedAssets, selectedClientId])
   const filteredAssets = useMemo(() => selectedAssetId === 'all' ? clientAssets : clientAssets.filter(a => a.id === selectedAssetId), [clientAssets, selectedAssetId])
   const filteredAssetIds = useMemo(() => new Set(filteredAssets.map(a => a.id)), [filteredAssets])
@@ -473,36 +401,7 @@ const Dashboard: FC = () => {
 
   return (
     <div>
-      <PageHeader title="Overview" subtitle={worstSystem ? `${worstSystem.hostname} is the worst system in ${selectionLabel}, at ${worstSystem.overall_score}.` : `No analysed system in ${selectionLabel}.`} actions={
-        <div className="flex items-center gap-3">
-          <p className="flex items-center gap-1.5 text-[13px] text-[#6B6560]">
-            <span className="size-1.5 rounded-full bg-[#A8A29E]" aria-hidden />
-            {formatUpdated(updatedAt, now)}
-          </p>
-          <DropdownMenu>
-            <ButtonGroup>
-              <Button type="button" aria-label="Refresh" onClick={() => void triggerRefresh()} className="h-8 rounded-lg" variant="outline">
-                <RefreshCw size={16} className={isRefreshing ? 'animate-spin-slow' : ''} />
-                {intervalSeconds > 0 ? `Refresh · ${refreshLabel}` : 'Refresh'}
-              </Button>
-              <DropdownMenuTrigger asChild>
-                <Button type="button" variant="outline" className="h-8 rounded-lg px-2" aria-label="Refresh interval">
-                  <ChevronDown size={14} />
-                </Button>
-              </DropdownMenuTrigger>
-            </ButtonGroup>
-            <DropdownMenuContent align="end" className="min-w-[9rem] rounded-lg border border-[#E7E3DC] bg-white p-1 shadow-none">
-              <DropdownMenuRadioGroup value={String(intervalSeconds)} onValueChange={(next) => setIntervalSeconds(Number(next))}>
-                {REFRESH_CHOICES.map((choice) => (
-                  <DropdownMenuRadioItem key={choice.label} value={String(choice.seconds)} className="rounded-md">
-                    {choice.label}
-                  </DropdownMenuRadioItem>
-                ))}
-              </DropdownMenuRadioGroup>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-      } />
+      <PageHeader title="Overview" subtitle={worstSystem ? `${worstSystem.hostname} is the worst system in ${selectionLabel}, at ${worstSystem.overall_score}.` : `No analysed system in ${selectionLabel}.`} />
 
       {error && <div className="mb-5 bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] rounded-lg p-3 text-sm">{error}</div>}
 

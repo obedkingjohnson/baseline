@@ -133,7 +133,7 @@ const DeleteModal: FC<{
         <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
                     className="relative bg-white rounded-card shadow-modal w-full max-w-[480px] z-10 p-6">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 rounded-full bg-[#FEF2F2] flex items-center justify-center flex-shrink-0">
+            <div className="w-10 h-10 rounded-lg bg-[#FEF2F2] flex items-center justify-center flex-shrink-0">
               <Trash2 size={18} className="text-[#EF4444]" />
             </div>
             <h2 className="text-h2 text-[#1C1917]">Delete Asset</h2>
@@ -500,7 +500,7 @@ const Assets: FC = () => {
                                     className="sh-card sh-card-hover p-5 cursor-pointer relative group"
                                     onClick={() => navigate(`/assets/${asset.id}`)}>
                           <div className={`absolute top-4 right-4 w-3 h-3 rounded-full ${getStatusDotColor(asset.status)}`} />
-                          <div className="w-12 h-12 rounded-full bg-[#EFEBE4] flex items-center justify-center mb-3">
+                          <div className="w-12 h-12 rounded-lg bg-[#EFEBE4] flex items-center justify-center mb-3">
                             <Monitor size={20} className="text-[#57534E]" />
                           </div>
                           <h3 className="text-body text-[#1C1917] font-semibold truncate" title={asset.hostname}>{asset.hostname}</h3>
