@@ -23,6 +23,7 @@ const pages: Record<string, () => Promise<{ default: ComponentType }>> = {
   Users: () => import('@/pages/Users'),
   Audit: () => import('@/pages/Audit'),
   Settings: () => import('@/pages/Settings'),
+  Guide: () => import('@/pages/Guide'),
   ReportBuilder: () => import('@/pages/ReportBuilder'),
 }
 const detail: Record<string, [string, () => Promise<{ default: ComponentType }>]> = {

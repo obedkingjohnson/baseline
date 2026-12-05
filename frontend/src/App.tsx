@@ -29,6 +29,7 @@ const ReportBuilder = lazy(() => import('@/pages/ReportBuilder'))
 const Users = lazy(() => import('@/pages/Users'))
 const Audit = lazy(() => import('@/pages/Audit'))
 const Settings = lazy(() => import('@/pages/Settings'))
+const Guide = lazy(() => import('@/pages/Guide'))
 
 const PageFallback = () => <BrandLoading />
 
@@ -76,6 +77,7 @@ function App() {
         <Route path="/users" element={page(Users)} />
         <Route path="/audit" element={page(Audit)} />
         <Route path="/settings" element={page(Settings)} />
+        <Route path="/guide" element={page(Guide)} />
         <Route path="*" element={<NotFound />} />
       </Routes>
       </Shell>

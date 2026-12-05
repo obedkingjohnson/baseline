@@ -14,6 +14,7 @@ import {
   Upload,
   ShieldCheck,
   FileText,
+  BookOpen,
   CalendarClock,
   PanelLeft,
   Settings,
@@ -71,6 +72,7 @@ const navGroups: NavGroup[] = [
       { label: 'Members', icon: ShieldCheck, path: '/users', roles: ['PLATFORM_ADMIN', 'CLIENT_ADMIN'] },
       { label: 'Audit Logs', icon: FileText, path: '/audit', roles: ['PLATFORM_ADMIN', 'CLIENT_ADMIN', 'AUDITOR'] },
       { label: 'Reporting', icon: FileText, path: '/reports', roles: ['PLATFORM_ADMIN', 'CLIENT_ADMIN', 'OPERATOR', 'READ_ONLY', 'AUDITOR'] },
+      { label: 'Guide', icon: BookOpen, path: '/guide', roles: ['PLATFORM_ADMIN', 'CLIENT_ADMIN', 'OPERATOR', 'READ_ONLY', 'AUDITOR'] },
     ],
   },
 ]

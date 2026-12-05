@@ -25,6 +25,7 @@ const CRUMBS: Record<string, string> = {
   '/reports': 'Reports',
   '/reports/builder': 'Reports / Builder',
   '/settings': 'Settings',
+  '/guide': 'Guide',
 }
 
 function crumbLabel(path: string): string {
