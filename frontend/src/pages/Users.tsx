@@ -381,7 +381,7 @@ const UserDetailModal: FC<{ user: PlatformUser | null; open: boolean; onClose: (
       <Modal open={open} onClose={onClose} title={user.full_name || user.email} maxWidth="600px">
         <div className="space-y-5">
           <div className="flex items-start gap-4">
-            <div className="w-14 h-14 rounded-lg bg-[#171717] flex items-center justify-center text-white text-lg font-semibold flex-shrink-0">
+            <div className="w-14 h-14 rounded-[18.75%] bg-[#171717] flex items-center justify-center text-white text-lg font-semibold flex-shrink-0">
               {(user.full_name || user.email).split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase()}
             </div>
             <div className="flex-1">
