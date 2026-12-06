@@ -30,6 +30,7 @@ import { Link } from 'react-router-dom'
 import EmptyState from '@/components/EmptyState'
 import PageHeader from '@/components/PageHeader'
 import AppSelect from '@/components/AppSelect'
+import ClearFiltersLink from '@/components/ClearFiltersLink'
 import DataTable from '@/components/DataTable'
 import type { Column } from '@/components/DataTable'
 import { apiFetch, apiFetchBlob } from '@/utils/api'
@@ -840,44 +841,45 @@ const ReportsPage: FC = () => {
             <DataTable
                 fit
                 toolbar={
-                    <>
-                        <h2 className="text-h2 text-[#1C1917]">Recently Generated Reports</h2>
-                        <div className="flex w-full min-w-0 flex-col gap-2 sm:w-auto sm:flex-row sm:flex-nowrap sm:items-center">
-                            <div className="relative">
-                                <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#6B6560]" />
-                                <Input
-                                    type="text"
-                                    placeholder="Search reports..."
-                                    value={searchQuery}
-                                    onChange={e => setSearchQuery(e.target.value)}
-                                    className="h-8 w-[200px] pl-8 text-xs"
-                                />
-                            </div>
-                            <AppSelect
-                                size="sm"
-                                aria-label="Filter by type"
-                                value={templateFilter}
-                                onValueChange={setTemplateFilter}
-                                options={[
-                                    { value: 'all', label: 'All Types' },
-                                    ...templates.map(t => ({ value: t.id, label: TEMPLATE_META[t.name]?.label ?? t.name })),
-                                ]}
-                            />
-                            <AppSelect
-                                size="sm"
-                                aria-label="Filter by status"
-                                value={statusFilter}
-                                onValueChange={setStatusFilter}
-                                options={[
-                                    { value: 'all', label: 'All Status' },
-                                    { value: 'pending', label: 'Pending' },
-                                    { value: 'generating', label: 'Generating' },
-                                    { value: 'completed', label: 'Completed' },
-                                    { value: 'failed', label: 'Failed' },
-                                ]}
+                    <div className="flex w-full flex-wrap items-center gap-2">
+                        <h2 className="mr-2 text-h2 text-[#1C1917]">Recently Generated Reports</h2>
+                        <div className="relative w-[13.5rem] max-w-full shrink-0">
+                            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B6560]" />
+                            <Input
+                                type="text"
+                                placeholder="Search reports..."
+                                value={searchQuery}
+                                onChange={e => setSearchQuery(e.target.value)}
+                                className="h-8 w-full rounded-lg pl-9 text-[13px]"
                             />
                         </div>
-                    </>
+                        <AppSelect
+                            size="sm"
+                            aria-label="Filter by type"
+                            value={templateFilter}
+                            onValueChange={setTemplateFilter}
+                            options={[
+                                { value: 'all', label: 'All Types' },
+                                ...templates.map(t => ({ value: t.id, label: TEMPLATE_META[t.name]?.label ?? t.name })),
+                            ]}
+                        />
+                        <AppSelect
+                            size="sm"
+                            aria-label="Filter by status"
+                            value={statusFilter}
+                            onValueChange={setStatusFilter}
+                            options={[
+                                { value: 'all', label: 'All Status' },
+                                { value: 'pending', label: 'Pending' },
+                                { value: 'generating', label: 'Generating' },
+                                { value: 'completed', label: 'Completed' },
+                                { value: 'failed', label: 'Failed' },
+                            ]}
+                        />
+                        {(templateFilter !== 'all' || statusFilter !== 'all' || searchQuery.length > 0) && (
+                            <ClearFiltersLink onClick={() => { setTemplateFilter('all'); setStatusFilter('all'); setSearchQuery('') }} />
+                        )}
+                    </div>
                 }
                 columns={recentColumns}
                 data={filteredReports}

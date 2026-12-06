@@ -358,14 +358,26 @@ export function installDemo() {
       { id: 'u4', email: 'sam@harbour.example', full_name: 'Sam Iqbal', role: 'READ_ONLY', client_id: 'harbour', mfa_enabled: true, is_active: true, last_login: new Date(Date.now() - 2 * DAY).toISOString() },
     ]))
     if (path.includes('/audit/summary')) return json({ events_today: 4, active_users_today: 2, destructive_actions: 0, failed_logins: 0 })
-    if (path.includes('/audit')) return json(page([
-      { id: 1, action: 'login', resource_type: 'session', user_email: 'ada@harbour.example', created_at: ago(1), ip_address: '10.2.0.14' },
-      { id: 2, action: 'mfa_verify', resource_type: 'session', user_email: 'ada@harbour.example', created_at: ago(1), ip_address: '10.2.0.14' },
-      { id: 3, action: 'create', resource_type: 'asset', resource_id: 'aix-lab-01', tenant_id: 'harbour', user_email: 'ada@harbour.example', created_at: ago(3), ip_address: '10.2.0.14', details: { client_id: 'harbour', hostname: 'aix-lab-01' } },
-      { id: 4, action: 'logout', resource_type: 'session', user_email: 'leo@meridian.example', created_at: ago(26), ip_address: '10.8.1.4' },
-      { id: 5, action: 'create', resource_type: 'business_unit', resource_id: 'bu-harbour-ops', tenant_id: 'harbour', user_email: 'ada@harbour.example', created_at: ago(30), ip_address: '10.2.0.14', details: { client_id: 'harbour', name: 'Operations' } },
-      { id: 6, action: 'create', resource_type: 'client', resource_id: 'harbour', tenant_id: 'harbour', user_email: 'ada@harbour.example', created_at: '2026-03-12T09:14:00Z', ip_address: '10.2.0.14', details: { client_id: 'harbour', client_name: 'Harbour Trust' } },
-    ]))
+    if (path.includes('/audit')) {
+      const query = new URL(path, 'http://demo.local').searchParams
+      let rows = [
+        { id: 1, action: 'login', resource_type: 'session', user_email: 'ada@harbour.example', created_at: ago(1), ip_address: '10.2.0.14' },
+        { id: 2, action: 'mfa_verify', resource_type: 'session', user_email: 'ada@harbour.example', created_at: ago(1), ip_address: '10.2.0.14' },
+        { id: 3, action: 'create', resource_type: 'asset', resource_id: 'aix-lab-01', tenant_id: 'harbour', user_email: 'ada@harbour.example', created_at: ago(3), ip_address: '10.2.0.14', details: { client_id: 'harbour', hostname: 'aix-lab-01' } },
+        { id: 4, action: 'logout', resource_type: 'session', user_email: 'leo@meridian.example', created_at: ago(26), ip_address: '10.8.1.4' },
+        { id: 5, action: 'create', resource_type: 'business_unit', resource_id: 'bu-harbour-ops', tenant_id: 'harbour', user_email: 'ada@harbour.example', created_at: ago(30), ip_address: '10.2.0.14', details: { client_id: 'harbour', name: 'Operations' } },
+        { id: 6, action: 'create', resource_type: 'client', resource_id: 'harbour', tenant_id: 'harbour', user_email: 'ada@harbour.example', created_at: '2026-03-12T09:14:00Z', ip_address: '10.2.0.14', details: { client_id: 'harbour', client_name: 'Harbour Trust' } },
+      ]
+      const action = query.get('action')
+      const resource = query.get('resource_type')
+      const user = query.get('user_email')
+      const search = (query.get('search') || '').toLowerCase()
+      if (action) rows = rows.filter((row) => row.action === action)
+      if (resource) rows = rows.filter((row) => row.resource_type === resource)
+      if (user) rows = rows.filter((row) => (row.user_email || '').includes(user))
+      if (search) rows = rows.filter((row) => [row.user_email, row.resource_type, row.resource_id, row.ip_address].some((value) => String(value || '').toLowerCase().includes(search)))
+      return json(page(rows))
+    }
     if (path.includes('/scripts')) return json(page([{ id: 'sc-1', name: 'aix-snap', current: { version: '1.4.2' }, updated_at: new Date().toISOString() }]))
     if (path.includes('/system-types')) return json({ items: [{ id: 'aix', code: 'AIX', name: 'AIX', label: 'AIX', is_active: true, versions: [{ id: 'aix72', label: '7.2' }, { id: 'aix73', label: '7.3' }] }, { id: 'vios', code: 'VIOS', name: 'VIOS', label: 'VIOS', is_active: true, versions: [{ id: 'v31', label: '3.1' }] }] })
     if (path.includes('/auth/security-policy')) return json({

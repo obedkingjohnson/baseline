@@ -15,6 +15,7 @@ import {
 } from 'lucide-react'
 import PageHeader from '@/components/PageHeader'
 import AppSelect from '@/components/AppSelect'
+import ClearFiltersLink from '@/components/ClearFiltersLink'
 import RowActionsMenu from '@/components/RowActionsMenu'
 import DataTable from '@/components/DataTable'
 import type { Column } from '@/components/DataTable'
@@ -1106,22 +1107,23 @@ const UsersPage: FC = () => {
             emptyTitle="No users found"
             emptyMessage={searchQuery ? 'Try adjusting your search' : 'Add your first user to get started'}
             toolbar={
-              <>
-                <h2 className="text-h2 text-[#1C1917]">Users</h2>
-                <div className="flex w-full min-w-0 flex-col gap-2 sm:w-auto sm:flex-row sm:flex-nowrap sm:items-center">
-                  <div className="relative w-full sm:w-64">
-                    <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B6560]" />
-                    <Input className="w-full pl-9" placeholder="Search by name or email..."
-                           value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
-                  </div>
-                  <AppSelect aria-label="Filter by status" value={statusFilter} onValueChange={setStatusFilter}
-                    options={[
-                      { value: 'all', label: 'All Status' },
-                      { value: 'active', label: 'Active' },
-                      { value: 'inactive', label: 'Deactivated' },
-                    ]} />
+              <div className="flex w-full flex-wrap items-center gap-2">
+                <h2 className="mr-2 text-h2 text-[#1C1917]">Users</h2>
+                <div className="relative w-full max-w-full shrink-0 sm:w-64">
+                  <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B6560]" />
+                  <Input className="h-8 w-full rounded-lg pl-9" placeholder="Search by name or email..."
+                         value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
                 </div>
-              </>
+                <AppSelect aria-label="Filter by status" value={statusFilter} onValueChange={setStatusFilter}
+                  options={[
+                    { value: 'all', label: 'All Status' },
+                    { value: 'active', label: 'Active' },
+                    { value: 'inactive', label: 'Deactivated' },
+                  ]} />
+                {(statusFilter !== 'all' || searchQuery.length > 0) && (
+                  <ClearFiltersLink onClick={() => { setStatusFilter('all'); setSearchQuery('') }} />
+                )}
+              </div>
             }
         />
         </>)}

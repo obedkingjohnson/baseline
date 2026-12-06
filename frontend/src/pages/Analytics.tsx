@@ -12,6 +12,7 @@ import EmptyState from '@/components/EmptyState'
 import HealthRing from '@/components/HealthRing'
 import PageHeader from '@/components/PageHeader'
 import AppSelect from '@/components/AppSelect'
+import ClearFiltersLink from '@/components/ClearFiltersLink'
 import ExportMenu, { type ExportFormat } from '@/components/ExportMenu'
 import { downloadTablePdf } from '@/lib/download'
 import { AIX_HEALTH_CATEGORIES, normalizeCategoryKey } from '@/config/healthCatalog'
@@ -271,8 +272,8 @@ const Analytics: FC = () => {
 
     <div className="grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-5 mb-6">
       <div className="sh-card p-5">
-        <div className="flex flex-wrap gap-4 items-center">
-          <div className="relative flex-1 min-w-[220px]"><Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"/><Input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search asset, client or system type" className="w-full pl-9"/></div>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative w-full max-w-full shrink-0 sm:w-72"><Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B6560]"/><Input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search asset, client or system type" className="h-8 w-full rounded-lg pl-9"/></div>
           <div className="min-w-[220px] max-w-[20rem] shrink-0"><AppSelect className="w-full" triggerClassName="!w-full" aria-label="Filter by client" value={clientFilter} onValueChange={setClientFilter}
             options={[{ value: 'all', label: 'All clients' }, ...clients.map(c => ({ value: c.id, label: c.name }))]} /></div>
           <AppSelect aria-label="Filter by asset" value={assetFilter} onValueChange={setAssetFilter}
@@ -284,6 +285,9 @@ const Analytics: FC = () => {
               { value: 'all', label: 'All states' }, { value: 'critical', label: 'Critical' },
               { value: 'moderate', label: 'Moderate' }, { value: 'low', label: 'Low' }, { value: 'pass', label: 'Pass' },
             ]} />
+          {(clientFilter !== 'all' || assetFilter !== 'all' || systemTypeFilter !== 'all' || severityFilter !== 'all' || search.length > 0) && (
+            <ClearFiltersLink onClick={() => { setClientFilter('all'); setAssetFilter('all'); setSystemTypeFilter('all'); setSeverityFilter('all'); setSearch('') }} />
+          )}
         </div>
       </div>
       <div className="sh-card flex items-center gap-4 p-4">{aggregate === null ? <div className="flex aspect-square shrink-0 items-center justify-center rounded-full border-[7px] border-[#EFEBE4] text-lg text-[#6B6560]" style={{ width: 82, height: 82 }}>-</div> : <HealthRing score={aggregate} severity={aggregateSeverity} size={82} strokeWidth={7}/>}<div className="min-w-0"><div className="text-overline text-slate-500">Worst filtered score</div><div className="text-h2 text-slate-800">{aggregate ?? '-'}<span className="text-sm text-slate-400"> / 100</span></div><div className="text-xs text-slate-500 mt-1">{buckets.pass} pass · {buckets.low} low · {buckets.moderate} moderate · {buckets.critical} critical{estate.average !== null ? ` · average ${estate.average}` : ''}</div></div></div>

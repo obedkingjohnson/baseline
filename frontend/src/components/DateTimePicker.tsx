@@ -84,6 +84,8 @@ interface DateTimePickerProps {
   mode?: DateTimePickerMode
   id?: string
   placeholder?: string
+  /** Shown in front of a chosen date, for example "From" to read "From 6 Dec 2026". */
+  valuePrefix?: string
   className?: string
   'aria-label'?: string
   disabled?: boolean
@@ -95,6 +97,7 @@ export function DateTimePicker({
   mode = 'datetime',
   id,
   placeholder,
+  valuePrefix,
   className,
   'aria-label': ariaLabel,
   disabled,
@@ -176,7 +179,7 @@ export function DateTimePicker({
           <PopoverTrigger className="sr-only" tabIndex={-1} aria-hidden>Open calendar</PopoverTrigger>
           {parsed && (
             <span className="pointer-events-none absolute inset-y-0 left-3 right-9 flex items-center truncate text-[13px] text-[#1C1917]">
-              {formatPickerLabel(parsed, mode)}
+              {valuePrefix ? `${valuePrefix} ${formatPickerLabel(parsed, mode)}` : formatPickerLabel(parsed, mode)}
             </span>
           )}
           <Calendar size={16} strokeWidth={1.5} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#6B6560]" />
