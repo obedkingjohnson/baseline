@@ -7,19 +7,41 @@ requested. It is not written to the agent config. The asset credential is.
 from __future__ import annotations
 
 import base64
+import os
 from pathlib import Path
 
-_AGENT_CANDIDATES = (
-    Path("/app/collectors/baseline-agent.py"),
-    Path(__file__).resolve().parents[4] / "collectors" / "baseline-agent.py",
-)
+_AGENT_RELATIVE = Path("collectors") / "baseline-agent.py"
+
+
+def find_collector(start: Path) -> Path | None:
+    """Walk ancestors for collectors/baseline-agent.py.
+
+    The repo keeps the file at the checkout root. The image copies it to
+    /app/collectors while this module lives at /app/app/services. Indexing
+    a fixed parent raises IndexError on the shorter container path.
+    """
+    here = start.resolve()
+    for parent in here.parents:
+        candidate = parent / _AGENT_RELATIVE
+        if candidate.is_file():
+            return candidate
+    return None
+
+
+def collector_path() -> Path | None:
+    """BASELINE_COLLECTOR_PATH wins when it is set. Otherwise search upward."""
+    override = os.environ.get("BASELINE_COLLECTOR_PATH", "").strip()
+    if override:
+        path = Path(override)
+        return path if path.is_file() else None
+    return find_collector(Path(__file__))
 
 
 def agent_bytes() -> bytes:
-    for path in _AGENT_CANDIDATES:
-        if path.is_file():
-            return path.read_bytes()
-    raise FileNotFoundError("baseline-agent.py is not installed on this server")
+    path = collector_path()
+    if path is None:
+        raise FileNotFoundError("baseline-agent.py is not installed on this server")
+    return path.read_bytes()
 
 
 def _b64() -> str:

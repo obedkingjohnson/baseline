@@ -248,7 +248,10 @@ async def install(platform: str, request: Request, mode: str = Query(...),
     except CollectError as exc:
         raise _fail(exc) from exc
     except FileNotFoundError as exc:
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="The agent file is missing on the server.") from exc
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="The agent file is missing on the server.",
+        ) from exc
     media = "text/x-shellscript" if platform == "linux" else "text/plain"
     return Response(content=script, media_type=media)
 

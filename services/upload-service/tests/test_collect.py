@@ -189,6 +189,18 @@ def test_rate_limit_and_tokens_are_not_logged(client, caplog):
     assert token not in caplog.text
 
 
+def test_install_returns_503_when_the_agent_file_is_missing(client, monkeypatch):
+    _cid, token = _client("scheduled")
+
+    def _missing() -> bytes:
+        raise FileNotFoundError("baseline-agent.py is not installed on this server")
+
+    monkeypatch.setattr("app.services.install_scripts.agent_bytes", _missing)
+    missing = client.get("/api/v1/collect/install/linux?mode=scheduled", headers={"X-Enrolment-Token": token})
+    assert missing.status_code == 503
+    assert missing.json()["detail"] == "The agent file is missing on the server."
+
+
 def test_install_script_requires_https_shape_and_an_enabled_mode(client):
     _cid, token = _client("scheduled")
     denied = client.get("/api/v1/collect/install/linux?mode=always_on", headers={"X-Enrolment-Token": token})
