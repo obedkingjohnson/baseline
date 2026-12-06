@@ -396,6 +396,16 @@ html[data-theme="dark"] .bg-\[\#E7E3DC\].text-\[\#1C1917\] { color: #1c1917; }
   z-index: 9999 !important;
 }
 
+/* One viewport tall, pinned to the top of the page. A stretched rail grows
+   with the document, sticky never engages, and the nav scrolls away. */
+.sidebar-frame {
+  align-self: flex-start;
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100vh;
+  max-height: 100dvh;
+}
+
 /* Sidebar nav scrolls without a layout scrollbar, so item backgrounds
    keep the same inset on the left and the right. */
 .sidebar-scroll {

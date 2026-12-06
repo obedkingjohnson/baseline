@@ -20,22 +20,24 @@ const Layout: FC<LayoutProps> = ({ children }) => {
   }
 
   return (
-    <div className="flex min-h-[100dvh] overflow-x-clip bg-[#F3F4F6]">
+    <div className="flex h-[100dvh] max-h-[100dvh] overflow-hidden bg-[#F3F4F6]">
       <Navbar
         collapsed={sidebarCollapsed}
         onToggleCollapse={() => setSidebarCollapsed((v) => !v)}
       />
 
-      <div className="flex min-w-0 flex-1 p-2">
-        <div className="flex min-h-[calc(100dvh-16px)] min-w-0 flex-1 flex-col overflow-hidden rounded-[8px] border border-[#E5E7EB] bg-white">
-          <TopBar />
-          <OnboardingChecklist />
-          <main className="min-w-0 flex-1 overflow-x-visible bg-white px-6 py-5 pb-12">
-            <div className="min-w-0 w-full">
-              {children}
-            </div>
-          </main>
-          <Footer />
+      <div className="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-clip">
+        <div className="flex min-h-full min-w-0 p-2">
+          <div className="flex min-h-[calc(100dvh-16px)] min-w-0 flex-1 flex-col overflow-hidden rounded-[8px] border border-[#E5E7EB] bg-white">
+            <TopBar />
+            <OnboardingChecklist />
+            <main className="min-w-0 flex-1 overflow-x-visible bg-white px-6 py-5 pb-12">
+              <div className="min-w-0 w-full">
+                {children}
+              </div>
+            </main>
+            <Footer />
+          </div>
         </div>
       </div>
     </div>

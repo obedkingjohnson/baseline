@@ -160,12 +160,11 @@ const Navbar: FC<NavbarProps> = ({ collapsed, onToggleCollapse }) => {
 
   return (
     <aside
-      className={`sticky top-0 z-40 flex min-h-screen shrink-0 flex-col self-stretch bg-[#F3F4F6] transition-[width] duration-150 ease-out ${
+      className={`sidebar-frame sticky top-0 z-40 flex shrink-0 flex-col self-start bg-[#F3F4F6] transition-[width] duration-150 ease-out ${
         collapsed ? 'w-sidebar-collapsed' : 'w-sidebar'
       }`}
     >
-      <div className="sticky top-0 flex h-screen flex-col">
-      <div className={`flex h-[52px] items-center ${collapsed ? 'justify-center' : 'gap-2 px-2'}`}>
+      <div className={`flex h-[52px] shrink-0 items-center ${collapsed ? 'justify-center' : 'gap-2 px-2'}`}>
         {collapsed ? (
           <>
           <button
@@ -264,7 +263,7 @@ const Navbar: FC<NavbarProps> = ({ collapsed, onToggleCollapse }) => {
         ))}
         </div>
       </nav>
-      <div className={collapsed ? 'flex justify-center pb-3' : 'px-2 pb-3'}>
+      <div className={collapsed ? 'flex shrink-0 justify-center pb-3' : 'shrink-0 px-2 pb-3'}>
         <DropdownMenu open={accountOpen} onOpenChange={setAccountOpen}>
           <DropdownMenuTrigger asChild>
             <button
@@ -290,6 +289,7 @@ const Navbar: FC<NavbarProps> = ({ collapsed, onToggleCollapse }) => {
             side={collapsed ? 'right' : 'top'}
             align={collapsed ? 'end' : 'start'}
             sideOffset={8}
+            avoidCollisions={collapsed}
             className={`${collapsed ? 'w-[212px]' : 'w-[var(--radix-dropdown-menu-trigger-width)]'} rounded-lg border border-[#E7E3DC] bg-white p-2 shadow-none`}
           >
             {user?.email && (
@@ -307,7 +307,6 @@ const Navbar: FC<NavbarProps> = ({ collapsed, onToggleCollapse }) => {
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-      </div>
       </div>
     </aside>
   )
