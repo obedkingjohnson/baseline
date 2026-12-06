@@ -246,6 +246,15 @@
   .sh-table-footer {
     @apply flex flex-col gap-3 border-t border-[#E7E3DC] px-4 py-3 sm:flex-row sm:items-center sm:justify-between;
   }
+
+  /* The command palette search field must not draw a focus ring. Tailwind's
+     outline-none still leaves an offset outline, which sat over the panel. */
+  [data-slot="command-input"],
+  [data-slot="command-input"]:focus,
+  [data-slot="command-input"]:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
 }
 
 /* Dark surfaces and type, kept so ENABLE_DARK_MODE can turn them back on.
