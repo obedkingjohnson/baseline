@@ -8,6 +8,7 @@ import {
   Search, Server,
 } from 'lucide-react'
 import ContentCard from '@/components/ContentCard'
+import EmptyState from '@/components/EmptyState'
 import HealthRing from '@/components/HealthRing'
 import PageHeader from '@/components/PageHeader'
 import AppSelect from '@/components/AppSelect'
@@ -290,7 +291,7 @@ const Analytics: FC = () => {
 
     <ContentCard title="System Health Overview" actions={<span className="text-xs text-slate-500">16 categories + overall · grouped by client</span>}>
       <div className="space-y-4">
-        {grouped.length === 0 && <div className="py-12 text-center text-slate-500">No assets match the selected filters.</div>}
+        {grouped.length === 0 && <EmptyState title="No assets match the selected filters." />}
         {grouped.map(group => {
           const open = expandedClients.has(group.clientId)
           const clientEstate = estateHealth(group.assets.map(a => a.overall_score))

@@ -7,7 +7,6 @@ import { apiFetch, apiFetchAll } from '@/utils/api'
 import { useCollectionRefresh } from '@/hooks/useCollectionRefresh'
 import { normalizeCategoryKey } from '@/config/healthCatalog'
 import {
-  Bell,
   Settings,
   AlertOctagon,
   AlertTriangle,
@@ -32,6 +31,7 @@ import { downloadTablePdf } from '@/lib/download'
 import AppSelect from '@/components/AppSelect'
 import { formatCaptureStamp } from '@/utils/captureTime'
 import DataTable from '@/components/DataTable'
+import EmptyState from '@/components/EmptyState'
 import StatusBadge from '@/components/StatusBadge'
 import type { Column } from '@/components/DataTable'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
@@ -833,7 +833,7 @@ const AlertsPage: FC = () => {
                 </div>
             )}
             {policies.length === 0 && !loading ? (
-                <div className="sh-card p-8 text-center text-body-sm text-[#57534E]">No escalation policies configured yet.</div>
+                <EmptyState title="No escalation policies configured yet." />
             ) : (
                 <motion.div variants={staggerContainer} initial="hidden" animate="show" className="space-y-4">
                   {policies.map(policy => (
@@ -877,19 +877,11 @@ const AlertsPage: FC = () => {
 
           {/* ─── Tab 4: Notification Settings ───────────────────────── */}
           <TabsContent value="notifications" className="mt-0">
-            <div className="sh-card p-8 text-center max-w-lg mx-auto">
-              <Bell size={32} className="mx-auto text-[#CBD5E1] mb-3" />
-              <h3 className="text-h3 text-[#1C1917] mb-2">Manage your notification preferences</h3>
-              <p className="text-body-sm text-[#57534E] mb-6">
-                Whether you receive alerts by email, in-app, or webhook, and how often, is
-                configured per-person in Settings. Each user controls their own preferences,
-                so there's nothing global to configure here.
-              </p>
-              <Button onClick={() => navigate('/settings')} className="inline-flex items-center gap-2" variant="default">
-                <ExternalLink size={14} />
-                Go to Notification Settings
-              </Button>
-            </div>
+            <EmptyState
+              title="Manage your notification preferences"
+              message="Whether you receive alerts by email, in-app, or webhook, and how often, is configured per-person in Settings. Each user controls their own preferences, so there's nothing global to configure here."
+              action={{ label: 'Go to Notification Settings', onClick: () => navigate('/settings'), icon: <ExternalLink size={14} /> }}
+            />
           </TabsContent>
         </Tabs>
 
@@ -956,7 +948,7 @@ const AlertsPage: FC = () => {
                     <div>
                       <h4 className="text-body-sm font-medium text-[#1C1917] mb-3">Timeline</h4>
                       <div className="space-y-3">
-                        {selectedAlert.timeline.length === 0 && <p className="text-body-sm text-[#6B6560]">No timeline entries yet.</p>}
+                        {selectedAlert.timeline.length === 0 && <EmptyState title="No timeline entries yet." />}
                         {selectedAlert.timeline.map(entry => (
                             <div key={entry.id} className="flex items-start gap-2.5">
                               <div className="w-2 h-2 rounded-full mt-1.5 flex-shrink-0" style={{ backgroundColor: ACTION_COLORS[entry.action] }} />

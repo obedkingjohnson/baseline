@@ -9,6 +9,7 @@ import {
 } from 'lucide-react'
 import { healthScoreExplanation } from '@/components/HealthRing'
 import DataTable from '@/components/DataTable'
+import EmptyState from '@/components/EmptyState'
 import type { Column } from '@/components/DataTable'
 import { useAuth } from '@/contexts/AuthContext'
 
@@ -527,17 +528,12 @@ const Assets: FC = () => {
                     ))}
 
                     {filteredAssets.length === 0 && (
-                        <div className="col-span-full sh-card py-16 text-center">
-                          <Search size={48} className="mx-auto text-[#CBD5E1] mb-4" />
-                          <h3 className="text-h3 text-[#1C1917] mb-2">No assets found</h3>
-                          <p className="text-body text-[#57534E]">
-                            {searchQuery ? 'Try adjusting your search or filters' : 'Assets are registered from the Client detail page'}
-                          </p>
-                          {!searchQuery && (
-                              <Button onClick={() => navigate('/clients')} className="mt-4 inline-flex items-center gap-2" variant="default">
-                                <Plus size={16} /> Go to Clients
-                              </Button>
-                          )}
+                        <div className="col-span-full">
+                          <EmptyState
+                            title="No assets found"
+                            message={searchQuery ? 'Try adjusting your search or filters' : 'Assets are registered from the Client detail page'}
+                            action={!searchQuery ? { label: 'Go to Clients', onClick: () => navigate('/clients'), icon: <Plus size={16} /> } : undefined}
+                          />
                         </div>
                     )}
                   </motion.div>

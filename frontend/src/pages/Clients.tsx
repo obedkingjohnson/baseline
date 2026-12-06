@@ -9,6 +9,7 @@ import {
   Monitor, Clock, ChevronDown, ChevronUp,
   Pencil, Eye, Settings, X, Loader2, AlertCircle, Save,
 } from 'lucide-react'
+import EmptyState from '@/components/EmptyState'
 import HealthRing from '@/components/HealthRing'
 import StatusBadge from '@/components/StatusBadge'
 import { useAuth } from '@/contexts/AuthContext'
@@ -710,17 +711,12 @@ const Clients: FC = () => {
 
         {/* Empty State */}
         {!loading && filteredClients.length === 0 && !pageError && (
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="sh-card py-16 text-center">
-              <Search size={48} className="mx-auto text-[#CBD5E1] mb-4" />
-              <h3 className="text-h3 text-[#1C1917] mb-2">No clients found</h3>
-              <p className="text-body text-[#57534E]">
-                {searchQuery ? 'Try adjusting your search or filter criteria' : 'Add your first client to get started'}
-              </p>
-              {!searchQuery && canCreateClients && (
-                  <Button onClick={() => setShowAddModal(true)} className="mt-4 inline-flex items-center gap-2" variant="default">
-                    <Plus size={16} /> Add Client
-                  </Button>
-              )}
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+              <EmptyState
+                title="No clients found"
+                message={searchQuery ? 'Try adjusting your search or filter criteria' : 'Add your first client to get started'}
+                action={!searchQuery && canCreateClients ? { label: 'Add Client', onClick: () => setShowAddModal(true), icon: <Plus size={16} /> } : undefined}
+              />
             </motion.div>
         )}
 
