@@ -15,6 +15,7 @@ import { useAuth } from '@/contexts/AuthContext'
 
 import { apiFetch, apiFetchAll } from '@/utils/api'
 import AppSelect from '@/components/AppSelect'
+import ClearFiltersLink from '@/components/ClearFiltersLink'
 import { displayedHealthScore, healthGradeBadgeClass, healthGradeFrom, healthGradeLabelFrom, scoreWithExclusions } from '@/utils/healthSeverity'
 import { Button } from '@/components/ui/button'
 import { useCollectionRefresh } from '@/hooks/useCollectionRefresh'
@@ -431,37 +432,44 @@ const Assets: FC = () => {
           ))}
         </motion.div>
 
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="relative min-w-[12rem] flex-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative min-w-[11rem] flex-1 basis-[14rem]">
             <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B6560]" />
             <Input type="text" placeholder="Search hostname, machine ID, client..." value={searchQuery}
                    onChange={(e) => setSearchQuery(e.target.value)} className="h-8 w-full rounded-lg pl-9" />
             {searchQuery && (
-                <button onClick={() => setSearchQuery('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6B6560] hover:text-[#1C1917]">
+                <button type="button" onClick={() => setSearchQuery('')} className="absolute right-3 top-1/2 -translate-y-1/2 border-0 bg-transparent p-0 text-[#6B6560] hover:text-[#1C1917]">
                   <X size={14} />
                 </button>
             )}
           </div>
-          <AppSelect size="sm" aria-label="Filter by status" value={selectedStatus} onValueChange={setSelectedStatus}
-            options={[
-              { value: 'all', label: 'All Status' }, { value: 'online', label: 'Online' },
-              { value: 'pass', label: 'Pass' }, { value: 'low', label: 'Low' },
-              { value: 'moderate', label: 'Moderate' }, { value: 'critical', label: 'Critical' },
-              { value: 'offline', label: 'Offline' }, { value: 'maintenance', label: 'Acknowledged' },
-            ]} />
-          <AppSelect size="sm" aria-label="Filter by OS type" value={selectedOS} onValueChange={setSelectedOS}
-            options={[
-              { value: 'all', label: 'All OS Types' },
-              ...Object.keys(systemTypeMap).map((code) => ({ value: code, label: code })),
-            ]} />
-          <div className="min-w-[220px] max-w-[20rem] shrink-0">
+          <div className="w-[9.25rem] shrink-0">
             <AppSelect size="sm" className="w-full" triggerClassName="!w-full" aria-label="Filter by client" value={selectedClient} onValueChange={setSelectedClient}
               options={[{ value: 'all', label: 'All clients' }, ...clients.map((c) => ({ value: c.id, label: c.name }))]} />
           </div>
-          <AppSelect size="sm" aria-label="Filter by system type" value={selectedSystemType} onValueChange={setSelectedSystemType}
-            options={[{ value: 'all', label: 'All system types' }, ...[...new Set(assets.map((a) => a.system_type).filter(Boolean))].map((t) => ({ value: String(t), label: String(t) }))]} />
-          <button type="button" onClick={() => { setSelectedStatus('all'); setSelectedOS('all'); setSelectedClient('all'); setSelectedSystemType('all'); setSearchQuery('') }}
-                  className="h-8 px-2 text-sm text-[#57534E] hover:text-[#1C1917]">Reset</button>
+          <div className="w-[8.5rem] shrink-0">
+            <AppSelect size="sm" className="w-full" triggerClassName="!w-full" aria-label="Filter by status" value={selectedStatus} onValueChange={setSelectedStatus}
+              options={[
+                { value: 'all', label: 'All status' }, { value: 'online', label: 'Online' },
+                { value: 'pass', label: 'Pass' }, { value: 'low', label: 'Low' },
+                { value: 'moderate', label: 'Moderate' }, { value: 'critical', label: 'Critical' },
+                { value: 'offline', label: 'Offline' }, { value: 'maintenance', label: 'Acknowledged' },
+              ]} />
+          </div>
+          <div className="w-[8.75rem] shrink-0">
+            <AppSelect size="sm" className="w-full" triggerClassName="!w-full" aria-label="Filter by OS type" value={selectedOS} onValueChange={setSelectedOS}
+              options={[
+                { value: 'all', label: 'All OS types' },
+                ...Object.keys(systemTypeMap).map((code) => ({ value: code, label: code })),
+              ]} />
+          </div>
+          <div className="w-[10.25rem] shrink-0">
+            <AppSelect size="sm" className="w-full" triggerClassName="!w-full" aria-label="Filter by system type" value={selectedSystemType} onValueChange={setSelectedSystemType}
+              options={[{ value: 'all', label: 'All system types' }, ...[...new Set(assets.map((a) => a.system_type).filter(Boolean))].map((t) => ({ value: String(t), label: String(t) }))]} />
+          </div>
+          {(selectedStatus !== 'all' || selectedOS !== 'all' || selectedClient !== 'all' || selectedSystemType !== 'all' || searchQuery.length > 0) && (
+              <span className="shrink-0"><ClearFiltersLink onClick={() => { setSelectedStatus('all'); setSelectedOS('all'); setSelectedClient('all'); setSelectedSystemType('all'); setSearchQuery('') }} /></span>
+          )}
         </div>
 
         {error && (

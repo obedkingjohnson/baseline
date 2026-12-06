@@ -287,13 +287,25 @@ export function installDemo() {
       { id: 'u3', email: 'nia@northwind.example', full_name: 'Nia Berg', role: 'OPERATOR', client_id: 'northwind', mfa_enabled: false, is_active: true, last_login: new Date(Date.now() - 4 * DAY).toISOString() },
       { id: 'u4', email: 'sam@harbour.example', full_name: 'Sam Iqbal', role: 'READ_ONLY', client_id: 'harbour', mfa_enabled: true, is_active: true, last_login: new Date(Date.now() - 2 * DAY).toISOString() },
     ]))
-    if (path.includes('/audit/summary')) return json({ total: 4, today: 2 })
-    if (path.includes('/audit')) return json(page([
-      { id: 'au-1', action: 'upload.completed', actor_email: 'ada@harbour.example', created_at: new Date().toISOString(), target: 'aix-lab-01.txt', ip_address: '10.2.0.14' },
-      { id: 'au-2', action: 'alert.acknowledged', actor_email: 'ada@harbour.example', created_at: new Date(Date.now() - 3600000).toISOString(), target: 'al-2', ip_address: '10.2.0.14' },
-      { id: 'au-3', action: 'report.generated', actor_email: 'leo@meridian.example', created_at: new Date(Date.now() - DAY).toISOString(), target: 'Health audit', ip_address: '10.8.1.4' },
-      { id: 'au-4', action: 'user.invited', actor_email: 'ada@harbour.example', created_at: new Date(Date.now() - 2 * DAY).toISOString(), target: 'sam@harbour.example', ip_address: '10.2.0.14' },
-    ]))
+    if (path.includes('/audit/summary')) return json({ events_today: 2, active_users_today: 1, destructive_actions: 0, failed_logins: 0 })
+    if (path.includes('/audit')) {
+      const query = new URL(path, 'http://demo.local').searchParams
+      let rows = [
+        { id: 1, user_email: 'ada@harbour.example', action: 'create', resource_type: 'upload', resource_id: 'aix-lab-01.txt', ip_address: '10.2.0.14', created_at: new Date().toISOString(), details: {} },
+        { id: 2, user_email: 'ada@harbour.example', action: 'update', resource_type: 'alert', resource_id: 'al-2', ip_address: '10.2.0.14', created_at: new Date(Date.now() - 3600000).toISOString(), details: {} },
+        { id: 3, user_email: 'leo@meridian.example', action: 'export', resource_type: 'report', resource_id: 'Health audit', ip_address: '10.8.1.4', created_at: new Date(Date.now() - DAY).toISOString(), details: {} },
+        { id: 4, user_email: 'ada@harbour.example', action: 'create', resource_type: 'user', resource_id: 'sam@harbour.example', ip_address: '10.2.0.14', created_at: new Date(Date.now() - 2 * DAY).toISOString(), details: {} },
+      ]
+      const action = query.get('action')
+      const resource = query.get('resource_type')
+      const user = query.get('user_email')
+      const search = (query.get('search') || '').toLowerCase()
+      if (action) rows = rows.filter((row) => row.action === action)
+      if (resource) rows = rows.filter((row) => row.resource_type === resource)
+      if (user) rows = rows.filter((row) => row.user_email === user)
+      if (search) rows = rows.filter((row) => [row.user_email, row.resource_type, row.resource_id, row.ip_address].some((value) => value.toLowerCase().includes(search)))
+      return json(page(rows))
+    }
     if (path.includes('/scripts')) return json(page([{ id: 'sc-1', name: 'aix-snap', current: { version: '1.4.2' }, updated_at: new Date().toISOString() }]))
     if (path.includes('/system-types')) return json({ items: [{ id: 'aix', code: 'AIX', name: 'AIX', label: 'AIX', is_active: true, versions: [{ id: 'aix72', label: '7.2' }, { id: 'aix73', label: '7.3' }] }, { id: 'vios', code: 'VIOS', name: 'VIOS', label: 'VIOS', is_active: true, versions: [{ id: 'v31', label: '3.1' }] }] })
     if (path.includes('/auth/security-policy')) return json({

@@ -1,6 +1,7 @@
 import { apiFetch, apiFetchAll } from '@/utils/api'
 import { useState, useMemo, useEffect, useCallback } from 'react'
 import AppSelect from '@/components/AppSelect'
+import ClearFiltersLink from '@/components/ClearFiltersLink'
 import type { FC } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
@@ -580,32 +581,33 @@ const Clients: FC = () => {
         </motion.div>
 
         {/* Search & Filter */}
-        <motion.div initial={{ y: 4 }} animate={{ y: 0 }} transition={{ duration: 0.15 }} className="flex flex-col sm:flex-row gap-3">
-          <div className="relative flex-1 max-w-md">
+        <motion.div initial={{ y: 4 }} animate={{ y: 0 }} transition={{ duration: 0.15 }} className="flex flex-wrap items-center gap-2">
+          <div className="relative w-full max-w-full shrink-0 sm:w-72">
             <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B6560]" />
             <Input type="text" placeholder="Search clients..." value={searchQuery}
-                   onChange={(e) => setSearchQuery(e.target.value)} className="w-full pl-9" />
+                   onChange={(e) => setSearchQuery(e.target.value)} className="h-8 w-full rounded-lg pl-9" />
             {searchQuery && (
-                <button onClick={() => setSearchQuery('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6B6560] hover:text-[#1C1917]">
+                <button type="button" onClick={() => setSearchQuery('')} className="absolute right-3 top-1/2 -translate-y-1/2 border-0 bg-transparent p-0 text-[#6B6560] hover:text-[#1C1917]">
                   <X size={14} />
                 </button>
             )}
           </div>
-          <div className="flex items-center gap-2">
-            <AppSelect aria-label="Filter by status" value={filterStatus}
-              onValueChange={(v) => setFilterStatus(v as any)}
-              options={[
-                { value: 'all', label: 'All Status' }, { value: 'active', label: 'Active' },
-                { value: 'inactive', label: 'Inactive' },
-              ]} />
-            <AppSelect aria-label="Sort by" value={sortBy}
-              onValueChange={(v) => setSortBy(v as any)}
-              options={[
-                { value: 'name', label: 'Sort by Name' },
-                { value: 'health_score', label: 'Sort by Health' },
-                { value: 'asset_count', label: 'Sort by Assets' },
-              ]} />
-          </div>
+          <AppSelect aria-label="Filter by status" value={filterStatus}
+            onValueChange={(v) => setFilterStatus(v as any)}
+            options={[
+              { value: 'all', label: 'All Status' }, { value: 'active', label: 'Active' },
+              { value: 'inactive', label: 'Inactive' },
+            ]} />
+          <AppSelect aria-label="Sort by" value={sortBy}
+            onValueChange={(v) => setSortBy(v as any)}
+            options={[
+              { value: 'name', label: 'Sort by Name' },
+              { value: 'health_score', label: 'Sort by Health' },
+              { value: 'asset_count', label: 'Sort by Assets' },
+            ]} />
+          {(filterStatus !== 'all' || searchQuery.length > 0) && (
+            <ClearFiltersLink onClick={() => { setFilterStatus('all'); setSearchQuery('') }} />
+          )}
         </motion.div>
 
         {pageError && (

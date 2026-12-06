@@ -29,6 +29,7 @@ import PageHeader from '@/components/PageHeader'
 import ExportMenu, { type ExportFormat } from '@/components/ExportMenu'
 import { downloadTablePdf } from '@/lib/download'
 import AppSelect from '@/components/AppSelect'
+import ClearFiltersLink from '@/components/ClearFiltersLink'
 import { formatCaptureStamp } from '@/utils/captureTime'
 import DataTable from '@/components/DataTable'
 import EmptyState from '@/components/EmptyState'
@@ -758,30 +759,27 @@ const AlertsPage: FC = () => {
             <DataTable columns={activeColumns} data={withClientName(filteredActive)} fit keyExtractor={r => r.id} onRowClick={openAlertDetail}
                        isLoading={loading} emptyIcon="/empty-state-alerts.svg" emptyTitle={statusFilter === 'superseded' ? 'No superseded alerts' : 'No active alerts'} emptyMessage={statusFilter === 'superseded' ? 'Alerts replaced by a newer generated file will appear here.' : undefined} pageSize={10} pageSizeOptions={[10, 25, 50, 100]}
                        toolbar={
-              <div className="flex min-w-0 w-full flex-nowrap items-center gap-2">
+              <div className="flex min-w-0 w-full flex-wrap items-center gap-2">
                 <SeverityToggle value={severityFilter} onChange={setSeverityFilter} />
-                <div className="h-5 w-px shrink-0 bg-[#E7E3DC]" />
-                <div className="w-[118px] shrink min-w-[96px]"><AppSelect size="sm" className="w-full" triggerClassName="!w-full" aria-label="Filter by status" value={statusFilter}
+                <div className="relative w-[13.5rem] max-w-full shrink-0">
+                  <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B6560]" />
+                  <Input type="text" placeholder="Search alert message..." value={searchQuery} onChange={e => setSearchQuery(e.target.value)} className="h-8 w-full rounded-lg pl-9 text-[13px]" />
+                </div>
+                <div className="w-[9.5rem] shrink-0"><AppSelect size="sm" className="w-full" triggerClassName="!w-full" aria-label="Filter by client" value={clientFilter} onValueChange={setClientFilter}
+                  options={[{ value: 'all', label: 'All clients' }, ...clients.map(c => ({ value: c.id, label: c.name }))]} /></div>
+                <div className="w-[8.5rem] shrink-0"><AppSelect size="sm" className="w-full" triggerClassName="!w-full" aria-label="Filter by status" value={statusFilter}
                   onValueChange={(v) => setStatusFilter(v as ActiveStatusFilter)}
                   options={[
-                    { value: 'all', label: 'All Status' }, { value: 'open', label: 'Open' },
+                    { value: 'all', label: 'All status' }, { value: 'open', label: 'Open' },
                     { value: 'acknowledged', label: 'Acknowledged' }, { value: 'escalated', label: 'Escalated' },
                     { value: 'superseded', label: 'Superseded' },
                   ]} /></div>
-                <div className="min-w-[220px] max-w-[20rem] shrink-0"><AppSelect size="sm" className="w-full" triggerClassName="!w-full" aria-label="Filter by client" value={clientFilter} onValueChange={setClientFilter}
-                  options={[{ value: 'all', label: 'All Clients' }, ...clients.map(c => ({ value: c.id, label: c.name }))]} /></div>
-                <div className="w-[118px] shrink min-w-[96px]"><AppSelect size="sm" className="w-full" triggerClassName="!w-full" aria-label="Filter by system" value={assetFilter} onValueChange={setAssetFilter}
-                  options={[{ value: 'all', label: 'All Systems' },
+                <div className="w-[8.5rem] shrink-0"><AppSelect size="sm" className="w-full" triggerClassName="!w-full" aria-label="Filter by system" value={assetFilter} onValueChange={setAssetFilter}
+                  options={[{ value: 'all', label: 'All systems' },
                     ...assets.filter(a => clientFilter === 'all' || a.tenant_id === clientFilter || a.client_id === clientFilter)
                       .map(a => ({ value: a.id, label: a.hostname }))]} /></div>
-                <div className="relative ml-auto shrink-0">
-                  <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#6B6560]" />
-                  <Input type="text" placeholder="Search alert message..." value={searchQuery} onChange={e => setSearchQuery(e.target.value)} className="h-8 text-xs pl-8 w-[168px]" />
-                </div>
-                {(severityFilter !== 'all' || statusFilter !== 'all' || clientFilter !== 'all' || assetFilter !== 'all' || searchQuery) && (
-                    <button onClick={() => { setSeverityFilter('all'); setStatusFilter('all'); setClientFilter('all'); setAssetFilter('all'); setSearchQuery('') }} className="text-xs text-[#57534E] hover:text-[#1C1917] transition-colors">
-                      Clear filters
-                    </button>
+                {(severityFilter !== 'all' || statusFilter !== 'all' || clientFilter !== 'all' || assetFilter !== 'all' || categoryFilter !== 'all' || searchQuery.length > 0) && (
+                    <ClearFiltersLink onClick={() => { setSeverityFilter('all'); setStatusFilter('all'); setClientFilter('all'); setAssetFilter('all'); setCategoryFilter('all'); setSearchQuery('') }} />
                 )}
               </div>
                        }
@@ -793,29 +791,26 @@ const AlertsPage: FC = () => {
             <DataTable columns={historyColumns} data={withClientName(filteredHistory)} fit keyExtractor={r => r.id} onRowClick={openAlertDetail}
                        isLoading={loading} emptyIcon="/empty-state-alerts.svg" emptyTitle={historyStatusFilter === 'superseded' ? 'No superseded alerts' : 'No alert history'} emptyMessage={historyStatusFilter === 'superseded' ? 'Alerts replaced by a newer generated file will appear here.' : 'Resolved and superseded alerts will appear here.'} pageSize={10} pageSizeOptions={[10, 25, 50, 100]}
                        toolbar={
-              <div className="flex min-w-0 w-full flex-nowrap items-center gap-2">
+              <div className="flex min-w-0 w-full flex-wrap items-center gap-2">
                 <SeverityToggle value={severityFilter} onChange={setSeverityFilter} />
-                <div className="h-5 w-px shrink-0 bg-[#E7E3DC]" />
-                <div className="w-[118px] shrink min-w-[96px]"><AppSelect size="sm" className="w-full" triggerClassName="!w-full" aria-label="Filter by status" value={historyStatusFilter}
+                <div className="relative w-[13.5rem] max-w-full shrink-0">
+                  <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B6560]" />
+                  <Input type="text" placeholder="Search alert message..." value={searchQuery} onChange={e => setSearchQuery(e.target.value)} className="h-8 w-full rounded-lg pl-9 text-[13px]" />
+                </div>
+                <div className="w-[9.5rem] shrink-0"><AppSelect size="sm" className="w-full" triggerClassName="!w-full" aria-label="Filter by client" value={clientFilter} onValueChange={setClientFilter}
+                  options={[{ value: 'all', label: 'All clients' }, ...clients.map(c => ({ value: c.id, label: c.name }))]} /></div>
+                <div className="w-[8.5rem] shrink-0"><AppSelect size="sm" className="w-full" triggerClassName="!w-full" aria-label="Filter by status" value={historyStatusFilter}
                   onValueChange={(v) => setHistoryStatusFilter(v as HistoryStatusFilter)}
                   options={[
-                    { value: 'all', label: 'All Status' }, { value: 'resolved', label: 'Resolved' },
+                    { value: 'all', label: 'All status' }, { value: 'resolved', label: 'Resolved' },
                     { value: 'superseded', label: 'Superseded' },
                   ]} /></div>
-                <div className="min-w-[220px] max-w-[20rem] shrink-0"><AppSelect size="sm" className="w-full" triggerClassName="!w-full" aria-label="Filter by client" value={clientFilter} onValueChange={setClientFilter}
-                  options={[{ value: 'all', label: 'All Clients' }, ...clients.map(c => ({ value: c.id, label: c.name }))]} /></div>
-                <div className="w-[118px] shrink min-w-[96px]"><AppSelect size="sm" className="w-full" triggerClassName="!w-full" aria-label="Filter by system" value={assetFilter} onValueChange={setAssetFilter}
-                  options={[{ value: 'all', label: 'All Systems' },
+                <div className="w-[8.5rem] shrink-0"><AppSelect size="sm" className="w-full" triggerClassName="!w-full" aria-label="Filter by system" value={assetFilter} onValueChange={setAssetFilter}
+                  options={[{ value: 'all', label: 'All systems' },
                     ...assets.filter(a => clientFilter === 'all' || a.tenant_id === clientFilter || a.client_id === clientFilter)
                       .map(a => ({ value: a.id, label: a.hostname }))]} /></div>
-                <div className="relative ml-auto shrink-0">
-                  <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#6B6560]" />
-                  <Input type="text" placeholder="Search alert message..." value={searchQuery} onChange={e => setSearchQuery(e.target.value)} className="h-8 text-xs pl-8 w-[168px]" />
-                </div>
-                {(severityFilter !== 'all' || historyStatusFilter !== 'all' || clientFilter !== 'all' || assetFilter !== 'all' || searchQuery) && (
-                    <button onClick={() => { setSeverityFilter('all'); setHistoryStatusFilter('all'); setClientFilter('all'); setAssetFilter('all'); setSearchQuery('') }} className="text-xs text-[#57534E] hover:text-[#1C1917] transition-colors">
-                      Clear filters
-                    </button>
+                {(severityFilter !== 'all' || historyStatusFilter !== 'all' || clientFilter !== 'all' || assetFilter !== 'all' || categoryFilter !== 'all' || searchQuery.length > 0) && (
+                    <ClearFiltersLink onClick={() => { setSeverityFilter('all'); setHistoryStatusFilter('all'); setClientFilter('all'); setAssetFilter('all'); setCategoryFilter('all'); setSearchQuery('') }} />
                 )}
               </div>
                        }

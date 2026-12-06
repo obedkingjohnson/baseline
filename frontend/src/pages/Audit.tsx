@@ -1,13 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { FC, ReactNode } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
 import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   ChevronUp,
   Copy,
-  Filter,
   Loader2,
   Search,
   ShieldAlert,
@@ -23,6 +21,7 @@ import PageHeader from '@/components/PageHeader'
 import ExportMenu, { type ExportFormat } from '@/components/ExportMenu'
 import { downloadTablePdf } from '@/lib/download'
 import AppSelect from '@/components/AppSelect'
+import ClearFiltersLink from '@/components/ClearFiltersLink'
 import { apiFetch } from '@/utils/api'
 import { Button } from '@/components/ui/button'
 import { DateTimePicker } from '@/components/DateTimePicker'
@@ -109,11 +108,13 @@ const AuditPage: FC = () => {
   const [total, setTotal] = useState(0)
   const [search, setSearch] = useState('')
   const [debouncedSearch, setDebouncedSearch] = useState('')
-  const [showFilters, setShowFilters] = useState(false)
   const [action, setAction] = useState('all')
   const [resourceType, setResourceType] = useState('all')
+  const [userEmail, setUserEmail] = useState('all')
   const [dateFrom, setDateFrom] = useState('')
   const [dateTo, setDateTo] = useState('')
+  const [directoryUsers, setDirectoryUsers] = useState<{ email: string; label: string }[]>([])
+  const [knownEmails, setKnownEmails] = useState<string[]>([])
   const [sortKey, setSortKey] = useState<SortKey>('created_at')
   const [sortDirection, setSortDirection] = useState<SortDirection>('desc')
   const [expanded, setExpanded] = useState<Set<number>>(new Set())
@@ -135,6 +136,7 @@ const AuditPage: FC = () => {
       if (debouncedSearch) params.set('search', debouncedSearch)
       if (action !== 'all') params.set('action', action)
       if (resourceType !== 'all') params.set('resource_type', resourceType)
+      if (userEmail !== 'all') params.set('user_email', userEmail)
       if (dateFrom) params.set('start_date', new Date(`${dateFrom}T00:00:00`).toISOString())
       if (dateTo) params.set('end_date', new Date(`${dateTo}T23:59:59.999`).toISOString())
 
@@ -155,14 +157,57 @@ const AuditPage: FC = () => {
     } finally {
       setLoading(false)
     }
-  }, [page, debouncedSearch, action, resourceType, dateFrom, dateTo])
+  }, [page, debouncedSearch, action, resourceType, userEmail, dateFrom, dateTo])
 
   useEffect(() => { void load() }, [load])
+
+  useEffect(() => {
+    let cancelled = false
+    apiFetch('/api/v1/users/?page_size=500')
+      .then((data) => {
+        if (cancelled) return
+        const items = Array.isArray(data?.items) ? data.items : []
+        setDirectoryUsers(items.flatMap((user: { email?: string; full_name?: string; name?: string }) => {
+          const email = String(user?.email || '').trim()
+          if (!email) return []
+          const label = String(user?.full_name || user?.name || '').trim() || email
+          return [{ email, label }]
+        }))
+      })
+      .catch(() => {})
+    return () => { cancelled = true }
+  }, [])
+
+  useEffect(() => {
+    setKnownEmails((current) => {
+      const next = new Set(current)
+      let changed = false
+      for (const log of logs) {
+        const email = log.user_email?.trim()
+        if (email && !next.has(email)) {
+          next.add(email)
+          changed = true
+        }
+      }
+      return changed ? [...next] : current
+    })
+  }, [logs])
 
   const resourceTypes = useMemo(
       () => [...new Set(logs.map((l) => l.resource_type).filter(Boolean) as string[])].sort(),
       [logs],
   )
+
+  const userOptions = useMemo(() => {
+    const labels = new Map<string, string>()
+    for (const email of knownEmails) labels.set(email, email)
+    for (const user of directoryUsers) labels.set(user.email, user.label)
+    if (userEmail !== 'all') labels.set(userEmail, labels.get(userEmail) || userEmail)
+    const options = [...labels.entries()]
+      .sort((a, b) => a[1].localeCompare(b[1]))
+      .map(([value, label]) => ({ value, label }))
+    return [{ value: 'all', label: 'All users' }, ...options]
+  }, [knownEmails, directoryUsers, userEmail])
 
   const displayedLogs = useMemo(() => {
     const copy = [...logs]
@@ -191,12 +236,14 @@ const AuditPage: FC = () => {
   const clearFilters = () => {
     setAction('all')
     setResourceType('all')
+    setUserEmail('all')
     setDateFrom('')
     setDateTo('')
+    setSearch('')
     setPage(1)
   }
 
-  const activeFilterCount = [action !== 'all', resourceType !== 'all', Boolean(dateFrom), Boolean(dateTo)].filter(Boolean).length
+  const filtersActive = action !== 'all' || resourceType !== 'all' || userEmail !== 'all' || Boolean(dateFrom) || Boolean(dateTo) || search.length > 0
 
   const exportLogs = () => {
     const headers = ['Timestamp', 'User', 'Action', 'Resource Type', 'Resource ID', 'Tenant', 'IP Address']
@@ -226,6 +273,7 @@ const AuditPage: FC = () => {
     const filters = [
       action !== 'all' ? `Action: ${humanize(action)}` : '',
       resourceType !== 'all' ? `Resource: ${humanize(resourceType)}` : '',
+      userEmail !== 'all' ? `User: ${userEmail}` : '',
       dateFrom ? `From: ${dateFrom}` : '',
       dateTo ? `To: ${dateTo}` : '',
       search ? `Search: "${search}"` : '',
@@ -270,15 +318,7 @@ const AuditPage: FC = () => {
         <PageHeader
             title="Audit Logs"
             subtitle="Review security-sensitive user and system activity"
-            actions={
-              <div className="flex flex-wrap items-center gap-2">
-                <Button onClick={() => setShowFilters((v) => !v)} className="flex items-center gap-2" variant="outline">
-                  <Filter size={16} /> Filters
-                  {activeFilterCount > 0 && <span className="h-5 min-w-5 px-1 rounded-full bg-accent text-white text-[10px] flex items-center justify-center">{activeFilterCount}</span>}
-                </Button>
-                <ExportMenu label="Export logs" onExport={handleExport} onError={setError} disabled={!displayedLogs.length} />
-              </div>
-            }
+            actions={<ExportMenu label="Export logs" onExport={handleExport} onError={setError} disabled={!displayedLogs.length} />}
         />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5 mb-6">
@@ -288,56 +328,42 @@ const AuditPage: FC = () => {
           <StatCard icon={Lock} label="Failed Logins" value={summary.failed_logins} subtext="authentication failures" className="bg-[#FEF3C7] text-[#B45309]" />
         </div>
 
-        <AnimatePresence initial={false}>
-          {showFilters && (
-              <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="overflow-hidden mb-4">
-                <div className="sh-card p-4 sm:p-5">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-                    <div>
-                      <label className="sh-label">Action</label>
-                      <AppSelect className="w-full" aria-label="Action" value={action}
-                        onValueChange={(v) => { setAction(v); setPage(1) }}
-                        options={[
-                          { value: 'all', label: 'All actions' },
-                          ...['login', 'logout', 'create', 'update', 'delete', 'view', 'export', 'mfa_verify'].map((value) => ({ value, label: humanize(value) })),
-                        ]} />
-                    </div>
-                    <div>
-                      <label className="sh-label">Resource Type</label>
-                      <AppSelect className="w-full" aria-label="Resource type" value={resourceType}
-                        onValueChange={(v) => { setResourceType(v); setPage(1) }}
-                        options={[
-                          { value: 'all', label: 'All resources' },
-                          ...resourceTypes.map((value) => ({ value, label: humanize(value) })),
-                        ]} />
-                    </div>
-                    <div>
-                      <label className="sh-label">From</label>
-                      <DateTimePicker className="w-full" mode="date" value={dateFrom} onChange={(value) => { setDateFrom(value); setPage(1) }} />
-                    </div>
-                    <div>
-                      <label className="sh-label">To</label>
-                      <DateTimePicker className="w-full" mode="date" value={dateTo} onChange={(value) => { setDateTo(value); setPage(1) }} />
-                    </div>
-                  </div>
-                  <div className="mt-4 flex justify-end">
-                    <Button onClick={clearFilters} variant="ghost">Clear filters</Button>
-                  </div>
-                </div>
-              </motion.div>
-          )}
-        </AnimatePresence>
-
         {error && <div className="mb-4 rounded-lg border border-[#FECACA] bg-[#FEF2F2] p-3 text-sm text-[#B91C1C]">{error}</div>}
 
         <div className="sh-card overflow-hidden">
-          <div className="sh-table-toolbar">
-            <div className="relative w-full sm:max-w-md">
-              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B6560]" />
-              <Input className="w-full pl-9" placeholder="Search user, resource or IP..." value={search} onChange={(e) => setSearch(e.target.value)} />
-              {search && <button onClick={() => setSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6B6560] hover:text-[#44403C]"><X size={15} /></button>}
+          <div className="flex flex-wrap items-center gap-2 border-b border-[#E7E3DC] px-4 py-3">
+            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+              <div className="relative w-full max-w-full shrink-0 sm:w-64">
+                <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B6560]" />
+                <Input className="h-8 w-full rounded-lg pl-9" placeholder="Search user, resource or IP..." value={search} onChange={(e) => setSearch(e.target.value)} />
+                {search && <button type="button" onClick={() => setSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2 border-0 bg-transparent p-0 text-[#6B6560] hover:text-[#44403C]"><X size={15} /></button>}
+              </div>
+              <div className="w-[9.25rem] max-w-full shrink-0">
+                <AppSelect className="w-full" triggerClassName="!w-full" aria-label="Action" value={action}
+                  onValueChange={(v) => { setAction(v); setPage(1) }}
+                  options={[
+                    { value: 'all', label: 'All actions' },
+                    ...['login', 'logout', 'create', 'update', 'delete', 'view', 'export', 'mfa_verify'].map((value) => ({ value, label: humanize(value) })),
+                  ]} />
+              </div>
+              <div className="w-[9.75rem] max-w-full shrink-0">
+                <AppSelect className="w-full" triggerClassName="!w-full" aria-label="Resource" value={resourceType}
+                  onValueChange={(v) => { setResourceType(v); setPage(1) }}
+                  options={[
+                    { value: 'all', label: 'All resources' },
+                    ...resourceTypes.map((value) => ({ value, label: humanize(value) })),
+                  ]} />
+              </div>
+              <div className="w-[9.75rem] max-w-full shrink-0">
+                <AppSelect className="w-full" triggerClassName="!w-full" aria-label="User" value={userEmail}
+                  onValueChange={(v) => { setUserEmail(v); setPage(1) }}
+                  options={userOptions} />
+              </div>
+              <DateTimePicker className="w-[8.75rem] max-w-full shrink-0" mode="date" aria-label="From" placeholder="From" value={dateFrom} onChange={(value) => { setDateFrom(value); setPage(1) }} />
+              <DateTimePicker className="w-[8.75rem] max-w-full shrink-0" mode="date" aria-label="To" placeholder="To" value={dateTo} onChange={(value) => { setDateTo(value); setPage(1) }} />
+              {filtersActive && <ClearFiltersLink onClick={clearFilters} />}
             </div>
-            <div className="text-xs text-[#57534E]">{total.toLocaleString()} event{total === 1 ? '' : 's'}</div>
+            <div className="ml-auto shrink-0 text-xs text-[#57534E]">{total.toLocaleString()} event{total === 1 ? '' : 's'}</div>
           </div>
           {loading ? (
               <div className="flex h-56 items-center justify-center"><Loader2 size={28} className="animate-spin text-accent" /></div>
