@@ -6,6 +6,7 @@ import logging
 import secrets
 import uuid
 import zipfile
+from datetime import datetime, timedelta, timezone
 
 import pytest
 
@@ -144,9 +145,11 @@ def test_metrics_are_stored_and_graded_on_a_cadence(client):
     assert enrolled.status_code == 201, enrolled.text
     credential = enrolled.json()["credential"]
     aid = enrolled.json()["asset_id"]
+    # Samples older than a day are deleted on ingest, so the timestamp has to stay inside that window.
+    sample_time = (datetime.now(timezone.utc) - timedelta(hours=2)).strftime("%Y-%m-%dT%H:%M:%SZ")
     body = {"version": "1.0.0", "heartbeat": True, "points": [
-        {"name": "cpu.used_pct", "value": 10, "unit": "%", "time": "2026-12-05T17:00:00Z"},
-        {"name": "mem.used_pct", "value": 40, "unit": "%", "time": "2026-12-05T17:00:00Z"},
+        {"name": "cpu.used_pct", "value": 10, "unit": "%", "time": sample_time},
+        {"name": "mem.used_pct", "value": 40, "unit": "%", "time": sample_time},
     ]}
     first = client.post("/api/v1/collect/metrics", headers={"X-Asset-Credential": credential}, json=body)
     assert first.status_code == 200, first.text
