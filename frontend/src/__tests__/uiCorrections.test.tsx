@@ -92,6 +92,34 @@ describe('sidebar profile', () => {
     expect(screen.getByRole('menuitem', { name: 'Profile' })).toBeTruthy()
   })
 
+  it('pins the sidebar to the viewport and opens the account menu upward', async () => {
+    const { default: Navbar } = await import('@/components/Navbar')
+    const view = render(<MemoryRouter><Navbar collapsed={false} onToggleCollapse={() => {}} /></MemoryRouter>)
+    const aside = view.container.querySelector('aside')
+    expect(aside).toBeTruthy()
+    expect(aside!.className).toContain('sticky')
+    expect(aside!.className).toContain('top-0')
+    expect(aside!.className).toContain('self-start')
+    expect(aside!.className).toContain('sidebar-frame')
+    expect(aside!.className).not.toContain('self-stretch')
+    expect(aside!.className).not.toContain('min-h-screen')
+    const account = screen.getByRole('button', { name: 'Account menu' })
+    expect(view.container.querySelector('.sidebar-scroll')!.contains(account)).toBe(false)
+    fireEvent.keyDown(account, { key: 'Enter' })
+    const menu = document.querySelector('[data-slot="dropdown-menu-content"]') as HTMLElement
+    expect(menu.getAttribute('data-side')).toBe('top')
+    expect(menu.className).toContain('w-[var(--radix-dropdown-menu-trigger-width)]')
+    view.unmount()
+
+    const collapsed = render(<MemoryRouter><Navbar collapsed onToggleCollapse={() => {}} /></MemoryRouter>)
+    const rail = collapsed.container.querySelector('aside')
+    expect(rail!.className).toContain('sidebar-frame')
+    expect(rail!.className).toContain('self-start')
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Account menu' }), { key: 'Enter' })
+    const collapsedMenu = document.querySelector('[data-slot="dropdown-menu-content"]') as HTMLElement
+    expect(collapsedMenu.getAttribute('data-side')).toBe('right')
+  })
+
   it('swaps the collapsed logo for the expand icon', async () => {
     const { default: Navbar } = await import('@/components/Navbar')
     render(<MemoryRouter><Navbar collapsed onToggleCollapse={() => {}} /></MemoryRouter>)
