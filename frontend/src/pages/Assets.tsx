@@ -432,8 +432,8 @@ const Assets: FC = () => {
           ))}
         </motion.div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="relative min-w-[11rem] flex-1 basis-[14rem]">
+        <div className="flex flex-wrap items-center gap-2 xl:flex-nowrap">
+          <div className="relative w-[16rem] max-w-full shrink-0">
             <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B6560]" />
             <Input type="text" placeholder="Search hostname, machine ID, client..." value={searchQuery}
                    onChange={(e) => setSearchQuery(e.target.value)} className="h-8 w-full rounded-lg pl-9" />

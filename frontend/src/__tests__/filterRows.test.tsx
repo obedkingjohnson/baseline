@@ -44,6 +44,8 @@ describe('inline filter rows', () => {
     expect(follows(search, action)).toBe(true)
     expect(follows(action, screen.getByRole('combobox', { name: 'Resource' }))).toBe(true)
     expect(follows(screen.getByRole('combobox', { name: 'Resource' }), screen.getByRole('combobox', { name: 'User' }))).toBe(true)
+    expect(screen.getByLabelText('From date').getAttribute('placeholder')).toBe('From date')
+    expect(screen.getByLabelText('To date').getAttribute('placeholder')).toBe('To date')
     expect(screen.queryByRole('button', { name: 'Clear filters' })).toBeNull()
     fireEvent.change(search, { target: { value: '10.2.0.14' } })
     fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }))
