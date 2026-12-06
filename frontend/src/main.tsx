@@ -13,8 +13,7 @@ import { lockLightTheme } from '@/contexts/BrandingContext'
 
 if (import.meta.env.VITE_DEMO === '1') installDemo()
 
-// Surfaces are painted with fixed light colours. Do not follow the OS theme:
-// that used to flip only the shadcn tokens and left black type on black buttons.
+// ENABLE_DARK_MODE is false, so the OS scheme and any saved theme are ignored.
 lockLightTheme()
 
 createRoot(document.getElementById('root')!).render(

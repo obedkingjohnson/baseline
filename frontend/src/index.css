@@ -72,9 +72,9 @@
   }
 
   /*
-   * Light tokens live here. System dark mode used to add .dark and swap only
-   * a few of them, which left dark type on dark buttons. That class stays off.
-   * A full surface remap for prefers-color-scheme: dark is further down.
+   * Light tokens live here. Dark surfaces are further down and apply only on
+   * html[data-theme="dark"]. ENABLE_DARK_MODE in src/theme.ts is false, so
+   * that attribute is never set and prefers-color-scheme is ignored.
    */
 
   * {
@@ -248,29 +248,46 @@
   }
 }
 
-/* System dark. Surfaces and type move together so labels stay readable.
-   The old .dark class is not used: it only recolored a few tokens. */
-@media (prefers-color-scheme: dark) {
-  html { color-scheme: dark; }
-  body { background-color: #12110f; color: #f5f5f4; }
-  .bg-white { background-color: #1c1917; }
-  .bg-\[\#F3F4F6\], .bg-\[\#F6F4EF\] { background-color: #12110f; }
-  .bg-\[\#F7F5F2\], .bg-\[\#F4F4F5\], .bg-\[\#F5F5F4\], .bg-\[\#EFEBE4\] { background-color: #292524; }
-  .text-\[\#1C1917\], .text-\[\#171717\] { color: #f5f5f4; }
-  .text-\[\#44403C\], .text-\[\#57534E\], .text-\[\#6B6560\], .text-\[\#6B7280\] { color: #d6d3d1; }
-  .border-\[\#E7E3DC\], .border-\[\#E6E1D6\], .border-\[\#E5E7EB\], .border-\[\#F0F0F0\], .border-\[\#EFEBE4\] { border-color: #44403c; }
-  .sh-input { background-color: #292524; color: #f5f5f4; border-color: #44403c; }
-  .sh-label, .sh-table, .sh-table tbody td { color: #f5f5f4; }
-  .sh-table thead th { color: #d6d3d1; border-color: #44403c; }
-  .sh-table tbody td { border-color: #44403c; }
-  .sh-table tbody tr:hover td { background-color: #292524; }
-  .hover\:bg-\[\#F7F5F2\]:hover, .hover\:bg-\[\#F5F5F4\]:hover, .hover\:bg-white:hover { background-color: #292524; }
-  .hover\:text-\[\#171717\]:hover, .hover\:text-\[\#1C1917\]:hover { color: #f5f5f4; }
-  button.bg-\[\#171717\] { background-color: #f5f5f4; color: #171717; }
-  button.bg-\[\#171717\]:hover { background-color: #e7e5e4; color: #171717; }
-  .brand-symbol { --foreground: 0 0% 96%; color: hsl(var(--foreground)); }
-  .bg-\[\#E7E3DC\].text-\[\#1C1917\] { color: #1c1917; }
-}
+/* Dark surfaces and type, kept so ENABLE_DARK_MODE can turn them back on.
+   They apply only when html has data-theme="dark". That attribute is set
+   only when the flag in src/theme.ts is true, so prefers-color-scheme does
+   not paint the app. color-scheme stays light while the flag is off. */
+html[data-theme="dark"] { color-scheme: dark; }
+html[data-theme="dark"] body { background-color: #12110f; color: #f5f5f4; }
+html[data-theme="dark"] .bg-white { background-color: #1c1917; }
+html[data-theme="dark"] .bg-\[\#F3F4F6\],
+html[data-theme="dark"] .bg-\[\#F6F4EF\] { background-color: #12110f; }
+html[data-theme="dark"] .bg-\[\#F7F5F2\],
+html[data-theme="dark"] .bg-\[\#F4F4F5\],
+html[data-theme="dark"] .bg-\[\#F5F5F4\],
+html[data-theme="dark"] .bg-\[\#EFEBE4\] { background-color: #292524; }
+html[data-theme="dark"] .text-\[\#1C1917\],
+html[data-theme="dark"] .text-\[\#171717\] { color: #f5f5f4; }
+html[data-theme="dark"] .text-\[\#44403C\],
+html[data-theme="dark"] .text-\[\#57534E\],
+html[data-theme="dark"] .text-\[\#6B6560\],
+html[data-theme="dark"] .text-\[\#6B7280\] { color: #d6d3d1; }
+html[data-theme="dark"] .border-\[\#E7E3DC\],
+html[data-theme="dark"] .border-\[\#E6E1D6\],
+html[data-theme="dark"] .border-\[\#E5E7EB\],
+html[data-theme="dark"] .border-\[\#F0F0F0\],
+html[data-theme="dark"] .border-\[\#EFEBE4\] { border-color: #44403c; }
+html[data-theme="dark"] .sh-input { background-color: #292524; color: #f5f5f4; border-color: #44403c; }
+html[data-theme="dark"] .sh-label,
+html[data-theme="dark"] .sh-table,
+html[data-theme="dark"] .sh-table tbody td { color: #f5f5f4; }
+html[data-theme="dark"] .sh-table thead th { color: #d6d3d1; border-color: #44403c; }
+html[data-theme="dark"] .sh-table tbody td { border-color: #44403c; }
+html[data-theme="dark"] .sh-table tbody tr:hover td { background-color: #292524; }
+html[data-theme="dark"] .hover\:bg-\[\#F7F5F2\]:hover,
+html[data-theme="dark"] .hover\:bg-\[\#F5F5F4\]:hover,
+html[data-theme="dark"] .hover\:bg-white:hover { background-color: #292524; }
+html[data-theme="dark"] .hover\:text-\[\#171717\]:hover,
+html[data-theme="dark"] .hover\:text-\[\#1C1917\]:hover { color: #f5f5f4; }
+html[data-theme="dark"] button.bg-\[\#171717\] { background-color: #f5f5f4; color: #171717; }
+html[data-theme="dark"] button.bg-\[\#171717\]:hover { background-color: #e7e5e4; color: #171717; }
+html[data-theme="dark"] .brand-symbol { --foreground: 0 0% 96%; color: hsl(var(--foreground)); }
+html[data-theme="dark"] .bg-\[\#E7E3DC\].text-\[\#1C1917\] { color: #1c1917; }
 
 @layer utilities {
   .text-display {

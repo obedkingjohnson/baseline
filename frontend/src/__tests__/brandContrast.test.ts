@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { applyBrand, contrastRatio, lockLightTheme, readableOn, type PublicBrand } from '@/contexts/BrandingContext'
+import { documentColorScheme, ENABLE_DARK_MODE } from '@/theme'
 
 const brand = (primary: string, accent: string): PublicBrand => ({
   product_name: 'Baseline',
@@ -42,7 +43,22 @@ describe('brand contrast', () => {
 
     lockLightTheme()
     root.classList.add('dark')
+    root.setAttribute('data-theme', 'dark')
+    localStorage.setItem('theme', 'dark')
+    const previousMatch = window.matchMedia
+    window.matchMedia = ((q: string) => ({
+      matches: q.includes('dark'), media: q, onchange: null, addListener() {}, removeListener() {},
+      addEventListener() {}, removeEventListener() {}, dispatchEvent() { return false },
+    })) as typeof window.matchMedia
     lockLightTheme()
+    window.matchMedia = previousMatch
+    expect(ENABLE_DARK_MODE).toBe(false)
     expect(root.classList.contains('dark')).toBe(false)
+    expect(root.getAttribute('data-theme')).toBeNull()
+    expect(root.style.colorScheme).toBe('light')
+    expect(localStorage.getItem('theme')).toBe('dark')
+    expect(documentColorScheme(false, true)).toBe('light')
+    expect(documentColorScheme(true, true)).toBe('dark')
+    expect(documentColorScheme(true, false)).toBe('light')
   })
 })
