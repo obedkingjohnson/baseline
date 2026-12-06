@@ -332,13 +332,13 @@ const AuditPage: FC = () => {
         {error && <div className="mb-4 rounded-lg border border-[#FECACA] bg-[#FEF2F2] p-3 text-sm text-[#B91C1C]">{error}</div>}
 
         <div className="sh-card overflow-hidden">
-          <div className="flex flex-wrap items-center gap-1.5 border-b border-[#E7E3DC] px-4 py-3 xl:flex-nowrap">
-            <div className="relative w-[9.5rem] max-w-full shrink-0">
+          <div className="flex flex-wrap items-center gap-0.5 border-b border-[#E7E3DC] px-1 py-3 xl:flex-nowrap">
+            <div className="relative w-[13.5rem] max-w-full shrink-0">
               <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B6560]" />
               <Input className="h-8 w-full rounded-lg pl-9" placeholder="Search user, resource or IP..." value={search} onChange={(e) => setSearch(e.target.value)} />
               {search && <button type="button" onClick={() => setSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2 border-0 bg-transparent p-0 text-[#6B6560] hover:text-[#44403C]"><X size={15} /></button>}
             </div>
-            <div className="w-[6.5rem] shrink-0">
+            <div className="w-[6.75rem] shrink-0">
               <AppSelect className="w-full" triggerClassName="!w-full" aria-label="Action" value={action}
                 onValueChange={(v) => { setAction(v); setPage(1) }}
                 options={[
@@ -346,7 +346,7 @@ const AuditPage: FC = () => {
                   ...['login', 'logout', 'create', 'update', 'delete', 'view', 'export', 'mfa_verify'].map((value) => ({ value, label: humanize(value) })),
                 ]} />
             </div>
-            <div className="w-[7rem] shrink-0">
+            <div className="w-[8rem] shrink-0">
               <AppSelect className="w-full" triggerClassName="!w-full" aria-label="Resource" value={resourceType}
                 onValueChange={(v) => { setResourceType(v); setPage(1) }}
                 options={[
@@ -354,13 +354,13 @@ const AuditPage: FC = () => {
                   ...resourceTypes.map((value) => ({ value, label: humanize(value) })),
                 ]} />
             </div>
-            <div className="w-[6.5rem] shrink-0">
+            <div className="w-[6.25rem] shrink-0">
               <AppSelect className="w-full" triggerClassName="!w-full" aria-label="User" value={userEmail}
                 onValueChange={(v) => { setUserEmail(v); setPage(1) }}
                 options={userOptions} />
             </div>
-            <DateTimePicker className="w-[9.75rem] shrink-0" mode="date" aria-label="From date" placeholder="From date" valuePrefix="From" value={dateFrom} onChange={(value) => { setDateFrom(value); setPage(1) }} />
-            <DateTimePicker className="w-[9.75rem] shrink-0" mode="date" aria-label="To date" placeholder="To date" valuePrefix="To" value={dateTo} onChange={(value) => { setDateTo(value); setPage(1) }} />
+            <DateTimePicker className="w-[9.5rem] shrink-0" mode="date" aria-label="From date" placeholder="From" valuePrefix="From" value={dateFrom} onChange={(value) => { setDateFrom(value); setPage(1) }} />
+            <DateTimePicker className="w-[8.35rem] shrink-0" mode="date" aria-label="To date" placeholder="To" valuePrefix="To" value={dateTo} onChange={(value) => { setDateTo(value); setPage(1) }} />
             {filtersActive && <span className="shrink-0"><ClearFiltersLink onClick={clearFilters} /></span>}
             <div className="ml-auto shrink-0 whitespace-nowrap text-xs text-[#57534E]">{total.toLocaleString()} event{total === 1 ? '' : 's'}</div>
           </div>
