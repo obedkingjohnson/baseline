@@ -36,6 +36,7 @@ import { apiFetch, apiFetchBlob } from '@/utils/api'
 import ReportExportMenu from '@/components/ReportExportMenu'
 import { useAuth } from '@/contexts/AuthContext'
 import { Button } from '@/components/ui/button'
+import ToggleChip from '@/components/ui/toggle-chip'
 import { Input } from '@/components/ui/input'
 import { DateTimePicker } from '@/components/DateTimePicker'
 import {
@@ -223,7 +224,7 @@ const ReportStatusBadge: FC<{ status: ReportStatus }> = ({ status }) => {
     const c = STATUS_META[status]
     const Icon = c.icon
     return (
-        <span className={`inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium border rounded-md ${c.bg} ${c.text} ${c.border}`}>
+        <span className={`inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium rounded-md ${c.bg} ${c.text}`}>
       <Icon size={12} className={status === 'generating' ? 'animate-spin' : ''} />
             {c.label}
     </span>
@@ -232,8 +233,8 @@ const ReportStatusBadge: FC<{ status: ReportStatus }> = ({ status }) => {
 
 const ScheduleActiveBadge: FC<{ active: boolean }> = ({ active }) => (
     <span
-        className={`inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium border rounded-md ${
-            active ? 'bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]' : 'bg-[#EFEBE4] text-[#57534E] border-[#E7E3DC]'
+        className={`inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium rounded-md ${
+            active ? 'bg-[#ECFDF5] text-[#047857]' : 'bg-[#EFEBE4] text-[#57534E]'
         }`}
     >
     {active ? <Power size={12} /> : <PowerOff size={12} />}
@@ -781,7 +782,7 @@ const ReportsPage: FC = () => {
             <div className="mb-8">
                 <h2 className="text-h2 text-[#1C1917] mb-4">Report Templates</h2>
                 {templatesError && (
-                    <div className="flex items-center gap-2 text-body-sm text-[#B91C1C] bg-[#FEF2F2] border border-[#FECACA] rounded-lg px-4 py-3 mb-4">
+                    <div className="flex items-center gap-2 text-body-sm text-[#B91C1C] bg-[#FEF2F2] rounded-lg px-4 py-3 mb-4">
                         <AlertCircle size={16} />
                         {templatesError}
                         <button onClick={fetchTemplates} className="ml-auto underline">Retry</button>
@@ -814,9 +815,9 @@ const ReportsPage: FC = () => {
                                     <div className="mt-auto pt-4">
                                         <Button
                                             onClick={() => openGenerateModal(tpl.id)}
-                                            className="border border-[#171717] text-[#171717] hover:bg-[rgba(23,23,23,0.06)] flex items-center justify-center gap-2 text-sm font-medium rounded-button py-2 transition-all duration-150"
-                                            variant="ghost">
-                                            <Play size={14} />
+                                            className="flex items-center gap-2"
+                                            variant="outline">
+                                            <Play size={16} />
                                             Generate Now
                                         </Button>
                                     </div>
@@ -830,7 +831,7 @@ const ReportsPage: FC = () => {
 
             {/* ─── Recent Reports Section ───────────────────────────────── */}
             {reportsError && (
-                <div className="mb-4 flex items-center gap-2 rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-body-sm text-[#B91C1C]">
+                <div className="mb-4 flex items-center gap-2 rounded-lg bg-[#FEF2F2] px-4 py-3 text-body-sm text-[#B91C1C]">
                     <AlertCircle size={16} />
                     {reportsError}
                     <button onClick={() => fetchReports()} className="ml-auto underline">Retry</button>
@@ -891,7 +892,7 @@ const ReportsPage: FC = () => {
             {/* ─── Scheduled Reports Section ────────────────────────────── */}
             <div className="mt-8">
                 {schedulesError && (
-                    <div className="mb-4 flex items-center gap-2 rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-body-sm text-[#B91C1C]">
+                    <div className="mb-4 flex items-center gap-2 rounded-lg bg-[#FEF2F2] px-4 py-3 text-body-sm text-[#B91C1C]">
                         <AlertCircle size={16} />
                         {schedulesError}
                         <button onClick={fetchSchedules} className="ml-auto underline">Retry</button>
@@ -924,7 +925,7 @@ const ReportsPage: FC = () => {
 
                     <div className="mt-2 min-h-0 flex-1 space-y-4 overflow-y-auto">
                         {generateError && (
-                            <div className="flex items-center gap-2 text-body-sm text-[#B91C1C] bg-[#FEF2F2] border border-[#FECACA] rounded-lg px-3 py-2">
+                            <div className="flex items-center gap-2 text-body-sm text-[#B91C1C] bg-[#FEF2F2] rounded-lg px-3 py-2">
                                 <AlertCircle size={14} />
                                 {generateError}
                             </div>
@@ -1018,7 +1019,7 @@ const ReportsPage: FC = () => {
 
                     <div className="mt-2 min-h-0 flex-1 space-y-4 overflow-y-auto">
                         {scheduleFormError && (
-                            <div className="flex items-center gap-2 text-body-sm text-[#B91C1C] bg-[#FEF2F2] border border-[#FECACA] rounded-lg px-3 py-2">
+                            <div className="flex items-center gap-2 text-body-sm text-[#B91C1C] bg-[#FEF2F2] rounded-lg px-3 py-2">
                                 <AlertCircle size={14} />
                                 {scheduleFormError}
                             </div>
@@ -1063,17 +1064,9 @@ const ReportsPage: FC = () => {
                             <label className="sh-label">Frequency</label>
                             <div className="grid grid-cols-4 gap-2">
                                 {(['once', 'daily', 'weekly', 'monthly'] as const).map(f => (
-                                    <button
-                                        key={f}
-                                        onClick={() => setScheduleFrequency(f)}
-                                        className={`px-3 py-2 rounded-button border text-sm font-medium transition-all text-center ${
-                                            scheduleFrequency === f
-                                                ? 'border-accent bg-[rgba(23,23,23,0.06)] text-accent'
-                                                : 'border-[#E7E3DC] text-[#57534E] hover:bg-[#F7F5F2]'
-                                        }`}
-                                    >
+                                    <ToggleChip key={f} size="md" pressed={scheduleFrequency === f} onPressedChange={() => setScheduleFrequency(f)}>
                                         {FREQUENCY_LABELS[f]}
-                                    </button>
+                                    </ToggleChip>
                                 ))}
                             </div>
                         </div>
@@ -1239,7 +1232,7 @@ const ReportsPage: FC = () => {
 
                     <div className="mt-2">
                         {deleteReportError && (
-                            <div className="flex items-center gap-2 text-body-sm text-[#B91C1C] bg-[#FEF2F2] border border-[#FECACA] rounded-lg px-3 py-2 mb-4">
+                            <div className="flex items-center gap-2 text-body-sm text-[#B91C1C] bg-[#FEF2F2] rounded-lg px-3 py-2 mb-4">
                                 <AlertCircle size={14} />
                                 {deleteReportError}
                             </div>
@@ -1277,7 +1270,7 @@ const ReportsPage: FC = () => {
 
                     <div className="mt-2">
                         {deleteScheduleError && (
-                            <div className="flex items-center gap-2 text-body-sm text-[#B91C1C] bg-[#FEF2F2] border border-[#FECACA] rounded-lg px-3 py-2 mb-4">
+                            <div className="flex items-center gap-2 text-body-sm text-[#B91C1C] bg-[#FEF2F2] rounded-lg px-3 py-2 mb-4">
                                 <AlertCircle size={14} />
                                 {deleteScheduleError}
                             </div>

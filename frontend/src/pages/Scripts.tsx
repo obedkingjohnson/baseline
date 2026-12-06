@@ -619,7 +619,7 @@ const Scripts: FC = () => {
       key: 'system_type', header: 'System Type', sortable: true, width: '180px',
       render: (row) => {
         const s = getSystemTypeStyle(row.system_type)
-        return <span className={`inline-flex items-center px-2 py-0.5 text-xs font-medium border rounded-md ${s.bg} ${s.text} ${s.border}`}>{row.system_type || '-'}</span>
+        return <span className={`inline-flex items-center px-2 py-0.5 text-xs font-medium rounded-md ${s.bg} ${s.text}`}>{row.system_type || '-'}</span>
       },
     },
     {
@@ -705,7 +705,7 @@ const Scripts: FC = () => {
         </div>
 
         {pageError && (
-            <div className="flex items-center gap-2 bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] rounded-lg p-3 text-sm mb-4">
+            <div className="flex items-center gap-2 bg-[#FEF2F2] text-[#B91C1C] rounded-lg p-3 text-sm mb-4">
               <AlertCircle size={16} />{pageError}
             </div>
         )}

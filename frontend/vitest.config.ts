@@ -16,7 +16,6 @@ export default defineConfig({
         // Vendored shadcn files the product does not import, plus dead copies.
         'src/components/ui/accordion.tsx',
         'src/components/ui/alert-dialog.tsx',
-        'src/components/ui/alert.tsx',
         'src/components/ui/aspect-ratio.tsx',
         'src/components/ui/avatar.tsx',
         'src/components/ui/breadcrumb.tsx',

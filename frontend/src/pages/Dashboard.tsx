@@ -406,7 +406,7 @@ const Dashboard: FC = () => {
     <div>
       <PageHeader title="Overview" subtitle={worstSystem ? `${worstSystem.hostname} is the worst system in ${selectionLabel}, at ${worstSystem.overall_score}.` : `No analysed system in ${selectionLabel}.`} />
 
-      {error && <div className="mb-5 bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] rounded-lg p-3 text-sm">{error}</div>}
+      {error && <div className="mb-5 bg-[#FEF2F2] text-[#B91C1C] rounded-lg p-3 text-sm">{error}</div>}
 
       <div className="mb-8 flex flex-col">
         <div className="flex flex-col lg:flex-row lg:items-end gap-4 min-w-0">
