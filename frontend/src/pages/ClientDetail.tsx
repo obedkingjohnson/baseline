@@ -9,7 +9,7 @@ import { motion } from 'framer-motion'
 import {
   ArrowLeft, Mail, Phone, MapPin, Monitor, Activity,
   ChevronRight, FolderTree, Layers,
-  Pencil, Plus, Loader2, AlertCircle, Trash2, Eye,
+  Pencil, Plus, Loader2, AlertCircle, Trash2,
 } from 'lucide-react'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet'
@@ -24,10 +24,6 @@ import { Input } from '@/components/ui/input'
 
 
 
-
-function formatDate(d: string) {
-  return new Date(d).toLocaleDateString('en-NG', { month: 'short', day: 'numeric', year: 'numeric' })
-}
 
 function formatRelativeTime(timestamp: string): string {
   const diffMs = Date.now() - new Date(timestamp).getTime()
