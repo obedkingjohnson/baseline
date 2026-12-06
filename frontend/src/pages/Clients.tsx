@@ -245,7 +245,7 @@ const ClientModal: FC<ClientModalProps> = ({ isOpen, onClose, onSuccess, editCli
 
           <div className="overflow-y-auto max-h-[calc(85vh-130px)] p-6 space-y-5">
             {error && (
-                <div className="flex items-center gap-2 bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] rounded-lg p-3 text-sm">
+                <div className="flex items-center gap-2 bg-[#FEF2F2] text-[#B91C1C] rounded-lg p-3 text-sm">
                   <AlertCircle size={16} />{error}
                 </div>
             )}
@@ -609,7 +609,7 @@ const Clients: FC = () => {
         </motion.div>
 
         {pageError && (
-            <div className="flex items-center gap-2 bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] rounded-lg p-3 text-sm">
+            <div className="flex items-center gap-2 bg-[#FEF2F2] text-[#B91C1C] rounded-lg p-3 text-sm">
               <AlertCircle size={16} />{pageError}
             </div>
         )}

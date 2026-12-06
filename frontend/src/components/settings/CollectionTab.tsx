@@ -85,11 +85,11 @@ function when(value?: string | null) {
 }
 
 const STATUS_PILL: Record<string, { label: string; className: string }> = {
-  online: { label: 'Online', className: 'border-[#D3E4D8] bg-[#E3F0E6] text-[#1F6B45]' },
-  stale: { label: 'Stale', className: 'border-[#E6D7BE] bg-[#F4EBD7] text-[#7A6848]' },
-  offline: { label: 'Offline', className: 'border-[#E7E3DC] bg-[#EFEBE4] text-[#57534E]' },
-  enrolled: { label: 'Enrolled', className: 'border-[#D3DCE6] bg-[#E4EAF1] text-[#3D5278]' },
-  paused: { label: 'Paused', className: 'border-[#E7E3DC] bg-[#EFEBE4] text-[#57534E]' },
+  online: { label: 'Online', className: 'bg-[#E3F0E6] text-[#1F6B45]' },
+  stale: { label: 'Stale', className: 'bg-[#F4EBD7] text-[#7A6848]' },
+  offline: { label: 'Offline', className: 'bg-[#EFEBE4] text-[#57534E]' },
+  enrolled: { label: 'Enrolled', className: 'bg-[#E4EAF1] text-[#3D5278]' },
+  paused: { label: 'Paused', className: 'bg-[#EFEBE4] text-[#57534E]' },
 }
 
 const StatusPill: FC<{ status?: string | null }> = ({ status }) => {

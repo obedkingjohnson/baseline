@@ -388,7 +388,7 @@ const Login: FC = () => {
                                 initial={{ opacity: 0, y: -8 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 exit={{ opacity: 0 }}
-                                className="mb-4 p-3 bg-[#FEF2F2] border border-[#FECACA] rounded-lg text-sm text-[#B91C1C]"
+                                className="mb-4 p-3 bg-[#FEF2F2] rounded-lg text-sm text-[#B91C1C]"
                             >
                               {error}
                             </motion.div>
@@ -534,7 +534,7 @@ const Login: FC = () => {
                                 initial={{ opacity: 0, y: -8 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 exit={{ opacity: 0 }}
-                                className="mb-4 p-3 bg-[#FEF2F2] border border-[#FECACA] rounded-lg text-sm text-[#B91C1C]"
+                                className="mb-4 p-3 bg-[#FEF2F2] rounded-lg text-sm text-[#B91C1C]"
                             >
                               {error}
                             </motion.div>
@@ -603,7 +603,7 @@ const Login: FC = () => {
 
                     <form onSubmit={handleSetPasswordSubmit}>
                       {error && (
-                          <div className="mb-4 p-3 bg-[#FEF2F2] border border-[#FECACA] rounded-lg text-sm text-[#B91C1C]">
+                          <div className="mb-4 p-3 bg-[#FEF2F2] rounded-lg text-sm text-[#B91C1C]">
                             {error}
                           </div>
                       )}
@@ -688,7 +688,7 @@ const Login: FC = () => {
 
                     <form onSubmit={handleVerifyMfaSetupSubmit}>
                       {error && (
-                          <div className="mb-4 p-3 bg-[#FEF2F2] border border-[#FECACA] rounded-lg text-sm text-[#B91C1C]">
+                          <div className="mb-4 p-3 bg-[#FEF2F2] rounded-lg text-sm text-[#B91C1C]">
                             {error}
                           </div>
                       )}

@@ -59,7 +59,7 @@ const StatusBadge: FC<StatusBadgeProps> = ({ severity, size = 'sm', className = 
   return (
     <Badge
       variant="outline"
-      className={cn('font-medium', sizeClasses, config.bg, config.text, config.border, className)}
+      className={cn('border-0 font-medium', sizeClasses, config.bg, config.text, className)}
     >
       {config.label}
     </Badge>

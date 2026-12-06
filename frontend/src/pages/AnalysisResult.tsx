@@ -548,7 +548,7 @@ const AnalysisResult: FC = () => {
                 {rulebookGrade || healthSeverityLabel(statusLabel)}
                             </span>
                             {rawCapture && (
-                                <span className="px-2 py-0.5 text-xs font-medium rounded-md bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE]">Raw command output</span>
+                                <span className="px-2 py-0.5 text-xs font-medium rounded-md bg-[#EFF6FF] text-[#1D4ED8]">Raw command output</span>
                             )}
                         </div>
                         <div className="flex flex-wrap gap-3">

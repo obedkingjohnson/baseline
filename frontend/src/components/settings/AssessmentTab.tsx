@@ -4,6 +4,7 @@ import type { FC } from 'react'
 import { Loader2, RotateCcw, Save } from 'lucide-react'
 import AppSelect from '@/components/AppSelect'
 import { Button } from '@/components/ui/button'
+import ToggleChip from '@/components/ui/toggle-chip'
 import { Input } from '@/components/ui/input'
 import { DateTimePicker } from '@/components/DateTimePicker'
 
@@ -213,7 +214,11 @@ const GradeSet: FC<{ title: string; hint: string; grades: string[]; onChange: (g
     <div className="flex flex-wrap gap-2">
       {GRADES.map((grade) => {
         const on = grades.includes(grade)
-        return <button key={grade} type="button" onClick={() => onChange(on ? grades.filter((g) => g !== grade) : [...grades, grade])} className={`px-2 py-1 rounded-md text-xs border ${on ? 'bg-[#ECFDF5] border-[#A7F3D0] text-[#047857]' : 'bg-white border-[#E7E3DC] text-[#57534E]'}`}>{grade}</button>
+        return (
+          <ToggleChip key={grade} pressed={on} onPressedChange={(next) => onChange(next ? [...grades, grade] : grades.filter((g) => g !== grade))}>
+            {grade}
+          </ToggleChip>
+        )
       })}
     </div>
   </div>
