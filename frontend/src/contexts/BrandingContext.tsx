@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { apiFetch } from '@/utils/api'
+import { documentColorScheme, ENABLE_DARK_MODE } from '@/theme'
 
 export interface PublicBrand {
   product_name: string
@@ -102,12 +103,16 @@ function systemIsDark(): boolean {
   }
 }
 
-/** Drop the old .dark class. Follow the system scheme so form controls match it. */
+/** Keep the document light. ENABLE_DARK_MODE is the only way back to dark. */
 export function lockLightTheme() {
   const root = document.documentElement
+  // The old .dark class only recolored a few tokens. Never apply it.
+  // A saved theme is not read. Dark CSS needs data-theme="dark", set only when the flag is on.
   root.classList.remove('dark')
-  root.removeAttribute('data-theme')
-  root.style.colorScheme = systemIsDark() ? 'dark' : 'light'
+  const scheme = documentColorScheme(ENABLE_DARK_MODE, systemIsDark())
+  if (scheme === 'dark') root.setAttribute('data-theme', 'dark')
+  else root.removeAttribute('data-theme')
+  root.style.colorScheme = scheme
 }
 
 export function applyBrand(brand: PublicBrand) {
