@@ -82,3 +82,39 @@ jobs:
       - uses: actions/checkout@v4
       - run: python3 tests/test_nginx_edge.py
       - run: python3 scripts/gen-test-env.py .env && docker compose config -q
+
+  upload-image:
+    # The collector path used to be indexed at import. A missing parent crashed
+    # upload-service before /health could answer. Build the real image and wait
+    # until Docker reports it healthy.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the upload image
+        run: docker build -f services/upload-service/Dockerfile -t baseline-upload:ci .
+      - name: The container becomes healthy
+        run: |
+          docker rm -f baseline-upload-ci minio-stub >/dev/null 2>&1 || true
+          docker network rm upload-ci-net >/dev/null 2>&1 || true
+          docker network create upload-ci-net
+          # Startup checks the uploads bucket. A stub that answers HEAD is enough.
+          # The process must stay up without the collector path crashing the import.
+          docker run -d --name minio-stub --network upload-ci-net --network-alias minio \
+            -v "$PWD/scripts/ci-bucket-stub.py:/stub.py:ro" \
+            python:3.11.10-slim-bookworm python /stub.py
+          docker run -d --name baseline-upload-ci --network upload-ci-net \
+            -e ENVIRONMENT=development baseline-upload:ci
+          for _ in $(seq 1 24); do
+            state=$(docker inspect --format '{{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{end}}' baseline-upload-ci)
+            echo "$state"
+            case "$state" in
+              running\ healthy) exit 0 ;;
+              exited*|dead*|running\ unhealthy)
+                docker logs baseline-upload-ci
+                exit 1
+                ;;
+            esac
+            sleep 5
+          done
+          docker logs baseline-upload-ci
+          exit 1
