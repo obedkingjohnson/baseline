@@ -97,19 +97,11 @@ jobs:
           docker rm -f baseline-upload-ci minio-stub >/dev/null 2>&1 || true
           docker network rm upload-ci-net >/dev/null 2>&1 || true
           docker network create upload-ci-net
-          # Startup checks the uploads bucket. A stub that answers HEAD is enough;
-          # the process must stay up without the collector path crashing the import.
+          # Startup checks the uploads bucket. A stub that answers HEAD is enough.
+          # The process must stay up without the collector path crashing the import.
           docker run -d --name minio-stub --network upload-ci-net --network-alias minio \
-            python:3.11.10-slim-bookworm \
-            python -c 'from http.server import BaseHTTPRequestHandler as B, HTTPServer as S
-class H(B):
- def do_HEAD(self):
-  self.send_response(200); self.end_headers()
- def do_GET(self):
-  self.send_response(200); self.end_headers()
- def log_message(self, *a):
-  return
-S(("0.0.0.0", 9000), H).serve_forever()'
+            -v "$PWD/scripts/ci-bucket-stub.py:/stub.py:ro" \
+            python:3.11.10-slim-bookworm python /stub.py
           docker run -d --name baseline-upload-ci --network upload-ci-net \
             -e ENVIRONMENT=development baseline-upload:ci
           for _ in $(seq 1 24); do
