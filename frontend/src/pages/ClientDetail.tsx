@@ -10,6 +10,7 @@ import {
   Pencil, Plus, Loader2, AlertCircle, Trash2, X, Save, Eye,
 } from 'lucide-react'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
+import EmptyState from '@/components/EmptyState'
 import HealthRing from '@/components/HealthRing'
 import StatusBadge from '@/components/StatusBadge'
 import { useAuth } from '@/contexts/AuthContext'
@@ -468,11 +469,7 @@ const BusinessUnitsTab: FC<{ clientId: string; businessUnits: BusinessUnit[]; on
             </div>
         )}
         {businessUnits.length === 0 && !adding ? (
-            <div className="sh-card py-12 text-center">
-              <FolderTree size={40} className="mx-auto text-[#CBD5E1] mb-3" />
-              <p className="text-h3 text-[#1C1917] mb-1">No business units</p>
-              <p className="text-body text-[#57534E]">Add business units to organise this client's systems.</p>
-            </div>
+            <EmptyState title="No business units" message="Add business units to organise this client's systems." />
         ) : (
             <div className="sh-card overflow-hidden">
               <table className="sh-table">
@@ -570,11 +567,7 @@ const SystemGroupsTab: FC<{
   const getBuName = (id: string) => businessUnits.find((b) => b.id === id)?.name || id
 
   if (businessUnits.length === 0) return (
-      <div className="sh-card py-12 text-center">
-        <Layers size={40} className="mx-auto text-[#CBD5E1] mb-3" />
-        <p className="text-h3 text-[#1C1917] mb-1">No business units yet</p>
-        <p className="text-body text-[#57534E]">Add at least one business unit before creating system groups.</p>
-      </div>
+      <EmptyState title="No business units yet" message="Add at least one business unit before creating system groups." />
   )
 
   return (
@@ -617,11 +610,7 @@ const SystemGroupsTab: FC<{
             </div>
         )}
         {systemGroups.length === 0 && !showForm ? (
-            <div className="sh-card py-12 text-center">
-              <Layers size={40} className="mx-auto text-[#CBD5E1] mb-3" />
-              <p className="text-h3 text-[#1C1917] mb-1">No system groups</p>
-              <p className="text-body text-[#57534E]">Create system groups under your business units.</p>
-            </div>
+            <EmptyState title="No system groups" message="Create system groups under your business units." />
         ) : (
             <div className="sh-card overflow-hidden">
               <table className="sh-table">
@@ -783,19 +772,11 @@ const AssetsTab: FC<{
   const inp = (invalid: boolean) => `sh-input w-full ${invalid ? 'border-[#EF4444] ring-1 ring-[#EF4444]' : ''}`
 
   if (businessUnits.length === 0) return (
-      <div className="sh-card py-12 text-center">
-        <Monitor size={40} className="mx-auto text-[#CBD5E1] mb-3" />
-        <p className="text-h3 text-[#1C1917] mb-1">No business units yet</p>
-        <p className="text-body text-[#57534E]">Add at least one business unit and system group before registering assets.</p>
-      </div>
+      <EmptyState title="No business units yet" message="Add at least one business unit and system group before registering assets." />
   )
 
   if (systemGroups.length === 0) return (
-      <div className="sh-card py-12 text-center">
-        <Monitor size={40} className="mx-auto text-[#CBD5E1] mb-3" />
-        <p className="text-h3 text-[#1C1917] mb-1">No system groups yet</p>
-        <p className="text-body text-[#57534E]">Add at least one system group before registering assets.</p>
-      </div>
+      <EmptyState title="No system groups yet" message="Add at least one system group before registering assets." />
   )
 
   return (
@@ -887,11 +868,7 @@ const AssetsTab: FC<{
         )}
 
         {assets.length === 0 && !showForm ? (
-            <div className="sh-card py-12 text-center">
-              <Monitor size={40} className="mx-auto text-[#CBD5E1] mb-3" />
-              <p className="text-h3 text-[#1C1917] mb-1">No assets registered</p>
-              <p className="text-body text-[#57534E]">Register assets under system groups.</p>
-            </div>
+            <EmptyState title="No assets registered" message="Register assets under system groups." />
         ) : assets.length > 0 && (
             <div className="sh-card overflow-hidden">
               <div className="overflow-x-auto">
@@ -1037,10 +1014,7 @@ const ActivityTab: FC<{
   return (
       <div className="sh-card p-6">
         {events.length === 0 ? (
-            <div className="text-center py-12">
-              <Activity size={48} className="mx-auto text-[#CBD5E1] mb-4" />
-              <p className="text-h3 text-[#1C1917] mb-2">No activity yet</p>
-            </div>
+            <EmptyState title="No activity yet" />
         ) : (
             <div className="relative space-y-0 before:absolute before:left-[13px] before:top-3 before:bottom-3 before:w-[2px] before:bg-[#E7E3DC]">
               {events.map((event) => (

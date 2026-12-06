@@ -5,6 +5,7 @@ import { apiFetch, apiFetchAll } from '@/utils/api'
 import AppSelect from '@/components/AppSelect'
 import ConfirmModal from '@/components/ConfirmModal'
 import { useAuth } from '@/contexts/AuthContext'
+import EmptyState from '@/components/EmptyState'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { DateTimePicker } from '@/components/DateTimePicker'
@@ -193,7 +194,7 @@ const Operations: FC = () => {
                             <label className="text-xs text-[#57534E] flex items-center gap-1.5">
                                 <input type="checkbox" checked={includePast} onChange={(e) => setIncludePast(e.target.checked)} /> Show past windows
                             </label>}>
-                            {windows.length === 0 ? <p className="px-4 py-8 text-sm text-[#57534E]">No maintenance windows.</p> : (
+                            {windows.length === 0 ? <EmptyState title="No maintenance windows." /> : (
                                 <div className="overflow-x-auto"><table className="sh-table min-w-[640px]"><thead><tr>
                                     <th>Name</th><th>Scope</th><th>From</th><th>To</th><th>Status</th><th /></tr></thead>
                                     <tbody>{windows.map((w) => (
@@ -248,7 +249,7 @@ const Operations: FC = () => {
                 <div className="grid lg:grid-cols-3 gap-6">
                     <div className="lg:col-span-2">
                         <Section title="Rotations">
-                            {schedules.length === 0 ? <p className="text-sm text-[#57534E]">No on-call rotations.</p> : schedules.map((s) => (
+                            {schedules.length === 0 ? <EmptyState title="No on-call rotations." /> : schedules.map((s) => (
                                 <div key={s.id} className="border border-[#E7E3DC] rounded-lg p-4 space-y-2">
                                     <div className="flex items-center justify-between">
                                         <div><div className="font-medium text-[#1C1917]">{s.name}</div>
@@ -288,7 +289,7 @@ const Operations: FC = () => {
 
             {!loading && tab === 'groups' && (
                 <Section flush title="Open alerts grouped by asset and category">
-                    {groups.length === 0 ? <p className="px-4 py-8 text-sm text-[#57534E]">No open alert groups.</p> : (
+                    {groups.length === 0 ? <EmptyState title="No open alert groups." /> : (
                         <div className="overflow-x-auto"><table className="sh-table min-w-[720px]"><thead><tr>
                             <th>Client</th><th>Asset</th><th>Category</th><th>Alerts</th><th>Worst severity</th><th>First seen</th><th>Last seen</th></tr></thead>
                             <tbody>{groups.map((g) => (

@@ -8,6 +8,7 @@ import { useState, useRef, useCallback, useEffect } from 'react'
 import type { FC } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
+import EmptyState from '@/components/EmptyState'
 import { Button } from '@/components/ui/button'
 import { OverlayCloseButton } from '@/components/OverlayCloseButton'
 import { Input } from '@/components/ui/input'
@@ -922,14 +923,11 @@ const Upload: FC = () => {
                         <Loader2 size={24} className="animate-spin text-accent" />
                     </div>
                 ) : history.length === 0 ? (
-                    <div className="text-center py-16">
-                        <CloudUpload size={48} className="mx-auto text-[#CBD5E1] mb-4" />
-                        <h3 className="text-h3 text-[#1C1917] mb-2">No uploads yet</h3>
-                        <p className="text-body text-[#57534E] mb-4">Upload your first diagnostic output file to get started</p>
-                        <Button onClick={() => setShowModal(true)} className="inline-flex items-center gap-2" variant="default">
-                            <Plus size={16} /> Upload Output File
-                        </Button>
-                    </div>
+                    <EmptyState
+                        title="No uploads yet"
+                        message="Upload your first diagnostic output file to get started"
+                        action={{ label: 'Upload Output File', onClick: () => setShowModal(true), icon: <Plus size={16} /> }}
+                    />
                 ) : (
                     <div className="overflow-x-auto">
                     <table className="sh-table min-w-[760px]">

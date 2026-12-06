@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import type { FC } from 'react'
 import { Plus, Pencil, Trash2, Loader2, AlertTriangle } from 'lucide-react'
 import { apiFetch } from '@/utils/api'
+import EmptyState from '@/components/EmptyState'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 
@@ -62,7 +63,7 @@ const CustomRolesPanel: FC<{ clientName?: (id?: string | null) => string }> = ({
                 <h2 className="text-h3 text-[#1C1917]">Custom roles</h2>
                 <p className="text-xs text-[#57534E]">A custom role limits what a user can do to the permissions ticked here, on top of their built-in role. It never grants more than the built-in role allows.</p>
                 {loading ? <p className="text-sm text-[#57534E] flex items-center gap-2"><Loader2 size={14} className="animate-spin" /> Loading</p>
-                    : roles.length === 0 ? <p className="text-sm text-[#57534E]">No custom roles yet.</p>
+                    : roles.length === 0 ? <EmptyState title="No custom roles yet." />
                         : roles.map((r) => (
                             <div key={r.id} className="border border-[#E7E3DC] rounded-lg p-3 flex items-start justify-between gap-3">
                                 <div>

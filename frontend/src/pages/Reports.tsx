@@ -27,6 +27,7 @@ import {
     LayoutTemplate,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import EmptyState from '@/components/EmptyState'
 import PageHeader from '@/components/PageHeader'
 import AppSelect from '@/components/AppSelect'
 import DataTable from '@/components/DataTable'
@@ -787,9 +788,7 @@ const ReportsPage: FC = () => {
                     </div>
                 )}
                 {!templatesError && templates.length === 0 ? (
-                    <div className="sh-card p-8 text-center text-body-sm text-[#57534E]">
-                        No report templates configured yet.
-                    </div>
+                    <EmptyState title="No report templates configured yet." />
                 ) : (
                     <motion.div
                         variants={staggerContainer}

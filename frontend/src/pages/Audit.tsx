@@ -17,6 +17,7 @@ import {
   Check,
   Lock,
 } from 'lucide-react'
+import EmptyState from '@/components/EmptyState'
 import { format } from 'date-fns'
 import PageHeader from '@/components/PageHeader'
 import ExportMenu, { type ExportFormat } from '@/components/ExportMenu'
@@ -340,6 +341,8 @@ const AuditPage: FC = () => {
           </div>
           {loading ? (
               <div className="flex h-56 items-center justify-center"><Loader2 size={28} className="animate-spin text-accent" /></div>
+          ) : displayedLogs.length === 0 ? (
+              <EmptyState title="No audit events match the current filters." />
           ) : (
               <>
                 <div className="w-full overflow-x-auto">
@@ -407,9 +410,6 @@ const AuditPage: FC = () => {
                           )}
                         </FragmentRow>
                     ))}
-                    {!displayedLogs.length && (
-                        <tr><td colSpan={7} className="px-6 py-14 text-center text-sm text-[#6B6560]">No audit events match the current filters.</td></tr>
-                    )}
                     </tbody>
                   </table>
                 </div>

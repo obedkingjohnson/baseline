@@ -17,6 +17,7 @@ import {
 } from 'recharts'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import AppSelect from '@/components/AppSelect'
+import EmptyState from '@/components/EmptyState'
 import SiteInputsCard from '@/components/assets/SiteInputsCard'
 import StatusBadge from '@/components/StatusBadge'
 import { healthScoreExplanation } from '@/components/HealthRing'
@@ -810,11 +811,7 @@ function UploadedFilesTab({
 
   if (uploads.length === 0) {
     return (
-        <div className="sh-card py-16 text-center">
-          <FolderOpen size={48} className="mx-auto text-[#CBD5E1] mb-4" />
-          <h3 className="text-h3 text-[#1C1917] mb-2">No uploaded files</h3>
-          <p className="text-body text-[#57534E] mb-4">Upload diagnostic output files for this asset from the Upload page.</p>
-        </div>
+        <EmptyState title="No uploaded files" message="Upload diagnostic output files for this asset from the Upload page." />
     )
   }
 
@@ -1232,7 +1229,7 @@ function PerformanceTab({ uploads, fileAnalysis, asset, canEditScore, onScoresSa
     if (score === null || score === undefined) return []
     return [{ file: formatCaptureStamp(u.generated_at, u.created_at) || 'Time unavailable', score: Number(score) }]
   })
-  if (!latest) return <div className="sh-card py-16 text-center"><BarChart3 size={48} className="mx-auto text-[#CBD5E1] mb-4"/><h3 className="text-h3 text-[#1C1917] mb-2">No performance data yet</h3><p className="text-body text-[#57534E]">Run an analysis to populate metric values and trends.</p></div>
+  if (!latest) return <EmptyState title="No performance data yet" message="Run an analysis to populate metric values and trends." />
 
   const persistExclusions = async (categories: string[], checks: string[]) => {
     if (!canEditScore) return
@@ -1312,7 +1309,7 @@ function PerformanceTab({ uploads, fileAnalysis, asset, canEditScore, onScoresSa
             <p className="text-xs text-[#57534E] mt-1">{meta.description}</p>
           </div>
           {excludedCategorySet.has(meta.key) && <p className="px-6 pt-4 text-xs font-medium text-[#92400E]">Excluded from score</p>}
-          {rows.length === 0 ? <div className="py-12 text-center text-sm text-[#6B6560]">No data collected for this category.</div> : (
+          {rows.length === 0 ? <EmptyState title="No data collected for this category." /> : (
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 p-6 bg-[#F7F5F2]/60">
               {rows.map((m: any) => {
                 const assessment = resolvePerformanceSeverity(m, evidence, meta.key, m.key)
@@ -1370,12 +1367,12 @@ function AlertsTab({ alerts, uploads }: { alerts: any[]; uploads: AssetUploadRow
     </div>
   )
   if (current.length === 0 && superseded.length === 0) {
-    return <div className="sh-card py-16 text-center"><AlertTriangle size={48} className="mx-auto text-[#CBD5E1] mb-4"/><h3 className="text-h3 text-[#1C1917] mb-2">No alerts</h3><p className="text-body text-[#57534E]">This asset has no open alerts from its latest generated output file.</p></div>
+    return <EmptyState title="No alerts" message="This asset has no open alerts from its latest generated output file." />
   }
   return (
     <div className="space-y-6">
       {current.length === 0 ? (
-        <div className="sh-card py-12 text-center"><h3 className="text-h3 text-[#1C1917] mb-2">No open alerts</h3><p className="text-body text-[#57534E]">The latest generated output file did not report a breach. Earlier alerts are superseded.</p></div>
+        <EmptyState title="No open alerts" message="The latest generated output file did not report a breach. Earlier alerts are superseded." />
       ) : table(current)}
       {superseded.length > 0 && (
         <div className="space-y-3">
@@ -1392,7 +1389,7 @@ function AlertsTab({ alerts, uploads }: { alerts: any[]; uploads: AssetUploadRow
 
 function AnalysisHistoryTab({ uploads, alerts, fileAnalysis }: { uploads: AssetUploadRow[]; alerts: any[]; fileAnalysis: Record<string, FileAnalysis> }) {
   const rows = [...uploads].sort((a,b) => outputGeneratedTime(b)-outputGeneratedTime(a))
-  if (!rows.length) return <div className="sh-card py-16 text-center"><Activity size={48} className="mx-auto text-[#CBD5E1] mb-4"/><h3 className="text-h3 text-[#1C1917] mb-2">No analysis history</h3><p className="text-body text-[#57534E]">Uploaded output files and their health changes will appear here.</p></div>
+  if (!rows.length) return <EmptyState title="No analysis history" message="Uploaded output files and their health changes will appear here." />
   return <div className="sh-card p-6"><div className="mb-5"><h3 className="text-h3 text-[#1C1917]">Analysis History</h3><p className="text-xs text-[#57534E] mt-1">A chronological evidence trail of output files, scores and alerts generated from each analysis.</p></div><div className="space-y-0">{rows.map((u,i)=>{const fileAlerts=alerts.filter(a=>a.source_upload_id===u.upload_id); const openCount=fileAlerts.filter(a=>a.status!=='superseded'&&a.status!=='resolved').length; const supersededCount=fileAlerts.filter(a=>a.status==='superseded').length; const headline=matchingHealthScore(u.analysis_score,u.analysis_status,fileAnalysis[u.upload_id]?.parsed_metrics); return <div key={u.upload_id} className="relative flex gap-4 pb-6 last:pb-0"><div className="flex flex-col items-center"><div className={`w-9 h-9 rounded-lg flex items-center justify-center border-4 border-white shadow-sm ${u.has_analysis ? (headline.severity==='critical'?'bg-red-100 text-red-600':headline.severity==='warning'?'bg-amber-100 text-amber-600':headline.severity==='healthy'?'bg-emerald-100 text-emerald-600':'bg-slate-100 text-slate-500'):'bg-slate-100 text-slate-500'}`}><FileText size={15}/></div>{i<rows.length-1&&<div className="w-px flex-1 bg-[#E7E3DC] mt-1"/>}</div><div className="flex-1 min-w-0 pt-1"><div className="flex flex-col md:flex-row md:items-start md:justify-between gap-2"><div><p className="text-sm font-medium text-[#1C1917] truncate">{u.original_name}</p><p className="text-xs text-[#57534E] mt-1">{formatGenerated(u.generated_at, u.created_at)} · uploaded {formatRelativeTime(u.created_at)}{u.uploaded_by_email ? ` by ${u.uploaded_by_email}` : u.uploaded_by ? ` by ${u.uploaded_by}` : ''}</p></div><div className="flex items-center gap-2">{u.has_analysis?<><span className="text-xs font-semibold text-[#1C1917]">Score {headline.score ?? '-'}</span><StatusBadge severity={headline.severity}/></>:<span className="text-xs text-[#6B6560]">Not analysed</span>}</div></div>{u.has_analysis&&<div className="mt-2 text-xs text-[#57534E]">{openCount} open alert{openCount!==1?'s':''}{supersededCount?` · ${supersededCount} superseded`:''}</div>}</div></div>})}</div></div>
 }
 
@@ -1632,7 +1629,7 @@ function AssetThresholdsTab({ asset, latestAnalysis, systemGroupName, onSaved }:
       <div className="flex flex-col lg:flex-row lg:items-center gap-5"><div className="flex-1"><h4 className="font-semibold text-[#1C1917]">Overall health score gate</h4><p className="text-xs text-[#57534E] mt-1">The overall score uses the default rulebook grades. Below Low is Low, below Moderate is Moderate, and below Critical is Critical. Pass is at or above the Low gate.</p></div><div className="grid grid-cols-3 gap-4 min-w-0 w-full lg:w-[420px] lg:max-w-full"><label className="text-xs text-slate-500">Low below<Input type="number" disabled={!canEdit} value={overallLowScore} onChange={e=>setOverallLowScore(Number(e.target.value))} className="w-full mt-1 h-9"/></label><label className="text-xs text-slate-500">Moderate below<Input type="number" disabled={!canEdit} value={overallWarningScore} onChange={e=>setOverallWarningScore(Number(e.target.value))} className="w-full mt-1 h-9"/></label><label className="text-xs text-slate-500">Critical below<Input type="number" disabled={!canEdit} value={overallCriticalScore} onChange={e=>setOverallCriticalScore(Number(e.target.value))} className="w-full mt-1 h-9"/></label></div></div>
     </div>
 
-    {systemType !== 'AIX' && categories.length === 0 ? <div className="sh-card py-14 px-6 text-center"><SlidersHorizontal size={38} className="mx-auto text-[#CBD5E1] mb-3"/><h3 className="text-h3 text-[#1C1917]">No {systemType} metric catalogue yet</h3><p className="text-sm text-[#57534E] mt-2 max-w-xl mx-auto">Baseline will not borrow AIX metrics for this system type. Thresholdable metrics will appear here only after a {systemType} collector/parser defines them or an analysis reports them.</p></div> : <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+    {systemType !== 'AIX' && categories.length === 0 ? <EmptyState title={`No ${systemType} metric catalogue yet`} message={`Baseline will not borrow AIX metrics for this system type. Thresholdable metrics will appear here only after a ${systemType} collector/parser defines them or an analysis reports them.`} /> : <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
       {categoryDefinitions.map(meta => {
         const cat = categories.find(c => c.category === meta.key) || {category:meta.key,metrics:[]}
         const open = openCategory === meta.key
@@ -1642,7 +1639,7 @@ function AssetThresholdsTab({ asset, latestAnalysis, systemGroupName, onSaved }:
             <div className="flex-1"><div className="font-semibold text-slate-800">{meta.label}</div><div className="text-xs text-slate-500 mt-1">{meta.description}</div><div className="text-[11px] text-slate-400 mt-2">{cat.metrics.length} configured metric{cat.metrics.length!==1?'s':''}</div></div>
             <ChevronDown size={16} className={`text-slate-400 transition-transform ${open?'rotate-180':''}`}/>
           </button>
-          <AnimatePresence>{open && <motion.div initial={{height:0,opacity:0}} animate={{height:'auto',opacity:1}} exit={{height:0,opacity:0}} className="overflow-hidden"><div className="border-t border-slate-100 p-4 space-y-3 bg-slate-50/60">{cat.metrics.length===0 && <div className="text-sm text-slate-400 py-3">No numeric thresholdable metrics have been discovered for this category yet.</div>}{cat.metrics.map(metric => <ThresholdMetricEditor key={metric.metric_name} metric={metric} category={cat.category} canEdit={canEdit} updateMetric={updateMetric} />)}</div></motion.div>}</AnimatePresence>
+          <AnimatePresence>{open && <motion.div initial={{height:0,opacity:0}} animate={{height:'auto',opacity:1}} exit={{height:0,opacity:0}} className="overflow-hidden"><div className="border-t border-slate-100 p-4 space-y-3 bg-slate-50/60">{cat.metrics.length===0 && <EmptyState title="No numeric thresholdable metrics have been discovered for this category yet." />}{cat.metrics.map(metric => <ThresholdMetricEditor key={metric.metric_name} metric={metric} category={cat.category} canEdit={canEdit} updateMetric={updateMetric} />)}</div></motion.div>}</AnimatePresence>
         </div>
       })}
     </div>}

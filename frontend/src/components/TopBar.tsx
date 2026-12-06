@@ -1,8 +1,9 @@
 import { useState, useEffect, useCallback } from 'react'
 import type { FC } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { Bell, AlertTriangle, CheckCircle2, Clock3, Loader2, ArrowRight } from 'lucide-react'
+import { Bell, AlertTriangle, Clock3, Loader2, ArrowRight } from 'lucide-react'
 import { apiFetch } from '@/utils/api'
+import EmptyState from '@/components/EmptyState'
 import StatusBadge from '@/components/StatusBadge'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Button } from '@/components/ui/button'
@@ -105,7 +106,7 @@ const TopBar: FC = () => {
               {notificationsLoading ? (
                   <div className="h-48 flex items-center justify-center"><Loader2 size={22} className="animate-spin text-[#171717]"/></div>
               ) : notifications.length === 0 ? (
-                  <div className="px-6 py-16 text-center"><CheckCircle2 size={40} className="mx-auto text-emerald-500 mb-3"/><div className="font-semibold text-[#1C1917]">You're all caught up</div><p className="text-sm text-[#57534E] mt-1">There are no active alert notifications.</p></div>
+                  <EmptyState className="px-6" title="You're all caught up" message="There are no active alert notifications." />
               ) : notifications.map((n) => (
                   <button key={n.id} onClick={() => { setNotificationsOpen(false); navigate(`/alerts?event=${n.id}`) }} className="w-full text-left px-6 py-4 border-b border-[#EFEBE4] hover:bg-[#F7F5F2] transition-colors">
                     <div className="flex items-start gap-3">

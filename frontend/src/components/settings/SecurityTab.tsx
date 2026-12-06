@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import type { FC } from 'react'
 import { Loader2, Save, Plus, Copy, Check, X, Play } from 'lucide-react'
 import { apiFetch } from '@/utils/api'
+import EmptyState from '@/components/EmptyState'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 
@@ -107,7 +108,7 @@ const SecurityTab: FC<{ role: string; onSave: (m: string) => void; onError: (m: 
             <section>
                 <div className="sh-card overflow-hidden">
                 <div className="sh-table-toolbar"><h3 className="text-h3 text-[#1C1917]">Recent sign-ins</h3></div>
-                {logins.length === 0 ? <p className="px-4 py-8 text-sm text-[#57534E]">No sign-in history yet.</p> : (
+                {logins.length === 0 ? <EmptyState title="No sign-in history yet." /> : (
                     <div className="overflow-x-auto"><table className="sh-table">
                         <thead><tr><th>Time</th><th>Event</th><th>IP address</th><th>Result</th></tr></thead>
                         <tbody>{logins.map((l, i) => (
@@ -175,7 +176,7 @@ const SecurityTab: FC<{ role: string; onSave: (m: string) => void; onError: (m: 
                         </div>
                     </div>
                 )}
-                {keys.length === 0 ? <p className="px-4 py-8 text-sm text-[#57534E]">You have no API keys.</p> : (
+                {keys.length === 0 ? <EmptyState title="You have no API keys." /> : (
                     <div className="overflow-x-auto"><table className="sh-table min-w-[640px]">
                         <thead><tr><th>Name</th><th>Key</th><th>Created</th><th>Last used</th><th>Expires</th><th>Status</th><th /></tr></thead>
                         <tbody>{keys.map((k) => (

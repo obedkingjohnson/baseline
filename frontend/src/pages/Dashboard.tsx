@@ -12,6 +12,7 @@ import {
 } from 'recharts'
 import ContentCard from '@/components/ContentCard'
 import DataTable from '@/components/DataTable'
+import EmptyState from '@/components/EmptyState'
 import type { Column } from '@/components/DataTable'
 import StatusBadge from '@/components/StatusBadge'
 import PageHeader from '@/components/PageHeader'
@@ -435,7 +436,7 @@ const Dashboard: FC = () => {
             <button type="button" onClick={() => navigate('/assets')} className="group inline-flex items-center gap-1 text-[13px] text-[#57534E] hover:text-[#1C1917]">All systems <ChevronRight size={14} className="text-[#6B6560] group-hover:text-[#1C1917]" /></button>
           </div>
           {rankedSystems.length === 0 ? (
-            <p className="border-y border-[#E6E1D6] py-8 text-[14px] text-[#44403C]">No systems in this scope yet. Upload a capture to score the first one.</p>
+            <EmptyState title="No systems in this scope yet" message="Upload a capture to score the first one." />
           ) : (
             <ul className="divide-y divide-[#E6E1D6] border-y border-[#E6E1D6]">
               {rankedSystems.slice(0, 8).map((asset) => (
@@ -533,7 +534,7 @@ const Dashboard: FC = () => {
 
       <motion.div variants={cardVariants} initial="hidden" animate="visible" className="mb-8">
         <ContentCard title="Health trend" actions={<span className="text-body-sm text-[#57534E]">Worst score per client, {selectionLabel}</span>}>
-          <div className="h-[300px]">{healthTrend.data.length === 0 ? <div className="h-full flex items-center justify-center text-body-sm text-[#44403C]">No analysed output files yet, so there is no trend to draw.</div> : (
+          <div className="h-[300px]">{healthTrend.data.length === 0 ? <EmptyState title="No analysed output files yet, so there is no trend to draw." /> : (
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={healthTrend.data} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
                 <CartesianGrid stroke="#E6E1D6" vertical={false} />

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import type { FC } from 'react'
 import { apiFetch } from '@/utils/api'
 import AppSelect from '@/components/AppSelect'
+import EmptyState from '@/components/EmptyState'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/button'
 
@@ -291,6 +292,7 @@ const CollectionTab: FC<{ onSave: (message: string) => void; onError: (message: 
       ))}
       <div>
         <h3 className="text-sm font-semibold text-[#1C1917] mb-3">Assets</h3>
+        {current.assets.length === 0 ? <EmptyState title="No assets yet." /> : (
         <table className="sh-table" data-testid="collection-assets">
           <thead>
             <tr>
@@ -303,9 +305,6 @@ const CollectionTab: FC<{ onSave: (message: string) => void; onError: (message: 
             </tr>
           </thead>
           <tbody>
-            {current.assets.length === 0 && (
-              <tr><td colSpan={6} className="text-[#57534E]">No assets yet.</td></tr>
-            )}
             {current.assets.map((asset) => (
               <tr key={asset.id}>
                 <td className="whitespace-nowrap">{asset.hostname}</td>
@@ -320,6 +319,7 @@ const CollectionTab: FC<{ onSave: (message: string) => void; onError: (message: 
             ))}
           </tbody>
         </table>
+        )}
       </div>
       <div data-testid="auto-refresh">
         <label className="sh-label">Auto refresh</label>
