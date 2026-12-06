@@ -3,6 +3,7 @@ import type { FC } from 'react'
 import { Loader2, Save, Plus, Copy, Check, X, Play } from 'lucide-react'
 import { apiFetch } from '@/utils/api'
 import EmptyState from '@/components/EmptyState'
+import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 
@@ -167,14 +168,14 @@ const SecurityTab: FC<{ role: string; onSave: (m: string) => void; onError: (m: 
                     </div>
                 </div>
                 {createdKey && (
-                    <div className="m-4 space-y-2 rounded-lg border border-[#A7F3D0] bg-[#ECFDF5] p-3">
+                    <Alert variant="success" className="m-4 flex-col gap-2 p-3">
                         <p className="text-xs text-[#047857] font-medium">Copy this key now. It is not shown again.</p>
                         <div className="flex gap-2 items-center">
                             <code className="text-xs break-all flex-1" data-testid="new-api-key">{createdKey}</code>
                             <Button onClick={() => { navigator.clipboard?.writeText(createdKey); setCopied(true) }} className="text-xs flex items-center gap-1" variant="outline">{copied ? <Check size={12} /> : <Copy size={12} />} {copied ? 'Copied' : 'Copy'}</Button>
                             <button onClick={() => setCreatedKey(null)} aria-label="Dismiss" className="p-1 text-[#57534E]"><X size={14} /></button>
                         </div>
-                    </div>
+                    </Alert>
                 )}
                 {keys.length === 0 ? <EmptyState title="You have no API keys." /> : (
                     <div className="overflow-x-auto"><table className="sh-table min-w-[640px]">

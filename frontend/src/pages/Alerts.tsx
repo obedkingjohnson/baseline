@@ -52,7 +52,7 @@ import {
 import { Switch } from '@/components/ui/switch'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import ToggleChip from '@/components/ui/toggle-chip'
 
 
 
@@ -154,13 +154,13 @@ function severityFilterLabel(s: SeverityFilter): string {
 }
 function SeverityToggle({ value, onChange }: { value: SeverityFilter; onChange: (value: SeverityFilter) => void }) {
   return (
-    <ToggleGroup type="single" value={value} onValueChange={(next) => { if (next) onChange(next as SeverityFilter) }} variant="outline" size="sm" className="h-8">
+    <div className="flex flex-wrap gap-2" role="group" aria-label="Severity">
       {SEVERITY_FILTER_OPTIONS.map(s => (
-        <ToggleGroupItem key={s} value={s} className="h-8 px-2.5 text-[13px] text-[#57534E] hover:!bg-[#F7F5F2] hover:!text-[#1C1917] data-[state=on]:!bg-[#EFEBE4] data-[state=on]:!text-[#1C1917]">
+        <ToggleChip key={s} pressed={value === s} onPressedChange={() => onChange(s)}>
           {severityFilterLabel(s)}
-        </ToggleGroupItem>
+        </ToggleChip>
       ))}
-    </ToggleGroup>
+    </div>
   )
 }
 
@@ -266,7 +266,7 @@ const AlertStatusBadge: FC<{ status: AlertStatus }> = ({ status }) => {
   }
   const c = config[status] || config.open
   return (
-      <span className={`inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium border rounded-md ${c.bg} ${c.text} ${c.border}`}>
+      <span className={`inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium rounded-md ${c.bg} ${c.text}`}>
       {status === 'escalated' && <ArrowUpRight size={12} />}
         {status.charAt(0).toUpperCase() + status.slice(1)}
     </span>
@@ -279,7 +279,7 @@ const AlertStatusBadge: FC<{ status: AlertStatus }> = ({ status }) => {
 // feedback on this page.
 const Toast: FC<{ message: string; type?: 'success' | 'error'; onClose: () => void }> = ({ message, type = 'success', onClose }) => (
     <motion.div initial={{ x: 100, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: 100, opacity: 0 }}
-                className={`fixed top-4 right-4 z-[8000] px-4 py-3 rounded-lg border shadow-lg flex items-center gap-2 ${type === 'success' ? 'bg-[#ECFDF5] border-[#A7F3D0] text-[#047857]' : 'bg-[#FEF2F2] border-[#FECACA] text-[#B91C1C]'}`}>
+                className={`fixed top-4 right-4 z-[8000] px-4 py-3 rounded-lg shadow-lg flex items-center gap-2 ${type === 'success' ? 'bg-[#ECFDF5] text-[#047857]' : 'bg-[#FEF2F2] text-[#B91C1C]'}`}>
       {type === 'success' ? <Check size={16} /> : <AlertCircle size={16} />}
       <span className="text-sm font-medium">{message}</span>
       <button onClick={onClose} className="ml-2 hover:opacity-70"><X size={14} /></button>
@@ -721,7 +721,7 @@ const AlertsPage: FC = () => {
         />
 
         {pageError && (
-            <div className="flex items-center gap-2 bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] rounded-lg p-3 text-sm mb-4">
+            <div className="flex items-center gap-2 bg-[#FEF2F2] text-[#B91C1C] rounded-lg p-3 text-sm mb-4">
               <AlertCircle size={16} />{pageError}
               <button onClick={() => { void loadData() }} className="ml-auto underline">Retry</button>
             </div>
@@ -837,7 +837,7 @@ const AlertsPage: FC = () => {
                           <div className="flex-1">
                             <div className="flex items-center gap-3">
                               <h3 className="text-h3 text-[#1C1917]">{policy.name}</h3>
-                              <span className={`px-2 py-0.5 text-xs font-medium rounded-md border ${policy.is_active ? 'bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]' : 'bg-[#EFEBE4] text-[#57534E] border-[#E7E3DC]'}`}>
+                              <span className={`px-2 py-0.5 text-xs font-medium rounded-md ${policy.is_active ? 'bg-[#ECFDF5] text-[#047857]' : 'bg-[#EFEBE4] text-[#57534E]'}`}>
                           {policy.is_active ? 'Enabled' : 'Disabled'}
                         </span>
                             </div>
@@ -1025,7 +1025,7 @@ const AlertsPage: FC = () => {
             </DialogHeader>
             <div className="space-y-4 mt-2">
               {policyError && (
-                  <div className="flex items-center gap-2 text-body-sm text-[#B91C1C] bg-[#FEF2F2] border border-[#FECACA] rounded-lg px-3 py-2">
+                  <div className="flex items-center gap-2 text-body-sm text-[#B91C1C] bg-[#FEF2F2] rounded-lg px-3 py-2">
                     <AlertCircle size={14} />{policyError}
                   </div>
               )}
@@ -1059,12 +1059,9 @@ const AlertsPage: FC = () => {
                 <label className="sh-label">Notify Via</label>
                 <div className="flex flex-wrap gap-2">
                   {(['email', 'sms', 'whatsapp', 'webhook', 'in_app'] as NotificationChannel[]).map(ch => (
-                      <button key={ch} type="button" onClick={() => toggleChannel(ch)}
-                              className={`px-3 py-1.5 text-xs font-medium rounded-md border transition-all ${
-                                  policyForm.notify_channels.includes(ch) ? 'bg-[rgba(23,23,23,0.06)] border-accent text-accent' : 'bg-white border-[#E7E3DC] text-[#57534E] hover:bg-[#F7F5F2]'
-                              }`}>
+                      <ToggleChip key={ch} pressed={policyForm.notify_channels.includes(ch)} onPressedChange={() => toggleChannel(ch)}>
                         {CHANNEL_LABELS[ch]}
-                      </button>
+                      </ToggleChip>
                   ))}
                 </div>
               </div>

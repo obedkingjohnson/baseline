@@ -144,7 +144,7 @@ const SystemTypeModal: FC<{
 
                 <div className="mt-2 min-h-0 flex-1 space-y-4 overflow-y-auto">
                     {error && (
-                        <div className="flex items-center gap-2 text-body-sm text-[#B91C1C] bg-[#FEF2F2] border border-[#FECACA] rounded-lg px-3 py-2">
+                        <div className="flex items-center gap-2 text-body-sm text-[#B91C1C] bg-[#FEF2F2] rounded-lg px-3 py-2">
                             <AlertCircle size={14} />
                             {error}
                         </div>
@@ -358,7 +358,7 @@ const Systems: FC = () => {
             render: t => {
                 const s = getCategoryStyle(t.category)
                 return (
-                    <span className={`inline-flex items-center px-2 py-0.5 text-xs font-medium border rounded-md ${s.bg} ${s.text} ${s.border}`}>
+                    <span className={`inline-flex items-center px-2 py-0.5 text-xs font-medium rounded-md ${s.bg} ${s.text}`}>
           {CATEGORIES.find(c => c.value === t.category)?.label || t.category}
         </span>
                 )
@@ -382,8 +382,8 @@ const Systems: FC = () => {
         {
             key: 'is_active', header: 'Status', width: '110px',
             render: t => (
-                <span className={`inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium border rounded-md ${
-                    t.is_active ? 'bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]' : 'bg-[#EFEBE4] text-[#57534E] border-[#E7E3DC]'
+                <span className={`inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium rounded-md ${
+                    t.is_active ? 'bg-[#ECFDF5] text-[#047857]' : 'bg-[#EFEBE4] text-[#57534E]'
                 }`}>
           {t.is_active ? 'Active' : 'Inactive'}
         </span>
@@ -465,7 +465,7 @@ const Systems: FC = () => {
             </div>
 
             {error && (
-                <div className="flex items-center gap-2 bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] rounded-lg p-3 text-sm">
+                <div className="flex items-center gap-2 bg-[#FEF2F2] text-[#B91C1C] rounded-lg p-3 text-sm">
                     <AlertCircle size={16} />{error}
                     <button onClick={loadData} className="ml-auto underline">Retry</button>
                 </div>

@@ -4,10 +4,11 @@ import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   Plus, Search, Server, Wifi, WifiOff, AlertTriangle, Wrench,
-  LayoutGrid, List, Monitor, X, Trash2,
+  LayoutGrid, List, X, Trash2,
   Eye, Loader2, AlertCircle, CheckCircle2, XCircle,
 } from 'lucide-react'
 import { healthScoreExplanation } from '@/components/HealthRing'
+import AssetCard from '@/components/assets/AssetCard'
 import DataTable from '@/components/DataTable'
 import EmptyState from '@/components/EmptyState'
 import type { Column } from '@/components/DataTable'
@@ -69,17 +70,6 @@ const containerVariants = {
 const itemVariants = {
   hidden: { y: 4 },
   show: { y: 0, transition: { duration: 0.15, ease: [0.4, 0, 0.2, 1] as [number, number, number, number] } },
-}
-
-function getStatusDotColor(status: string): string {
-  switch (status) {
-    case 'online': return 'bg-emerald-500'
-    case 'warning': return 'bg-amber-500'
-    case 'critical': return 'bg-red-500'
-    case 'offline': return 'bg-[#6B7280]'
-    case 'maintenance': return 'bg-blue-500'
-    default: return 'bg-[#CBD5E1]'
-  }
 }
 
 function getOSBadgeClass(_os?: string): string {
@@ -473,7 +463,7 @@ const Assets: FC = () => {
         </div>
 
         {error && (
-            <div className="flex items-center gap-2 bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] rounded-lg p-3 text-sm">
+            <div className="flex items-center gap-2 bg-[#FEF2F2] text-[#B91C1C] rounded-lg p-3 text-sm">
               <AlertCircle size={16} />{error}
             </div>
         )}
@@ -486,54 +476,29 @@ const Assets: FC = () => {
             <AnimatePresence mode="wait">
               {viewMode === 'grid' ? (
                   <motion.div key="grid" variants={containerVariants} initial="hidden" animate="show" exit={{ opacity: 0 }}
-                              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-                    {filteredAssets.map((asset) => (
-                        <motion.div key={asset.id} variants={itemVariants}
-                                    className="sh-card sh-card-hover p-5 cursor-pointer relative group"
-                                    onClick={() => navigate(`/assets/${asset.id}`)}>
-                          <div className={`absolute top-4 right-4 w-3 h-3 rounded-full ${getStatusDotColor(asset.status)}`} />
-                          <div className="w-12 h-12 rounded-lg bg-[#EFEBE4] flex items-center justify-center mb-3">
-                            <Monitor size={20} className="text-[#57534E]" />
-                          </div>
-                          <h3 className="text-body text-[#1C1917] font-semibold truncate" title={asset.hostname}>{asset.hostname}</h3>
-                          <p className="text-caption tabular-nums text-[#57534E] mt-0.5">{asset.machine_id || '-'}</p>
-                          {asset.client_name && (
-                              <p className="text-caption text-[#171717] mt-0.5">{asset.client_name}</p>
-                          )}
-                          {asset.os_version && (
-                              <span className={`inline-block mt-2 px-2 py-0.5 text-caption rounded-md ${getOSBadgeClass(asset.os_version)}`}>
-                      {asset.os_version}
-                    </span>
-                          )}
-                          <div className="my-4 text-center">
-                            <span
-                              aria-label={asset.has_analysis && displayedHealthScore(asset.analysis_score, asset.analysis_status) !== null ? healthScoreExplanation(displayedHealthScore(asset.analysis_score, asset.analysis_status) as number, healthGradeFrom(asset.analysis_status, asset.analysis_grade)) : undefined}
-                              className="text-[28px] font-normal leading-none tracking-tight tabular-nums text-[#1C1917]">
-                              {asset.has_analysis && displayedHealthScore(asset.analysis_score, asset.analysis_status) !== null ? displayedHealthScore(asset.analysis_score, asset.analysis_status) : '-'}
-                            </span>
-                          </div>
-                          <div className="flex items-center justify-between mt-2">
-                            {!asset.has_analysis ? (
-                                <span className="text-caption text-[#6B6560]">No data</span>
-                            ) : (
-                                <span className={`inline-block px-2 py-0.5 text-caption rounded-md font-medium ${getAnalysisStatusBadgeClass(asset.analysis_status, asset.analysis_grade)}`}>
-                                  {getAnalysisStatusLabel(asset.analysis_status, asset.analysis_grade)}
-                                </span>
-                            )}
-                            <span className="text-caption text-[#6B6560]">
-                              {asset.analysis_last_run ? formatRelativeTime(asset.analysis_last_run) : 'Never'}
-                            </span>
-                          </div>
-                          <div className="flex items-center gap-1 mt-4 pt-3 border-t border-[#EFEBE4]">
-                            <Button onClick={(e) => { e.stopPropagation(); navigate(`/assets/${asset.id}`) }}
-                                    className="text-xs p-1.5" title="View" variant="ghost"><Eye size={14} /></Button>
-                            {canDelete && (
-                                <Button onClick={(e) => { e.stopPropagation(); setDeleteTarget(asset) }}
-                                        className="text-xs p-1.5 text-[#57534E] hover:text-[#EF4444]" title="Delete" variant="ghost"><Trash2 size={14} /></Button>
-                            )}
-                          </div>
+                              className="grid grid-cols-1 items-stretch gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                    {filteredAssets.map((asset) => {
+                        const score = asset.has_analysis ? displayedHealthScore(asset.analysis_score, asset.analysis_status) : null
+                        const systemType = matchSystemCategory(asset.os_version, systemTypeMap) || asset.system_type
+                        return (
+                        <motion.div key={asset.id} variants={itemVariants} className="h-full">
+                          <AssetCard
+                            hostname={asset.hostname}
+                            href={`/assets/${asset.id}`}
+                            status={asset.status}
+                            score={score}
+                            grade={asset.has_analysis ? getAnalysisStatusLabel(asset.analysis_status, asset.analysis_grade) : 'No data'}
+                            lastSample={asset.analysis_last_run ? formatRelativeTime(asset.analysis_last_run) : 'Never'}
+                            machineId={asset.machine_id}
+                            osVersion={asset.os_version}
+                            systemType={systemType || undefined}
+                            clientName={asset.client_name}
+                            onView={() => navigate(`/assets/${asset.id}`)}
+                            onDelete={canDelete ? () => setDeleteTarget(asset) : undefined}
+                          />
                         </motion.div>
-                    ))}
+                        )
+                    })}
 
                     {filteredAssets.length === 0 && (
                         <div className="col-span-full">

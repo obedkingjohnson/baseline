@@ -4,13 +4,15 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const alertVariants = cva(
-  "relative w-full rounded-lg border px-4 py-3 text-sm grid has-[>svg]:grid-cols-[calc(var(--spacing)*4)_1fr] grid-cols-[0_1fr] has-[>svg]:gap-x-3 gap-y-0.5 items-start [&>svg]:size-4 [&>svg]:translate-y-0.5 [&>svg]:text-current",
+  "relative flex w-full items-start gap-2 rounded-lg border-0 px-4 py-3 text-sm [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:translate-y-0.5 [&>svg]:text-current",
   {
     variants: {
       variant: {
-        default: "bg-card text-card-foreground",
-        destructive:
-          "text-destructive bg-card [&>svg]:text-current *:data-[slot=alert-description]:text-destructive/90",
+        default: "bg-[#F6F4EF] text-[#1C1917]",
+        success: "bg-[#ECFDF5] text-[#047857]",
+        info: "bg-[#EFF6FF] text-[#1D4ED8]",
+        warning: "bg-[#FEF3C7] text-[#B45309]",
+        destructive: "bg-[#FEF2F2] text-[#B91C1C]",
       },
     },
     defaultVariants: {

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { CheckCircle2, Loader2, ShieldCheck, ShieldOff } from 'lucide-react'
 import { apiFetch } from '@/utils/api'
 import MfaQrCode from '@/components/MfaQrCode'
+import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 
@@ -66,9 +67,9 @@ export default function MfaPanel({ enabled, onChange, onSave, onError }: Props) 
             </div>
 
             {enabled && mode === 'idle' && (
-                <div className="flex items-center gap-2 text-sm text-[#047857] bg-[#ECFDF5] rounded-lg p-3 border border-[#A7F3D0]">
+                <Alert variant="success" className="items-center p-3">
                     <CheckCircle2 size={16} /> MFA is active. Your account is protected.
-                </div>
+                </Alert>
             )}
 
             {mode === 'setup' && setup && (

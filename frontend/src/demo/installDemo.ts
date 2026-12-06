@@ -5,10 +5,79 @@
 const DAY = 86400000
 
 const clients = [
-  { id: 'harbour', name: 'Harbour Trust', is_active: true },
-  { id: 'meridian', name: 'Meridian Bank', is_active: true },
-  { id: 'northwind', name: 'Northwind Power', is_active: true },
+  { id: 'harbour', name: 'Harbour Trust', is_active: true, industry: 'Financial services' },
+  { id: 'meridian', name: 'Meridian Bank', is_active: true, industry: 'Banking' },
+  { id: 'northwind', name: 'Northwind Power', is_active: true, industry: 'Energy' },
+  { id: 'lumen', name: 'Lumen Archive', is_active: true, industry: 'Archive' },
 ]
+
+const ago = (hours: number) => new Date(Date.now() - hours * 3600000).toISOString()
+
+const businessUnits: Record<string, { id: string; name: string; description: string; client_id: string; created_at: string }[]> = {
+  harbour: [
+    { id: 'bu-harbour-ops', name: 'Operations', description: 'Production AIX and VIOS hosts', client_id: 'harbour', created_at: ago(30) },
+    { id: 'bu-harbour-data', name: 'Data services', description: 'Reporting capacity held for the next host', client_id: 'harbour', created_at: ago(24 * 20) },
+  ],
+  meridian: [
+    { id: 'bu-meridian', name: 'Operations', description: 'Core banking systems', client_id: 'meridian', created_at: ago(24 * 40) },
+  ],
+  northwind: [
+    { id: 'bu-northwind', name: 'Generation', description: 'Batch and plant systems', client_id: 'northwind', created_at: ago(24 * 15) },
+  ],
+  lumen: [],
+}
+
+const systemGroups: Record<string, { id: string; name: string; description: string; business_unit_id: string; created_at: string }[]> = {
+  harbour: [
+    { id: 'sg-harbour-core', name: 'Core systems', description: 'Lab and application hosts', business_unit_id: 'bu-harbour-ops', created_at: ago(28) },
+    { id: 'sg-harbour-vios', name: 'Virtual I/O', description: 'VIOS hosts', business_unit_id: 'bu-harbour-ops', created_at: ago(26) },
+    { id: 'sg-harbour-report', name: 'Reporting', description: 'Reserved for the next host', business_unit_id: 'bu-harbour-data', created_at: ago(24 * 12) },
+  ],
+  meridian: [
+    { id: 'sg-meridian', name: 'AIX estate', description: 'Database and messaging', business_unit_id: 'bu-meridian', created_at: ago(24 * 40) },
+  ],
+  northwind: [
+    { id: 'sg-northwind', name: 'AIX estate', description: 'Batch estate', business_unit_id: 'bu-northwind', created_at: ago(24 * 15) },
+  ],
+  lumen: [],
+}
+
+function groupIdFor(systemId: string, tenantId: string) {
+  if (systemId === 'vios-01') return 'sg-harbour-vios'
+  if (tenantId === 'harbour') return 'sg-harbour-core'
+  return `sg-${tenantId}`
+}
+
+const clientProfiles: Record<string, Record<string, unknown>> = {
+  harbour: {
+    industry: 'Financial services',
+    contact_name: 'Ada Mensah',
+    contact_email: 'ada@harbour.example',
+    contact_phone: '+44 20 7946 0991',
+    address: { street: '18 Wharf Lane', city: 'London', country: 'United Kingdom' },
+    created_at: '2026-03-12T09:14:00Z',
+  },
+  meridian: {
+    industry: 'Banking',
+    contact_name: 'Leo Okonkwo',
+    contact_email: 'leo@meridian.example',
+    address: { street: '4 King Street', city: 'Lagos', country: 'Nigeria' },
+    created_at: '2026-02-02T08:00:00Z',
+  },
+  northwind: {
+    industry: 'Energy',
+    contact_name: 'Nia Berg',
+    contact_email: 'nia@northwind.example',
+    address: { city: 'Bergen', country: 'Norway' },
+    created_at: '2026-04-18T10:30:00Z',
+  },
+  lumen: {
+    industry: 'Archive',
+    contact_name: 'Sam Iqbal',
+    contact_email: 'sam@lumen.example',
+    created_at: '2026-11-02T10:00:00Z',
+  },
+}
 
 type Metric = { value: number; unit: string; severity: string; threshold_warning?: number; threshold_critical?: number; score?: number }
 
@@ -183,19 +252,20 @@ export function installDemo() {
     }
     if (path.includes('/settings/onboarding')) return json({ dismissed: true, steps: { branding: true, rulebook: true, client: true, upload: true } })
     if (path.includes('/settings/organization')) return json({ name: 'Baseline', legal_name: 'Baseline' })
-    if (path.includes('/settings/profile')) return json({ full_name: 'Ada Mensah', email: 'ada@harbour.example', role: 'PLATFORM_ADMIN' })
+    if (path.includes('/settings/profile')) return json({ full_name: 'Ada Mensah', email: 'ada@harbour.example', role: 'PLATFORM_ADMIN', mfa_enabled: true, phone: '+44 20 7946 0991', job_title: 'Estate lead' })
     if (path.includes('/settings/integrations')) return json({ items: [{ name: 'Twilio SMS', configured: false }] })
     if (path.includes('/clients/') && path.includes('/system-groups')) {
       const clientId = path.split('/clients/')[1]?.split('/')[0] || 'harbour'
-      return json([{ id: `sg-${clientId}`, name: 'AIX estate', business_unit_id: `bu-${clientId}`, client_id: clientId }])
+      return json(systemGroups[clientId] || [])
     }
     if (path.includes('/clients/') && path.includes('/business-units')) {
       const clientId = path.split('/clients/')[1]?.split('/')[0] || 'harbour'
-      return json([{ id: `bu-${clientId}`, name: 'Operations', client_id: clientId, created_at: '2026-06-02T09:00:00Z' }])
+      return json(businessUnits[clientId] || [])
     }
     if (/\/clients\/[^/?]+$/.test(path)) {
       const id = path.split('/').pop() || ''
-      return json(clients.find((client) => client.id === id) || clients[0])
+      const client = clients.find((item) => item.id === id) || clients[0]
+      return json({ ...client, is_active: true, ...(clientProfiles[client.id] || {}) })
     }
     if (path.includes('/clients')) return json(page(clients))
     if (path.includes('/estate-summary')) return json(empty ? { assets: [] } : estateSummary())
@@ -241,7 +311,7 @@ export function installDemo() {
     if (path.includes('/assets')) {
       const clientId = new URL(path, 'http://demo.local').searchParams.get('client_id')
       const list = systems.filter((system) => !clientId || system.tenant_id === clientId)
-      return json(page(list.map((system) => ({ ...system, status: 'ONLINE', health_score: system.score, system_type: 'AIX', system_group_id: `sg-${system.tenant_id}` }))))
+      return json(page(list.map((system) => ({ ...system, status: 'ONLINE', health_score: system.score, system_type: 'AIX', system_group_id: groupIdFor(system.id, system.tenant_id), created_at: ago(20) }))))
     }
     if (path.includes('/alerts/policies')) return json({ items: [{ id: 'pol-1', name: 'Page on critical', severity_filter: 'critical', is_active: true, escalation_delay_minutes: 15, notify_channels: ['email'], client_id: 'harbour' }] })
     if (path.includes('/maintenance-windows')) return json([{ id: 'mw-1', name: 'Quarterly firmware', asset_id: 'aix-lab-01', starts_at: new Date(Date.now() + DAY).toISOString(), ends_at: new Date(Date.now() + DAY + 4 * 3600000).toISOString(), client_id: 'harbour' }])
@@ -287,14 +357,16 @@ export function installDemo() {
       { id: 'u3', email: 'nia@northwind.example', full_name: 'Nia Berg', role: 'OPERATOR', client_id: 'northwind', mfa_enabled: false, is_active: true, last_login: new Date(Date.now() - 4 * DAY).toISOString() },
       { id: 'u4', email: 'sam@harbour.example', full_name: 'Sam Iqbal', role: 'READ_ONLY', client_id: 'harbour', mfa_enabled: true, is_active: true, last_login: new Date(Date.now() - 2 * DAY).toISOString() },
     ]))
-    if (path.includes('/audit/summary')) return json({ events_today: 2, active_users_today: 1, destructive_actions: 0, failed_logins: 0 })
+    if (path.includes('/audit/summary')) return json({ events_today: 4, active_users_today: 2, destructive_actions: 0, failed_logins: 0 })
     if (path.includes('/audit')) {
       const query = new URL(path, 'http://demo.local').searchParams
       let rows = [
-        { id: 1, user_email: 'ada@harbour.example', action: 'create', resource_type: 'upload', resource_id: 'aix-lab-01.txt', ip_address: '10.2.0.14', created_at: new Date().toISOString(), details: {} },
-        { id: 2, user_email: 'ada@harbour.example', action: 'update', resource_type: 'alert', resource_id: 'al-2', ip_address: '10.2.0.14', created_at: new Date(Date.now() - 3600000).toISOString(), details: {} },
-        { id: 3, user_email: 'leo@meridian.example', action: 'export', resource_type: 'report', resource_id: 'Health audit', ip_address: '10.8.1.4', created_at: new Date(Date.now() - DAY).toISOString(), details: {} },
-        { id: 4, user_email: 'ada@harbour.example', action: 'create', resource_type: 'user', resource_id: 'sam@harbour.example', ip_address: '10.2.0.14', created_at: new Date(Date.now() - 2 * DAY).toISOString(), details: {} },
+        { id: 1, action: 'login', resource_type: 'session', user_email: 'ada@harbour.example', created_at: ago(1), ip_address: '10.2.0.14' },
+        { id: 2, action: 'mfa_verify', resource_type: 'session', user_email: 'ada@harbour.example', created_at: ago(1), ip_address: '10.2.0.14' },
+        { id: 3, action: 'create', resource_type: 'asset', resource_id: 'aix-lab-01', tenant_id: 'harbour', user_email: 'ada@harbour.example', created_at: ago(3), ip_address: '10.2.0.14', details: { client_id: 'harbour', hostname: 'aix-lab-01' } },
+        { id: 4, action: 'logout', resource_type: 'session', user_email: 'leo@meridian.example', created_at: ago(26), ip_address: '10.8.1.4' },
+        { id: 5, action: 'create', resource_type: 'business_unit', resource_id: 'bu-harbour-ops', tenant_id: 'harbour', user_email: 'ada@harbour.example', created_at: ago(30), ip_address: '10.2.0.14', details: { client_id: 'harbour', name: 'Operations' } },
+        { id: 6, action: 'create', resource_type: 'client', resource_id: 'harbour', tenant_id: 'harbour', user_email: 'ada@harbour.example', created_at: '2026-03-12T09:14:00Z', ip_address: '10.2.0.14', details: { client_id: 'harbour', client_name: 'Harbour Trust' } },
       ]
       const action = query.get('action')
       const resource = query.get('resource_type')
@@ -302,8 +374,8 @@ export function installDemo() {
       const search = (query.get('search') || '').toLowerCase()
       if (action) rows = rows.filter((row) => row.action === action)
       if (resource) rows = rows.filter((row) => row.resource_type === resource)
-      if (user) rows = rows.filter((row) => row.user_email === user)
-      if (search) rows = rows.filter((row) => [row.user_email, row.resource_type, row.resource_id, row.ip_address].some((value) => value.toLowerCase().includes(search)))
+      if (user) rows = rows.filter((row) => (row.user_email || '').includes(user))
+      if (search) rows = rows.filter((row) => [row.user_email, row.resource_type, row.resource_id, row.ip_address].some((value) => String(value || '').toLowerCase().includes(search)))
       return json(page(rows))
     }
     if (path.includes('/scripts')) return json(page([{ id: 'sc-1', name: 'aix-snap', current: { version: '1.4.2' }, updated_at: new Date().toISOString() }]))
@@ -317,7 +389,15 @@ export function installDemo() {
     if (path.includes('/auth/api-keys')) return json([])
     if (path.includes('/auth/login-history')) return json({ items: [] })
     if (path.includes('/settings/notifications')) return json({ email_enabled: true })
-    if (path.includes('/settings/assessment')) return json({ categories: [] })
+    if (path.includes('/settings/assessment')) return json({
+      fail_grades: ['Critical', 'Moderate'],
+      alert_grades: ['Critical', 'Moderate'],
+      site: { security_profile: 'IBM', network_profile: 'LAN', regulated_system: true, host_is_router: false, udp_heavy: false, large_page_application: false },
+      site_defaults: {},
+      checks: [],
+      vios_support: [{ stream: '3.1', end_of_fix_support: '2027-04-30', estimated: false }],
+      scoring: { summary: 'Grades decide which results count as a failure and which open an alert.' },
+    })
     if (path.includes('/settings/grades')) return json({ items: [] })
     if (path.includes('/settings/rulebooks')) return json({ items: [] })
     if (path.includes('/operations') || path.includes('/maintenance') || path.includes('/oncall')) return json(page([]))

@@ -1,29 +1,29 @@
 import { apiFetch, apiFetchAll } from '@/utils/api'
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useMemo } from 'react'
 import AppSelect from '@/components/AppSelect'
-import type { FC } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import AssetCard from '@/components/assets/AssetCard'
+import ClientActivityFeed from '@/components/clients/ClientActivityFeed'
+import type { FC, ReactNode } from 'react'
+import { Link, useParams, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import {
   ArrowLeft, Mail, Phone, MapPin, Monitor, Activity,
-  ChevronRight, FolderTree, Layers, CheckCircle, XCircle,
-  Pencil, Plus, Loader2, AlertCircle, Trash2, X, Save, Eye,
+  ChevronRight, FolderTree, Layers,
+  Pencil, Plus, Loader2, AlertCircle, Trash2,
 } from 'lucide-react'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
+import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import EmptyState from '@/components/EmptyState'
 import HealthRing from '@/components/HealthRing'
 import StatusBadge from '@/components/StatusBadge'
 import { useAuth } from '@/contexts/AuthContext'
-import { displayedHealthScore, healthGradeBadgeClass, healthGradeFrom, healthGradeLabelFrom, worstHealthGrade } from '@/utils/healthSeverity'
+import { buildClientActivity } from '@/utils/clientActivity'
+import { displayedHealthScore, healthGradeFrom, healthGradeLabelFrom, worstHealthGrade } from '@/utils/healthSeverity'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 
 
 
-
-function formatDate(d: string) {
-  return new Date(d).toLocaleDateString('en-NG', { month: 'short', day: 'numeric', year: 'numeric' })
-}
 
 function formatRelativeTime(timestamp: string): string {
   const diffMs = Date.now() - new Date(timestamp).getTime()
@@ -79,10 +79,6 @@ function getSystemTypeLabel(osVersion: string | undefined, typeMap: Record<strin
 
 function getAnalysisStatusLabel(status?: string | null, grade?: string | null): string {
   return healthGradeLabelFrom(status, grade, 'No data')
-}
-
-function getAnalysisStatusClass(status?: string | null, grade?: string | null): string {
-  return healthGradeBadgeClass(status, grade)
 }
 
 // The output file's own GENERATED timestamp, as returned by the backend's
@@ -147,28 +143,51 @@ const DangerConfirmModal: FC<{
   )
 }
 
-// ─── Inline Edit ──────────────────────────────────────────────────
+const Field: FC<{ label: string; required?: boolean; error?: string; children: ReactNode }> = ({ label, required, error, children }) => (
+  <div>
+    <label className="sh-label">
+      {label}
+      {required && <span className="text-[#EF4444]"> *</span>}
+    </label>
+    {children}
+    {error && <p className="mt-1 text-xs text-[#B91C1C]">{error}</p>}
+  </div>
+)
 
-const InlineEdit: FC<{ value: string; onSave: (v: string) => Promise<void>; onCancel: () => void }> = ({ value, onSave, onCancel }) => {
-  const [val, setVal] = useState(value)
-  const [saving, setSaving] = useState(false)
-  const handleSave = async () => {
-    if (!val.trim()) return
-    setSaving(true)
-    await onSave(val.trim())
-    setSaving(false)
-  }
-  return (
-      <div className="flex items-center gap-2">
-        <Input type="text" className="flex-1 py-1" value={val} onChange={(e) => setVal(e.target.value)}
-               onKeyDown={(e) => { if (e.key === 'Enter') handleSave(); if (e.key === 'Escape') onCancel() }} autoFocus />
-        <button onClick={handleSave} disabled={saving || !val.trim()} className="p-1.5 rounded-md text-[#047857] hover:bg-[#ECFDF5]">
-          {saving ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
-        </button>
-        <button onClick={onCancel} className="p-1.5 rounded-md text-[#6B6560] hover:bg-[#EFEBE4]"><X size={14} /></button>
-      </div>
-  )
-}
+const FormSheet: FC<{
+  open: boolean
+  title: string
+  description: string
+  submitLabel: string
+  saving?: boolean
+  onClose: () => void
+  onSubmit: () => void
+  children: ReactNode
+}> = ({ open, title, description, submitLabel, saving, onClose, onSubmit, children }) => (
+  <Sheet open={open} onOpenChange={(next) => { if (!next) onClose() }}>
+    <SheetContent side="right" className="w-full gap-0 overflow-y-auto sm:max-w-lg">
+      <SheetHeader>
+        <SheetTitle className="text-[16px] font-medium text-[#1C1917]">{title}</SheetTitle>
+        <SheetDescription className="text-[13px] text-[#57534E]">{description}</SheetDescription>
+      </SheetHeader>
+      <form
+        className="flex min-h-0 flex-1 flex-col"
+        onSubmit={(event) => { event.preventDefault(); onSubmit() }}
+      >
+        <div className="flex-1 space-y-4 px-6 pb-4">{children}</div>
+        <SheetFooter className="flex-row justify-end gap-2 border-t border-[#E7E3DC]">
+          <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
+          <Button type="submit" variant="default" disabled={saving}>
+            {saving && <Loader2 size={14} className="animate-spin" />}
+            {submitLabel}
+          </Button>
+        </SheetFooter>
+      </form>
+    </SheetContent>
+  </Sheet>
+)
+
+const inputClass = (invalid: boolean) => `sh-input w-full ${invalid ? 'border-[#B91C1C]' : ''}`
 
 // ─── Main Page ────────────────────────────────────────────────────
 
@@ -184,6 +203,7 @@ const ClientDetail: FC = () => {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [analysisActivity, setAnalysisActivity] = useState<any[]>([])
+  const [auditLogs, setAuditLogs] = useState<any[]>([])
 
   const loadAll = useCallback(async () => {
     if (!id) return
@@ -220,14 +240,15 @@ const ClientDetail: FC = () => {
             const analyses = await apiFetch(`/api/v1/analysis/by-asset/${a.id}`)
             const items = analyses?.items || analyses || []
             items.forEach((analysis: any, index: number) => {
-              const grade = healthGradeFrom(analysis.overall_status, analysis.rulebook_grade)
               const gradeLabel = healthGradeLabelFrom(analysis.overall_status, analysis.rulebook_grade, 'Not assessed')
+              const score = Number(analysis.overall_health_score)
               activityRows.push({
                 id: `analysis-${analysis.id || analysis.upload_id || a.id}-${index}`,
-                type: grade === 'critical' ? 'CRITICAL' : grade === 'moderate' ? 'MODERATE' : grade === 'low' ? 'LOW' : grade === 'pass' ? 'PASS' : 'NOT_ASSESSED',
-                description: `${a.hostname} analysis completed with ${gradeLabel} health${Number.isFinite(Number(analysis.overall_health_score)) ? ` (${Math.round(Number(analysis.overall_health_score))}/100)` : ''}`,
-                user: 'Analysis engine',
+                assetId: a.id,
+                hostname: a.hostname,
+                detail: Number.isFinite(score) ? `${gradeLabel}, ${Math.round(score)}` : gradeLabel,
                 timestamp: analysis.completed_at || analysis.generated_at || analysis.created_at,
+                actor: 'System',
               })
             })
             const stored = displayedHealthScore(a.health_score, a.status)
@@ -257,6 +278,24 @@ const ClientDetail: FC = () => {
   }, [id])
 
   useEffect(() => { loadAll() }, [loadAll])
+
+  useEffect(() => {
+    if (!id) return
+    apiFetch('/api/v1/audit/?page_size=100')
+      .then((data) => setAuditLogs(data?.items || []))
+      .catch(() => setAuditLogs([]))
+  }, [id])
+
+  const activityEvents = useMemo(() => buildClientActivity({
+    clientId: id || '',
+    clientName: client?.name || '',
+    createdAt: client?.created_at,
+    businessUnits,
+    systemGroups,
+    assets,
+    analysis: analysisActivity,
+    auditLogs,
+  }), [id, client, businessUnits, systemGroups, assets, analysisActivity, auditLogs])
 
   if (loading) return <div className="flex items-center justify-center h-64"><Loader2 size={32} className="animate-spin text-accent" /></div>
   if (error || !client) return (
@@ -359,21 +398,23 @@ const ClientDetail: FC = () => {
         {/* Tabs */}
         <motion.div initial={{ y: 4 }} animate={{ y: 0 }} transition={{ duration: 0.15 }}>
           <Tabs value={activeTab} onValueChange={setActiveTab}>
-            <TabsList className="bg-transparent border-b border-[#E7E3DC] rounded-none w-full h-auto p-0 gap-0">
+            <TabsList className="h-auto w-fit justify-start gap-6 bg-transparent p-0">
               {[
-                { value: 'business-units', label: 'Business Units', icon: FolderTree },
-                { value: 'system-groups', label: 'System Groups', icon: Layers },
-                { value: 'assets', label: 'Assets', icon: Monitor },
-                { value: 'activity', label: 'Activity', icon: Activity },
+                { value: 'business-units', label: 'Business units', count: businessUnits.length, icon: FolderTree },
+                { value: 'system-groups', label: 'System groups', count: systemGroups.length, icon: Layers },
+                { value: 'assets', label: 'Assets', count: assets.length, icon: Monitor },
+                { value: 'activity', label: 'Activity', count: activityEvents.length, icon: Activity },
               ].map((tab) => (
                   <TabsTrigger key={tab.value} value={tab.value}
-                               className="rounded-none border-b-2 border-transparent data-[state=active]:border-b-accent data-[state=active]:text-accent data-[state=active]:shadow-none px-5 py-3 text-[#57534E] text-sm font-medium gap-2">
-                    <tab.icon size={16} />{tab.label}
+                               className="h-auto flex-none gap-1.5 rounded-none border-x-0 border-t-0 border-b border-transparent bg-transparent px-0 py-2 text-[13px] font-medium text-[#57534E] shadow-none data-[state=active]:border-b-[#1C1917] data-[state=active]:bg-transparent data-[state=active]:text-[#1C1917] data-[state=active]:shadow-none">
+                    <tab.icon size={14} />
+                    {tab.label}
+                    <span className="font-normal tabular-nums text-[#57534E]">{tab.count}</span>
                   </TabsTrigger>
               ))}
             </TabsList>
             <TabsContent value="business-units" className="mt-6">
-              <BusinessUnitsTab clientId={id!} businessUnits={businessUnits} onRefresh={loadAll} />
+              <BusinessUnitsTab clientId={id!} businessUnits={businessUnits} systemGroups={systemGroups} assets={assets} onRefresh={loadAll} />
             </TabsContent>
             <TabsContent value="system-groups" className="mt-6">
               <SystemGroupsTab clientId={id!} systemGroups={systemGroups} businessUnits={businessUnits} onRefresh={loadAll} />
@@ -382,7 +423,7 @@ const ClientDetail: FC = () => {
               <AssetsTab clientId={id!} assets={assets} businessUnits={businessUnits} systemGroups={systemGroups} onRefresh={loadAll} systemTypeMap={systemTypeMap} />
             </TabsContent>
             <TabsContent value="activity" className="mt-6">
-              <ActivityTab clientName={client.name} createdAt={client.created_at} clientId={id!} analysisActivity={analysisActivity} businessUnits={businessUnits} systemGroups={systemGroups} assets={assets} />
+              <ClientActivityFeed events={activityEvents} />
             </TabsContent>
           </Tabs>
         </motion.div>
@@ -392,39 +433,65 @@ const ClientDetail: FC = () => {
 
 // ─── Business Units Tab ───────────────────────────────────────────
 
-const BusinessUnitsTab: FC<{ clientId: string; businessUnits: BusinessUnit[]; onRefresh: () => void }> = ({ clientId, businessUnits, onRefresh }) => {
+const BusinessUnitsTab: FC<{
+  clientId: string
+  businessUnits: BusinessUnit[]
+  systemGroups: SystemGroup[]
+  assets: Asset[]
+  onRefresh: () => void
+}> = ({ clientId, businessUnits, systemGroups, assets, onRefresh }) => {
   const { user } = useAuth()
-  // Matches core-service clients.py's write_access exactly: business
-  // units are admin-only to create/edit/delete, even for Operator.
   const canManage = user?.role === 'PLATFORM_ADMIN' || user?.role === 'CLIENT_ADMIN'
-  const [adding, setAdding] = useState(false)
-  const [newName, setNewName] = useState('')
-  const [newDesc, setNewDesc] = useState('')
+  const [openUnits, setOpenUnits] = useState<Record<string, boolean>>(() => (
+    businessUnits[0] ? { [businessUnits[0].id]: true } : {}
+  ))
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => {
+    const first = businessUnits[0]?.id
+    if (!first) return {}
+    return Object.fromEntries(systemGroups.filter((group) => group.business_unit_id === first).map((group) => [group.id, true]))
+  })
+  const [sheet, setSheet] = useState<null | { id?: string }>(null)
+  const [name, setName] = useState('')
+  const [desc, setDesc] = useState('')
   const [saving, setSaving] = useState(false)
   const [submitted, setSubmitted] = useState(false)
-  const [editId, setEditId] = useState<string | null>(null)
+  const [formError, setFormError] = useState('')
   const [deleteTarget, setDeleteTarget] = useState<BusinessUnit | null>(null)
   const [deleteLoading, setDeleteLoading] = useState(false)
 
-  const handleAdd = async () => {
-    setSubmitted(true)
-    if (!newName.trim()) return
-    setSaving(true)
-    try {
-      await apiFetch(`/api/v1/clients/${clientId}/business-units`, {
-        method: 'POST',
-        body: JSON.stringify({ name: newName.trim(), description: newDesc.trim() || undefined }),
-      })
-      setNewName(''); setNewDesc(''); setAdding(false); setSubmitted(false)
-      onRefresh()
-    } catch (e: any) { alert(e.message) } finally { setSaving(false) }
+  const openAdd = () => {
+    setSheet({})
+    setName('')
+    setDesc('')
+    setSubmitted(false)
+    setFormError('')
   }
+  const openEdit = (unit: BusinessUnit) => {
+    setSheet({ id: unit.id })
+    setName(unit.name)
+    setDesc(unit.description || '')
+    setSubmitted(false)
+    setFormError('')
+  }
+  const closeSheet = () => { setSheet(null); setSubmitted(false); setFormError('') }
 
-  const handleEdit = async (bu: BusinessUnit, newName: string) => {
-    await apiFetch(`/api/v1/clients/${clientId}/business-units/${bu.id}`, {
-      method: 'PUT', body: JSON.stringify({ name: newName }),
-    })
-    setEditId(null); onRefresh()
+  const handleSave = async () => {
+    setSubmitted(true)
+    if (!name.trim()) return
+    setSaving(true)
+    setFormError('')
+    try {
+      const body = JSON.stringify({ name: name.trim(), description: desc.trim() || undefined })
+      if (sheet?.id) {
+        await apiFetch(`/api/v1/clients/${clientId}/business-units/${sheet.id}`, { method: 'PUT', body })
+      } else {
+        await apiFetch(`/api/v1/clients/${clientId}/business-units`, { method: 'POST', body })
+      }
+      closeSheet()
+      onRefresh()
+    } catch (e: any) {
+      setFormError(e.message || 'Could not save the business unit')
+    } finally { setSaving(false) }
   }
 
   const handleDelete = async () => {
@@ -432,127 +499,190 @@ const BusinessUnitsTab: FC<{ clientId: string; businessUnits: BusinessUnit[]; on
     setDeleteLoading(true)
     try {
       await apiFetch(`/api/v1/clients/${clientId}/business-units/${deleteTarget.id}`, { method: 'DELETE' })
-      setDeleteTarget(null); onRefresh()
-    } catch (e: any) { alert(e.message) } finally { setDeleteLoading(false) }
+      setDeleteTarget(null)
+      onRefresh()
+    } catch (e: any) { setFormError(e.message || 'Could not delete the business unit') } finally { setDeleteLoading(false) }
   }
 
-  const nameInvalid = submitted && !newName.trim()
+  const nameInvalid = submitted && !name.trim()
 
   return (
-      <div className="space-y-4">
-        <div className="flex justify-end overflow-visible px-1 pb-1">
-          {canManage && (
-            <Button onClick={() => setAdding(true)} className="shrink-0 text-sm flex items-center gap-2" variant="default">
-              <Plus size={14} /> Add Business Unit
-            </Button>
-          )}
-        </div>
-        {adding && (
-            <div className="sh-card p-4 space-y-3 border-l-4 border-l-accent">
-              <div>
-                <label className="sh-label">Name <span className="text-[#EF4444]">*</span></label>
-                <input type="text" className={`sh-input w-full ${nameInvalid ? 'border-[#EF4444] ring-1 ring-[#EF4444]' : ''}`}
-                       placeholder="e.g. IT Operations" value={newName} onChange={(e) => setNewName(e.target.value)} autoFocus />
-                {nameInvalid && <p className="text-xs text-[#EF4444] mt-1">Name is required</p>}
-              </div>
-              <div>
-                <label className="sh-label">Description</label>
-                <Input type="text" className="w-full" placeholder="Optional description"
-                       value={newDesc} onChange={(e) => setNewDesc(e.target.value)} />
-              </div>
-              <div className="flex items-center gap-2">
-                <Button onClick={handleAdd} disabled={saving} className="text-sm flex items-center gap-2" variant="default">
-                  {saving ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />} Save
-                </Button>
-                <Button onClick={() => { setAdding(false); setNewName(''); setNewDesc(''); setSubmitted(false) }} className="text-sm" variant="ghost">Cancel</Button>
-              </div>
-            </div>
+    <div className="space-y-4">
+      <div className="flex justify-end">
+        {canManage && (
+          <Button onClick={openAdd} className="shrink-0 text-sm flex items-center gap-2" variant="default">
+            <Plus size={14} /> Add Business Unit
+          </Button>
         )}
-        {businessUnits.length === 0 && !adding ? (
-            <EmptyState title="No business units" message="Add business units to organise this client's systems." />
-        ) : (
-            <div className="sh-card overflow-hidden">
-              <table className="sh-table">
-                <thead>
-                <tr>
-                  {['Name', 'Description', 'Created', ...(canManage ? ['Actions'] : [])].map((h) => (
-                      <th key={h}>{h}</th>
-                  ))}
-                </tr>
-                </thead>
-                <tbody>
-                {businessUnits.map((bu) => (
-                    <tr key={bu.id}>
-                      <td>
-                        {editId === bu.id ? (
-                            <InlineEdit value={bu.name} onSave={(v) => handleEdit(bu, v)} onCancel={() => setEditId(null)} />
-                        ) : (
-                            <p className="text-body-sm font-medium text-[#1C1917]">{bu.name}</p>
-                        )}
-                      </td>
-                      <td className="text-[#57534E]">{bu.description || '-'}</td>
-                      <td className="text-[#57534E]">{formatDate(bu.created_at)}</td>
-                      {canManage && (
-                        <td>
-                          <div className="flex items-center gap-1">
-                            <button onClick={() => setEditId(bu.id)} className="p-1.5 rounded-md text-[#57534E] hover:bg-[#EFEBE4] hover:text-[#171717]"><Pencil size={14} /></button>
-                            <button onClick={() => setDeleteTarget(bu)} className="p-1.5 rounded-md text-[#57534E] hover:bg-[#FEF2F2] hover:text-[#EF4444]"><Trash2 size={14} /></button>
-                          </div>
-                        </td>
-                      )}
-                    </tr>
-                ))}
-                </tbody>
-              </table>
-            </div>
-        )}
-        <DangerConfirmModal isOpen={!!deleteTarget} title="Delete Business Unit"
-                            description={`Deleting "${deleteTarget?.name}" will also delete all system groups and assets under it. This action cannot be undone.`}
-                            confirmLabel="Delete Business Unit" nameToType={deleteTarget?.name || ''}
-                            onConfirm={handleDelete} onCancel={() => setDeleteTarget(null)} loading={deleteLoading} />
       </div>
+      {businessUnits.length === 0 ? (
+        <EmptyState title="No business units" message="Add business units to organise this client's systems." />
+      ) : (
+        <div>
+          {businessUnits.map((unit) => {
+            const groups = systemGroups.filter((group) => group.business_unit_id === unit.id)
+            const unitAssets = groups.reduce((count, group) => count + assets.filter((asset) => asset.system_group_id === group.id).length, 0)
+            const open = !!openUnits[unit.id]
+            return (
+              <div key={unit.id} className="border-b border-[#E7E3DC]">
+                <div className="flex items-center gap-2 py-3">
+                  <button
+                    type="button"
+                    aria-expanded={open}
+                    onClick={() => setOpenUnits((prev) => ({ ...prev, [unit.id]: !prev[unit.id] }))}
+                    className="flex min-w-0 flex-1 items-center gap-2 text-left"
+                  >
+                    <ChevronRight size={14} className={`shrink-0 text-[#57534E] transition-transform ${open ? 'rotate-90' : ''}`} />
+                    <span className="truncate text-[14px] font-medium text-[#1C1917]">{unit.name}</span>
+                    <span className="shrink-0 text-[13px] text-[#57534E]">
+                      {groups.length} {groups.length === 1 ? 'group' : 'groups'}, {unitAssets} {unitAssets === 1 ? 'asset' : 'assets'}
+                    </span>
+                  </button>
+                  {canManage && (
+                    <div className="flex items-center">
+                      <button type="button" aria-label={`Edit ${unit.name}`} onClick={() => openEdit(unit)} className="p-1.5 text-[#57534E] hover:text-[#171717]"><Pencil size={14} /></button>
+                      <button type="button" aria-label={`Delete ${unit.name}`} onClick={() => setDeleteTarget(unit)} className="p-1.5 text-[#57534E] hover:text-[#B91C1C]"><Trash2 size={14} /></button>
+                    </div>
+                  )}
+                </div>
+                {open && (
+                  <div className="pb-3 pl-6">
+                    {unit.description && <p className="pb-2 text-[13px] text-[#44403C]">{unit.description}</p>}
+                    {groups.length === 0 ? (
+                      <p className="py-1 text-[13px] text-[#57534E]">No system groups in this business unit.</p>
+                    ) : groups.map((group) => {
+                      const groupAssets = assets.filter((asset) => asset.system_group_id === group.id)
+                      const groupOpen = !!openGroups[group.id]
+                      return (
+                        <div key={group.id} className="py-1">
+                          <button
+                            type="button"
+                            aria-expanded={groupOpen}
+                            onClick={() => setOpenGroups((prev) => ({ ...prev, [group.id]: !prev[group.id] }))}
+                            className="flex items-center gap-2 py-1 text-left"
+                          >
+                            <ChevronRight size={14} className={`shrink-0 text-[#57534E] transition-transform ${groupOpen ? 'rotate-90' : ''}`} />
+                            <Layers size={14} className="shrink-0 text-[#6B6560]" />
+                            <span className="text-[13px] text-[#1C1917]">{group.name}</span>
+                            <span className="text-[13px] text-[#57534E]">{groupAssets.length} {groupAssets.length === 1 ? 'asset' : 'assets'}</span>
+                          </button>
+                          {groupOpen && (
+                            <div className="pb-1 pl-6">
+                              {groupAssets.length === 0 ? (
+                                <p className="py-1 text-[13px] text-[#57534E]">No assets in this system group.</p>
+                              ) : groupAssets.map((asset) => (
+                                <div key={asset.id} className="flex items-center gap-2 py-1">
+                                  <Monitor size={14} className="shrink-0 text-[#6B6560]" />
+                                  <Link to={`/assets/${asset.id}`} className="text-[13px] font-medium text-[#1C1917] hover:underline">{asset.hostname}</Link>
+                                  {asset.os_version && <span className="text-[13px] text-[#57534E]">{asset.os_version}</span>}
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      )
+                    })}
+                  </div>
+                )}
+              </div>
+            )
+          })}
+        </div>
+      )}
+      <FormSheet
+        open={!!sheet}
+        title={sheet?.id ? 'Edit business unit' : 'Add business unit'}
+        description="Name the business unit and add a short note if it helps."
+        submitLabel={sheet?.id ? 'Save changes' : 'Save'}
+        saving={saving}
+        onClose={closeSheet}
+        onSubmit={handleSave}
+      >
+        <Field label="Name" required error={nameInvalid ? 'Name is required' : ''}>
+          <input className={inputClass(nameInvalid)} value={name} onChange={(event) => setName(event.target.value)} autoFocus />
+        </Field>
+        <Field label="Description">
+          <Input value={desc} onChange={(event) => setDesc(event.target.value)} placeholder="Optional description" />
+        </Field>
+        {formError && <p className="text-xs text-[#B91C1C]">{formError}</p>}
+      </FormSheet>
+      <DangerConfirmModal
+        isOpen={!!deleteTarget}
+        title="Delete Business Unit"
+        description={`Deleting "${deleteTarget?.name}" will also delete all system groups and assets under it. This action cannot be undone.`}
+        confirmLabel="Delete Business Unit"
+        nameToType={deleteTarget?.name || ''}
+        onConfirm={handleDelete}
+        onCancel={() => setDeleteTarget(null)}
+        loading={deleteLoading}
+      />
+    </div>
   )
 }
 
 // ─── System Groups Tab ────────────────────────────────────────────
 
 const SystemGroupsTab: FC<{
-  clientId: string; systemGroups: SystemGroup[]; businessUnits: BusinessUnit[]; onRefresh: () => void
+  clientId: string
+  systemGroups: SystemGroup[]
+  businessUnits: BusinessUnit[]
+  onRefresh: () => void
 }> = ({ clientId, systemGroups, businessUnits, onRefresh }) => {
   const { user } = useAuth()
   const canManage = user?.role === 'PLATFORM_ADMIN' || user?.role === 'CLIENT_ADMIN'
-  const [showForm, setShowForm] = useState(false)
+  const [sheet, setSheet] = useState<null | { id?: string }>(null)
   const [buId, setBuId] = useState('')
   const [name, setName] = useState('')
   const [desc, setDesc] = useState('')
   const [saving, setSaving] = useState(false)
   const [submitted, setSubmitted] = useState(false)
-  const [editId, setEditId] = useState<string | null>(null)
+  const [formError, setFormError] = useState('')
   const [deleteTarget, setDeleteTarget] = useState<SystemGroup | null>(null)
   const [deleteLoading, setDeleteLoading] = useState(false)
 
-  const buInvalid = submitted && !buId
+  const openAdd = () => {
+    setSheet({})
+    setBuId(businessUnits[0]?.id || '')
+    setName('')
+    setDesc('')
+    setSubmitted(false)
+    setFormError('')
+  }
+  const openEdit = (group: SystemGroup) => {
+    setSheet({ id: group.id })
+    setBuId(group.business_unit_id)
+    setName(group.name)
+    setDesc(group.description || '')
+    setSubmitted(false)
+    setFormError('')
+  }
+  const closeSheet = () => { setSheet(null); setSubmitted(false); setFormError('') }
+
+  const buInvalid = submitted && !sheet?.id && !buId
   const nameInvalid = submitted && !name.trim()
 
-  const handleAdd = async () => {
+  const handleSave = async () => {
     setSubmitted(true)
-    if (!buId || !name.trim()) return
+    if ((!sheet?.id && !buId) || !name.trim()) return
     setSaving(true)
+    setFormError('')
     try {
-      await apiFetch(`/api/v1/clients/${clientId}/system-groups`, {
-        method: 'POST',
-        body: JSON.stringify({ name: name.trim(), description: desc.trim() || undefined, business_unit_id: buId }),
-      })
-      setShowForm(false); setBuId(''); setName(''); setDesc(''); setSubmitted(false)
+      if (sheet?.id) {
+        await apiFetch(`/api/v1/clients/${clientId}/system-groups/${sheet.id}`, {
+          method: 'PUT',
+          body: JSON.stringify({ name: name.trim(), description: desc.trim() || undefined }),
+        })
+      } else {
+        await apiFetch(`/api/v1/clients/${clientId}/system-groups`, {
+          method: 'POST',
+          body: JSON.stringify({ name: name.trim(), description: desc.trim() || undefined, business_unit_id: buId }),
+        })
+      }
+      closeSheet()
       onRefresh()
-    } catch (e: any) { alert(e.message) } finally { setSaving(false) }
-  }
-
-  const handleEdit = async (sg: SystemGroup, newName: string) => {
-    await apiFetch(`/api/v1/clients/${clientId}/system-groups/${sg.id}`, {
-      method: 'PUT', body: JSON.stringify({ name: newName }),
-    })
-    setEditId(null); onRefresh()
+    } catch (e: any) {
+      setFormError(e.message || 'Could not save the system group')
+    } finally { setSaving(false) }
   }
 
   const handleDelete = async () => {
@@ -560,100 +690,102 @@ const SystemGroupsTab: FC<{
     setDeleteLoading(true)
     try {
       await apiFetch(`/api/v1/clients/${clientId}/system-groups/${deleteTarget.id}`, { method: 'DELETE' })
-      setDeleteTarget(null); onRefresh()
-    } catch (e: any) { alert(e.message) } finally { setDeleteLoading(false) }
+      setDeleteTarget(null)
+      onRefresh()
+    } catch (e: any) { setFormError(e.message || 'Could not delete the system group') } finally { setDeleteLoading(false) }
   }
 
-  const getBuName = (id: string) => businessUnits.find((b) => b.id === id)?.name || id
+  const unitName = (unitId: string) => businessUnits.find((unit) => unit.id === unitId)?.name || 'Unknown unit'
 
-  if (businessUnits.length === 0) return (
-      <EmptyState title="No business units yet" message="Add at least one business unit before creating system groups." />
-  )
+  if (businessUnits.length === 0) {
+    return <EmptyState title="No business units yet" message="Add at least one business unit before creating system groups." />
+  }
 
   return (
-      <div className="space-y-4">
-        <div className="flex justify-end">
-          {canManage && (
-            <Button onClick={() => setShowForm(true)} className="text-sm flex items-center gap-2" variant="default">
-              <Plus size={14} /> Add System Group
-            </Button>
-          )}
-        </div>
-        {showForm && (
-            <div className="sh-card p-4 space-y-3 border-l-4 border-l-accent">
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="sh-label">Business Unit <span className="text-[#EF4444]">*</span></label>
-                  <AppSelect className={`w-full ${buInvalid ? 'border-[#EF4444]' : ''}`} aria-label="Business unit"
-                    value={buId} onValueChange={setBuId} placeholder="Select business unit..."
-                    options={businessUnits.map((bu) => ({ value: bu.id, label: bu.name }))} />
-                  {buInvalid && <p className="text-xs text-[#EF4444] mt-1">Required</p>}
-                </div>
-                <div>
-                  <label className="sh-label">Group Name <span className="text-[#EF4444]">*</span></label>
-                  <input type="text" className={`sh-input w-full ${nameInvalid ? 'border-[#EF4444] ring-1 ring-[#EF4444]' : ''}`}
-                         placeholder="e.g. Database Cluster" value={name} onChange={(e) => setName(e.target.value)} />
-                  {nameInvalid && <p className="text-xs text-[#EF4444] mt-1">Required</p>}
-                </div>
-              </div>
-              <div>
-                <label className="sh-label">Description</label>
-                <Input type="text" className="w-full" placeholder="Optional description"
-                       value={desc} onChange={(e) => setDesc(e.target.value)} />
-              </div>
-              <div className="flex items-center gap-2">
-                <Button onClick={handleAdd} disabled={saving} className="text-sm flex items-center gap-2" variant="default">
-                  {saving ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />} Save
-                </Button>
-                <Button onClick={() => { setShowForm(false); setBuId(''); setName(''); setDesc(''); setSubmitted(false) }} className="text-sm" variant="ghost">Cancel</Button>
-              </div>
-            </div>
+    <div className="space-y-4">
+      <div className="flex justify-end">
+        {canManage && (
+          <Button onClick={openAdd} className="text-sm flex items-center gap-2" variant="default">
+            <Plus size={14} /> Add System Group
+          </Button>
         )}
-        {systemGroups.length === 0 && !showForm ? (
-            <EmptyState title="No system groups" message="Create system groups under your business units." />
-        ) : (
-            <div className="sh-card overflow-hidden">
-              <table className="sh-table">
-                <thead>
-                <tr>
-                  {['Group Name', 'Business Unit', 'Description', ...(canManage ? ['Actions'] : [])].map((h) => (
-                      <th key={h}>{h}</th>
-                  ))}
-                </tr>
-                </thead>
-                <tbody>
-                {systemGroups.map((sg) => (
-                    <tr key={sg.id}>
-                      <td>
-                        {editId === sg.id ? (
-                            <InlineEdit value={sg.name} onSave={(v) => handleEdit(sg, v)} onCancel={() => setEditId(null)} />
-                        ) : (
-                            <p className="text-body-sm font-medium text-[#1C1917]">{sg.name}</p>
-                        )}
-                      </td>
-                      <td>
-                        <span className="text-caption px-2 py-0.5 bg-[#EFEBE4] text-[#57534E] rounded-md">{getBuName(sg.business_unit_id)}</span>
-                      </td>
-                      <td className="text-[#57534E]">{sg.description || '-'}</td>
-                      {canManage && (
-                        <td>
-                          <div className="flex items-center gap-1">
-                            <button onClick={() => setEditId(sg.id)} className="p-1.5 rounded-md text-[#57534E] hover:bg-[#EFEBE4] hover:text-[#171717]"><Pencil size={14} /></button>
-                            <button onClick={() => setDeleteTarget(sg)} className="p-1.5 rounded-md text-[#57534E] hover:bg-[#FEF2F2] hover:text-[#EF4444]"><Trash2 size={14} /></button>
-                          </div>
-                        </td>
-                      )}
-                    </tr>
-                ))}
-                </tbody>
-              </table>
-            </div>
-        )}
-        <DangerConfirmModal isOpen={!!deleteTarget} title="Delete System Group"
-                            description={`Deleting "${deleteTarget?.name}" will also delete all assets under it. This action cannot be undone.`}
-                            confirmLabel="Delete System Group" nameToType={deleteTarget?.name || ''}
-                            onConfirm={handleDelete} onCancel={() => setDeleteTarget(null)} loading={deleteLoading} />
       </div>
+      {systemGroups.length === 0 ? (
+        <EmptyState title="No system groups" message="Create system groups under your business units." />
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="sh-table min-w-[640px]">
+            <thead>
+              <tr>
+                {['Group name', 'Business unit', 'Description', ...(canManage ? ['Actions'] : [])].map((heading) => (
+                  <th key={heading}>{heading}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {systemGroups.map((group) => (
+                <tr key={group.id}>
+                  <td className="font-medium">{group.name}</td>
+                  <td className="text-[#44403C]">{unitName(group.business_unit_id)}</td>
+                  <td className="text-[#44403C]">{group.description || 'None'}</td>
+                  {canManage && (
+                    <td>
+                      <div className="flex items-center">
+                        <button type="button" aria-label={`Edit ${group.name}`} onClick={() => openEdit(group)} className="p-1.5 text-[#57534E] hover:text-[#171717]"><Pencil size={14} /></button>
+                        <button type="button" aria-label={`Delete ${group.name}`} onClick={() => setDeleteTarget(group)} className="p-1.5 text-[#57534E] hover:text-[#B91C1C]"><Trash2 size={14} /></button>
+                      </div>
+                    </td>
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <FormSheet
+        open={!!sheet}
+        title={sheet?.id ? 'Edit system group' : 'Add system group'}
+        description="A system group sits under one business unit."
+        submitLabel={sheet?.id ? 'Save changes' : 'Save'}
+        saving={saving}
+        onClose={closeSheet}
+        onSubmit={handleSave}
+      >
+        {sheet?.id ? (
+          <Field label="Business unit">
+            <p className="text-[13px] text-[#1C1917]">{unitName(buId)}</p>
+          </Field>
+        ) : (
+          <Field label="Business unit" required error={buInvalid ? 'Business unit is required' : ''}>
+            <AppSelect
+              className={`w-full ${buInvalid ? 'border-[#B91C1C]' : ''}`}
+              aria-label="Business unit"
+              value={buId}
+              onValueChange={setBuId}
+              placeholder="Select business unit"
+              options={businessUnits.map((unit) => ({ value: unit.id, label: unit.name }))}
+            />
+          </Field>
+        )}
+        <Field label="Group name" required error={nameInvalid ? 'Group name is required' : ''}>
+          <input className={inputClass(nameInvalid)} value={name} onChange={(event) => setName(event.target.value)} placeholder="e.g. Database cluster" />
+        </Field>
+        <Field label="Description">
+          <Input value={desc} onChange={(event) => setDesc(event.target.value)} placeholder="Optional description" />
+        </Field>
+        {formError && <p className="text-xs text-[#B91C1C]">{formError}</p>}
+      </FormSheet>
+      <DangerConfirmModal
+        isOpen={!!deleteTarget}
+        title="Delete System Group"
+        description={`Deleting "${deleteTarget?.name}" will also delete all assets under it. This action cannot be undone.`}
+        confirmLabel="Delete System Group"
+        nameToType={deleteTarget?.name || ''}
+        onConfirm={handleDelete}
+        onCancel={() => setDeleteTarget(null)}
+        loading={deleteLoading}
+      />
+    </div>
   )
 }
 
@@ -674,36 +806,27 @@ const EMPTY_ASSET: AssetFormData = {
 }
 
 const AssetsTab: FC<{
-  clientId: string; assets: Asset[]
-  businessUnits: BusinessUnit[]; systemGroups: SystemGroup[]; onRefresh: () => void
+  clientId: string
+  assets: Asset[]
+  businessUnits: BusinessUnit[]
+  systemGroups: SystemGroup[]
+  onRefresh: () => void
   systemTypeMap: Record<string, { enum: string; versions: string[] }>
 }> = ({ clientId, assets, businessUnits, systemGroups, onRefresh, systemTypeMap }) => {
   const navigate = useNavigate()
   const { user } = useAuth()
-  // Matches assets.py's write_access: Operator can register assets like
-  // an admin (just not create the client itself). Delete stays
-  // admin-only everywhere, per the universal delete rule.
   const canAddAsset = user?.role === 'PLATFORM_ADMIN' || user?.role === 'CLIENT_ADMIN' || user?.role === 'OPERATOR'
   const canDelete = user?.role === 'PLATFORM_ADMIN' || user?.role === 'CLIENT_ADMIN'
-  const [showForm, setShowForm] = useState(false)
+  const [sheet, setSheet] = useState<null | { id?: string }>(null)
   const [form, setForm] = useState<AssetFormData>(EMPTY_ASSET)
   const [saving, setSaving] = useState(false)
   const [submitted, setSubmitted] = useState(false)
-  const [editTarget, setEditTarget] = useState<Asset | null>(null)
+  const [formError, setFormError] = useState('')
   const [deleteTarget, setDeleteTarget] = useState<Asset | null>(null)
   const [deleteLoading, setDeleteLoading] = useState(false)
 
-  const set = (f: keyof AssetFormData) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    setForm((prev) => {
-      const updated = { ...prev, [f]: e.target.value }
-      if (f === 'business_unit_id') updated.system_group_id = ''
-      return updated
-    })
-  }
-
-  const filteredSGs = systemGroups.filter((sg) => sg.business_unit_id === form.business_unit_id)
+  const filteredGroups = systemGroups.filter((group) => group.business_unit_id === form.business_unit_id)
   const availableVersions = form.system_category ? (systemTypeMap[form.system_category]?.versions || []) : []
-
   const hostnameInvalid = submitted && !form.hostname.trim()
   const machineIdInvalid = submitted && !form.machine_id.trim()
   const buInvalid = submitted && !form.business_unit_id
@@ -711,47 +834,55 @@ const AssetsTab: FC<{
   const osInvalid = submitted && !form.os_version
   const systemCatInvalid = submitted && !form.system_category
 
-  const handleSave = async () => {
-    setSubmitted(true)
-    if (!form.hostname.trim() || !form.machine_id.trim() || !form.business_unit_id ||
-        !form.system_group_id || !form.os_version || !form.system_category) return
-    setSaving(true)
-    try {
-      const systemTypeEnum = systemTypeMap[form.system_category]?.enum || 'other'
-      const payload = {
-        hostname: form.hostname.trim(),
-        machine_id: form.machine_id.trim(),
-        os_version: form.os_version,
-        system_type: systemTypeEnum,
-        system_group_id: form.system_group_id,
-        tenant_id: clientId,
-      }
-      if (editTarget) {
-        await apiFetch(`/api/v1/assets/${editTarget.id}`, { method: 'PUT', body: JSON.stringify(payload) })
-        setEditTarget(null)
-      } else {
-        await apiFetch(`/api/v1/assets/`, { method: 'POST', body: JSON.stringify(payload) })
-      }
-      setShowForm(false); setForm(EMPTY_ASSET); setSubmitted(false)
-      onRefresh()
-    } catch (e: any) {
-      alert(typeof e.message === 'string' ? e.message : 'Failed to save asset')
-    } finally { setSaving(false) }
+  const closeSheet = () => { setSheet(null); setForm(EMPTY_ASSET); setSubmitted(false); setFormError('') }
+
+  const openAdd = () => {
+    setSheet({})
+    setForm(EMPTY_ASSET)
+    setSubmitted(false)
+    setFormError('')
   }
 
   const openEdit = (asset: Asset) => {
-    const sg = systemGroups.find((s) => s.id === asset.system_group_id)
-    const cat = matchSystemCategory(asset.os_version, systemTypeMap)
+    const group = systemGroups.find((item) => item.id === asset.system_group_id)
     setForm({
       hostname: asset.hostname || '',
       machine_id: asset.machine_id || '',
       os_version: asset.os_version || '',
-      system_category: cat,
-      business_unit_id: sg?.business_unit_id || '',
+      system_category: matchSystemCategory(asset.os_version, systemTypeMap),
+      business_unit_id: group?.business_unit_id || '',
       system_group_id: asset.system_group_id || '',
     })
-    setEditTarget(asset)
-    setShowForm(true)
+    setSheet({ id: asset.id })
+    setSubmitted(false)
+    setFormError('')
+  }
+
+  const handleSave = async () => {
+    setSubmitted(true)
+    if (!form.hostname.trim() || !form.machine_id.trim() || !form.business_unit_id
+      || !form.system_group_id || !form.os_version || !form.system_category) return
+    setSaving(true)
+    setFormError('')
+    try {
+      const payload = {
+        hostname: form.hostname.trim(),
+        machine_id: form.machine_id.trim(),
+        os_version: form.os_version,
+        system_type: systemTypeMap[form.system_category]?.enum || 'other',
+        system_group_id: form.system_group_id,
+        tenant_id: clientId,
+      }
+      if (sheet?.id) {
+        await apiFetch(`/api/v1/assets/${sheet.id}`, { method: 'PUT', body: JSON.stringify(payload) })
+      } else {
+        await apiFetch('/api/v1/assets/', { method: 'POST', body: JSON.stringify(payload) })
+      }
+      closeSheet()
+      onRefresh()
+    } catch (e: any) {
+      setFormError(typeof e.message === 'string' ? e.message : 'Could not save the asset')
+    } finally { setSaving(false) }
   }
 
   const handleDelete = async () => {
@@ -759,282 +890,132 @@ const AssetsTab: FC<{
     setDeleteLoading(true)
     try {
       await apiFetch(`/api/v1/assets/${deleteTarget.id}`, { method: 'DELETE' })
-      setDeleteTarget(null); onRefresh()
-    } catch (e: any) { alert(e.message) } finally { setDeleteLoading(false) }
+      setDeleteTarget(null)
+      onRefresh()
+    } catch (e: any) { setFormError(e.message || 'Could not delete the asset') } finally { setDeleteLoading(false) }
   }
 
-  const getSGName = (id?: string) => systemGroups.find((s) => s.id === id)?.name || '-'
-  const getBUName = (sgId?: string) => {
-    const sg = systemGroups.find((s) => s.id === sgId)
-    return businessUnits.find((b) => b.id === sg?.business_unit_id)?.name || '-'
+  const groupName = (id?: string) => systemGroups.find((group) => group.id === id)?.name || ''
+  const unitName = (groupId?: string) => {
+    const group = systemGroups.find((item) => item.id === groupId)
+    return businessUnits.find((unit) => unit.id === group?.business_unit_id)?.name || ''
   }
 
-  const inp = (invalid: boolean) => `sh-input w-full ${invalid ? 'border-[#EF4444] ring-1 ring-[#EF4444]' : ''}`
-
-  if (businessUnits.length === 0) return (
-      <EmptyState title="No business units yet" message="Add at least one business unit and system group before registering assets." />
-  )
-
-  if (systemGroups.length === 0) return (
-      <EmptyState title="No system groups yet" message="Add at least one system group before registering assets." />
-  )
+  if (businessUnits.length === 0) {
+    return <EmptyState title="No business units yet" message="Add at least one business unit and system group before registering assets." />
+  }
+  if (systemGroups.length === 0) {
+    return <EmptyState title="No system groups yet" message="Add at least one system group before registering assets." />
+  }
 
   return (
-      <div className="space-y-4">
-        <div className="flex justify-end">
-          {canAddAsset && (
-            <Button onClick={() => { setEditTarget(null); setForm(EMPTY_ASSET); setShowForm(true) }}
-                    className="text-sm flex items-center gap-2" variant="default">
-              <Plus size={14} /> Register Asset
-            </Button>
-          )}
+    <div className="space-y-4">
+      <div className="flex justify-end">
+        {canAddAsset && (
+          <Button onClick={openAdd} className="text-sm flex items-center gap-2" variant="default">
+            <Plus size={14} /> Register Asset
+          </Button>
+        )}
+      </div>
+      {assets.length === 0 ? (
+        <EmptyState title="No assets registered" message="Register assets under system groups." />
+      ) : (
+        <div className="grid grid-cols-1 items-stretch gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {assets.map((asset) => {
+            const score = asset.has_analysis ? displayedHealthScore(asset.analysis_score, asset.analysis_status) : null
+            const systemType = getSystemTypeLabel(asset.os_version, systemTypeMap)
+            return (
+              <AssetCard
+                key={asset.id}
+                hostname={asset.hostname}
+                href={`/assets/${asset.id}`}
+                status={asset.status}
+                score={score}
+                grade={asset.has_analysis ? getAnalysisStatusLabel(asset.analysis_status, asset.analysis_grade) : 'No data'}
+                lastSample={asset.analysis_last_run ? formatRelativeTime(asset.analysis_last_run) : 'Never'}
+                machineId={asset.machine_id}
+                osVersion={asset.os_version}
+                systemType={systemType === '-' ? undefined : systemType}
+                businessUnit={unitName(asset.system_group_id)}
+                systemGroup={groupName(asset.system_group_id)}
+                onView={() => navigate(`/assets/${asset.id}`)}
+                onEdit={canAddAsset ? () => openEdit(asset) : undefined}
+                onDelete={canDelete ? () => setDeleteTarget(asset) : undefined}
+              />
+            )
+          })}
         </div>
-
-        {showForm && (
-            <div className="sh-card p-5 space-y-4 border-l-4 border-l-accent">
-              <h3 className="text-h3 text-[#1C1917]">{editTarget ? 'Edit Asset' : 'Register New Asset'}</h3>
-
-              <div>
-                <p className="text-xs font-semibold text-[#57534E]  mb-3">Location</p>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="sh-label">Business Unit <span className="text-[#EF4444]">*</span></label>
-                    <AppSelect className={`w-full ${buInvalid ? 'border-[#EF4444]' : ''}`} aria-label="Business unit"
-                      value={form.business_unit_id}
-                      onValueChange={(v) => setForm((prev) => ({ ...prev, business_unit_id: v, system_group_id: '' }))}
-                      placeholder="Select business unit..."
-                      options={businessUnits.map((bu) => ({ value: bu.id, label: bu.name }))} />
-                    {buInvalid && <p className="text-xs text-[#EF4444] mt-1">Required</p>}
-                  </div>
-                  <div>
-                    <label className="sh-label">System Group <span className="text-[#EF4444]">*</span></label>
-                    <AppSelect className={`w-full ${sgInvalid ? 'border-[#EF4444]' : ''}`} aria-label="System group"
-                      value={form.system_group_id}
-                      onValueChange={(v) => setForm((prev) => ({ ...prev, system_group_id: v }))}
-                      disabled={!form.business_unit_id}
-                      placeholder={form.business_unit_id ? 'Select system group...' : 'Select business unit first'}
-                      options={filteredSGs.map((sg) => ({ value: sg.id, label: sg.name }))} />
-                    {sgInvalid && <p className="text-xs text-[#EF4444] mt-1">Required</p>}
-                  </div>
-                </div>
-              </div>
-
-              <div>
-                <p className="text-xs font-semibold text-[#57534E] mb-3">System information</p>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="sh-label">Hostname <span className="text-[#EF4444]">*</span></label>
-                    <input type="text" className={inp(hostnameInvalid)} placeholder="e.g. aix-prod-01"
-                           value={form.hostname} onChange={set('hostname')} />
-                    {hostnameInvalid && <p className="text-xs text-[#EF4444] mt-1">Required</p>}
-                  </div>
-                  <div>
-                    <label className="sh-label">Machine ID <span className="text-[#EF4444]">*</span></label>
-                    <input type="text" className={inp(machineIdInvalid)} placeholder="e.g. 00AABBCCDDEE"
-                           value={form.machine_id} onChange={set('machine_id')} />
-                    {machineIdInvalid && <p className="text-xs text-[#EF4444] mt-1">Required</p>}
-                  </div>
-                  <div>
-                    <label className="sh-label">System Type <span className="text-[#EF4444]">*</span></label>
-                    <AppSelect className={`w-full ${systemCatInvalid ? 'border-[#EF4444]' : ''}`} aria-label="System type"
-                      value={form.system_category}
-                      onValueChange={(v) => setForm((prev) => ({ ...prev, system_category: v, os_version: '' }))}
-                      placeholder="Select system type..."
-                      options={Object.keys(systemTypeMap).map((t) => ({ value: t, label: t }))} />
-                    {systemCatInvalid && <p className="text-xs text-[#EF4444] mt-1">Required</p>}
-                  </div>
-                  <div>
-                    <label className="sh-label">OS Version <span className="text-[#EF4444]">*</span></label>
-                    <AppSelect className={`w-full ${osInvalid ? 'border-[#EF4444]' : ''}`} aria-label="OS version"
-                      value={form.os_version}
-                      onValueChange={(v) => setForm((prev) => ({ ...prev, os_version: v }))}
-                      disabled={!form.system_category}
-                      placeholder={form.system_category ? 'Select OS version...' : 'Select system type first'}
-                      options={availableVersions.map((v) => ({ value: v, label: v }))} />
-                    {osInvalid && <p className="text-xs text-[#EF4444] mt-1">Required</p>}
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2 pt-2">
-                <Button onClick={handleSave} disabled={saving} className="text-sm flex items-center gap-2" variant="default">
-                  {saving ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
-                  {editTarget ? 'Save Changes' : 'Register Asset'}
-                </Button>
-                <Button onClick={() => { setShowForm(false); setEditTarget(null); setForm(EMPTY_ASSET); setSubmitted(false) }}
-                        className="text-sm" variant="ghost">Cancel</Button>
-              </div>
-            </div>
-        )}
-
-        {assets.length === 0 && !showForm ? (
-            <EmptyState title="No assets registered" message="Register assets under system groups." />
-        ) : assets.length > 0 && (
-            <div className="sh-card overflow-hidden">
-              <div className="overflow-x-auto">
-              <table className="sh-table min-w-[760px]">
-                <thead>
-                <tr>
-                  {['Hostname', 'Machine ID', 'System Type', 'OS Version', 'Business Unit', 'System Group', 'Status', 'Actions'].map((h) => (
-                      <th key={h}>{h}</th>
-                  ))}
-                </tr>
-                </thead>
-                <tbody>
-                {assets.map((asset) => (
-                    <tr key={asset.id}>
-                      <td>{asset.hostname}</td>
-                      <td className="text-[#57534E]">{asset.machine_id || '-'}</td>
-                      <td className="text-[#57534E]">{getSystemTypeLabel(asset.os_version, systemTypeMap)}</td>
-                      <td className="text-[#57534E]">{asset.os_version || '-'}</td>
-                      <td className="text-[#57534E]">{getBUName(asset.system_group_id)}</td>
-                      <td className="text-[#57534E]">{getSGName(asset.system_group_id)}</td>
-                      <td>
-                        {!asset.has_analysis ? (
-                            <span className="inline-block px-2 py-0.5 text-caption rounded-md font-medium bg-[#EFEBE4] text-[#57534E]">No data</span>
-                        ) : (
-                            <span className={`inline-block px-2 py-0.5 text-caption rounded-md font-medium ${getAnalysisStatusClass(asset.analysis_status, asset.analysis_grade)}`}>
-                          {getAnalysisStatusLabel(asset.analysis_status, asset.analysis_grade)}
-                        </span>
-                        )}
-                      </td>
-                      <td>
-                        <div className="flex items-center gap-1">
-                          <button onClick={() => navigate(`/assets/${asset.id}`)} className="p-1.5 rounded-md text-[#57534E] hover:bg-[#EFEBE4] hover:text-[#171717]" title="View"><Eye size={14} /></button>
-                          {canAddAsset && (
-                            <button onClick={() => openEdit(asset)} className="p-1.5 rounded-md text-[#57534E] hover:bg-[#EFEBE4] hover:text-[#171717]" title="Edit"><Pencil size={14} /></button>
-                          )}
-                          {canDelete && (
-                            <button onClick={() => setDeleteTarget(asset)} className="p-1.5 rounded-md text-[#57534E] hover:bg-[#FEF2F2] hover:text-[#EF4444]" title="Delete"><Trash2 size={14} /></button>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                ))}
-                </tbody>
-              </table>
-              </div>
-            </div>
-        )}
-
-        <DangerConfirmModal isOpen={!!deleteTarget} title="Delete Asset"
-                            description={`Are you sure you want to delete asset "${deleteTarget?.hostname}"? This permanently removes the asset and all diagnostic output files, analyses, metrics and alerts linked to it. This action cannot be undone.`}
-                            confirmLabel="Delete Asset" nameToType={deleteTarget?.hostname || ''}
-                            onConfirm={handleDelete} onCancel={() => setDeleteTarget(null)} loading={deleteLoading} />
-      </div>
-  )
-}
-
-// ─── Activity Tab ─────────────────────────────────────────────────
-
-const ActivityTab: FC<{
-  clientName: string
-  createdAt: string
-  clientId: string
-  analysisActivity: any[]
-  businessUnits: BusinessUnit[]
-  systemGroups: SystemGroup[]
-  assets: Asset[]
-}> = ({ clientName, createdAt, clientId, analysisActivity, businessUnits, systemGroups, assets }) => {
-  const [logs, setLogs] = useState<any[]>([])
-
-  useEffect(() => {
-    // Audit router is /api/v1/audit/. The previous /audit/logs URL silently
-    // failed, which is why activity appeared empty during UAT.
-    apiFetch('/api/v1/audit/?page_size=100')
-      .then((data) => setLogs(data.items || []))
-      .catch(() => setLogs([]))
-  }, [])
-
-  const CLIENT_ACTIVITY_RESOURCES = new Set(['client', 'business_unit', 'system_group', 'asset', 'diagnostic_upload', 'asset_analysis'])
-  const clientLogs = logs.filter((l) => {
-    const resourceType = String(l.resource_type || '').toLowerCase()
-    if (!CLIENT_ACTIVITY_RESOURCES.has(resourceType)) return false
-    const action = String(l.action || '').toLowerCase()
-    if (!['create', 'update', 'delete'].includes(action)) return false
-    const details = typeof l.details === 'string' ? l.details : JSON.stringify(l.details || {})
-    const haystack = `${l.tenant_id || ''} ${l.resource_id || ''} ${resourceType} ${details}`.toLowerCase()
-    return haystack.includes(clientId.toLowerCase()) || haystack.includes(clientName.toLowerCase())
-  })
-
-  const domainEvents: any[] = [
-    ...businessUnits.flatMap((bu) => {
-      const rows: any[] = []
-      if (bu.created_at) rows.push({ id: `bu-created-${bu.id}`, type: 'CREATE', description: `Business unit "${bu.name}" was created`, user: 'Client administration', timestamp: bu.created_at })
-      if (bu.updated_at && bu.created_at && new Date(bu.updated_at).getTime() - new Date(bu.created_at).getTime() > 1000) rows.push({ id: `bu-updated-${bu.id}`, type: 'UPDATE', description: `Business unit "${bu.name}" was updated`, user: 'Client administration', timestamp: bu.updated_at })
-      return rows
-    }),
-    ...systemGroups.flatMap((sg) => {
-      const rows: any[] = []
-      if (sg.created_at) rows.push({ id: `sg-created-${sg.id}`, type: 'CREATE', description: `System group "${sg.name}" was created`, user: 'Client administration', timestamp: sg.created_at })
-      if (sg.updated_at && sg.created_at && new Date(sg.updated_at).getTime() - new Date(sg.created_at).getTime() > 1000) rows.push({ id: `sg-updated-${sg.id}`, type: 'UPDATE', description: `System group "${sg.name}" was updated`, user: 'Client administration', timestamp: sg.updated_at })
-      return rows
-    }),
-    ...assets.flatMap((asset) => {
-      const rows: any[] = []
-      if (asset.created_at) rows.push({ id: `asset-created-${asset.id}`, type: 'CREATE', description: `Asset "${asset.hostname}" was registered`, user: 'Asset management', timestamp: asset.created_at })
-      if (asset.updated_at && asset.created_at && new Date(asset.updated_at).getTime() - new Date(asset.created_at).getTime() > 1000) rows.push({ id: `asset-updated-${asset.id}`, type: 'UPDATE', description: `Asset "${asset.hostname}" was updated`, user: 'Asset management', timestamp: asset.updated_at })
-      return rows
-    }),
-  ]
-
-  const auditedResourceIds = new Set(clientLogs.map((l) => String(l.resource_id || '')))
-  const fallbackDomainEvents = domainEvents.filter((event) => {
-    const id = String(event.id || '')
-    const resourceId = id.replace(/^(bu|sg|asset)-(created|updated)-/, '')
-    return !auditedResourceIds.has(resourceId)
-  })
-
-  const events = [
-    { id: 'created', type: 'CREATE', description: `Client "${clientName}" was created`, user: 'System', timestamp: createdAt },
-    ...fallbackDomainEvents,
-    ...analysisActivity,
-    ...clientLogs.map((l) => ({
-      id: `audit-${l.id}`,
-      type: String(l.action || 'ACTION').toUpperCase(),
-      description: (() => {
-        const d = typeof l.details === 'object' && l.details ? l.details : {}
-        const action = String(l.action || 'updated').toLowerCase()
-        const label = String(l.resource_type || 'activity').replaceAll('_', ' ')
-        const name = d.client_name || d.name || d.hostname || d.filename
-        const changedFields = d.changes && typeof d.changes === 'object' ? Object.keys(d.changes).filter((key) => d.changes[key] !== undefined) : []
-        const changeText = action === 'update' && changedFields.length ? ` (${changedFields.map((key) => key.replaceAll('_', ' ')).join(', ')})` : ''
-        return `${label.charAt(0).toUpperCase() + label.slice(1)}${name ? ` "${name}"` : ''} was ${action === 'create' ? 'created' : action === 'delete' ? 'deleted' : 'updated'}${changeText}`
-      })(),
-      user: l.user_email || 'System',
-      timestamp: l.created_at || l.timestamp,
-    })),
-  ].filter((e) => e.timestamp)
-    .filter((e, index, all) => all.findIndex(x => x.id === e.id) === index)
-    .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
-
-  const getColor = (type: string) => ({ CREATE: 'bg-emerald-500', PASS: 'bg-emerald-500', HEALTHY: 'bg-emerald-500', LOW: 'bg-blue-500', MODERATE: 'bg-amber-500', WARNING: 'bg-amber-500', UPDATE: 'bg-amber-500', CRITICAL: 'bg-red-500', DELETE: 'bg-red-500', LOGIN: 'bg-blue-500' }[type] || 'bg-[#57534E]')
-  const getIcon = (type: string) => type === 'CREATE' ? <CheckCircle size={12} /> : type === 'DELETE' ? <XCircle size={12} /> : <Activity size={12} />
-
-  return (
-      <div className="sh-card p-6">
-        {events.length === 0 ? (
-            <EmptyState title="No activity yet" />
-        ) : (
-            <div className="relative space-y-0 before:absolute before:left-[13px] before:top-3 before:bottom-3 before:w-[2px] before:bg-[#E7E3DC]">
-              {events.map((event) => (
-                  <div key={event.id} className="relative flex items-start gap-4 py-3">
-                    <div className={`relative z-10 w-7 h-7 rounded-lg ${getColor(event.type)} flex items-center justify-center text-white flex-shrink-0`}>
-                      {getIcon(event.type)}
-                    </div>
-                    <div className="flex-1">
-                      <p className="text-body-sm text-[#1C1917]">{event.description}</p>
-                      <div className="flex items-center gap-2 mt-1">
-                        <span className="text-caption text-[#57534E]">{event.user}</span>
-                        <span className="text-caption text-[#6B6560]">·</span>
-                        <span className="text-caption text-[#6B6560]">{formatRelativeTime(event.timestamp)}</span>
-                      </div>
-                    </div>
-                  </div>
-              ))}
-            </div>
-        )}
-      </div>
+      )}
+      <FormSheet
+        open={!!sheet}
+        title={sheet?.id ? 'Edit asset' : 'Register asset'}
+        description="Place the asset in a system group and record how it identifies itself."
+        submitLabel={sheet?.id ? 'Save changes' : 'Register asset'}
+        saving={saving}
+        onClose={closeSheet}
+        onSubmit={handleSave}
+      >
+        <Field label="Business unit" required error={buInvalid ? 'Business unit is required' : ''}>
+          <AppSelect
+            className={`w-full ${buInvalid ? 'border-[#B91C1C]' : ''}`}
+            aria-label="Business unit"
+            value={form.business_unit_id}
+            onValueChange={(value) => setForm((prev) => ({ ...prev, business_unit_id: value, system_group_id: '' }))}
+            placeholder="Select business unit"
+            options={businessUnits.map((unit) => ({ value: unit.id, label: unit.name }))}
+          />
+        </Field>
+        <Field label="System group" required error={sgInvalid ? 'System group is required' : ''}>
+          <AppSelect
+            className={`w-full ${sgInvalid ? 'border-[#B91C1C]' : ''}`}
+            aria-label="System group"
+            value={form.system_group_id}
+            onValueChange={(value) => setForm((prev) => ({ ...prev, system_group_id: value }))}
+            disabled={!form.business_unit_id}
+            placeholder={form.business_unit_id ? 'Select system group' : 'Select business unit first'}
+            options={filteredGroups.map((group) => ({ value: group.id, label: group.name }))}
+          />
+        </Field>
+        <Field label="Hostname" required error={hostnameInvalid ? 'Hostname is required' : ''}>
+          <input className={inputClass(hostnameInvalid)} value={form.hostname} placeholder="e.g. aix-prod-01" onChange={(event) => setForm((prev) => ({ ...prev, hostname: event.target.value }))} />
+        </Field>
+        <Field label="Machine ID" required error={machineIdInvalid ? 'Machine ID is required' : ''}>
+          <input className={inputClass(machineIdInvalid)} value={form.machine_id} placeholder="e.g. 00AABBCCDDEE" onChange={(event) => setForm((prev) => ({ ...prev, machine_id: event.target.value }))} />
+        </Field>
+        <Field label="System type" required error={systemCatInvalid ? 'System type is required' : ''}>
+          <AppSelect
+            className={`w-full ${systemCatInvalid ? 'border-[#B91C1C]' : ''}`}
+            aria-label="System type"
+            value={form.system_category}
+            onValueChange={(value) => setForm((prev) => ({ ...prev, system_category: value, os_version: '' }))}
+            placeholder="Select system type"
+            options={Object.keys(systemTypeMap).map((type) => ({ value: type, label: type }))}
+          />
+        </Field>
+        <Field label="OS version" required error={osInvalid ? 'OS version is required' : ''}>
+          <AppSelect
+            className={`w-full ${osInvalid ? 'border-[#B91C1C]' : ''}`}
+            aria-label="OS version"
+            value={form.os_version}
+            onValueChange={(value) => setForm((prev) => ({ ...prev, os_version: value }))}
+            disabled={!form.system_category}
+            placeholder={form.system_category ? 'Select OS version' : 'Select system type first'}
+            options={availableVersions.map((version) => ({ value: version, label: version }))}
+          />
+        </Field>
+        {formError && <p className="text-xs text-[#B91C1C]">{formError}</p>}
+      </FormSheet>
+      <DangerConfirmModal
+        isOpen={!!deleteTarget}
+        title="Delete Asset"
+        description={`Are you sure you want to delete asset "${deleteTarget?.hostname}"? This permanently removes the asset and all diagnostic output files, analyses, metrics and alerts linked to it. This action cannot be undone.`}
+        confirmLabel="Delete Asset"
+        nameToType={deleteTarget?.hostname || ''}
+        onConfirm={handleDelete}
+        onCancel={() => setDeleteTarget(null)}
+        loading={deleteLoading}
+      />
+    </div>
   )
 }
 

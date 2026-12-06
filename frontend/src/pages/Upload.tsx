@@ -136,7 +136,7 @@ const AssetMatchModal: FC<AssetMatchModalProps> = ({
                     </div>}
 
                     {matchedAsset && (
-                        <div className="border border-[#A7F3D0] bg-[#ECFDF5] rounded-lg p-4">
+                        <div className="bg-[#ECFDF5] rounded-lg p-4">
                             <div className="flex items-center gap-2 mb-3">
                                 <CheckCircle2 size={18} className="text-[#047857]" />
                                 <p className="text-sm font-semibold text-[#047857]">Asset found in your inventory</p>
@@ -889,7 +889,7 @@ const Upload: FC = () => {
             </div>
 
             {matching && (
-                <div className="flex items-center gap-3 bg-[#EFF6FF] border border-[#BFDBFE] rounded-lg p-4">
+                <div className="flex items-center gap-3 bg-[#EFF6FF] rounded-lg p-4">
                     <Loader2 size={18} className="animate-spin text-[#3B82F6]" />
                     <p className="text-body-sm text-[#1D4ED8]">Searching for matching asset by Machine ID...</p>
                 </div>

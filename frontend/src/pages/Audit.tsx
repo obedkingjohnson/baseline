@@ -69,18 +69,19 @@ const formatTimestamp = (value: string) => {
 
 const humanize = (value: string | null | undefined) => {
   if (!value) return '-'
+  if (value.toLowerCase() === 'mfa_verify') return 'MFA verify'
   return value.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
 }
 
 const actionTone = (action: string) => {
   switch (action.toLowerCase()) {
-    case 'delete': return 'bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]'
-    case 'update': return 'bg-[#FEF3C7] text-[#B45309] border-[#FDE68A]'
-    case 'create': return 'bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]'
+    case 'delete': return 'bg-[#FEF2F2] text-[#B91C1C]'
+    case 'update': return 'bg-[#FEF3C7] text-[#B45309]'
+    case 'create': return 'bg-[#ECFDF5] text-[#047857]'
     case 'login':
     case 'logout':
-    case 'mfa_verify': return 'bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE]'
-    default: return 'bg-[#F7F5F2] text-[#44403C] border-[#E7E3DC]'
+    case 'mfa_verify': return 'bg-[#EFF6FF] text-[#1D4ED8]'
+    default: return 'bg-[#F7F5F2] text-[#44403C]'
   }
 }
 
@@ -401,7 +402,7 @@ const AuditPage: FC = () => {
                             </td>
                             <td className="whitespace-nowrap text-[#334155]">{formatTimestamp(log.created_at)}</td>
                             <td className="max-w-[230px] truncate" title={log.user_email || 'System'}>{log.user_email || 'System'}</td>
-                            <td><span className={`inline-flex rounded-md border px-2 py-1 text-xs font-medium ${actionTone(log.action)}`}>{humanize(log.action)}</span></td>
+                            <td><span className={`inline-flex rounded-md px-2 py-1 text-xs font-medium ${actionTone(log.action)}`}>{humanize(log.action)}</span></td>
                             <td className="text-[#44403C]">{humanize(log.resource_type)}</td>
                             <td className="text-[#334155]">{log.ip_address || '-'}</td>
                             <td className="max-w-[220px] truncate text-[#44403C]" title={log.resource_id || ''}>{log.resource_id || '-'}</td>

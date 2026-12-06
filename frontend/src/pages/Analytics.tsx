@@ -50,21 +50,21 @@ function timeAgo(dateStr: string): string {
 }
 function chipClasses(status: string, grade?: string | null): string {
   const bucket = healthGradeFrom(status, grade)
-  if (bucket === 'critical') return 'bg-[#F3E4E1] text-[#7A534E] border-[#E7D4D0]'
-  if (bucket === 'moderate') return 'bg-[#F4EBD7] text-[#7A6848] border-[#E6D7BE]'
-  if (bucket === 'low') return 'bg-[#E4EAF1] text-[#3D5278] border-[#D3DCE6]'
-  if (bucket === 'pass') return 'bg-[#E3F0E6] text-[#1F6B45] border-[#D3E4D8]'
-  return 'bg-transparent text-[#57534E] border-[#E7E3DC]'
+  if (bucket === 'critical') return 'bg-[#F3E4E1] text-[#7A534E]'
+  if (bucket === 'moderate') return 'bg-[#F4EBD7] text-[#7A6848]'
+  if (bucket === 'low') return 'bg-[#E4EAF1] text-[#3D5278]'
+  if (bucket === 'pass') return 'bg-[#E3F0E6] text-[#1F6B45]'
+  return 'bg-[#F6F4EF] text-[#57534E]'
 }
 function statusClasses(status: string): string {
   const tone = rulebookGradeTone(status)
-  if (tone) return `${tone.badge} border-transparent`
+  if (tone) return tone.badge
   const bucket = healthGrade(status)
-  if (bucket === 'critical') return 'bg-[#F3E4E1] text-[#7A534E] border-[#E7D4D0]'
-  if (bucket === 'moderate') return 'bg-[#F4EBD7] text-[#7A6848] border-[#E6D7BE]'
-  if (bucket === 'low') return 'bg-[#E4EAF1] text-[#3D5278] border-[#D3DCE6]'
-  if (bucket === 'pass') return 'bg-[#E3F0E6] text-[#1F6B45] border-[#D3E4D8]'
-  return 'bg-slate-50 text-slate-500 border-slate-200'
+  if (bucket === 'critical') return 'bg-[#F3E4E1] text-[#7A534E]'
+  if (bucket === 'moderate') return 'bg-[#F4EBD7] text-[#7A6848]'
+  if (bucket === 'low') return 'bg-[#E4EAF1] text-[#3D5278]'
+  if (bucket === 'pass') return 'bg-[#E3F0E6] text-[#1F6B45]'
+  return 'bg-slate-50 text-slate-500'
 }
 function dotClass(status: string, grade?: string | null): string {
   const tone = rulebookGradeTone(grade || status)
@@ -370,7 +370,7 @@ const AssetHealthStrip: FC<{row: AssetHealthRow; expanded: boolean; onToggle:()=
             const status = category?.status || 'not_assessed'
             const grade = category?.grade
             if (healthGradeFrom(status, grade) === 'not_assessed') return []
-            return [<div key={cat.key} title={`${cat.label}: ${shownStatus(status, grade)}`} className={`flex h-6 items-center justify-center gap-1 rounded-md border px-1.5 ${chipClasses(status, grade)}`}><span className={`h-1.5 w-1.5 shrink-0 rounded-full ${dotClass(status, grade)}`}/><span className="whitespace-nowrap text-[11px] font-medium">{cat.shortLabel}</span></div>]
+            return [<div key={cat.key} title={`${cat.label}: ${shownStatus(status, grade)}`} className={`flex h-6 items-center justify-center gap-1 rounded-md px-1.5 ${chipClasses(status, grade)}`}><span className={`h-1.5 w-1.5 shrink-0 rounded-full ${dotClass(status, grade)}`}/><span className="whitespace-nowrap text-[11px] font-medium">{cat.shortLabel}</span></div>]
           })}
           {AIX_HEALTH_CATEGORIES.filter((cat) => healthGradeFrom(row.categories[cat.key]?.status, row.categories[cat.key]?.grade) === 'not_assessed').length > 0 && (
             <span className="px-1 text-[12px] text-[#6B6560]">{AIX_HEALTH_CATEGORIES.filter((cat) => healthGradeFrom(row.categories[cat.key]?.status, row.categories[cat.key]?.grade) === 'not_assessed').length} not collected</span>

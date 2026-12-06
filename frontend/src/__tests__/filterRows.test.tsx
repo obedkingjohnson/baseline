@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 
 const auth: any = {
@@ -64,7 +64,7 @@ describe('inline filter rows', () => {
     expect(follows(client, status)).toBe(true)
     expect(follows(status, system)).toBe(true)
     expect(screen.queryByRole('button', { name: 'Clear filters' })).toBeNull()
-    fireEvent.click(screen.getByRole('radio', { name: 'Critical' }))
+    fireEvent.click(within(screen.getByRole('group', { name: 'Severity' })).getByRole('button', { name: 'Critical' }))
     expect(screen.getByRole('button', { name: 'Clear filters' })).toBeTruthy()
     expect(follows(system, screen.getByRole('button', { name: 'Clear filters' }))).toBe(true)
   })

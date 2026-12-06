@@ -152,7 +152,7 @@ const ROLE_PERMISSIONS: Record<string, Record<string, string[]>> = {
 
 const Toast: FC<{ message: string; type?: 'success' | 'error'; onClose: () => void }> = ({ message, type = 'success', onClose }) => (
     <motion.div initial={{ x: 100, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: 100, opacity: 0 }}
-                className={`fixed top-4 right-4 z-[8000] px-4 py-3 rounded-lg border shadow-lg flex items-center gap-2 ${type === 'success' ? 'bg-[#ECFDF5] border-[#A7F3D0] text-[#047857]' : 'bg-[#FEF2F2] border-[#FECACA] text-[#B91C1C]'}`}>
+                className={`fixed top-4 right-4 z-[8000] px-4 py-3 rounded-lg shadow-lg flex items-center gap-2 ${type === 'success' ? 'bg-[#ECFDF5] text-[#047857]' : 'bg-[#FEF2F2] text-[#B91C1C]'}`}>
       {type === 'success' ? <Check size={16} /> : <AlertCircle size={16} />}
       <span className="text-sm font-medium">{message}</span>
       <button onClick={onClose} className="ml-2 hover:opacity-70"><X size={14} /></button>
@@ -1092,7 +1092,7 @@ const UsersPage: FC = () => {
         </div>
 
         {error && (
-            <div className="mb-4 flex items-center gap-2 rounded-lg border border-[#FECACA] bg-[#FEF2F2] p-3 text-sm text-[#B91C1C]">
+            <div className="mb-4 flex items-center gap-2 rounded-lg bg-[#FEF2F2] p-3 text-sm text-[#B91C1C]">
               <AlertCircle size={16} /> {error}
             </div>
         )}
