@@ -102,6 +102,10 @@ const FEATURES = [
   { name: 'Reports', perms: ['View', 'Create', 'Export', 'Schedule'] },
   { name: 'Audit Logs', perms: ['View', 'Export'] },
   { name: 'Settings', perms: ['View Profile', 'Manage Org', 'Configure Thresholds', 'Manage Integrations'] },
+  { name: 'Live', perms: ['View'] },
+  { name: 'Dashboards', perms: ['View', 'Edit'] },
+  { name: 'Integrations', perms: ['View', 'Manage'] },
+  { name: 'Intelligence', perms: ['View'] },
 ]
 
 const ROLE_PERMISSIONS: Record<string, Record<string, string[]>> = {
@@ -116,6 +120,7 @@ const ROLE_PERMISSIONS: Record<string, Record<string, string[]>> = {
     'Reports': ['View', 'Create', 'Export', 'Schedule'],
     'Audit Logs': ['View', 'Export'],
     'Settings': ['View Profile', 'Manage Org', 'Configure Thresholds', 'Manage Integrations'],
+    'Live': ['View'], 'Dashboards': ['View', 'Edit'], 'Integrations': ['View', 'Manage'], 'Intelligence': ['View'],
   },
   CLIENT_ADMIN: {
     'Dashboard': ['View'], 'Health Analytics': ['View'],
@@ -125,6 +130,7 @@ const ROLE_PERMISSIONS: Record<string, Record<string, string[]>> = {
     'Clients': ['View', 'Edit'], 'Assets': ['View', 'Create', 'Edit'],
     'Users': ['View', 'Create', 'Edit'], 'Reports': ['View', 'Create', 'Export'],
     'Audit Logs': ['View'], 'Settings': ['View Profile', 'Manage Org', 'Configure Thresholds'],
+    'Live': ['View'], 'Dashboards': ['View', 'Edit'], 'Integrations': ['View', 'Manage'], 'Intelligence': ['View'],
   },
   OPERATOR: {
     'Dashboard': ['View'], 'Health Analytics': ['View'],
@@ -132,12 +138,14 @@ const ROLE_PERMISSIONS: Record<string, Record<string, string[]>> = {
     'File Upload': ['View', 'Upload'], 'Clients': ['View'],
     'Assets': ['View', 'Edit'], 'Users': ['View'],
     'Reports': ['View', 'Create'], 'Audit Logs': [], 'Settings': ['View Profile'],
+    'Live': ['View'], 'Dashboards': ['View', 'Edit'], 'Integrations': ['View', 'Manage'], 'Intelligence': ['View'],
   },
   READ_ONLY: {
     'Dashboard': ['View'], 'Health Analytics': ['View'],
     'Alerts': ['View'], 'Scripts': ['View'], 'File Upload': ['View'],
     'Clients': ['View'], 'Assets': ['View'], 'Users': ['View'],
     'Reports': ['View'], 'Audit Logs': [], 'Settings': ['View Profile'],
+    'Live': ['View'], 'Dashboards': ['View'], 'Integrations': ['View'], 'Intelligence': ['View'],
   },
   AUDITOR: {
     'Dashboard': ['View'], 'Health Analytics': ['View'],
@@ -145,6 +153,7 @@ const ROLE_PERMISSIONS: Record<string, Record<string, string[]>> = {
     'Clients': ['View'], 'Assets': ['View'], 'Users': ['View'],
     'Reports': ['View', 'Export'], 'Audit Logs': ['View', 'Export'],
     'Settings': ['View Profile'],
+    'Live': ['View'], 'Dashboards': ['View'], 'Integrations': ['View'], 'Intelligence': ['View'],
   },
 }
 

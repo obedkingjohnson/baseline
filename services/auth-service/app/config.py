@@ -31,6 +31,18 @@ class Settings(SharedSettings):
     MICROSOFT_CLIENT_SECRET: str = ""
     MICROSOFT_REDIRECT_URI: str = ""
 
+    # Generic OIDC. Empty issuer disables it. Microsoft sign-in is unchanged.
+    OIDC_ISSUER: str = ""
+    OIDC_CLIENT_ID: str = ""
+    OIDC_CLIENT_SECRET: str = ""
+    OIDC_REDIRECT_URI: str = ""
+
+    # SAML 2.0 POST binding. Empty IdP URL disables it.
+    SAML_IDP_SSO_URL: str = ""
+    SAML_IDP_CERT: str = ""
+    SAML_SP_ENTITY_ID: str = ""
+    SAML_ACS_URL: str = ""
+
     # MFA temp token expiry (minutes)
     mfa_temp_token_expire_minutes: int = 5
 
