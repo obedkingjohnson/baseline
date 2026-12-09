@@ -62,18 +62,26 @@ def test_series_uses_raw_for_a_short_range_and_rollups_for_a_long_one(client):
         uuid.UUID(aid), db="baseline_metrics", fetch=True,
     )
     assert rolled and float(rolled[0]["avg_value"]) == 80
+    mid = NOW - timedelta(days=3)
+    week = client.get(
+        f"/api/v1/live/assets/{aid}",
+        headers=PA,
+        params={"from": mid.isoformat(), "to": NOW.isoformat(), "metric": "cpu.used_pct"},
+    )
+    assert week.status_code == 200, week.text
+    assert week.json()["resolution"] == "5m"
     old = NOW - timedelta(days=10)
     testing.owner_sql(
         "INSERT INTO live_samples (time, asset_id, metric, series_key, value, unit) VALUES ($1, $2, 'cpu.used_pct', '', 10, '%')",
         old, uuid.UUID(aid), db="baseline_metrics",
     )
-    week = client.get(
+    long = client.get(
         f"/api/v1/live/assets/{aid}",
         headers=PA,
         params={"from": old.isoformat(), "to": NOW.isoformat(), "metric": "cpu.used_pct"},
     )
-    assert week.status_code == 200, week.text
-    assert week.json()["resolution"] == "5m"
+    assert long.status_code == 200, long.text
+    assert long.json()["resolution"] == "1h"
     fleet = client.get("/api/v1/live/fleet", headers=PA)
     assert fleet.status_code == 200
     row = [item for item in fleet.json()["assets"] if item["id"] == aid][0]
