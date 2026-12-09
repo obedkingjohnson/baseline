@@ -17,10 +17,13 @@ from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
-from app.database import get_db
+from app.database import get_db, get_metrics_db
 from app.services import collect_ingest as ingest
+from app.services import live_ingest
 from app.services.collect_ingest import CollectError
-from app.services.install_scripts import linux_install, linux_uninstall, windows_install, windows_uninstall
+from app.services.install_scripts import (
+    aix_install, aix_uninstall, linux_install, linux_uninstall, windows_install, windows_uninstall,
+)
 from services.shared import rls
 from services.shared.collection import AUTOMATED_MODES
 
@@ -64,8 +67,8 @@ class EnrolBody(BaseModel):
     @field_validator("os")
     @classmethod
     def os_ok(cls, value: str) -> str:
-        if value not in ("linux", "windows"):
-            raise ValueError("OS must be linux or windows.")
+        if value not in ("linux", "windows", "aix", "vios"):
+            raise ValueError("OS must be linux, windows, aix, or vios.")
         return value
 
     @field_validator("agent_version")
@@ -208,7 +211,42 @@ async def metrics(body: MetricsBody, request: Request, db: AsyncSession = Depend
         except Exception as exc:
             logger.warning("cadence grade skipped for %s: %s", agent["asset_id"], type(exc).__name__)
     await db.commit()
-    return {"stored": stored, "heartbeat": body.heartbeat, "graded": graded}
+    return {
+        "stored": stored, "heartbeat": body.heartbeat, "graded": graded,
+        **ingest.live_flags(agent["settings"], agent["mode"], agent.get("live_mode") or "inherit"),
+    }
+
+
+@router.post("/live")
+async def live(request: Request, db: AsyncSession = Depends(get_db),
+               metrics_db: AsyncSession = Depends(get_metrics_db),
+               x_asset_credential: str | None = Header(default=None, alias="X-Asset-Credential")) -> dict:
+    _https(request)
+    rls.set_system_request()
+    try:
+        agent = await ingest.agent_for_credential(db, x_asset_credential)
+    except CollectError as exc:
+        raise _fail(exc) from exc
+    flags = ingest.live_flags(agent["settings"], agent["mode"], agent.get("live_mode") or "inherit")
+    if agent["mode"] != "always_on":
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="This asset is not set to an always-on agent.")
+    if not flags["live_enabled"]:
+        await ingest.touch(db, agent, request.headers.get("x-agent-version") or "")
+        await db.commit()
+        return {"stored": 0, "processes": 0, **flags}
+    await _limit("live", agent["asset_id"], settings.collection_metrics_per_minute, 60)
+    raw = await request.body()
+    try:
+        samples = live_ingest.decode_live_body(raw, request.headers.get("content-encoding"))
+        stored = await live_ingest.store_live_batch(
+            metrics_db, asset_id=agent["asset_id"], client_id=agent["client_id"], samples=samples,
+        )
+    except CollectError as exc:
+        raise _fail(exc) from exc
+    await ingest.touch(db, agent, request.headers.get("x-agent-version") or "")
+    await metrics_db.commit()
+    await db.commit()
+    return {"stored": stored["metrics"], "processes": stored["processes"], **flags}
 
 
 @router.get("/package")
@@ -234,7 +272,7 @@ async def install(platform: str, request: Request, mode: str = Query(...),
                   x_enrolment_token: str | None = Header(default=None, alias="X-Enrolment-Token")) -> Response:
     _https(request)
     rls.set_system_request()
-    if platform not in ("linux", "windows") or mode not in AUTOMATED_MODES:
+    if platform not in ("linux", "windows", "aix", "vios") or mode not in AUTOMATED_MODES:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="That install target does not exist.")
     insecure = request.query_params.get("insecure") == "1" and settings.environment != "production"
     origin = _public_origin(request)
@@ -243,8 +281,12 @@ async def install(platform: str, request: Request, mode: str = Query(...),
         if not await ingest.mode_enabled(db, client_id, mode):
             raise CollectError(403, "That automatic collection mode is not enabled for this client.")
         await db.commit()
-        script = linux_install(origin, x_enrolment_token or "", mode, insecure=insecure) if platform == "linux" \
-            else windows_install(origin, x_enrolment_token or "", mode, insecure=insecure)
+        if platform == "linux":
+            script = linux_install(origin, x_enrolment_token or "", mode, insecure=insecure)
+        elif platform == "windows":
+            script = windows_install(origin, x_enrolment_token or "", mode, insecure=insecure)
+        else:
+            script = aix_install(origin, x_enrolment_token or "", mode, insecure=insecure, vios=platform == "vios")
     except CollectError as exc:
         raise _fail(exc) from exc
     except FileNotFoundError as exc:
@@ -252,7 +294,7 @@ async def install(platform: str, request: Request, mode: str = Query(...),
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="The agent file is missing on the server.",
         ) from exc
-    media = "text/x-shellscript" if platform == "linux" else "text/plain"
+    media = "text/plain" if platform == "windows" else "text/x-shellscript"
     return Response(content=script, media_type=media)
 
 
@@ -263,6 +305,8 @@ async def uninstall(platform: str, request: Request) -> Response:
         return Response(content=linux_uninstall(), media_type="text/x-shellscript")
     if platform == "windows":
         return Response(content=windows_uninstall(), media_type="text/plain")
+    if platform in ("aix", "vios"):
+        return Response(content=aix_uninstall(), media_type="text/x-shellscript")
     raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="That uninstall target does not exist.")
 
 

@@ -42,6 +42,10 @@ x-app-service: &app-service
     METRICS_DATABASE_URL: "postgresql+asyncpg://baseline_app:${APP_DB_PASSWORD}@/baseline_metrics?host=timescaledb:5432&host=timescaledb-replica:5432&target_session_attrs=read-write"
     POSTGRES_PASSWORD: ""
     MIGRATION_DATABASE_URL: ""
+    LIVE_RAW_RETENTION_DAYS: "${LIVE_RAW_RETENTION_DAYS:-14}"
+    LIVE_ROLLUP_5M_RETENTION_DAYS: "${LIVE_ROLLUP_5M_RETENTION_DAYS:-90}"
+    LIVE_ROLLUP_1H_RETENTION_DAYS: "${LIVE_ROLLUP_1H_RETENTION_DAYS:-395}"
+    METRIC_EVAL_SECONDS: "${METRIC_EVAL_SECONDS:-30}"
   networks:
     - baseline-internal
   security_opt:
@@ -303,6 +307,8 @@ services:
     depends_on:
       <<: *app-depends
       upload-migrate:
+        condition: service_completed_successfully
+      analytics-migrate:
         condition: service_completed_successfully
       minio:
         condition: service_healthy

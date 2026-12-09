@@ -45,6 +45,8 @@ class NotificationChannel(str, Enum):
     SMS = "sms"
     WEBHOOK = "webhook"
     IN_APP = "in_app"
+    TEAMS = "teams"
+    SLACK = "slack"
 
 
 # ── Timeline Schemas ─────────────────────────────────────────────────

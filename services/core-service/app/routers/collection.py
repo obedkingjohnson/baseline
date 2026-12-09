@@ -21,10 +21,13 @@ class ClientUpdate(BaseModel):
     schedule_seconds: int | None = None
     agent_seconds: int | None = None
     stale_after_seconds: int | None = None
+    live_enabled: bool | None = None
+    live_interval_seconds: int | None = None
 
 
 class AssetUpdate(BaseModel):
-    mode: str
+    mode: str | None = None
+    live_mode: str | None = None
 
 
 class RefreshUpdate(BaseModel):
@@ -117,7 +120,7 @@ async def put_asset(asset_id: str, body: AssetUpdate, user: CurrentUser = Depend
     if current is None or (not user.is_unrestricted and current.get("client_id") != user.client_id):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Asset not found.")
     try:
-        await admin.save_asset_mode(db, asset_id, body.mode)
+        await admin.save_asset_mode(db, asset_id, body.mode, body.live_mode)
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)) from exc
     except LookupError as exc:

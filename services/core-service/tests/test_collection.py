@@ -77,6 +77,17 @@ def test_asset_override_and_refresh(client):
     assert updated.status_code == 200, updated.text
     assert updated.json()["mode"] == "always_on"
     assert updated.json()["effective_mode"] == "always_on"
+    assert updated.json()["live_enabled"] is False
+    turned_on = client.put(f"/api/v1/settings/collection/clients/{cid}", headers=PA, json={
+        "mode": "always_on", "live_enabled": True, "live_interval_seconds": 15,
+    })
+    assert turned_on.status_code == 200, turned_on.text
+    saved_client = [row for row in turned_on.json()["clients"] if row["id"] == cid][0]
+    assert saved_client["live_enabled"] is True
+    assert saved_client["live_interval_seconds"] == 15
+    override = client.put(f"/api/v1/settings/collection/assets/{aid}", headers=PA, json={"mode": "always_on", "live_mode": "off"})
+    assert override.status_code == 200, override.text
+    assert override.json()["live_enabled"] is False
     assert updated.json()["automated"] is True
     view = client.get("/api/v1/settings/collection", headers=PA)
     mine = [row for row in view.json()["clients"] if row["id"] == cid][0]

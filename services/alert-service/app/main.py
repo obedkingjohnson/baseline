@@ -48,9 +48,11 @@ def create_app() -> FastAPI:
 
     # Routers
     from app.routers.ops import router as ops_router
+    from app.routers.metric_rules import router as metric_router
 
     # Registered first so /groups, /oncall and /maintenance-windows are not
     # captured by /{alert_id}.
+    app.include_router(metric_router, prefix="/api/v1/alerts", tags=["metric-alerts"])
     app.include_router(ops_router, prefix="/api/v1/alerts", tags=["alert-operations"])
     app.include_router(
         alerts_router,
@@ -66,7 +68,9 @@ def create_app() -> FastAPI:
     @app.on_event("startup")
     async def startup_event():
         from app.services.escalation_worker import escalation_loop
+        from app.services.metric_worker import default_interval, metric_eval_loop
         app.state.escalation_task = asyncio.create_task(escalation_loop(60))
+        app.state.metric_task = asyncio.create_task(metric_eval_loop(default_interval()))
         logger.info(
             "🚨 Alert Service starting on port %s (debug=%s)",
             settings.port,
@@ -75,13 +79,14 @@ def create_app() -> FastAPI:
 
     @app.on_event("shutdown")
     async def shutdown_event():
-        task = getattr(app.state, "escalation_task", None)
-        if task:
-            task.cancel()
-            try:
-                await task
-            except asyncio.CancelledError:
-                pass
+        for name in ("escalation_task", "metric_task"):
+            task = getattr(app.state, name, None)
+            if task:
+                task.cancel()
+                try:
+                    await task
+                except asyncio.CancelledError:
+                    pass
         from app.database import engine
         await engine.dispose()
         logger.info("Alert Service shut down")

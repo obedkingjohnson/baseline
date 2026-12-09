@@ -138,6 +138,10 @@ Linux scheduled install is a systemd timer. Linux always-on install is a systemd
 
 The host needs Python 3 and HTTPS to this server. The scheduled job also needs a script package on the Scripts page for that client. The package should write its JSON or zip into the directory named by `BASELINE_OUTPUT_DIR`, or print JSON to stdout.
 
+Live monitoring is a separate switch in that same Settings section, off until you turn it on for a client or an asset. When it is on, the always-on agent also streams CPU, memory, swap, disk, filesystem, network, load, top processes and uptime. The default interval is 15 seconds and the minimum is 5. Samples are gzipped, sent with the per-asset credential, and kept on disk while the network is down. The same Python file runs on Linux, AIX, VIOS and Windows. Open Fleet for the current status of every asset, or the Live tab on an asset for charts. Metric rules and alert history are under Alerts.
+
+Raw samples are kept for 14 days, 5-minute rollups for 90 days, and 1-hour rollups for 13 months. Change those with `LIVE_RAW_RETENTION_DAYS`, `LIVE_ROLLUP_5M_RETENTION_DAYS` and `LIVE_ROLLUP_1H_RETENTION_DAYS`, or from the retention API. `METRIC_EVAL_SECONDS` is how often rules are checked (30 when unset).
+
 Copy the commands from Settings rather than inventing them. They point at this server's public HTTPS address.
 
 ## Security notes

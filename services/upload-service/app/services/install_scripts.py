@@ -154,6 +154,56 @@ Write-Output 'Baseline automatic collection is installed.'
             .replace("@@MODE@@", mode).replace("@@B64@@", _b64()).replace("@@FLAG@@", flag))
 
 
+def aix_install(origin: str, token: str, mode: str, *, insecure: bool, vios: bool = False) -> str:
+    """AIX and VIOS have no systemd. The rc script starts the same Python agent."""
+    flag = " --insecure" if insecure else ""
+    note = "Run this from oem_setup_env on VIOS." if vios else "Run this as root."
+    return f"""#!/bin/ksh
+# {note}
+set -e
+ORIGIN="{origin}"
+TOKEN="{token}"
+MODE="{mode}"
+case "$ORIGIN" in
+  https://*) ;;
+  *) echo "The server address must use HTTPS." >&2; exit 1 ;;
+esac
+command -v python3 >/dev/null 2>&1 || {{ echo "Python 3 is required." >&2; exit 1; }}
+mkdir -p /var/lib/baseline-agent /opt/baseline-agent
+chmod 0750 /var/lib/baseline-agent
+python3 -c 'import base64,pathlib; pathlib.Path("/opt/baseline-agent/baseline-agent.py").write_bytes(base64.b64decode("{_b64()}"))'
+chmod 0755 /opt/baseline-agent/baseline-agent.py
+python3 /opt/baseline-agent/baseline-agent.py enrol --url "$ORIGIN" --token "$TOKEN" --mode "$MODE" --config /var/lib/baseline-agent/config.json{flag}
+chmod 0600 /var/lib/baseline-agent/config.json
+if [ "$MODE" = "scheduled" ]; then
+  cat > /etc/rc.baseline-agent <<'RC'
+#!/bin/ksh
+/usr/bin/python3 /opt/baseline-agent/baseline-agent.py once --config /var/lib/baseline-agent/config.json
+RC
+else
+  cat > /etc/rc.baseline-agent <<'RC'
+#!/bin/ksh
+nohup /usr/bin/python3 /opt/baseline-agent/baseline-agent.py run --config /var/lib/baseline-agent/config.json >>/var/lib/baseline-agent/agent.log 2>&1 &
+RC
+fi
+chmod 0755 /etc/rc.baseline-agent
+grep -q baseline-agent /etc/inittab 2>/dev/null || echo "blagent:2:once:/etc/rc.baseline-agent >/dev/null 2>&1" >> /etc/inittab
+/etc/rc.baseline-agent
+echo "Baseline automatic collection is installed."
+"""
+
+
+def aix_uninstall() -> str:
+    return """#!/bin/ksh
+set -e
+ps -ef | awk '/baseline-agent.py/ && !/awk/ {print $2}' | while read pid; do kill "$pid" 2>/dev/null || true; done
+grep -v baseline-agent /etc/inittab > /tmp/inittab.baseline 2>/dev/null && cat /tmp/inittab.baseline > /etc/inittab || true
+rm -f /tmp/inittab.baseline /etc/rc.baseline-agent
+rm -rf /opt/baseline-agent /var/lib/baseline-agent
+echo "Baseline automatic collection is removed."
+"""
+
+
 def windows_uninstall() -> str:
     return """$ErrorActionPreference = 'Continue'
 Unregister-ScheduledTask -TaskName 'BaselineAgent' -Confirm:$false -ErrorAction SilentlyContinue

@@ -66,6 +66,8 @@ interface ClientRow {
   schedule_seconds: number
   agent_seconds: number
   stale_after_seconds: number
+  live_enabled?: boolean
+  live_interval_seconds?: number
   token?: { prefix: string } | null
   commands: Record<string, Commands>
   assets: AssetRow[]
@@ -124,6 +126,8 @@ const CollectionTab: FC<{ onSave: (message: string) => void; onError: (message: 
   const [schedule, setSchedule] = useState('3600')
   const [agentInterval, setAgentInterval] = useState('60')
   const [stale, setStale] = useState('7200')
+  const [liveEnabled, setLiveEnabled] = useState(false)
+  const [liveInterval, setLiveInterval] = useState('15')
   const [refresh, setRefresh] = useState('off')
   const [revealed, setRevealed] = useState('')
   const [saving, setSaving] = useState(false)
@@ -139,6 +143,8 @@ const CollectionTab: FC<{ onSave: (message: string) => void; onError: (message: 
       setSchedule(String(row.schedule_seconds || 3600))
       setAgentInterval(String(row.agent_seconds || 60))
       setStale(String(row.stale_after_seconds || 7200))
+      setLiveEnabled(Boolean(row.live_enabled))
+      setLiveInterval(String(row.live_interval_seconds || 15))
     }
     setRefresh(data.refresh?.value || 'off')
   }, [])
@@ -160,6 +166,8 @@ const CollectionTab: FC<{ onSave: (message: string) => void; onError: (message: 
           schedule_seconds: Number(schedule),
           agent_seconds: Number(agentInterval),
           stale_after_seconds: Number(stale),
+          live_enabled: liveEnabled,
+          live_interval_seconds: Math.max(5, Number(liveInterval) || 15),
         }),
       })
       apply(data, current.id)
@@ -251,6 +259,18 @@ const CollectionTab: FC<{ onSave: (message: string) => void; onError: (message: 
           <label className="sh-label">Sample interval</label>
           <AppSelect className="w-full" aria-label="Sample interval" value={agentInterval} onValueChange={setAgentInterval} options={AGENT_INTERVALS} />
           <p className="mt-1 text-xs text-[#57534E]">How often the agent sends a sample. The default is 60 seconds.</p>
+        </div>
+      )}
+      <div>
+        <label className="sh-label">Live monitoring</label>
+        <AppSelect className="w-full" aria-label="Live monitoring" value={liveEnabled ? 'on' : 'off'} onValueChange={(value) => setLiveEnabled(value === 'on')} options={[{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }]} />
+        <p className="mt-1 text-xs text-[#57534E]">Streams CPU, memory, disk, network and process samples from the always-on agent. Off until you turn it on.</p>
+      </div>
+      {liveEnabled && (
+        <div>
+          <label className="sh-label" htmlFor="live-interval">Live interval (seconds)</label>
+          <input id="live-interval" className="sh-input bg-white" type="number" min={5} value={liveInterval} onChange={(event) => setLiveInterval(event.target.value)} />
+          <p className="mt-1 text-xs text-[#57534E]">Minimum 5 seconds. The default is 15.</p>
         </div>
       )}
       {mode !== 'off' && (

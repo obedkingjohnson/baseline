@@ -25,9 +25,12 @@ from services.shared.collection import (
     CREDENTIAL_PREFIX,
     DEFAULT_AGENT,
     DEFAULT_GRADE,
+    DEFAULT_LIVE_INTERVAL,
     DEFAULT_SCHEDULE,
     TOKEN_PREFIX,
     accepts_automation,
+    clamp_live_interval,
+    effective_live,
     effective_mode,
     hash_secret,
     secrets_match,
@@ -64,7 +67,8 @@ async def client_for_enrolment_token(session: AsyncSession, raw: str | None) -> 
 
 async def _client_settings(session: AsyncSession, client_id: str) -> dict:
     row = (await session.execute(text(
-        "SELECT default_mode, schedule_seconds, agent_seconds, stale_after_seconds, grade_every_seconds "
+        "SELECT default_mode, schedule_seconds, agent_seconds, stale_after_seconds, grade_every_seconds, "
+        "live_enabled, live_interval_seconds "
         "FROM collection_client_settings WHERE client_id = CAST(:c AS uuid)"
     ), {"c": client_id})).mappings().first()
     if row is None:
@@ -74,6 +78,8 @@ async def _client_settings(session: AsyncSession, client_id: str) -> dict:
             "agent_seconds": DEFAULT_AGENT,
             "stale_after_seconds": 7200,
             "grade_every_seconds": DEFAULT_GRADE,
+            "live_enabled": False,
+            "live_interval_seconds": DEFAULT_LIVE_INTERVAL,
         }
     return dict(row)
 
@@ -83,6 +89,21 @@ async def _asset_mode(session: AsyncSession, asset_id: str) -> str:
         "SELECT mode FROM asset_collection_settings WHERE asset_id = CAST(:a AS uuid)"
     ), {"a": asset_id})).scalar_one_or_none()
     return row or "inherit"
+
+
+async def _asset_live_mode(session: AsyncSession, asset_id: str) -> str:
+    row = (await session.execute(text(
+        "SELECT live_mode FROM asset_collection_settings WHERE asset_id = CAST(:a AS uuid)"
+    ), {"a": asset_id})).scalar_one_or_none()
+    return row or "inherit"
+
+
+def live_flags(settings: dict, mode: str, asset_live_mode: str) -> dict:
+    enabled = mode == "always_on" and effective_live(settings.get("live_enabled"), asset_live_mode)
+    return {
+        "live_enabled": enabled,
+        "live_interval_seconds": clamp_live_interval(settings.get("live_interval_seconds") or DEFAULT_LIVE_INTERVAL),
+    }
 
 
 async def mode_enabled(session: AsyncSession, client_id: str, requested: str) -> bool:
@@ -118,7 +139,10 @@ async def enrol(session: AsyncSession, *, client_id: str, hostname: str, machine
     interval = int(settings["schedule_seconds"] if requested == "scheduled" else settings["agent_seconds"])
     await session.commit()
     logger.info("asset %s enrolled for %s", asset_id, requested)
-    return {"asset_id": asset_id, "credential": credential, "mode": requested, "interval_seconds": interval}
+    return {
+        "asset_id": asset_id, "credential": credential, "mode": requested, "interval_seconds": interval,
+        **live_flags(settings, requested, asset_mode),
+    }
 
 
 async def _match_asset(session: AsyncSession, client_id: str, hostname: str, machine_id: str) -> dict | None:
@@ -142,7 +166,7 @@ async def _match_asset(session: AsyncSession, client_id: str, hostname: str, mac
 async def _create_asset(session: AsyncSession, client_id: str, hostname: str, machine_id: str,
                         os_name: str, os_version: str | None) -> str:
     asset_id = str(uuid.uuid4())
-    system_type = "LINUX" if os_name == "linux" else "WINDOWS"
+    system_type = "WINDOWS" if os_name == "windows" else "LINUX"
     await session.execute(text("""
         INSERT INTO assets (id, tenant_id, hostname, machine_id, status, system_type, os_version, created_at, updated_at)
         VALUES (CAST(:id AS uuid), CAST(:c AS uuid), :h, :m, 'UNKNOWN', CAST(:st AS asset_systemtypeenum), :osv, :now, :now)
@@ -198,6 +222,8 @@ async def agent_for_credential(session: AsyncSession, raw: str | None) -> dict:
         raise CollectError(403, "This asset is not set to accept automatic collection.")
     agent = dict(row)
     agent["settings"] = settings
+    agent["live_mode"] = await _asset_live_mode(session, row["asset_id"])
+    agent["asset_mode"] = asset_mode
     return agent
 
 

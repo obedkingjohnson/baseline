@@ -157,6 +157,15 @@ routes:
     protocols:
       - http
 
+  - name: live-routes
+    service: analytics-service
+    paths:
+      - /api/v1/live
+    strip_path: false
+    preserve_host: false
+    protocols:
+      - http
+
   - name: health-routes
     service: analytics-service
     paths:
@@ -440,6 +449,19 @@ plugins:
       minute: 60
       # One Kong consumer is shared by every user, so the default (consumer)
       # would make this a platform-wide limit. Count per client IP instead.
+      limit_by: ip
+      policy: redis
+      redis_host: redis
+      redis_port: 6379
+      redis_password: "${REDIS_PASSWORD}"
+      redis_timeout: 2000
+      fault_tolerant: true
+      hide_client_headers: false
+
+  - name: rate-limiting
+    route: live-routes
+    config:
+      minute: 600
       limit_by: ip
       policy: redis
       redis_host: redis
