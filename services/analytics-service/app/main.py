@@ -168,10 +168,12 @@ async def _validation_error_handler(
 from app.routers.live import router as live_router
 from app.routers.dashboards import router as dashboard_router
 from app.routers.integrations import prom, router as integrations_router
+from app.routers.intelligence import router as intelligence_router
 
 app.include_router(health_router, prefix="/api/v1")
 app.include_router(dashboard_router, prefix="/api/v1")
 app.include_router(integrations_router, prefix="/api/v1")
+app.include_router(intelligence_router, prefix="/api/v1")
 app.include_router(prom, prefix="/api/v1")
 app.include_router(live_router, prefix="/api/v1")
 
