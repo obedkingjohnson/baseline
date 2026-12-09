@@ -68,8 +68,9 @@ def test_series_uses_raw_for_a_short_range_and_rollups_for_a_long_one(client):
         old, uuid.UUID(aid), db="baseline_metrics",
     )
     week = client.get(
-        f"/api/v1/live/assets/{aid}?from={old.isoformat()}&to={NOW.isoformat()}&metric=cpu.used_pct",
+        f"/api/v1/live/assets/{aid}",
         headers=PA,
+        params={"from": old.isoformat(), "to": NOW.isoformat(), "metric": "cpu.used_pct"},
     )
     assert week.status_code == 200, week.text
     assert week.json()["resolution"] == "5m"
