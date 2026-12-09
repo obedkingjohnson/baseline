@@ -21,6 +21,10 @@ POLICIES = [
     column_policy("health_rules", "client_id"),
     parent_policy("health_scores", "asset_id", "assets"),
     column_policy("live_dashboards", "client_id"),
+    column_policy("discovered_hosts", "client_id"),
+    column_policy("synthetic_checks", "client_id"),
+    column_policy("check_results", "client_id"),
+    column_policy("live_logs", "client_id"),
 ]
 
 METRICS_POLICIES = [
@@ -55,8 +59,12 @@ async def metadata_schema(engine):
     from sqlalchemy import text
 
     await ensure_tables(engine, [HealthRule.__table__, HealthScore.__table__])
+    from app.services.integrations_schema import INTEGRATIONS_SQL
+
     async with engine.begin() as conn:
         for statement in [part.strip() for part in DASHBOARD_SQL.split(";") if part.strip()]:
+            await conn.execute(text(statement))
+        for statement in [part.strip() for part in INTEGRATIONS_SQL.split(";") if part.strip()]:
             await conn.execute(text(statement))
 
 
@@ -177,18 +185,19 @@ async def lock_down_metrics(url: str) -> None:
             if (await conn.execute(text("SELECT to_regclass('public.live_samples_5m_v')"))).scalar():
                 await conn.execute(text(
                     "GRANT SELECT ON public.live_samples_5m_v, public.live_samples_1h_v TO baseline_app"))
+            if (await conn.execute(text("SELECT to_regclass('public.live_samples')"))).scalar():
+                from services.shared.live_schema import COMPRESSION, _exec
+                try:
+                    await _exec(conn, COMPRESSION)
+                except Exception:
+                    logger = __import__("logging").getLogger("analytics.migrate")
+                    logger.warning("live compression policy was not added")
             if (await conn.execute(text(
                     "SELECT to_regprocedure('public.baseline_set_live_retention(integer, integer, integer)')"))).scalar():
                 await conn.execute(text(
                     "REVOKE ALL ON FUNCTION public.baseline_set_live_retention(integer, integer, integer) FROM PUBLIC"))
                 await conn.execute(text(
                     "GRANT EXECUTE ON FUNCTION public.baseline_set_live_retention(integer, integer, integer) TO baseline_app"))
-            if (await conn.execute(text("SELECT to_regclass('public.live_samples')"))).scalar():
-                from services.shared.live_schema import COMPRESSION, _exec
-                try:
-                    await _exec(conn, COMPRESSION)
-                except Exception:
-                    pass
     finally:
         await engine.dispose()
 
