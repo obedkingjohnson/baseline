@@ -32,6 +32,9 @@ def test_sql_splitter_keeps_function_bodies_together():
     parts = split_sql("SELECT 1;\nCREATE FUNCTION f() RETURNS int AS $$\nBEGIN\n RETURN 1;\nEND\n$$ LANGUAGE plpgsql;\nSELECT 2;")
     assert len(parts) == 3
     assert "RETURN 1;" in parts[1]
+    tagged = split_sql("CREATE FUNCTION f() RETURNS int AS $fn$\nBEGIN\n RETURN 1;\nEND\n$fn$ LANGUAGE plpgsql;\nSELECT 2;")
+    assert len(tagged) == 2
+    assert "RETURN 1;" in tagged[0]
     assert parts[2] == "SELECT 2"
 
 

@@ -15,7 +15,6 @@ from datetime import datetime, timedelta, timezone
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.database import session_factory
 from app.schemas.alert import AlertCreate, NotificationChannel, Severity
 from app.services import ops_service
 from app.services.alert_service import acknowledge_alert, create_alert, resolve_alert
@@ -82,67 +81,86 @@ async def run_pass(now: datetime | None = None, *, samples: dict | None = None,
 
     moment = now or datetime.now(timezone.utc)
     actions: list[dict] = []
-    with rls.system_context():
-        async with session_factory() as session:
-            rules = await _rows(session, """
-                SELECT id::text AS id, name, scope, client_id::text AS client_id, asset_id::text AS asset_id,
-                       kind, metric, series_key, operator, threshold, duration_seconds, severity, channels,
-                       teams_webhook_url, slack_webhook_url, webhook_url
-                FROM metric_alert_rules WHERE enabled = true
+    # A fresh engine keeps this pass on the caller's event loop. The shared
+    # pool belongs to the service loop and cannot be borrowed from a test.
+    from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
+
+    from app.config import get_settings
+
+    engine = create_async_engine(get_settings().database_url)
+    factory = async_sessionmaker(engine, expire_on_commit=False)
+    try:
+        with rls.system_context():
+            async with factory() as session:
+                actions.extend(await _evaluate(session, moment, samples, seen, notify))
+    finally:
+        await engine.dispose()
+    return actions
+
+
+async def _evaluate(session, moment, samples, seen, notify: bool) -> list[dict]:
+    actions: list[dict] = []
+    rules = await _rows(session, """
+        SELECT id::text AS id, name, scope, client_id::text AS client_id, asset_id::text AS asset_id,
+               kind, metric, series_key, operator, threshold, duration_seconds, severity, channels,
+               teams_webhook_url, slack_webhook_url, webhook_url
+        FROM metric_alert_rules WHERE enabled = true
+    """)
+    states = {
+        (row["rule_id"], row["asset_id"], row["series_key"]): row
+        for row in await _rows(session, """
+            SELECT id::text AS id, rule_id::text AS rule_id, asset_id::text AS asset_id,
+                   series_key, alert_id::text AS alert_id
+            FROM metric_alert_states WHERE state = 'firing'
+        """)
+    }
+    assets = await _rows(session, """
+        SELECT id::text AS id, tenant_id::text AS client_id, hostname FROM assets
+    """)
+    if seen is None:
+        seen = {
+            row["asset_id"]: row["last_check_in"]
+            for row in await _rows(session, """
+                SELECT asset_id::text AS asset_id, last_check_in FROM asset_agents WHERE revoked_at IS NULL
             """)
-            states = {
-                (row["rule_id"], row["asset_id"], row["series_key"]): row
-                for row in await _rows(session, """
-                    SELECT id::text AS id, rule_id::text AS rule_id, asset_id::text AS asset_id,
-                           series_key, alert_id::text AS alert_id
-                    FROM metric_alert_states WHERE state = 'firing'
-                """)
-            }
-            assets = await _rows(session, """
-                SELECT id::text AS id, tenant_id::text AS client_id, hostname FROM assets
-            """)
-            if seen is None:
-                seen = {
-                    row["asset_id"]: row["last_check_in"]
-                    for row in await _rows(session, """
-                        SELECT asset_id::text AS asset_id, last_check_in FROM asset_agents WHERE revoked_at IS NULL
-                    """)
-                }
-            silences = await _rows(session, """
-                SELECT rule_id::text AS rule_id, client_id::text AS client_id, asset_id::text AS asset_id,
-                       starts_at, ends_at FROM metric_silences
-            """)
-            if samples is None:
-                samples = await _samples_from_metrics(rules, assets, moment)
-            for rule in rules:
-                targets = [asset for asset in assets if _in_scope(rule, asset)]
-                duration = int(rule["duration_seconds"] or 0)
-                for asset in targets:
-                    grouped = (samples or {}).get((rule["id"], asset["id"]), {rule["series_key"] or "": []})
-                    if rule["kind"] == "offline":
-                        grouped = {"": []}
-                    for series_key, points in grouped.items():
-                        if rule["series_key"] not in ("", "*") and series_key != rule["series_key"]:
-                            continue
-                        if rule["kind"] != "offline" and rule["series_key"] in ("",) and series_key != "":
-                            continue
-                        firing = states.get((rule["id"], asset["id"], series_key or ""))
-                        window = await ops_service.active_window(session, uuid.UUID(asset["client_id"]), uuid.UUID(asset["id"]), moment)
-                        quiet = window is not None or is_silenced(rule["id"], asset["id"], asset["client_id"], silences, moment)
-                        action, value = decide(
-                            rule["kind"], points=points or [], operator=rule["operator"] or "gt",
-                            threshold=rule["threshold"], duration=duration, now=moment,
-                            last_seen=(seen or {}).get(asset["id"]), firing=firing is not None,
-                        )
-                        if action == "noop":
-                            continue
-                        if action == "fire":
-                            alert_id = await _open(session, rule, asset, series_key or "", value, moment, notify and not quiet)
-                        else:
-                            alert_id = firing["alert_id"] if firing else None
-                            await _close(session, firing, moment)
-                        actions.append({"action": action, "rule_id": rule["id"], "asset_id": asset["id"],
-                                        "alert_id": alert_id, "quiet": quiet})
+        }
+    silences = await _rows(session, """
+        SELECT rule_id::text AS rule_id, client_id::text AS client_id, asset_id::text AS asset_id,
+               starts_at, ends_at FROM metric_silences
+    """)
+    if samples is None:
+        samples = await _samples_from_metrics(rules, assets, moment)
+    for rule in rules:
+        targets = [asset for asset in assets if _in_scope(rule, asset)]
+        duration = int(rule["duration_seconds"] or 0)
+        for asset in targets:
+            grouped = (samples or {}).get((rule["id"], asset["id"]), {rule["series_key"] or "": []})
+            if rule["kind"] == "offline":
+                grouped = {"": []}
+            for series_key, points in grouped.items():
+                if rule["series_key"] not in ("", "*") and series_key != rule["series_key"]:
+                    continue
+                if rule["kind"] != "offline" and rule["series_key"] == "" and series_key != "":
+                    continue
+                firing = states.get((rule["id"], asset["id"], series_key or ""))
+                window = await ops_service.active_window(session, uuid.UUID(asset["client_id"]), uuid.UUID(asset["id"]), moment)
+                quiet = window is not None or is_silenced(rule["id"], asset["id"], asset["client_id"], silences, moment)
+                action, value = decide(
+                    rule["kind"], points=points or [], operator=rule["operator"] or "gt",
+                    threshold=rule["threshold"], duration=duration, now=moment,
+                    last_seen=(seen or {}).get(asset["id"]), firing=firing is not None,
+                )
+                if action == "noop":
+                    continue
+                if action == "fire":
+                    alert_id = await _open(session, rule, asset, series_key or "", value, moment, notify and not quiet)
+                else:
+                    alert_id = firing["alert_id"] if firing else None
+                    await _close(session, firing, moment)
+                actions.append({
+                    "action": action, "rule_id": rule["id"], "asset_id": asset["id"],
+                    "alert_id": alert_id, "quiet": quiet,
+                })
     return actions
 
 

@@ -214,20 +214,34 @@ def choose_resolution(start, end, *, now=None, raw_days: int = LIVE_RAW_DAYS,
     return choice
 
 
+def _dollar_marker(script: str, index: int) -> str | None:
+    """Return a ``$tag$`` marker starting at index, if one is there."""
+    if script[index] != "$":
+        return None
+    end = script.find("$", index + 1)
+    if end == -1:
+        return None
+    tag = script[index + 1:end]
+    if not tag.replace("_", "").isalnum() and tag != "":
+        return None
+    return script[index:end + 1]
+
+
 def split_sql(script: str) -> list[str]:
     """Split a script on semicolons that are outside dollar-quoted function bodies."""
     parts: list[str] = []
     buf: list[str] = []
     i = 0
-    dollar = False
+    marker: str | None = None
     while i < len(script):
-        if script.startswith("$$", i):
-            dollar = not dollar
-            buf.append("$$")
-            i += 2
+        token = _dollar_marker(script, i)
+        if token and (marker is None or token == marker):
+            marker = None if token == marker else token
+            buf.append(token)
+            i += len(token)
             continue
         char = script[i]
-        if char == ";" and not dollar:
+        if char == ";" and marker is None:
             statement = "".join(buf).strip()
             if statement:
                 parts.append(statement)
