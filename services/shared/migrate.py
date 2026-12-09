@@ -69,7 +69,8 @@ async def migrate_database(url: str, schema: Optional[SchemaStep],
                     except Exception as exc:
                         # Never re-raise the original: its message may echo the role DDL.
                         if attempt == 9:
-                            raise RuntimeError(f"role/RLS step failed: {type(exc).__name__}") from None
+                            detail = str(exc).split("PASSWORD", 1)[0][:400]
+                            raise RuntimeError(f"role/RLS step failed: {type(exc).__name__}: {detail}") from None
                         logger.warning("role/RLS step conflicted (%s), retrying", type(exc).__name__)
                         await asyncio.sleep(1 + attempt)
             finally:

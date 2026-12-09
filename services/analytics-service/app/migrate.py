@@ -160,6 +160,12 @@ async def lock_down_metrics(url: str) -> None:
                     "REVOKE ALL ON FUNCTION public.baseline_set_live_retention(integer, integer, integer) FROM PUBLIC"))
                 await conn.execute(text(
                     "GRANT EXECUTE ON FUNCTION public.baseline_set_live_retention(integer, integer, integer) TO baseline_app"))
+            if (await conn.execute(text("SELECT to_regclass('public.live_samples')"))).scalar():
+                from services.shared.live_schema import COMPRESSION, _exec
+                try:
+                    await _exec(conn, COMPRESSION)
+                except Exception:
+                    pass
     finally:
         await engine.dispose()
 

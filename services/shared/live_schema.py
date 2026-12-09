@@ -106,6 +106,11 @@ $fn$
 HYPERTABLE = """
 SELECT create_hypertable('public.live_samples', 'time', chunk_time_interval => INTERVAL '1 day', if_not_exists => TRUE, migrate_data => TRUE);
 SELECT create_hypertable('public.live_processes', 'time', chunk_time_interval => INTERVAL '1 day', if_not_exists => TRUE, migrate_data => TRUE);
+"""
+
+# Compression is applied after row-level security. TimescaleDB rejects RLS
+# on a hypertable that is already compressed.
+COMPRESSION = """
 ALTER TABLE live_samples SET (
     timescaledb.compress,
     timescaledb.compress_segmentby = 'asset_id, metric, series_key',
