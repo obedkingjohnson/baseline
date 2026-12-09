@@ -165,7 +165,10 @@ async def _validation_error_handler(
 # ---------------------------------------------------------------------------
 # Routers
 # ---------------------------------------------------------------------------
+from app.routers.live import router as live_router
+
 app.include_router(health_router, prefix="/api/v1")
+app.include_router(live_router, prefix="/api/v1")
 
 
 # ---------------------------------------------------------------------------

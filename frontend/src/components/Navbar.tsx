@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import {
   LayoutDashboard,
   Activity,
+  Radio,
   Bell,
   Users,
   HardDrive,
@@ -52,6 +53,7 @@ export const navGroups: NavGroup[] = [
     items: [
       { label: 'Overview', icon: LayoutDashboard, path: '/', roles: ['PLATFORM_ADMIN', 'CLIENT_ADMIN', 'OPERATOR', 'READ_ONLY', 'AUDITOR'] },
       { label: 'Trends', icon: Activity, path: '/analytics', roles: ['PLATFORM_ADMIN', 'CLIENT_ADMIN', 'OPERATOR', 'READ_ONLY', 'AUDITOR'] },
+      { label: 'Live', icon: Radio, path: '/live', roles: ['PLATFORM_ADMIN', 'CLIENT_ADMIN', 'OPERATOR', 'READ_ONLY', 'AUDITOR'] },
       { label: 'Alerts', icon: Bell, path: '/alerts', roles: ['PLATFORM_ADMIN', 'CLIENT_ADMIN', 'OPERATOR', 'READ_ONLY'] },
       { label: 'Operations', icon: CalendarClock, path: '/operations', roles: ['PLATFORM_ADMIN', 'CLIENT_ADMIN', 'OPERATOR', 'READ_ONLY'] },
     ],

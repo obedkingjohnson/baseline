@@ -99,7 +99,11 @@ async def schema(engine):
                         ('4.1.0', '2026-11-30', FALSE),
                         ('4.1.1', '2027-12-31', TRUE),
                         ('4.1.2', '2028-12-31', TRUE)
-                       ON CONFLICT (stream) DO NOTHING"""):
+                       ON CONFLICT (stream) DO NOTHING""",
+                    "ALTER TABLE collection_client_settings ADD COLUMN IF NOT EXISTS live_enabled BOOLEAN NOT NULL DEFAULT FALSE",
+                    "ALTER TABLE collection_client_settings ADD COLUMN IF NOT EXISTS live_interval_seconds INTEGER NOT NULL DEFAULT 15",
+                    "ALTER TABLE asset_collection_settings ADD COLUMN IF NOT EXISTS live_mode VARCHAR(16) NOT NULL DEFAULT 'inherit'",
+                    ):
             await conn.execute(text(ddl))
 
 

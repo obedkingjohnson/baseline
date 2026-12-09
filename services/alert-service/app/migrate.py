@@ -17,6 +17,7 @@ from services.shared.migrate import owner_url, run
 from services.shared.rls import column_policy, parent_policy
 from services.shared.schema import ensure_tables
 from app.models.alert import Alert, AlertPolicy, AlertTimeline
+from app.models.metric import MetricAlertRule, MetricAlertState, MetricSilence
 
 SERVICE_DIR = Path(__file__).resolve().parents[1]
 
@@ -26,6 +27,9 @@ POLICIES = [
     parent_policy("alert_timeline", "alert_id", "alerts"),
     column_policy("maintenance_windows", "client_id"),
     column_policy("oncall_schedules", "client_id"),
+    column_policy("metric_alert_rules", "client_id"),
+    column_policy("metric_alert_states", "client_id"),
+    column_policy("metric_silences", "client_id"),
 ]
 
 
@@ -50,7 +54,8 @@ def extra_tables():
     """Tables added after the Alembic baseline (created if missing)."""
     from app.models.ops import MaintenanceWindow, OnCallSchedule
 
-    return [MaintenanceWindow.__table__, OnCallSchedule.__table__]
+    return [MaintenanceWindow.__table__, OnCallSchedule.__table__,
+            MetricAlertRule.__table__, MetricAlertState.__table__, MetricSilence.__table__]
 
 
 if __name__ == "__main__":

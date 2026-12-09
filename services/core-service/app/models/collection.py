@@ -23,6 +23,8 @@ class CollectionClientSettings(Base):
     agent_seconds: Mapped[int] = mapped_column(Integer, nullable=False, default=60, server_default="60")
     stale_after_seconds: Mapped[int] = mapped_column(Integer, nullable=False, default=7200, server_default="7200")
     grade_every_seconds: Mapped[int] = mapped_column(Integer, nullable=False, default=3600, server_default="3600")
+    live_enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default=text("false"))
+    live_interval_seconds: Mapped[int] = mapped_column(Integer, nullable=False, default=15, server_default="15")
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=text("now()"),
     )
@@ -38,6 +40,7 @@ class AssetCollectionSettings(Base):
         UUID(as_uuid=True), ForeignKey("clients.id", ondelete="CASCADE"), nullable=False, index=True,
     )
     mode: Mapped[str] = mapped_column(String(16), nullable=False, default="inherit", server_default="inherit")
+    live_mode: Mapped[str] = mapped_column(String(16), nullable=False, default="inherit", server_default="inherit")
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=text("now()"),
     )

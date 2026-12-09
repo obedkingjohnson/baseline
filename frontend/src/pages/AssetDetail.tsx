@@ -7,7 +7,7 @@ import { useParams, useNavigate } from 'react-router-dom'
 import { AIX_HEALTH_CATEGORIES, INVENTORY_METRICS, catalogueLow, normalizeCategoryKey } from '@/config/healthCatalog'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
-  ArrowLeft, Monitor, Trash2, Activity,
+  ArrowLeft, Monitor, Trash2, Activity, Radio,
   AlertTriangle, FileText,
   BarChart3, Loader2, FolderOpen, ChevronDown,
   RefreshCw, Eye, Download, Zap, X, SlidersHorizontal, RotateCcw, Save, Check,
@@ -30,6 +30,7 @@ import { formatCaptureStamp, plausibleCaptureDate } from '@/utils/captureTime'
 import { presentUploadPreview } from '@/utils/uploadPreview'
 import { Button } from '@/components/ui/button'
 import { CollectionModeField, CollectionSamples } from '@/components/assets/CollectionNote'
+import LivePanel from '@/components/assets/LivePanel'
 import { useCollectionRefresh } from '@/hooks/useCollectionRefresh'
 import { OverlayCloseButton } from '@/components/OverlayCloseButton'
 import { Input } from '@/components/ui/input'
@@ -598,6 +599,7 @@ const AssetDetail: FC = () => {
 
   const tabs = [
     { value: 'overview', label: 'Overview', icon: Monitor },
+    { value: 'live', label: 'Live', icon: Radio },
     { value: 'uploaded-files', label: `Captures${uploads.length > 0 ? ` (${uploads.length})` : ''}`, icon: FolderOpen },
     { value: 'performance', label: 'Performance', icon: BarChart3 },
     { value: 'alerts', label: `Alerts${alerts.filter((alert) => alert.status !== 'resolved' && alert.status !== 'superseded').length > 0 ? ` (${alerts.filter((alert) => alert.status !== 'resolved' && alert.status !== 'superseded').length})` : ''}`, icon: AlertTriangle },
@@ -674,6 +676,10 @@ const AssetDetail: FC = () => {
                   </TabsTrigger>
               ))}
             </TabsList>
+
+            <TabsContent value="live" className="mt-6">
+              {id && <LivePanel assetId={id} />}
+            </TabsContent>
 
             <TabsContent value="overview" className="mt-6">
               <OverviewTab asset={asset} latestAnalysis={latestAnalysis} previousAnalysis={previousAnalysis} />

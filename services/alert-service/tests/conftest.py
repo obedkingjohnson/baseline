@@ -39,5 +39,7 @@ def client():
     async def idle(*a, **k):
         return None
 
-    with mock.patch("app.services.escalation_worker.escalation_loop", idle), TestClient(app, base_url="https://testserver") as c:
+    with mock.patch("app.services.escalation_worker.escalation_loop", idle), \
+            mock.patch("app.services.metric_worker.metric_eval_loop", idle), \
+            TestClient(app, base_url="https://testserver") as c:
         yield c

@@ -87,6 +87,8 @@ async def loop(meta_factory, metrics_factory) -> None:
         try:
             async with meta_factory() as meta, metrics_factory() as metrics:
                 await sync_policy(meta, metrics)
+                from app.services.live_query import sync_live_retention
+                await sync_live_retention(meta, metrics)
                 if loop_time() >= next_purge:
                     await apply(meta, metrics)
                     next_purge = loop_time() + INTERVAL_SECONDS

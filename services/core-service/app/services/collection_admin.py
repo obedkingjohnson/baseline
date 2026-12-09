@@ -22,13 +22,18 @@ from services.shared.collection import (
     CLIENT_MODES,
     DEFAULT_AGENT,
     DEFAULT_GRADE,
+    DEFAULT_LIVE_INTERVAL,
     DEFAULT_SCHEDULE,
     DEFAULT_STALE,
+    LIVE_MODES,
     MODE_LABELS,
     REFRESH_VALUES,
     SCHEDULE_SECONDS,
     STALE_SECONDS,
     TOKEN_PREFIX,
+    agent_online,
+    clamp_live_interval,
+    effective_live,
     effective_mode,
     hash_secret,
     mode_is_automated,
@@ -86,6 +91,17 @@ def commands_for(origin: str, token: str | None, mode: str) -> dict:
                 "powershell -NoProfile -ExecutionPolicy Bypass -File $env:TEMP\\baseline-install.ps1\""
             ),
         }
+    if token and install is not None:
+        install["aix"] = (
+            f'curl -fsSL -H "X-Enrolment-Token: {token}" '
+            f'"{base}/api/v1/collect/install/aix?mode={mode}" | ksh'
+        )
+        install["vios"] = (
+            f'curl -fsSL -H "X-Enrolment-Token: {token}" '
+            f'"{base}/api/v1/collect/install/vios?mode={mode}" | oem_setup_env ksh'
+        )
+    uninstall["aix"] = f'curl -fsSL "{base}/api/v1/collect/uninstall/aix" | ksh'
+    uninstall["vios"] = f'curl -fsSL "{base}/api/v1/collect/uninstall/vios" | oem_setup_env ksh'
     return {"install": install, "uninstall": uninstall, "label": MODE_LABELS.get(mode, mode)}
 
 
@@ -110,7 +126,8 @@ async def _maps(session: AsyncSession, client_id: str | None):
         row["client_id"]: dict(row)
         for row in (await session.execute(text(
             "SELECT client_id::text AS client_id, default_mode, schedule_seconds, agent_seconds, "
-            "stale_after_seconds, grade_every_seconds FROM collection_client_settings" + where
+            "stale_after_seconds, grade_every_seconds, live_enabled, live_interval_seconds "
+            "FROM collection_client_settings" + where
         ), params)).mappings().all()
     }
     asset_where = ""
@@ -122,12 +139,11 @@ async def _maps(session: AsyncSession, client_id: str | None):
         "SELECT id::text AS id, hostname, tenant_id::text AS client_id FROM assets"
         + asset_where + " ORDER BY hostname"
     ), asset_params)).mappings().all()]
-    overrides = {
-        row["asset_id"]: row["mode"]
-        for row in (await session.execute(text(
-            "SELECT asset_id::text AS asset_id, mode FROM asset_collection_settings" + where
-        ), params)).mappings().all()
-    }
+    override_rows = [dict(row) for row in (await session.execute(text(
+        "SELECT asset_id::text AS asset_id, mode, live_mode FROM asset_collection_settings" + where
+    ), params)).mappings().all()]
+    overrides = {row["asset_id"]: row["mode"] for row in override_rows}
+    live_overrides = {row["asset_id"]: row["live_mode"] for row in override_rows}
     agents = {
         row["asset_id"]: dict(row)
         for row in (await session.execute(text(
@@ -146,23 +162,30 @@ async def _maps(session: AsyncSession, client_id: str | None):
             )
         ), params)).mappings().all()
     }
-    return settings, assets, overrides, agents, tokens
+    return settings, assets, overrides, live_overrides, agents, tokens
 
 
-def _asset_row(asset: dict, client_mode: str, overrides: dict, agents: dict) -> dict:
+def _asset_row(asset: dict, client_mode: str, overrides: dict, live_overrides: dict, agents: dict, *,
+               live_enabled: bool, live_interval: int, stale_after: int, now: datetime) -> dict:
     chosen = overrides.get(asset["id"], "inherit")
     effective = effective_mode(client_mode, chosen)
+    live_mode = live_overrides.get(asset["id"], "inherit")
+    live = effective_live(live_enabled, live_mode) and effective == "always_on"
     agent = agents.get(asset["id"])
     status = None
     if agent:
         status = "paused" if agent["mode"] != effective else agent["status"]
+    seen = agent["last_check_in"] if agent else None
     return {
         "id": asset["id"],
         "hostname": asset["hostname"],
         "mode": chosen,
         "effective_mode": effective,
         "effective_label": MODE_LABELS.get(effective, effective),
-        "last_check_in": _iso(agent["last_check_in"]) if agent else None,
+        "live_mode": live_mode,
+        "live_enabled": live,
+        "last_check_in": _iso(seen) if agent else None,
+        "online": agent_online(seen, live=live, interval_seconds=live_interval, stale_after_seconds=stale_after, now=now) if agent else False,
         "version": agent["agent_version"] if agent else None,
         "status": status,
         "enrolled": agent is not None,
@@ -172,13 +195,20 @@ def _asset_row(asset: dict, client_mode: str, overrides: dict, agents: dict) -> 
 async def collection_view(session: AsyncSession, *, client_id: str | None, user_id: str, origin: str,
                           fresh_token: str | None = None, fresh_client: str | None = None) -> dict:
     clients = await _clients(session, client_id)
-    settings, assets, overrides, agents, tokens = await _maps(session, client_id)
+    settings, assets, overrides, live_overrides, agents, tokens = await _maps(session, client_id)
     by_client: dict[str, list] = {row["id"]: [] for row in clients}
     automated = False
+    now = datetime.now(timezone.utc)
     for asset in assets:
         cfg = settings.get(asset["client_id"], {})
         client_mode = cfg.get("default_mode", "off")
-        item = _asset_row(asset, client_mode, overrides, agents)
+        item = _asset_row(
+            asset, client_mode, overrides, live_overrides, agents,
+            live_enabled=bool(cfg.get("live_enabled")),
+            live_interval=clamp_live_interval(cfg.get("live_interval_seconds") or DEFAULT_LIVE_INTERVAL),
+            stale_after=int(cfg.get("stale_after_seconds") or DEFAULT_STALE),
+            now=now,
+        )
         if mode_is_automated(item["effective_mode"]):
             automated = True
         by_client.setdefault(asset["client_id"], []).append(item)
@@ -209,6 +239,8 @@ async def collection_view(session: AsyncSession, *, client_id: str | None, user_
             "agent_seconds": int(cfg.get("agent_seconds") or DEFAULT_AGENT),
             "stale_after_seconds": int(cfg.get("stale_after_seconds") or DEFAULT_STALE),
             "grade_every_seconds": int(cfg.get("grade_every_seconds") or DEFAULT_GRADE),
+            "live_enabled": bool(cfg.get("live_enabled")),
+            "live_interval_seconds": clamp_live_interval(cfg.get("live_interval_seconds") or DEFAULT_LIVE_INTERVAL),
             "token": None if token is None else {
                 "id": token["id"], "prefix": token["prefix"], "created_at": _iso(token["created_at"]),
             },
@@ -233,7 +265,8 @@ async def save_client(session: AsyncSession, client_id: str, body: dict) -> None
     if mode not in CLIENT_MODES:
         raise ValueError("Choose Off, Scheduled collector, or Always-on agent.")
     current = (await session.execute(text(
-        "SELECT schedule_seconds, agent_seconds, stale_after_seconds, grade_every_seconds "
+        "SELECT schedule_seconds, agent_seconds, stale_after_seconds, grade_every_seconds, "
+        "live_enabled, live_interval_seconds "
         "FROM collection_client_settings WHERE client_id = CAST(:cid AS uuid)"
     ), {"cid": client_id})).mappings().first()
     values = {
@@ -241,6 +274,8 @@ async def save_client(session: AsyncSession, client_id: str, body: dict) -> None
         "agent_seconds": int((current or {}).get("agent_seconds") or DEFAULT_AGENT),
         "stale_after_seconds": int((current or {}).get("stale_after_seconds") or DEFAULT_STALE),
         "grade_every_seconds": int((current or {}).get("grade_every_seconds") or DEFAULT_GRADE),
+        "live_enabled": bool((current or {}).get("live_enabled")),
+        "live_interval_seconds": clamp_live_interval((current or {}).get("live_interval_seconds") or DEFAULT_LIVE_INTERVAL),
     }
     for key, allowed in _ALLOWED.items():
         if body.get(key) is None:
@@ -249,36 +284,56 @@ async def save_client(session: AsyncSession, client_id: str, body: dict) -> None
         if number not in allowed:
             raise ValueError("That interval is not one of the supported choices.")
         values[key] = number
+    if "live_enabled" in body and body.get("live_enabled") is not None:
+        values["live_enabled"] = bool(body.get("live_enabled"))
+    if body.get("live_interval_seconds") is not None:
+        values["live_interval_seconds"] = clamp_live_interval(body.get("live_interval_seconds"))
     await session.execute(text("""
         INSERT INTO collection_client_settings
-            (client_id, default_mode, schedule_seconds, agent_seconds, stale_after_seconds, grade_every_seconds, updated_at)
-        VALUES (CAST(:cid AS uuid), :mode, :schedule_seconds, :agent_seconds, :stale_after_seconds, :grade_every_seconds, now())
+            (client_id, default_mode, schedule_seconds, agent_seconds, stale_after_seconds,
+             grade_every_seconds, live_enabled, live_interval_seconds, updated_at)
+        VALUES (CAST(:cid AS uuid), :mode, :schedule_seconds, :agent_seconds, :stale_after_seconds,
+                :grade_every_seconds, :live_enabled, :live_interval_seconds, now())
         ON CONFLICT (client_id) DO UPDATE SET
             default_mode = EXCLUDED.default_mode,
             schedule_seconds = EXCLUDED.schedule_seconds,
             agent_seconds = EXCLUDED.agent_seconds,
             stale_after_seconds = EXCLUDED.stale_after_seconds,
             grade_every_seconds = EXCLUDED.grade_every_seconds,
+            live_enabled = EXCLUDED.live_enabled,
+            live_interval_seconds = EXCLUDED.live_interval_seconds,
             updated_at = now()
     """), {"cid": client_id, "mode": mode, **values})
     await session.commit()
 
 
-async def save_asset_mode(session: AsyncSession, asset_id: str, mode: str) -> dict:
-    if mode not in ASSET_MODES:
+async def save_asset_mode(session: AsyncSession, asset_id: str, mode: str | None, live_mode: str | None = None) -> dict:
+    if mode is not None and mode not in ASSET_MODES:
         raise ValueError("Choose Inherit from client, Off, Scheduled collector, or Always-on agent.")
+    if live_mode is not None and live_mode not in LIVE_MODES:
+        raise ValueError("Choose Inherit, On, or Off for live monitoring.")
+    if mode is None and live_mode is None:
+        raise ValueError("Choose a collection mode or a live monitoring override.")
     asset = (await session.execute(text(
         "SELECT id::text AS id, tenant_id::text AS client_id, hostname FROM assets WHERE id = CAST(:id AS uuid)"
     ), {"id": asset_id})).mappings().first()
     if asset is None:
         raise LookupError("Asset not found.")
+    current = (await session.execute(text(
+        "SELECT mode, live_mode FROM asset_collection_settings WHERE asset_id = CAST(:id AS uuid)"
+    ), {"id": asset_id})).mappings().first()
+    chosen = mode or (current["mode"] if current else "inherit")
+    live = live_mode or (current["live_mode"] if current else "inherit")
     await session.execute(text("""
-        INSERT INTO asset_collection_settings (asset_id, client_id, mode, updated_at)
-        VALUES (CAST(:id AS uuid), CAST(:cid AS uuid), :mode, now())
-        ON CONFLICT (asset_id) DO UPDATE SET mode = EXCLUDED.mode, updated_at = now()
-    """), {"id": asset_id, "cid": asset["client_id"], "mode": mode})
+        INSERT INTO asset_collection_settings (asset_id, client_id, mode, live_mode, updated_at)
+        VALUES (CAST(:id AS uuid), CAST(:cid AS uuid), :mode, :live, now())
+        ON CONFLICT (asset_id) DO UPDATE SET mode = EXCLUDED.mode, live_mode = EXCLUDED.live_mode, updated_at = now()
+    """), {"id": asset_id, "cid": asset["client_id"], "mode": chosen, "live": live})
     await session.commit()
-    return {"id": asset["id"], "client_id": asset["client_id"], "hostname": asset["hostname"], "mode": mode}
+    return {
+        "id": asset["id"], "client_id": asset["client_id"], "hostname": asset["hostname"],
+        "mode": chosen, "live_mode": live,
+    }
 
 
 async def issue_token(session: AsyncSession, client_id: str, user_id: str | None) -> str:
@@ -334,18 +389,24 @@ async def asset_collection(session: AsyncSession, asset_id: str) -> dict | None:
     if asset is None:
         return None
     cfg = (await session.execute(text(
-        "SELECT default_mode FROM collection_client_settings WHERE client_id = CAST(:cid AS uuid)"
+        "SELECT default_mode, live_enabled, live_interval_seconds, stale_after_seconds "
+        "FROM collection_client_settings WHERE client_id = CAST(:cid AS uuid)"
     ), {"cid": asset["client_id"]})).mappings().first()
     override = (await session.execute(text(
-        "SELECT mode FROM asset_collection_settings WHERE asset_id = CAST(:id AS uuid)"
+        "SELECT mode, live_mode FROM asset_collection_settings WHERE asset_id = CAST(:id AS uuid)"
     ), {"id": asset_id})).mappings().first()
     agent = (await session.execute(text(
         "SELECT mode, agent_version, status, last_check_in FROM asset_agents "
         "WHERE asset_id = CAST(:id AS uuid) AND revoked_at IS NULL"
     ), {"id": asset_id})).mappings().first()
     chosen = override["mode"] if override else "inherit"
+    live_mode = override["live_mode"] if override else "inherit"
     client_mode = cfg["default_mode"] if cfg else "off"
     effective = effective_mode(client_mode, chosen)
+    live_on = effective_live(bool(cfg["live_enabled"]) if cfg else False, live_mode) and effective == "always_on"
+    interval = clamp_live_interval(cfg["live_interval_seconds"] if cfg else DEFAULT_LIVE_INTERVAL)
+    stale_after = int(cfg["stale_after_seconds"] if cfg else DEFAULT_STALE)
+    seen = agent["last_check_in"] if agent else None
     samples = [dict(row) for row in (await session.execute(text(
         "SELECT metric_name, value, unit, time FROM collection_samples "
         "WHERE asset_id = CAST(:id AS uuid) AND time > now() - interval '1 day' "
@@ -359,7 +420,11 @@ async def asset_collection(session: AsyncSession, asset_id: str) -> dict | None:
         "effective_mode": effective,
         "effective_label": MODE_LABELS.get(effective, effective),
         "automated": mode_is_automated(effective),
-        "last_check_in": _iso(agent["last_check_in"]) if agent else None,
+        "live_mode": live_mode,
+        "live_enabled": live_on,
+        "live_interval_seconds": interval,
+        "online": agent_online(seen, live=live_on, interval_seconds=interval, stale_after_seconds=stale_after, now=datetime.now(timezone.utc)) if agent else False,
+        "last_check_in": _iso(seen) if agent else None,
         "version": agent["agent_version"] if agent else None,
         "status": agent["status"] if agent else None,
         "samples": [

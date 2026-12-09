@@ -105,6 +105,21 @@ def sms_text(alert: Alert) -> str:
     return f"Baseline {alert.severity.value.upper()}: {alert.title} (asset {str(alert.asset_id)[:8]})"
 
 
+def teams_card(alert: Alert) -> dict:
+    return {
+        "@type": "MessageCard",
+        "@context": "https://schema.org/extensions",
+        "summary": alert.title,
+        "themeColor": "B91C1C" if alert.severity.value == "critical" else "D97706",
+        "title": f"{alert.severity.value.upper()}: {alert.title}",
+        "text": alert.description or "No description provided.",
+    }
+
+
+def slack_message(alert: Alert) -> dict:
+    return {"text": f"*{alert.severity.value.upper()}* {alert.title}\n{alert.description or 'No description provided.'}"}
+
+
 # ── Channel Dispatch ─────────────────────────────────────────────────
 
 def zoho_mail_configured() -> bool:
@@ -278,6 +293,8 @@ async def dispatch_alert(
         webhook_url: Optional[str] = None,
         recipient_email: Optional[str] = None,
         recipient_phone: Optional[str] = None,
+        teams_webhook_url: Optional[str] = None,
+        slack_webhook_url: Optional[str] = None,
 ) -> Dict[str, bool]:
     """Dispatch an alert through all configured notification channels."""
     rendered = render_alert_template(alert)
@@ -340,5 +357,11 @@ async def dispatch_alert(
         elif channel == NotificationChannel.IN_APP:
             # In-app notifications are stored in the timeline
             results["in_app"] = True
+
+        elif channel == NotificationChannel.TEAMS:
+            results["teams"] = await send_webhook(teams_webhook_url, teams_card(alert)) if teams_webhook_url else False
+
+        elif channel == NotificationChannel.SLACK:
+            results["slack"] = await send_webhook(slack_webhook_url, slack_message(alert)) if slack_webhook_url else False
 
     return results

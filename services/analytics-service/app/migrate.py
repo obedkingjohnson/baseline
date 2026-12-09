@@ -28,6 +28,8 @@ METRICS_POLICIES = [
     lookup_policy("metric_baselines", "asset_id", "metric_asset_tenants"),
     lookup_policy("metric_aggregates", "asset_id", "metric_asset_tenants", optional=True),
     lookup_policy("metrics", "asset_id", "metric_asset_tenants", optional=True),
+    lookup_policy("live_samples", "asset_id", "metric_asset_tenants", optional=True),
+    lookup_policy("live_processes", "asset_id", "metric_asset_tenants", optional=True),
 ]
 
 
@@ -45,6 +47,15 @@ async def metrics_schema(engine):
     await ensure_tables(engine, [MetricReading.__table__, MetricBaseline.__table__,
                                  MetricAssetTenant.__table__])
     await sync_from_metadata(owner_url(), str(engine.url.render_as_string(hide_password=False)))
+    from services.shared.live_schema import LIVE_1H_DAYS, LIVE_5M_DAYS, LIVE_RAW_DAYS, apply as apply_live
+
+    async with engine.connect() as conn:
+        switched = conn.execution_options(isolation_level="AUTOCOMMIT")
+        if hasattr(switched, "__await__"):
+            switched = await switched
+        await apply_live(switched, raw_days=_live_days("LIVE_RAW_RETENTION_DAYS", LIVE_RAW_DAYS),
+                         rollup_5m_days=_live_days("LIVE_ROLLUP_5M_RETENTION_DAYS", LIVE_5M_DAYS),
+                         rollup_1h_days=_live_days("LIVE_ROLLUP_1H_RETENTION_DAYS", LIVE_1H_DAYS))
 
 
 # TimescaleDB drops whole raw chunks on its own schedule, so its retention
@@ -115,17 +126,40 @@ async def sync_raw_retention(metrics_url: str, days: int) -> None:
         await engine.dispose()
 
 
+def _live_days(name: str, default: int) -> int:
+    raw = os.getenv(name, "").strip()
+    if not raw:
+        return default
+    try:
+        return max(0, int(raw))
+    except ValueError:
+        return default
+
+
 async def lock_down_metrics(url: str) -> None:
-    """Run after the role exists: no RLS-free path to metric data."""
+    """Run after the role exists: no RLS-free path to metric data.
+
+    Continuous aggregates cannot carry RLS, so the application role is
+    limited to the tenant-checked views.
+    """
     from sqlalchemy import text
     from sqlalchemy.ext.asyncio import create_async_engine
 
     engine = create_async_engine(url)
     try:
         async with engine.begin() as conn:
-            for view in ("metrics_hourly",):
+            for view in ("metrics_hourly", "live_samples_5m", "live_samples_1h"):
                 if (await conn.execute(text(f"SELECT to_regclass('public.{view}')"))).scalar():
                     await conn.execute(text(f"REVOKE ALL ON public.{view} FROM baseline_app"))
+            if (await conn.execute(text("SELECT to_regclass('public.live_samples_5m_v')"))).scalar():
+                await conn.execute(text(
+                    "GRANT SELECT ON public.live_samples_5m_v, public.live_samples_1h_v TO baseline_app"))
+            if (await conn.execute(text(
+                    "SELECT to_regprocedure('public.baseline_set_live_retention(integer, integer, integer)')"))).scalar():
+                await conn.execute(text(
+                    "REVOKE ALL ON FUNCTION public.baseline_set_live_retention(integer, integer, integer) FROM PUBLIC"))
+                await conn.execute(text(
+                    "GRANT EXECUTE ON FUNCTION public.baseline_set_live_retention(integer, integer, integer) TO baseline_app"))
     finally:
         await engine.dispose()
 

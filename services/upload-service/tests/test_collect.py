@@ -56,6 +56,76 @@ def _enrol(client, token, mode="scheduled", hostname="box-1", machine="box-1"):
     })
 
 
+def _live_tables():
+    testing.owner_sql("""
+        CREATE TABLE IF NOT EXISTS metric_asset_tenants (
+            asset_id uuid PRIMARY KEY, client_id uuid, updated_at timestamptz NOT NULL
+        )
+    """, db="baseline_metrics")
+    testing.owner_sql("""
+        CREATE TABLE IF NOT EXISTS live_samples (
+            time timestamptz NOT NULL, asset_id uuid NOT NULL, metric varchar(128) NOT NULL,
+            series_key varchar(160) NOT NULL DEFAULT '', value double precision NOT NULL, unit varchar(32),
+            PRIMARY KEY (time, asset_id, metric, series_key)
+        )
+    """, db="baseline_metrics")
+    testing.owner_sql("""
+        CREATE TABLE IF NOT EXISTS live_processes (
+            time timestamptz NOT NULL, asset_id uuid NOT NULL, pid integer NOT NULL,
+            name varchar(128) NOT NULL, cpu_pct double precision, mem_pct double precision, rss_bytes double precision,
+            PRIMARY KEY (time, asset_id, pid, name)
+        )
+    """, db="baseline_metrics")
+    testing.owner_sql("GRANT CONNECT ON DATABASE baseline_metrics TO baseline_app", db="baseline_metrics")
+    testing.owner_sql("GRANT USAGE ON SCHEMA public TO baseline_app", db="baseline_metrics")
+    testing.owner_sql(
+        "GRANT SELECT, INSERT, UPDATE, DELETE ON live_samples, live_processes, metric_asset_tenants TO baseline_app",
+        db="baseline_metrics",
+    )
+
+
+def test_live_batch_is_rejected_until_monitoring_is_enabled(client):
+    import gzip
+    cid, token = _client("always_on")
+    testing.owner_sql(
+        "UPDATE collection_client_settings SET live_enabled = false WHERE client_id = $1", uuid.UUID(cid),
+    )
+    enrolled = _enrol(client, token, mode="always_on", hostname="live-1", machine="live-1")
+    assert enrolled.status_code == 201, enrolled.text
+    assert enrolled.json()["live_enabled"] is False
+    credential = enrolled.json()["credential"]
+    _live_tables()
+    body = gzip.compress(json.dumps({"samples": [{
+        "time": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "metrics": [{"name": "cpu.used_pct", "value": 12.5, "unit": "%", "series": ""}],
+        "processes": [{"name": "init", "pid": 1, "cpu_pct": 0.1, "mem_pct": 0.1, "rss_bytes": 10}],
+    }]}).encode())
+    denied = client.post("/api/v1/collect/live", headers={"X-Asset-Credential": credential, "Content-Encoding": "gzip"}, content=body)
+    assert denied.status_code == 200, denied.text
+    assert denied.json()["stored"] == 0
+    assert denied.json()["live_enabled"] is False
+    testing.owner_sql("UPDATE collection_client_settings SET live_enabled = true, live_interval_seconds = 15 WHERE client_id = $1", uuid.UUID(cid))
+    accepted = client.post("/api/v1/collect/live", headers={"X-Asset-Credential": credential, "Content-Encoding": "gzip"}, content=body)
+    assert accepted.status_code == 200, accepted.text
+    assert accepted.json()["stored"] == 1
+    assert accepted.json()["live_enabled"] is True
+    assert accepted.json()["live_interval_seconds"] == 15
+    rows = testing.owner_sql(
+        "SELECT value FROM live_samples WHERE asset_id = $1", uuid.UUID(enrolled.json()["asset_id"]),
+        db="baseline_metrics", fetch=True,
+    )
+    assert rows[0]["value"] == 12.5
+
+
+def test_live_body_rejects_a_bad_gzip_and_an_empty_batch():
+    from app.services.live_ingest import decode_live_body
+    from app.services.collect_ingest import CollectError
+    with pytest.raises(CollectError):
+        decode_live_body(b"\x1f\x8bnot-gzip", "gzip")
+    with pytest.raises(CollectError):
+        decode_live_body(json.dumps({"samples": []}).encode(), None)
+
+
 def test_scheduled_enrol_and_report_are_graded(client):
     _cid, token = _client("scheduled")
     enrolled = _enrol(client, token)
