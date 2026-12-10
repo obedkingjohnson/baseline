@@ -241,6 +241,19 @@ def _compute_health_score(findings: List[dict]) -> int:
     return score
 
 
+def _json_ip_address(system: Dict[str, Any]) -> Any:
+    """IP address a collector JSON reports for the machine, if it has one."""
+    for key in ("ip_address", "ip", "ipv4"):
+        value = system.get(key)
+        if isinstance(value, str) and value.strip():
+            return value.strip()
+        if isinstance(value, list) and value:
+            items = [str(v).strip() for v in value if str(v).strip()]
+            if items:
+                return ", ".join(items)
+    return None
+
+
 def parse_diagnostic_json(
         payload: Dict[str, Any],
         filename_machine_id: str,
@@ -355,6 +368,7 @@ def parse_diagnostic_json(
         "hostname": system.get("hostname"),
         "os_type": system.get("os"),
         "os_level": system.get("oslevel"),
+        "ip_address": _json_ip_address(system),
         "parse_duration_ms": None,
         "system": system,
         "summary": summary,

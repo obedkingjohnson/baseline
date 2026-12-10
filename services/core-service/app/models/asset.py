@@ -61,6 +61,9 @@ class Asset(UUIDMixin, TimestampMixin, TenantMixin, Base):
     hostname: Mapped[str] = mapped_column(String(255), nullable=False, index=True)
     machine_id: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
     mac_address: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    # IPv4 addresses read from the latest uploaded capture, primary first,
+    # comma separated. Null until a capture that contains one is analysed.
+    ip_address: Mapped[str | None] = mapped_column(String(255), nullable=True)
     os_version: Mapped[str | None] = mapped_column(String(255), nullable=True)
     system_type: Mapped[SystemTypeEnum | None] = mapped_column(
         Enum(SystemTypeEnum, name="asset_systemtypeenum"),
