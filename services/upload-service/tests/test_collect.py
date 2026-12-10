@@ -76,10 +76,15 @@ def _live_tables():
             PRIMARY KEY (time, asset_id, pid, name)
         )
     """, db="baseline_metrics")
+    from services.shared.live_schema import FUNCTIONS, WRITE_FUNCTIONS, split_sql
+    for statement in split_sql(FUNCTIONS + WRITE_FUNCTIONS):
+        testing.owner_sql(statement, db="baseline_metrics")
     testing.owner_sql("GRANT CONNECT ON DATABASE baseline_metrics TO baseline_app", db="baseline_metrics")
     testing.owner_sql("GRANT USAGE ON SCHEMA public TO baseline_app", db="baseline_metrics")
+    # Ingest reaches the live tables only through the write functions.
+    testing.owner_sql("REVOKE ALL ON live_samples, live_processes FROM baseline_app", db="baseline_metrics")
     testing.owner_sql(
-        "GRANT SELECT, INSERT, UPDATE, DELETE ON live_samples, live_processes, metric_asset_tenants TO baseline_app",
+        "GRANT SELECT, INSERT, UPDATE, DELETE ON metric_asset_tenants TO baseline_app",
         db="baseline_metrics",
     )
 

@@ -12,6 +12,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, s
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import text
+from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
@@ -23,6 +24,7 @@ from app.services.wire import (
 )
 from services.shared import rls
 from services.shared.auth_deps import CurrentUser, make_auth_dependencies
+from services.shared.live_schema import rows_json
 
 router = APIRouter(tags=["integrations"])
 get_current_user, require_roles, _scope, _filter = make_auth_dependencies(settings)
@@ -212,6 +214,7 @@ async def search_logs(q: str = "", asset_id: str | None = None, user: CurrentUse
 
 @router.post("/live/write")
 async def remote_write(request: Request, db: AsyncSession = Depends(get_metrics_session),
+                       meta: AsyncSession = Depends(get_metadata_session),
                        authorization: str | None = Header(default=None),
                        x_asset_id: str | None = Header(default=None, alias="X-Asset-Id")) -> dict:
     if not _token_ok(authorization):
@@ -219,6 +222,7 @@ async def remote_write(request: Request, db: AsyncSession = Depends(get_metrics_
     if not x_asset_id:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="X-Asset-Id is required.")
     rls.set_system_request()
+    await _map_asset(meta, db, x_asset_id)
     raw = await request.body()
     try:
         if request.headers.get("content-encoding", "").lower() == "snappy":
@@ -233,6 +237,7 @@ async def remote_write(request: Request, db: AsyncSession = Depends(get_metrics_
 
 @router.post("/live/otlp/v1/metrics")
 async def otlp_metrics(request: Request, db: AsyncSession = Depends(get_metrics_session),
+                       meta: AsyncSession = Depends(get_metadata_session),
                        authorization: str | None = Header(default=None),
                        x_asset_id: str | None = Header(default=None, alias="X-Asset-Id")) -> dict:
     if not _token_ok(authorization):
@@ -240,6 +245,7 @@ async def otlp_metrics(request: Request, db: AsyncSession = Depends(get_metrics_
     if not x_asset_id:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="X-Asset-Id is required.")
     rls.set_system_request()
+    await _map_asset(meta, db, x_asset_id)
     try:
         samples = decode_otlp_json(await request.body())
     except ValueError as exc:
@@ -279,13 +285,12 @@ async def _prom_points(db, user, expression: str, moment: datetime) -> dict:
         return {"status": "error", "errorType": "bad_data", "error": str(exc)}
     since = moment - timedelta(seconds=parsed["window"] or 3600)
     rows = (await db.execute(text("""
-        SELECT asset_id::text AS asset_id, series_key, time, value FROM live_samples
+        SELECT asset_id::text AS asset_id, series_key, time, value FROM live_samples_v
         WHERE metric = :metric AND time >= :since AND time <= :moment
         ORDER BY time ASC LIMIT 5000
     """), {"metric": parsed["name"].replace("_", ".") if "." not in parsed["name"] else parsed["name"],
            "since": since, "moment": moment})).mappings().all()
-    if not user.is_unrestricted:
-        rows = [row for row in rows if True]
+    # live_samples_v already limits rows to the caller's tenant.
     grouped: dict[tuple, list] = {}
     for row in rows:
         grouped.setdefault((row["asset_id"], row["series_key"] or ""), []).append((row["time"], float(row["value"])))
@@ -312,18 +317,44 @@ def _parse_time(value: str) -> datetime:
         return datetime.fromisoformat(value.replace("Z", "+00:00"))
 
 
+async def _map_asset(meta, db, asset_id: str) -> None:
+    """Record the asset's tenant so the write function can check it.
+
+    Remote write and OTLP authenticate with a shared token, not a user, so
+    the owning client comes from the metadata database.
+    """
+    from uuid import UUID
+
+    from app.services.asset_tenancy import ensure_mapping, owner_of
+
+    try:
+        asset = UUID(asset_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="X-Asset-Id is not a valid id.") from exc
+    owner = await owner_of(meta, asset)
+    if owner is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Asset not found.")
+    await ensure_mapping(db, asset, owner, system=True)
+
+
 async def _store_samples(db, asset_id: str, samples: list[dict]) -> int:
     rows = [{
-        "time": sample["time"], "asset": asset_id, "metric": sample["name"][:128],
-        "series": series_key(sample.get("labels") or {}), "value": sample["value"],
+        "time": sample["time"], "metric": sample["name"][:128],
+        "series": series_key(sample.get("labels") or {}), "value": sample["value"], "unit": None,
     } for sample in samples[:5000]]
     if not rows:
         return 0
-    await db.execute(text("""
-        INSERT INTO live_samples (time, asset_id, metric, series_key, value, unit)
-        VALUES (:time, CAST(:asset AS uuid), :metric, :series, :value, NULL)
-        ON CONFLICT (time, asset_id, metric, series_key) DO UPDATE SET value = EXCLUDED.value
-    """), rows)
+    # The write function refuses an asset outside the caller's tenant, or one
+    # that has no tenant mapping yet.
+    try:
+        await db.execute(text("SELECT public.baseline_write_live_samples(CAST(:asset AS uuid), CAST(:rows AS jsonb))"),
+                         {"asset": asset_id, "rows": rows_json(rows)})
+    except DBAPIError as exc:
+        await db.rollback()
+        if "42501" in str(getattr(exc.orig, "sqlstate", "")) or "not in this tenant" in str(exc):
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,
+                                detail="That asset does not accept live samples here.") from exc
+        raise
     return len(rows)
 
 

@@ -93,7 +93,7 @@ async def series(metrics: AsyncSession, meta: AsyncSession, *, asset_id: str, me
     if resolution == "raw":
         rows = (await metrics.execute(text("""
             SELECT metric, series_key, time AS bucket, value AS avg_value, value AS min_value, value AS max_value
-            FROM live_samples
+            FROM live_samples_v
             WHERE asset_id = CAST(:asset AS uuid) AND metric IN :names
               AND time >= :start AND time <= :end
             ORDER BY time ASC
@@ -123,7 +123,7 @@ async def series(metrics: AsyncSession, meta: AsyncSession, *, asset_id: str, me
 async def processes(metrics: AsyncSession, asset_id: str, start: datetime, end: datetime) -> list[dict]:
     rows = (await metrics.execute(text("""
         SELECT DISTINCT ON (pid, name) time, pid, name, cpu_pct, mem_pct, rss_bytes
-        FROM live_processes
+        FROM live_processes_v
         WHERE asset_id = CAST(:asset AS uuid) AND time >= :start AND time <= :end
         ORDER BY pid, name, time DESC
     """), {"asset": asset_id, "start": start, "end": end})).mappings().all()
@@ -165,7 +165,7 @@ async def fleet(meta: AsyncSession, metrics: AsyncSession, *, client_id: str | N
     if assets:
         rows = (await metrics.execute(text("""
             SELECT DISTINCT ON (asset_id, metric) asset_id::text AS asset_id, metric, value
-            FROM live_samples
+            FROM live_samples_v
             WHERE series_key = '' AND metric IN :names
             ORDER BY asset_id, metric, time DESC
         """).bindparams(bindparam("names", expanding=True)),
