@@ -30,7 +30,7 @@ export default function Intelligence() {
   return (
     <div className="space-y-6">
       <PageHeader title="Intelligence" subtitle="Seasonal baselines, a disk forecast, and a plain-language note. A model is used only when one is configured on the server." />
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <div className="w-56">
           <AppSelect aria-label="Asset" value={assetId || 'none'} onValueChange={setAssetId} options={[{ value: 'none', label: 'Choose an asset' }, ...assets.map((row) => ({ value: row.id, label: row.hostname }))]} />
         </div>
@@ -47,7 +47,7 @@ export default function Intelligence() {
       {body && (
         <div className="space-y-4">
           <p className="max-w-xl text-[14px] leading-6 text-[#1C1917]">{body.explanation?.text}</p>
-          <p className="text-[13px] text-[#57534E]">Source: {body.explanation?.source === 'model' ? 'model' : 'rules'}. Disk full in {body.forecast_days == null ? 'no rising trend' : `${body.forecast_days} days`}.</p>
+          <p className="text-[13px] text-[#57534E]">Source: {body.explanation?.source === 'model' ? 'model' : 'rules'}. {body.forecast_days == null ? 'Disk use is not rising.' : `Disk full in ${body.forecast_days} days.`}</p>
           <p className="text-[13px] text-[#57534E]">{(body.anomalies || []).length} unusual samples in the seasonal baseline.</p>
         </div>
       )}
