@@ -4,10 +4,19 @@ Raw samples stay for 14 days, 5-minute rollups for 90 days, and 1-hour
 rollups for 13 months. Those periods are the defaults. ``baseline_set_live_retention``
 replaces them when an administrator changes the setting.
 
-Continuous aggregates cannot carry row-level security, so the application
-role reads ``live_samples_5m_v`` and ``live_samples_1h_v``. Those views
-repeat the tenant check. The raw hypertables use the normal metrics RLS
-policy through ``metric_asset_tenants``.
+TimescaleDB will not compress a hypertable that has row-level security, and
+continuous aggregates cannot carry it either. So none of the live tables use
+RLS. The application role has no direct access to them:
+
+* reads go through ``live_samples_v``, ``live_processes_v``,
+  ``live_samples_5m_v`` and ``live_samples_1h_v``, which repeat the tenant
+  check against ``metric_asset_tenants``;
+* writes go through ``baseline_write_live_samples`` and
+  ``baseline_write_live_processes``, SECURITY DEFINER functions that refuse an
+  asset outside the caller's tenant.
+
+That keeps tenant isolation in PostgreSQL while compression applies to the
+raw chunks.
 """
 
 from __future__ import annotations
@@ -108,8 +117,33 @@ SELECT create_hypertable('public.live_samples', 'time', chunk_time_interval => I
 SELECT create_hypertable('public.live_processes', 'time', chunk_time_interval => INTERVAL '1 day', if_not_exists => TRUE, migrate_data => TRUE);
 """
 
-# Compression is applied after row-level security. TimescaleDB rejects RLS
-# on a hypertable that is already compressed.
+# Row-level security comes off the raw hypertables before compression, since
+# TimescaleDB refuses columnstore on a table with RLS. Databases created
+# before the switch still carry the old policies, so they are dropped here.
+UNLOCK_RLS = """
+DO $fn$
+DECLARE
+    t text;
+    p record;
+BEGIN
+    FOREACH t IN ARRAY ARRAY['live_samples', 'live_processes'] LOOP
+        IF to_regclass('public.' || t) IS NOT NULL THEN
+            FOR p IN SELECT policyname FROM pg_policies WHERE schemaname = 'public' AND tablename = t LOOP
+                EXECUTE format('DROP POLICY IF EXISTS %I ON public.%I', p.policyname, t);
+            END LOOP;
+            -- Only alter a table that still has RLS: TimescaleDB rejects
+            -- ALTER TABLE on a hypertable once a chunk is compressed.
+            IF EXISTS (SELECT 1 FROM pg_class
+                       WHERE oid = ('public.' || t)::regclass AND (relrowsecurity OR relforcerowsecurity)) THEN
+                EXECUTE format('ALTER TABLE public.%I NO FORCE ROW LEVEL SECURITY', t);
+                EXECUTE format('ALTER TABLE public.%I DISABLE ROW LEVEL SECURITY', t);
+            END IF;
+        END IF;
+    END LOOP;
+END
+$fn$
+"""
+
 COMPRESSION = """
 ALTER TABLE live_samples SET (
     timescaledb.compress,
@@ -169,6 +203,22 @@ SELECT add_continuous_aggregate_policy('public.live_samples_1h',
 """
 
 SECURE_VIEWS = """
+CREATE OR REPLACE VIEW live_samples_v WITH (security_barrier) AS
+SELECT r.* FROM live_samples r
+WHERE public.baseline_is_system()
+   OR public.baseline_is_platform_admin()
+   OR EXISTS (
+        SELECT 1 FROM metric_asset_tenants m
+        WHERE m.asset_id = r.asset_id AND m.client_id = public.baseline_current_client()
+   );
+CREATE OR REPLACE VIEW live_processes_v WITH (security_barrier) AS
+SELECT r.* FROM live_processes r
+WHERE public.baseline_is_system()
+   OR public.baseline_is_platform_admin()
+   OR EXISTS (
+        SELECT 1 FROM metric_asset_tenants m
+        WHERE m.asset_id = r.asset_id AND m.client_id = public.baseline_current_client()
+   );
 CREATE OR REPLACE VIEW live_samples_5m_v AS
 SELECT r.* FROM live_samples_5m r
 WHERE public.baseline_is_system()
@@ -187,7 +237,74 @@ WHERE public.baseline_is_system()
    );
 """
 
-LOCKDOWN = ("live_samples_5m", "live_samples_1h")
+# Ingest writes. The caller passes one asset and a JSON array of rows. The
+# function looks the asset up in metric_asset_tenants and refuses it unless
+# the caller is a system or platform-admin context, or the asset belongs to
+# the caller's tenant. Errors use SQLSTATE 42501 (insufficient privilege).
+WRITE_FUNCTIONS = """
+CREATE OR REPLACE FUNCTION public.baseline_live_asset_allowed(p_asset uuid) RETURNS boolean
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $fn$
+DECLARE
+    owner_client uuid;
+BEGIN
+    SELECT client_id INTO owner_client FROM metric_asset_tenants WHERE asset_id = p_asset;
+    IF owner_client IS NULL THEN
+        RETURN FALSE;
+    END IF;
+    -- A missing tenant setting makes the comparison NULL, so coalesce it:
+    -- no context must mean no access.
+    RETURN coalesce(public.baseline_is_system()
+        OR public.baseline_is_platform_admin()
+        OR owner_client = public.baseline_current_client(), FALSE);
+END
+$fn$;
+CREATE OR REPLACE FUNCTION public.baseline_write_live_samples(p_asset uuid, p_rows jsonb)
+RETURNS integer LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $fn$
+DECLARE
+    n integer := 0;
+BEGIN
+    IF public.baseline_live_asset_allowed(p_asset) IS NOT TRUE THEN
+        RAISE EXCEPTION 'asset % is not in this tenant', p_asset USING ERRCODE = '42501';
+    END IF;
+    INSERT INTO live_samples (time, asset_id, metric, series_key, value, unit)
+    SELECT (r->>'time')::timestamptz, p_asset, left(r->>'metric', 128), left(coalesce(r->>'series', ''), 160),
+           (r->>'value')::double precision, left(r->>'unit', 32)
+    FROM jsonb_array_elements(coalesce(p_rows, '[]'::jsonb)) AS r
+    ON CONFLICT (time, asset_id, metric, series_key)
+    DO UPDATE SET value = EXCLUDED.value, unit = EXCLUDED.unit;
+    GET DIAGNOSTICS n = ROW_COUNT;
+    RETURN n;
+END
+$fn$;
+CREATE OR REPLACE FUNCTION public.baseline_write_live_processes(p_asset uuid, p_rows jsonb)
+RETURNS integer LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $fn$
+DECLARE
+    n integer := 0;
+BEGIN
+    IF public.baseline_live_asset_allowed(p_asset) IS NOT TRUE THEN
+        RAISE EXCEPTION 'asset % is not in this tenant', p_asset USING ERRCODE = '42501';
+    END IF;
+    INSERT INTO live_processes (time, asset_id, pid, name, cpu_pct, mem_pct, rss_bytes)
+    SELECT (r->>'time')::timestamptz, p_asset, (r->>'pid')::integer, left(r->>'name', 128),
+           (r->>'cpu')::double precision, (r->>'mem')::double precision, (r->>'rss')::double precision
+    FROM jsonb_array_elements(coalesce(p_rows, '[]'::jsonb)) AS r
+    ON CONFLICT (time, asset_id, pid, name)
+    DO UPDATE SET cpu_pct = EXCLUDED.cpu_pct, mem_pct = EXCLUDED.mem_pct, rss_bytes = EXCLUDED.rss_bytes;
+    GET DIAGNOSTICS n = ROW_COUNT;
+    RETURN n;
+END
+$fn$;
+"""
+
+WRITE_FUNCTION_SIGNATURES = (
+    "public.baseline_live_asset_allowed(uuid)",
+    "public.baseline_write_live_samples(uuid, jsonb)",
+    "public.baseline_write_live_processes(uuid, jsonb)",
+)
+
+# The application role reads these views and nothing underneath them.
+READ_VIEWS = ("live_samples_v", "live_processes_v", "live_samples_5m_v", "live_samples_1h_v")
+LOCKDOWN = ("live_samples", "live_processes", "live_samples_5m", "live_samples_1h")
 
 
 def choose_resolution(start, end, *, now=None, raw_days: int = LIVE_RAW_DAYS,
@@ -292,7 +409,25 @@ async def apply(conn, *, raw_days: int = LIVE_RAW_DAYS, rollup_5m_days: int = LI
     await conn.execute(text(CAGG_1H))
     await _exec(conn, CAGG_POLICIES)
     await _exec(conn, SECURE_VIEWS)
+    await _exec(conn, WRITE_FUNCTIONS)
     await _exec(conn, RETENTION_FUNCTION)
     await conn.execute(text(
         "SELECT public.baseline_set_live_retention(:raw, :five, :hour)"
     ), {"raw": int(raw_days), "five": int(rollup_5m_days), "hour": int(rollup_1h_days)})
+
+
+def rows_json(rows: list[dict]) -> str:
+    """Serialise ingest rows for the write functions (datetimes as ISO text).
+
+    JSON has no NaN or infinity, so a row whose value is not finite is left
+    out. Prometheus remote write uses NaN as a staleness marker.
+    """
+    import json
+    import math
+
+    def convert(value):
+        return value.isoformat() if hasattr(value, "isoformat") else value
+
+    kept = [row for row in rows
+            if not (isinstance(row.get("value"), float) and not math.isfinite(row["value"]))]
+    return json.dumps([{key: convert(value) for key, value in row.items()} for row in kept])

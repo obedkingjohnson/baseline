@@ -34,8 +34,9 @@ METRICS_POLICIES = [
     lookup_policy("metric_baselines", "asset_id", "metric_asset_tenants"),
     lookup_policy("metric_aggregates", "asset_id", "metric_asset_tenants", optional=True),
     lookup_policy("metrics", "asset_id", "metric_asset_tenants", optional=True),
-    lookup_policy("live_samples", "asset_id", "metric_asset_tenants", optional=True),
-    lookup_policy("live_processes", "asset_id", "metric_asset_tenants", optional=True),
+    # live_samples and live_processes carry no RLS so TimescaleDB can compress
+    # them. The app role reaches them only through the tenant-checked views
+    # and write functions in services/shared/live_schema.py.
 ]
 
 
@@ -169,33 +170,44 @@ def _live_days(name: str, default: int) -> int:
 
 
 async def lock_down_metrics(url: str) -> None:
-    """Run after the role exists: no RLS-free path to metric data.
+    """Run after the role exists: no unchecked path to metric data.
 
-    Continuous aggregates cannot carry RLS, so the application role is
-    limited to the tenant-checked views.
+    Continuous aggregates cannot carry RLS, and TimescaleDB will not compress
+    a table that has it, so the live tables have none. The application role
+    is limited to the tenant-checked views and the write functions.
     """
     from sqlalchemy import text
     from sqlalchemy.ext.asyncio import create_async_engine
 
+    from services.shared.live_schema import (
+        COMPRESSION, LOCKDOWN, READ_VIEWS, UNLOCK_RLS, WRITE_FUNCTION_SIGNATURES, _exec,
+    )
+
+    async def exists(conn, name: str) -> bool:
+        return bool((await conn.execute(text(f"SELECT to_regclass('public.{name}')"))).scalar())
+
     engine = create_async_engine(url)
     try:
         async with engine.begin() as conn:
-            for view in ("metrics_hourly", "live_samples_5m", "live_samples_1h"):
-                if (await conn.execute(text(f"SELECT to_regclass('public.{view}')"))).scalar():
-                    await conn.execute(text(f"REVOKE ALL ON public.{view} FROM baseline_app"))
-            if (await conn.execute(text("SELECT to_regclass('public.live_samples_5m_v')"))).scalar():
-                await conn.execute(text(
-                    "GRANT SELECT ON public.live_samples_5m_v, public.live_samples_1h_v TO baseline_app"))
+            for name in ("metrics_hourly", *LOCKDOWN):
+                if await exists(conn, name):
+                    await conn.execute(text(f"REVOKE ALL ON public.{name} FROM baseline_app"))
+            for view in READ_VIEWS:
+                if await exists(conn, view):
+                    await conn.execute(text(f"GRANT SELECT ON public.{view} TO baseline_app"))
+            for signature in WRITE_FUNCTION_SIGNATURES:
+                if (await conn.execute(text(f"SELECT to_regprocedure('{signature}')"))).scalar():
+                    await conn.execute(text(f"REVOKE ALL ON FUNCTION {signature} FROM PUBLIC"))
+                    await conn.execute(text(f"GRANT EXECUTE ON FUNCTION {signature} TO baseline_app"))
             if (await conn.execute(text(
                     "SELECT to_regprocedure('public.baseline_set_live_retention(integer, integer, integer)')"))).scalar():
                 await conn.execute(text(
                     "REVOKE ALL ON FUNCTION public.baseline_set_live_retention(integer, integer, integer) FROM PUBLIC"))
                 await conn.execute(text(
                     "GRANT EXECUTE ON FUNCTION public.baseline_set_live_retention(integer, integer, integer) TO baseline_app"))
-            if (await conn.execute(text("SELECT to_regclass('public.live_samples')"))).scalar():
-                from services.shared.live_schema import COMPRESSION, _exec
-                # A savepoint keeps a refused compression policy (TimescaleDB
-                # rejects columnstore on tables with row security) from
+            if await exists(conn, "live_samples"):
+                await _exec(conn, UNLOCK_RLS)
+                # The savepoint keeps a refused compression setting from
                 # aborting the grants above.
                 try:
                     async with conn.begin_nested():

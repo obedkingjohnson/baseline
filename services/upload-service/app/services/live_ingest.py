@@ -16,6 +16,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.services.collect_ingest import CollectError
+from services.shared.live_schema import rows_json
 
 _METRIC = re.compile(r"^[A-Za-z_:][A-Za-z0-9_:.]{0,127}$")
 _SERIES = re.compile(r"^[A-Za-z0-9_.:/=,@+\-]{0,160}$")
@@ -114,26 +115,22 @@ async def store_live_batch(session: AsyncSession, *, asset_id: str, client_id: s
     for sample in samples:
         for point in sample["metrics"]:
             metric_rows.append({
-                "time": sample["time"], "asset": asset_id, "metric": point["name"],
+                "time": sample["time"], "metric": point["name"],
                 "series": point["series"], "value": point["value"], "unit": point["unit"],
             })
         for row in sample["processes"]:
             process_rows.append({
-                "time": sample["time"], "asset": asset_id, "pid": row["pid"], "name": row["name"],
+                "time": sample["time"], "pid": row["pid"], "name": row["name"],
                 "cpu": row["cpu_pct"], "mem": row["mem_pct"], "rss": row["rss_bytes"],
             })
+    # The app role cannot touch the live hypertables. These SECURITY DEFINER
+    # functions check the asset's tenant and write the rows.
     if metric_rows:
-        await session.execute(text("""
-            INSERT INTO live_samples (time, asset_id, metric, series_key, value, unit)
-            VALUES (:time, CAST(:asset AS uuid), :metric, :series, :value, :unit)
-            ON CONFLICT (time, asset_id, metric, series_key)
-            DO UPDATE SET value = EXCLUDED.value, unit = EXCLUDED.unit
-        """), metric_rows)
+        await session.execute(text(
+            "SELECT public.baseline_write_live_samples(CAST(:asset AS uuid), CAST(:rows AS jsonb))"
+        ), {"asset": asset_id, "rows": rows_json(metric_rows)})
     if process_rows:
-        await session.execute(text("""
-            INSERT INTO live_processes (time, asset_id, pid, name, cpu_pct, mem_pct, rss_bytes)
-            VALUES (:time, CAST(:asset AS uuid), :pid, :name, :cpu, :mem, :rss)
-            ON CONFLICT (time, asset_id, pid, name)
-            DO UPDATE SET cpu_pct = EXCLUDED.cpu_pct, mem_pct = EXCLUDED.mem_pct, rss_bytes = EXCLUDED.rss_bytes
-        """), process_rows)
+        await session.execute(text(
+            "SELECT public.baseline_write_live_processes(CAST(:asset AS uuid), CAST(:rows AS jsonb))"
+        ), {"asset": asset_id, "rows": rows_json(process_rows)})
     return {"metrics": len(metric_rows), "processes": len(process_rows)}

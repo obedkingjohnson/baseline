@@ -48,13 +48,13 @@ async def _samples_from_metrics(rules: list[dict], assets: list[dict], now: date
     grouped: dict[tuple[str, str], dict[str, list]] = {}
     try:
         async with AsyncSession(engine) as metrics:
-            exists = (await metrics.execute(text("SELECT to_regclass('public.live_samples')"))).scalar()
+            exists = (await metrics.execute(text("SELECT to_regclass('public.live_samples_v')"))).scalar()
             if not exists:
                 return {}
             horizon = max(int(rule["duration_seconds"] or 0) for rule in rules) + 120
             rows = (await metrics.execute(text("""
                 SELECT asset_id::text AS asset_id, metric, series_key, time, value
-                FROM live_samples WHERE time >= :start
+                FROM live_samples_v WHERE time >= :start
             """), {"start": now - timedelta(seconds=horizon)})).mappings().all()
     except Exception:
         logger.exception("live sample read failed")

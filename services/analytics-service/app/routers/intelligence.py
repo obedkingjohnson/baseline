@@ -28,14 +28,14 @@ async def asset_intelligence(asset_id: str, metric: str = Query("cpu.used_pct"),
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Asset not found.")
     since = datetime.now(timezone.utc) - timedelta(days=14)
     rows = (await metrics.execute(text("""
-        SELECT time, value FROM live_samples
+        SELECT time, value FROM live_samples_v
         WHERE asset_id = CAST(:asset AS uuid) AND metric = :metric AND series_key = ''
           AND time >= :since
         ORDER BY time ASC
     """), {"asset": asset_id, "metric": metric, "since": since})).mappings().all()
     points = [(row["time"], float(row["value"])) for row in rows]
     disk_rows = (await metrics.execute(text("""
-        SELECT time, value FROM live_samples
+        SELECT time, value FROM live_samples_v
         WHERE asset_id = CAST(:asset AS uuid) AND metric = 'disk.used_pct' AND series_key = ''
           AND time >= :since
         ORDER BY time ASC
