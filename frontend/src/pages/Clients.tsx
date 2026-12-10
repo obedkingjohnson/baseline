@@ -3,18 +3,18 @@ import { useState, useMemo, useEffect, useCallback } from 'react'
 import AppSelect from '@/components/AppSelect'
 import ClearFiltersLink from '@/components/ClearFiltersLink'
 import type { FC } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import {
-  Plus, Search, Building2, FolderTree, Layers, BarChart3,
-  Monitor, Clock, ChevronDown, ChevronUp,
+  Plus, Search,
+  ChevronDown, ChevronUp,
   Pencil, Eye, Settings, X, Loader2, AlertCircle, Save,
 } from 'lucide-react'
 import EmptyState from '@/components/EmptyState'
 import HealthRing from '@/components/HealthRing'
 import StatusBadge from '@/components/StatusBadge'
 import { useAuth } from '@/contexts/AuthContext'
-import { displayedHealthScore, healthGradeFrom, worstHealthGrade } from '@/utils/healthSeverity'
+import { displayedHealthScore, healthGradeBadgeClass, healthGradeFrom, healthGradeLabel, worstHealthGrade } from '@/utils/healthSeverity'
 import { Button } from '@/components/ui/button'
 import { OverlayCloseButton } from '@/components/OverlayCloseButton'
 import { Input } from '@/components/ui/input'
@@ -98,12 +98,6 @@ const itemVariants = {
   hidden: { y: 4 },
   show: { y: 0, transition: { duration: 0.15, ease: [0.4, 0, 0.2, 1] as [number, number, number, number] } },
 }
-
-// Size shared between the real HealthRing and the nil-state placeholder,
-// so a client with no analysed data yet still looks like a normal card
-// instead of the ring/label just vanishing.
-const RING_SIZE = 80
-const RING_STROKE = 7
 
 // ─── Field with validation ────────────────────────────────────────
 
@@ -407,6 +401,47 @@ const ManageModal: FC<{ client: ClientRecord | null; isOpen: boolean; onClose: (
       )
     }
 
+// ─── Client directory row pieces ──────────────────────────────────
+
+// Wide layouts: client, contact, assets, health, last check, actions. Below xl each row stacks.
+const ROW_GRID = 'xl:grid xl:grid-cols-[minmax(0,2fr)_minmax(0,1.8fr)_72px_120px_96px_96px] xl:items-center xl:gap-x-6'
+
+function pluralize(count: number, singular: string, plural = `${singular}s`): string {
+  return `${count} ${count === 1 ? singular : plural}`
+}
+
+const RowAction: FC<{ label: string; title: string; onClick: () => void; children: React.ReactNode }> =
+    ({ label, title, onClick, children }) => (
+        <button
+            type="button"
+            aria-label={label}
+            title={title}
+            onClick={(e) => { e.stopPropagation(); onClick() }}
+            className="rounded-md p-1.5 text-[#57534E] transition-colors hover:bg-[#EFEBE4] hover:text-[#171717]"
+        >
+          {children}
+        </button>
+    )
+
+// Score as a number with its grade in a soft pill, the way the Assets list
+// shows health. With no analysed data yet, a quiet "No score" instead of a ring.
+const ClientHealth: FC<{ score?: number | null; severity?: string | null }> = ({ score, severity }) => {
+  if (score === null || score === undefined) {
+    return <span className="text-[13px] text-[#6B6560]">No score</span>
+  }
+  const grade = healthGradeLabel(severity, 'Not assessed')
+  return (
+      <span className="inline-flex items-center gap-2">
+        <span className="text-[14px] font-medium leading-none tabular-nums text-[#1C1917]">{score}</span>
+        {grade !== 'Not assessed' && (
+            <span className={`inline-block rounded-md px-2 py-0.5 text-[12px] font-medium ${healthGradeBadgeClass(severity)}`}>
+              {grade}
+            </span>
+        )}
+      </span>
+  )
+}
+
 // ─── Main Page ────────────────────────────────────────────────────
 
 const Clients: FC = () => {
@@ -540,10 +575,10 @@ const Clients: FC = () => {
       : '-'
 
   const statCards = [
-    { label: 'Total Clients', value: clients.length, icon: Building2, color: 'text-teal-600', bg: 'bg-teal-50' },
-    { label: 'Active Clients', value: clients.filter((c) => (c.asset_count ?? 0) > 0).length, icon: FolderTree, color: 'text-blue-600', bg: 'bg-blue-50' },
-    { label: 'Total Assets', value: clients.reduce((s, c) => s + (c.asset_count ?? 0), 0), icon: Layers, color: 'text-amber-600', bg: 'bg-amber-50' },
-    { label: 'Avg Health', value: avgHealthLabel, icon: BarChart3, color: 'text-emerald-600', bg: 'bg-emerald-50' },
+    { label: 'Total Clients', value: String(clients.length) },
+    { label: 'Active Clients', value: String(clients.filter((c) => (c.asset_count ?? 0) > 0).length) },
+    { label: 'Total Assets', value: String(clients.reduce((s, c) => s + (c.asset_count ?? 0), 0)) },
+    { label: 'Avg Health', value: avgHealthLabel },
   ]
 
   return (
@@ -564,18 +599,11 @@ const Clients: FC = () => {
 
         {/* Stats */}
         <motion.div variants={containerVariants} initial="hidden" animate="show"
-                    className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6">
+                    className="grid grid-cols-2 xl:grid-cols-4 gap-x-6 gap-y-5">
           {statCards.map((stat) => (
-              <motion.div key={stat.label} variants={itemVariants} className="sh-card sh-card-hover p-5">
-                <div className="flex items-center gap-3">
-                  <div className={`w-10 h-10 rounded-lg ${stat.bg} flex items-center justify-center`}>
-                    <stat.icon size={20} className={stat.color} />
-                  </div>
-                  <div>
-                    <div className="text-mono-lg text-[#1C1917]">{stat.value}</div>
-                    <div className="text-body-sm text-[#57534E]">{stat.label}</div>
-                  </div>
-                </div>
+              <motion.div key={stat.label} variants={itemVariants} className="sh-card flex h-full flex-col">
+                <div className="text-[13px] text-[#57534E]">{stat.label}</div>
+                <div className="mt-1 text-[22px] font-semibold tabular-nums text-[#1C1917]">{stat.value}</div>
               </motion.div>
           ))}
         </motion.div>
@@ -618,96 +646,105 @@ const Clients: FC = () => {
 
         {/* Loading */}
         {loading && (
-            <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
-              {[...Array(6)].map((_, i) => (
-                  <div key={i} className="sh-card p-6 animate-pulse">
-                    <div className="h-5 w-40 bg-[#E7E3DC] rounded mb-3" />
-                    <div className="h-3 w-24 bg-[#EFEBE4] rounded mb-4" />
-                    <div className="h-3 w-full bg-[#EFEBE4] rounded" />
+            <div className="border-y border-[#E7E3DC]">
+              {[...Array(5)].map((_, i) => (
+                  <div key={i} className="flex animate-pulse items-center gap-6 border-b border-[#E7E3DC] py-4 last:border-b-0">
+                    <div className="h-4 w-48 rounded bg-[#E7E3DC]" />
+                    <div className="hidden h-3 w-40 rounded bg-[#EFEBE4] xl:block" />
+                    <div className="hidden h-3 w-16 rounded bg-[#EFEBE4] xl:block" />
                   </div>
               ))}
             </div>
         )}
 
-        {/* Client Cards */}
-        {!loading && (
-            <motion.div variants={containerVariants} initial="hidden" animate="show"
-                        className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
-              {filteredClients.map((client) => (
-                  <motion.div key={client.id} variants={itemVariants}
-                              className="sh-card sh-card-hover cursor-pointer"
-                              onClick={() => navigate(`/clients/${client.id}`)}>
-                    <div className="p-6">
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="flex-1 min-w-0">
-                          <h3 className="text-h3 text-[#1C1917] truncate">{client.name}</h3>
-                          {client.industry && (
-                              <span className="inline-block mt-1 px-2 py-0.5 text-caption bg-[#EFEBE4] text-[#57534E] rounded-md">
-                        {client.industry}
-                      </span>
+        {/* Client directory: one hairline-divided list, not a card grid. */}
+        {!loading && filteredClients.length > 0 && (
+            <motion.div variants={containerVariants} initial="hidden" animate="show">
+              {/* Column labels, wide layouts only */}
+              <div aria-hidden className={`${ROW_GRID} hidden border-b border-[#E7E3DC] pb-2 text-[12px] font-medium text-[#57534E] xl:grid`}>
+                <span>Client</span>
+                <span>Contact</span>
+                <span className="text-right">Assets</span>
+                <span>Health</span>
+                <span>Last check</span>
+                <span />
+              </div>
+              <ul className="border-t border-[#E7E3DC] xl:border-t-0">
+                {filteredClients.map((client) => (
+                    <motion.li key={client.id} variants={itemVariants}
+                               className="group cursor-pointer border-b border-[#E7E3DC] transition-colors hover:bg-[#FAF9F6]"
+                               onClick={() => navigate(`/clients/${client.id}`)}>
+                      <div className={`${ROW_GRID} py-4 xl:py-3`}>
+                        {/* Client */}
+                        <div className="flex min-w-0 items-start justify-between gap-3 xl:block">
+                          <div className="min-w-0">
+                            <h3 className="truncate text-[14px] font-medium text-[#1C1917]">
+                              <Link to={`/clients/${client.id}`} onClick={(e) => e.stopPropagation()} className="hover:underline" title={client.name}>
+                                {client.name}
+                              </Link>
+                            </h3>
+                            {client.industry && (
+                                <span className="mt-1 inline-block rounded-md bg-[#EFEBE4] px-2 py-0.5 text-[12px] text-[#57534E]">
+                                  {client.industry}
+                                </span>
+                            )}
+                            {(client.business_units ?? 0) > 0 && (
+                                <button onClick={(e) => { e.stopPropagation(); toggleUnits(client.id) }}
+                                        className="mt-1 flex items-center gap-1 text-[12px] text-[#57534E] transition-colors hover:text-[#1C1917]">
+                                  {pluralize(client.business_units ?? 0, 'business unit')}
+                                  {expandedUnits[client.id] ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+                                </button>
+                            )}
+                          </div>
+                          {/* Health sits by the name on phones */}
+                          <div className="shrink-0 xl:hidden">
+                            <ClientHealth score={client.health_score} severity={client.health_severity} />
+                          </div>
+                        </div>
+
+                        {/* Contact */}
+                        <div className="mt-2 min-w-0 text-[13px] leading-5 xl:mt-0">
+                          {client.contact_name && <p className="truncate text-[#1C1917]">{client.contact_name}</p>}
+                          {client.contact_email && <p className="truncate text-[#57534E]">{client.contact_email}</p>}
+                          {client.contact_phone && <p className="truncate text-[#57534E]">{client.contact_phone}</p>}
+                        </div>
+
+                        {/* Assets and last check share one line on phones */}
+                        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] xl:contents">
+                          <div className="tabular-nums text-[#1C1917] xl:text-right">
+                            {pluralize(client.asset_count ?? 0, 'asset')}
+                          </div>
+                          <span aria-hidden className="text-[#A8A29E] xl:hidden">·</span>
+                          <div className="hidden xl:block">
+                            <ClientHealth score={client.health_score} severity={client.health_severity} />
+                          </div>
+                          <div className="text-[#57534E]">
+                            <span className="mr-1 xl:hidden">Last check:</span>
+                            {client.last_check ? formatRelativeTime(client.last_check) : 'Never'}
+                          </div>
+                        </div>
+
+                        {/* Row actions: quiet standalone icons */}
+                        <div className="mt-2 flex items-center gap-0.5 xl:mt-0 xl:justify-end">
+                          <RowAction label={`View ${client.name}`} title="View details"
+                                     onClick={() => navigate(`/clients/${client.id}`)}>
+                            <Eye size={15} />
+                          </RowAction>
+                          <RowAction label={`Manage ${client.name}`} title="Manage"
+                                     onClick={() => setManageTarget(client)}>
+                            <Settings size={15} />
+                          </RowAction>
+                          {canManageClients && (
+                              <RowAction label={`Edit ${client.name}`} title="Edit client"
+                                         onClick={() => { setEditTarget(client); setShowAddModal(true) }}>
+                                <Pencil size={15} />
+                              </RowAction>
                           )}
                         </div>
-                        {client.health_score === null || client.health_score === undefined ? (
-                            <NilHealthRing />
-                        ) : (
-                            <HealthRing score={client.health_score} severity={client.health_severity} size={RING_SIZE} strokeWidth={RING_STROKE} />
-                        )}
                       </div>
-
-                      <div className="flex items-center gap-4 mt-4">
-                        <div className="flex items-center gap-1.5 text-body-sm text-[#1C1917]">
-                          <Monitor size={14} className="text-[#57534E]" />
-                          <span>{client.asset_count ?? 0} assets</span>
-                        </div>
-                        <div className="flex items-center gap-1.5 text-caption text-[#57534E]">
-                          <Clock size={12} />
-                          <span>{client.last_check ? formatRelativeTime(client.last_check) : 'Never'}</span>
-                        </div>
-                      </div>
-
-                      {client.contact_name && (
-                          <div className="mt-3">
-                            <p className="text-body-sm text-[#1C1917]">{client.contact_name}</p>
-                            {client.contact_email && (
-                                <p className="text-caption text-[#171717] truncate">{client.contact_email}</p>
-                            )}
-                            {client.contact_phone && (
-                                <p className="text-caption text-[#57534E]">{client.contact_phone}</p>
-                            )}
-                          </div>
-                      )}
-
-                      {/* Business Units */}
-                      {(client.business_units ?? 0) > 0 && (
-                          <div className="mt-4">
-                            <button onClick={(e) => { e.stopPropagation(); toggleUnits(client.id) }}
-                                    className="flex items-center gap-1 text-caption text-[#57534E] hover:text-[#1C1917] transition-colors">
-                              Business Units ({client.business_units})
-                              {expandedUnits[client.id] ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-                            </button>
-                          </div>
-                      )}
-
-                      {/* Card Footer */}
-                      <div className="flex items-center gap-2 mt-4 pt-4 border-t border-[#EFEBE4]">
-                        <Button onClick={(e) => { e.stopPropagation(); navigate(`/clients/${client.id}`) }}
-                                className="text-xs px-3 py-1.5 flex items-center gap-1" variant="outline">
-                          <Eye size={12} /> View Details
-                        </Button>
-                        <Button onClick={(e) => { e.stopPropagation(); setManageTarget(client) }}
-                                className="text-xs px-3 py-1.5 flex items-center gap-1" variant="ghost">
-                          <Settings size={12} /> Manage
-                        </Button>
-                        {canManageClients && (
-                            <Button onClick={(e) => { e.stopPropagation(); setEditTarget(client); setShowAddModal(true) }}
-                                    className="text-xs p-1.5 ml-auto" variant="ghost">
-                              <Pencil size={12} />
-                            </Button>
-                        )}
-                      </div>
-                    </div>
-                  </motion.div>
-              ))}
+                    </motion.li>
+                ))}
+              </ul>
             </motion.div>
         )}
 
