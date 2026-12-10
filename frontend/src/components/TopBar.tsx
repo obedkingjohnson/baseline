@@ -20,6 +20,7 @@ const CRUMBS: Record<string, string> = {
   '/live': 'Fleet',
   '/dashboards': 'Dashboards',
   '/integrations': 'Integrations',
+  '/intelligence': 'Intelligence',
   '/operations': 'Operations',
   '/clients': 'Clients',
   '/assets': 'Assets',

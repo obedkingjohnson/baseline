@@ -54,6 +54,9 @@ x-app-service: &app-service
     AZURE_TENANT_ID: "${AZURE_TENANT_ID:-}"
     AZURE_CLIENT_ID: "${AZURE_CLIENT_ID:-}"
     AZURE_CLIENT_SECRET: "${AZURE_CLIENT_SECRET:-}"
+    LLM_API_BASE: "${LLM_API_BASE:-}"
+    LLM_API_KEY: "${LLM_API_KEY:-}"
+    LLM_MODEL: "${LLM_MODEL:-}"
   networks:
     - baseline-internal
   security_opt:
