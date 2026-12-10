@@ -9,6 +9,7 @@ through that mapping. The continuous aggregate ``metrics_hourly`` cannot
 carry RLS, so the application role is denied access to it.
 """
 
+import logging
 import os
 import sys
 
@@ -185,19 +186,23 @@ async def lock_down_metrics(url: str) -> None:
             if (await conn.execute(text("SELECT to_regclass('public.live_samples_5m_v')"))).scalar():
                 await conn.execute(text(
                     "GRANT SELECT ON public.live_samples_5m_v, public.live_samples_1h_v TO baseline_app"))
-            if (await conn.execute(text("SELECT to_regclass('public.live_samples')"))).scalar():
-                from services.shared.live_schema import COMPRESSION, _exec
-                try:
-                    await _exec(conn, COMPRESSION)
-                except Exception:
-                    logger = __import__("logging").getLogger("analytics.migrate")
-                    logger.warning("live compression policy was not added")
             if (await conn.execute(text(
                     "SELECT to_regprocedure('public.baseline_set_live_retention(integer, integer, integer)')"))).scalar():
                 await conn.execute(text(
                     "REVOKE ALL ON FUNCTION public.baseline_set_live_retention(integer, integer, integer) FROM PUBLIC"))
                 await conn.execute(text(
                     "GRANT EXECUTE ON FUNCTION public.baseline_set_live_retention(integer, integer, integer) TO baseline_app"))
+            if (await conn.execute(text("SELECT to_regclass('public.live_samples')"))).scalar():
+                from services.shared.live_schema import COMPRESSION, _exec
+                # A savepoint keeps a refused compression policy (TimescaleDB
+                # rejects columnstore on tables with row security) from
+                # aborting the grants above.
+                try:
+                    async with conn.begin_nested():
+                        await _exec(conn, COMPRESSION)
+                except Exception as exc:
+                    logging.getLogger("analytics.migrate").warning(
+                        "live compression policy was not added: %s", exc)
     finally:
         await engine.dispose()
 
