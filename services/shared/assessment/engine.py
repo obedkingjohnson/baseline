@@ -22,6 +22,8 @@ class Assessment:
     identity: dict = field(default_factory=dict)
     # Raw lines that fed no graded check. See coverage.unread_summary.
     unread: dict | None = None
+    # Command id -> output, kept so the Performance page can read every figure.
+    sections: dict = field(default_factory=dict)
 
     def visible(self) -> list[CheckResult]:
         """Enabled checks. Disabled checks stay on ``checks`` so they can be restored."""
@@ -113,7 +115,7 @@ def assess(text: str, config: AssessmentConfig | None = None) -> Assessment:
     from services.shared.assessment.coverage import unread_summary
 
     unread = unread_summary(raw_text, [check.check_id for check in checks if check.collected])
-    return Assessment(checks=checks, config=cfg, identity=_identity(text), unread=unread)
+    return Assessment(checks=checks, config=cfg, identity=_identity(text), unread=unread, sections=sections)
 
 
 def evaluate_check(check_id: str, text: str, config: AssessmentConfig | None = None) -> CheckResult:

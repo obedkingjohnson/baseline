@@ -189,8 +189,11 @@ async def regrade_stored_uploads(session: AsyncSession, asset_id: str | None = N
             ), {"id": analysis_id})).mappings().first()
             snapshot = dict(row) if row is not None else None
             config = None
+            configured: dict = {}
             if snapshot is not None:
                 config, _partner = await load_config(session, snapshot["asset_id"])
+                from services.shared.assessment.capture_metrics import load_capture_policy
+                configured = await load_capture_policy(session, snapshot["asset_id"])
         if snapshot is None or config is None:
             continue
         # No transaction is open across the object-store read or the grade.
@@ -201,6 +204,9 @@ async def regrade_stored_uploads(session: AsyncSession, asset_id: str | None = N
         if meta:
             explicit = meta.get("input_kind")
         planned = plan_file_rescore(payload, sections, snapshot["original_name"] or "", explicit, config)
+        if planned is not None:
+            from services.shared.assessment.capture_metrics import apply_capture_policy
+            apply_capture_policy(planned.get("parsed_metrics"), configured)
         async with session.begin():
             if planned is None:
                 parsed = snapshot["parsed_metrics"] if isinstance(snapshot["parsed_metrics"], dict) else {}

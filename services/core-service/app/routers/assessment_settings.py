@@ -20,6 +20,7 @@ from services.shared.assessment.config import (
 )
 from services.shared.assessment.engine import assess
 from services.shared.assessment.json_rescore import apply_historical_rescore
+from services.shared.assessment.capture_metrics import apply_capture_policy, load_capture_policy
 from services.shared.assessment.present import to_analysis_result
 from services.shared.assessment.stored_capture import should_regrade_collection
 from services.shared.auth_deps import make_auth_dependencies
@@ -190,7 +191,7 @@ async def _rescore(session: AsyncSession, payload: dict, support: list[dict]) ->
     from services.shared.assessment.config import config_from_payload
     try:
         rows = (await session.execute(text(
-            """SELECT id::text AS id, raw_sections->>'collection' AS collection,
+            """SELECT id::text AS id, raw_sections->>'collection' AS collection, asset_id::text AS asset_id,
                       COALESCE(parsed_metrics->'assessment'->>'input_kind', input_kind, 'raw_command_output') AS input_kind
                FROM output_file_analyses
                WHERE status = 'completed' AND raw_sections ? 'collection'"""
@@ -205,6 +206,7 @@ async def _rescore(session: AsyncSession, payload: dict, support: list[dict]) ->
         config = config_from_payload(payload, vios_support=support)
         result = to_analysis_result(assess(row["collection"], config), input_kind=row["input_kind"] or "raw_command_output")
         result["raw_sections"] = {"collection": row["collection"]}
+        apply_capture_policy(result["parsed_metrics"], await load_capture_policy(session, row["asset_id"]))
         await session.execute(text(
             """UPDATE output_file_analyses
                SET overall_health_score = :score, overall_status = :status,
@@ -249,6 +251,7 @@ async def rescore_asset_captures(session: AsyncSession, asset_id: str) -> int:
                 await session.rollback()
                 partner = ""
     config = config_from_payload(stored, vios_support=support, asset_inputs=inputs, partner_text=partner)
+    configured = await load_capture_policy(session, asset_id)
     try:
         rows = (await session.execute(text(
             """SELECT id::text AS id, raw_sections->>'collection' AS collection,
@@ -274,6 +277,7 @@ async def rescore_asset_captures(session: AsyncSession, asset_id: str) -> int:
             continue
         result = to_analysis_result(assess(collection, config), input_kind=kind)
         result["raw_sections"] = {"collection": collection}
+        apply_capture_policy(result["parsed_metrics"], configured)
         await session.execute(text(
             """UPDATE output_file_analyses
                SET overall_health_score = :score, overall_status = :status,

@@ -27,6 +27,7 @@ FLAGS = (
     "json_collected_rescore_v1",
     "raw_rulebook_rescore_v1",
     "archive_raw_rescore_v1",
+    "raw_capture_metrics_v1",
 )
 
 
@@ -299,6 +300,81 @@ def test_json_and_raw_passes_commit_their_own_flags():
     finally:
         testing.owner_sql("DELETE FROM output_file_analyses WHERE id = ANY($1::uuid[])", [json_id, raw_id])
         testing.owner_sql("DELETE FROM upload_records WHERE id = ANY($1::uuid[])", upload_ids)
+        _clear()
+
+
+def test_capture_metrics_pass_fills_categories_and_keeps_the_score():
+    """A raw capture graded before named metrics existed gets them on the next migrate."""
+    from pathlib import Path
+
+    _clear()
+    for key in FLAGS[:3]:
+        testing.owner_sql(
+            "INSERT INTO system_settings (key, value) VALUES ($1, 'done') ON CONFLICT (key) DO NOTHING", key,
+        )
+    capture = (
+        Path(__file__).resolve().parents[2]
+        / "shared/assessment/tests/fixtures/appendix_a_terminal_paste_labhost.txt"
+    ).read_text()
+    engine = create_async_engine(__import__("os").environ["MIGRATION_DATABASE_URL"])
+    analysis_id = uuid.uuid4()
+    upload_id = uuid.uuid4()
+    old = {
+        "schema_version": "rulebook-4.1",
+        "hostname": "labhost",
+        "categories": {"memory": {"status": "low", "metrics": {"MEM-01:max ratio": {"value": 40, "unit": ""}}}},
+    }
+    checks = [{"check_name": "OS-08", "status": "critical"}]
+
+    async def seed():
+        from app.models.output_file import OutputFileAnalysis
+        from app.models.upload import UploadRecord, UploadStatus
+
+        async with AsyncSession(engine, expire_on_commit=False) as session:
+            session.add(UploadRecord(
+                id=upload_id, filename="l.txt", original_name="labhost_output",
+                file_size=1, checksum="c" * 32, content_type="text/plain",
+                status=UploadStatus.COMPLETED, minio_path="", metadata_json={},
+            ))
+            await session.flush()
+            session.add(OutputFileAnalysis(
+                id=analysis_id, upload_id=upload_id, os_type="AIX", parser_used="rulebook_v4.1",
+                parsed_metrics=old, overall_health_score=82, overall_status="critical",
+                health_checks=checks, raw_sections={"collection": capture}, status="completed",
+                error_message="", input_kind="raw_command_output",
+            ))
+            await session.commit()
+        from app.migrate import backfill_historical_scores
+
+        await backfill_historical_scores(engine)
+        await engine.dispose()
+
+    try:
+        run(seed())
+        row = testing.owner_sql(
+            "SELECT overall_health_score, overall_status, health_checks, parsed_metrics"
+            " FROM output_file_analyses WHERE id = $1",
+            analysis_id, fetch=True,
+        )[0]
+        parsed = row["parsed_metrics"]
+        if isinstance(parsed, str):
+            parsed = json.loads(parsed)
+        stored_checks = row["health_checks"]
+        if isinstance(stored_checks, str):
+            stored_checks = json.loads(stored_checks)
+        assert row["overall_health_score"] == 82
+        assert row["overall_status"] == "critical"
+        assert stored_checks == checks
+        assert parsed["hostname"] == "labhost"
+        assert parsed["capture_metrics"] == 1
+        cpu = parsed["categories"]["cpu_processor"]["metrics"]
+        assert cpu["idle_percent"]["unit"] == "%"
+        assert cpu["load_average_1m"]["value"] == 3
+        assert "MEM-01:max ratio" not in parsed["categories"]["memory"]["metrics"]
+        assert _flag("raw_capture_metrics_v1") == "done"
+    finally:
+        testing.owner_sql("DELETE FROM output_file_analyses WHERE id = $1", analysis_id)
+        testing.owner_sql("DELETE FROM upload_records WHERE id = $1", upload_id)
         _clear()
 
 

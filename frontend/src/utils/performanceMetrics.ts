@@ -212,3 +212,16 @@ export function collectPerformanceChecks(parsed: {
   }
   return checks
 }
+
+/**
+ * Text that reads as a sentence, not a figure: an error log line such as
+ * "192AC071 TEMP operator: ERROR LOGGING TURNED OFF". Numbers and short tokens
+ * ("fail_over", "inoperative", "7200-05-11-2546") keep the large value type.
+ */
+export function isLongMetricText(value: unknown): boolean {
+  if (value === null || value === undefined) return false
+  if (typeof value === 'number' || typeof value === 'boolean') return false
+  const text = String(value).trim()
+  if (!text || Number.isFinite(Number(text))) return false
+  return text.length > 18
+}

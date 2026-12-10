@@ -34,14 +34,17 @@ class MetricKeyTests(unittest.TestCase):
     def test_same_attribute_on_several_objects_is_kept(self) -> None:
         result = to_analysis_result(assess(CLEAN), input_kind="raw_command_output")
         metrics = result["parsed_metrics"]["categories"]["os_system_boot"]["metrics"]
-        errors = [key for key in metrics if key.startswith("OS-08:") and "error" in key]
+        errors = [key for key in metrics if metrics[key].get("check_id") == "OS-08" and key.endswith("_error")]
         # The PERM hardware entry used to be overwritten by the errdemon notice.
-        self.assertTrue(any("sysplanar0" in key for key in errors), errors)
+        self.assertIn("sysplanar0_error", errors)
         self.assertTrue(all(metrics[key]["label"] for key in errors))
+        self.assertEqual(metrics["sysplanar0_error"]["grade"], "Critical")
 
-    def test_single_attribute_keeps_the_old_key(self) -> None:
+    def test_object_and_attribute_name_the_card(self) -> None:
         result = to_analysis_result(assess(CLEAN), input_kind="raw_command_output")
-        self.assertIn("OS-09:status", result["parsed_metrics"]["categories"]["processes_services"]["metrics"])
+        metrics = result["parsed_metrics"]["categories"]["processes_services"]["metrics"]
+        status = [key for key, value in metrics.items() if value.get("check_id") == "OS-09"]
+        self.assertTrue(status and all(key.endswith("_status") for key in status), status)
 
 
 class FibreChannelTests(unittest.TestCase):

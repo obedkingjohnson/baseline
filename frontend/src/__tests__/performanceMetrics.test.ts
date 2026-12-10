@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { categoryInclusion, groupInclusion } from '@/utils/scoreExclusions'
 import {
   collectPerformanceChecks,
+  isLongMetricText,
   performanceStatusLabel,
   resolvePerformanceSeverity,
   scoreableMetricKeys,
@@ -113,5 +114,21 @@ describe('performance metric grades', () => {
     )
     expect(load.scored).toBe(true)
     expect(performanceStatusLabel(load.severity)).toBe('Moderate')
+  })
+})
+
+describe('isLongMetricText', () => {
+  it('keeps figures and short tokens at the large value size', () => {
+    expect(isLongMetricText(36.06)).toBe(false)
+    expect(isLongMetricText('84')).toBe(false)
+    expect(isLongMetricText('fail_over')).toBe(false)
+    expect(isLongMetricText('inoperative')).toBe(false)
+    expect(isLongMetricText('7200-05-11-2546')).toBe(false)
+    expect(isLongMetricText(null)).toBe(false)
+  })
+
+  it('treats an error log line as body text', () => {
+    expect(isLongMetricText('192AC071 TEMP operator: ERROR LOGGING TURNED OFF')).toBe(true)
+    expect(isLongMetricText('BFE4C025 PERM hardware: UNDETERMINED ERROR')).toBe(true)
   })
 })
