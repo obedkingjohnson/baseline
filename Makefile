@@ -41,7 +41,7 @@ frontend-build:
 	cd frontend && npm run build
 
 status:
-	docker ps --filter "name=sh-" --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
+	docker ps --filter "name=baseline-" --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
 
 logs:
 	$(COMPOSE) logs --tail=100 -f
