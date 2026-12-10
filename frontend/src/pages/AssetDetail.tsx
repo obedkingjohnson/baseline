@@ -23,7 +23,7 @@ import StatusBadge from '@/components/StatusBadge'
 import { healthScoreExplanation } from '@/components/HealthRing'
 import { useAuth } from '@/contexts/AuthContext'
 import { displayedHealthScore, healthGrade, healthGradeLabelFrom, matchingHealthScore, normalizeHealthSeverity, scoreWithExclusions } from '@/utils/healthSeverity'
-import { collectPerformanceChecks, performanceStatusLabel, resolvePerformanceSeverity, scoreableMetricKeys } from '@/utils/performanceMetrics'
+import { collectPerformanceChecks, isLongMetricText, performanceStatusLabel, resolvePerformanceSeverity, scoreableMetricKeys } from '@/utils/performanceMetrics'
 import { resolvePlatformLabel } from '@/utils/platformLabel'
 import { analysisHasRawCapture, categoryInclusion, groupInclusion, type InclusionState } from '@/utils/scoreExclusions'
 import { formatCaptureStamp, plausibleCaptureDate } from '@/utils/captureTime'
@@ -1336,7 +1336,9 @@ function PerformanceTab({ uploads, fileAnalysis, asset, canEditScore, onScoresSa
                         )}
                         {metricOff && <p className="mb-2 text-xs font-medium text-[#92400E]">Excluded from score</p>}
                         <p className="text-xs text-[#57534E]">{m.key.replaceAll('_', ' ').replace(/\b\w/g, (c: string) => c.toUpperCase())}</p>
-                        <p className="text-xl font-semibold text-[#1C1917] mt-1">{String(m.value)} <span className="text-xs font-normal text-[#6B6560]">{m.unit || ''}</span></p>
+                        {isLongMetricText(m.value)
+                          ? <p className="text-sm font-normal leading-snug text-[#1C1917] mt-1 break-words">{String(m.value)}</p>
+                          : <p className="text-xl font-semibold text-[#1C1917] mt-1">{String(m.value)} <span className="text-xs font-normal text-[#6B6560]">{m.unit || ''}</span></p>}
                       </div>
                       <StatusBadge severity={assessment.severity} />
                     </div>

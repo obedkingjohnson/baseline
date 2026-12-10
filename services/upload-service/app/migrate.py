@@ -22,6 +22,7 @@ POLICIES = [
 _JSON_FLAG = "json_collected_rescore_v1"
 _RAW_FLAG = "raw_rulebook_rescore_v1"
 _ARCHIVE_FLAG = "archive_raw_rescore_v1"
+_CAPTURE_FLAG = "raw_capture_metrics_v1"
 
 
 async def schema(engine):
@@ -69,6 +70,9 @@ async def backfill_historical_scores(engine):
     if not await _flag_done(engine, _ARCHIVE_FLAG):
         await _archive_pass(engine)
         await _mark_done(engine, _ARCHIVE_FLAG)
+    if not await _flag_done(engine, _CAPTURE_FLAG):
+        await _capture_metrics_pass(engine)
+        await _mark_done(engine, _CAPTURE_FLAG)
 
 
 async def _flag_done(engine, key: str) -> bool:
@@ -185,6 +189,67 @@ async def _archive_pass(engine) -> None:
     async with AsyncSession(engine, expire_on_commit=False) as session:
         result = await regrade_stored_uploads(session, None, pending_only=True)
     logger.info("archive rescore %s", result)
+
+
+async def _capture_metrics_pass(engine) -> None:
+    """Fill the Performance-page metrics of raw captures graded before they existed.
+
+    Only ``parsed_metrics.categories`` (and the ``capture_metrics`` marker) is
+    rewritten. The stored score, status, health checks and alerts stay exactly
+    as they were, so a deploy never moves a host's grade.
+    """
+    import json
+
+    from sqlalchemy import text
+    from sqlalchemy.ext.asyncio import AsyncSession
+
+    from app.services.rulebook_runner import load_config
+    from services.shared.assessment import assess, to_analysis_result
+    from services.shared.assessment.capture_metrics import (
+        CAPTURE_METRICS_VERSION,
+        apply_capture_policy,
+        load_capture_policy,
+    )
+    from services.shared.assessment.detect import has_command_capture
+
+    async with engine.connect() as conn:
+        rows = (await conn.execute(text(
+            """SELECT id::text AS id, asset_id::text AS asset_id,
+                      COALESCE(input_kind, 'raw_command_output') AS input_kind
+               FROM output_file_analyses
+               WHERE status = 'completed' AND raw_sections ? 'collection'
+                 AND parsed_metrics->>'schema_version' = 'rulebook-4.1'
+                 AND parsed_metrics->>'capture_metrics' IS NULL
+               ORDER BY id"""
+        ))).mappings().all()
+    done = 0
+    for row in rows:
+        async with AsyncSession(engine, expire_on_commit=False) as session:
+            collection = (await session.execute(text(
+                "SELECT raw_sections->>'collection' FROM output_file_analyses WHERE id = :id"
+            ), {"id": row["id"]})).scalar_one_or_none() or ""
+            config, _partner = await load_config(session, row["asset_id"])
+            configured = await load_capture_policy(session, row["asset_id"])
+            await session.commit()
+        if not has_command_capture(collection):
+            continue
+        # Graded with no transaction open, like the other passes.
+        result = to_analysis_result(assess(collection, config), input_kind=row["input_kind"])
+        apply_capture_policy(result["parsed_metrics"], configured)
+        async with engine.begin() as conn:
+            await conn.execute(text(
+                """UPDATE output_file_analyses
+                   SET parsed_metrics = jsonb_set(
+                       jsonb_set(parsed_metrics, '{categories}', CAST(:categories AS JSONB)),
+                       '{capture_metrics}', to_jsonb(CAST(:version AS INTEGER)))
+                   WHERE id = :id"""
+            ), {
+                "id": row["id"],
+                "categories": json.dumps(result["parsed_metrics"]["categories"]),
+                "version": CAPTURE_METRICS_VERSION,
+            })
+        done += 1
+    logger.info("raw capture metrics backfill updated %s rows", done)
 
 
 if __name__ == "__main__":

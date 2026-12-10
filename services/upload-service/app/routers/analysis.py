@@ -306,6 +306,15 @@ async def analyze_file(
             filename_machine_id=filename_machine_id, collected_at=collected_at,
             uploaded_at=upload.created_at,
         )
+        if result is not None:
+            # A raw capture keeps its rulebook score. Its named performance
+            # figures follow the asset's Thresholds tab like a JSON archive's.
+            from services.shared.assessment.capture_metrics import apply_capture_policy, load_capture_policy
+            configured = await load_capture_policy(
+                db, str(upload.asset_id) if upload.asset_id else None,
+                (result.get("parsed_metrics") or {}).get("os_level"),
+            )
+            apply_capture_policy(result.get("parsed_metrics"), configured)
         if result is None:
             # JSON collector archive, including one whose name does not match
             # the machine-id timestamp pattern. Command text is graded above.
