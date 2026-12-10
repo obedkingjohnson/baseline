@@ -219,7 +219,7 @@ const sections: Section[] = [
     body: (
       <>
         <p>In Settings, Automatic collection, turn Live monitoring on for a client or override it on one asset. The agent then sends CPU, memory, swap, disk, filesystem, network, load, top processes and uptime about every 15 seconds. The minimum is 5 seconds. Uploads and the scheduled collector are unchanged.</p>
-        <p>Open an asset and choose the Live tab for charts and the current agent status. Fleet lists every asset with online or offline, last seen, and the latest CPU, memory and disk. Metric rules and Alert history sit under Alerts. A rule can watch a threshold for a duration, a rate of change, or an agent that stops checking in. Email, Microsoft Teams, Slack, a generic webhook and SMS are the notification channels. SMS uses the Twilio credentials already configured for the server.</p>
+        <p>Open an asset and choose the Live tab for charts and the current agent status. Fleet lists every asset with online or offline, last seen, and the latest CPU, memory and disk. Dashboards let you drag and resize panels, start from a Fleet, Linux, Windows, or AIX/VIOS template, and import or export the layout as JSON. Auto refresh is only offered for the short live ranges. Metric rules and Alert history sit under Alerts. A rule can watch a threshold for a duration, a rate of change, or an agent that stops checking in. Email, Microsoft Teams, Slack, a generic webhook and SMS are the notification channels. SMS uses the Twilio credentials already configured for the server.</p>
       </>
     ),
   },

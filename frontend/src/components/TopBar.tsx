@@ -18,6 +18,7 @@ const CRUMBS: Record<string, string> = {
   '/alerts/rules': 'Alerts / Metric rules',
   '/alerts/history': 'Alerts / Alert history',
   '/live': 'Fleet',
+  '/dashboards': 'Dashboards',
   '/operations': 'Operations',
   '/clients': 'Clients',
   '/assets': 'Assets',
@@ -37,6 +38,7 @@ function crumbLabel(path: string): string {
   if (path.startsWith('/assets/')) return 'Assets / System'
   if (path.startsWith('/clients/')) return 'Clients / Client'
   if (path.startsWith('/upload/')) return 'Upload / Analysis'
+  if (path.startsWith('/dashboards/')) return 'Dashboards / Dashboard'
   if (path.startsWith('/reports/')) return 'Reports'
   return 'Baseline'
 }

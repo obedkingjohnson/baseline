@@ -24,6 +24,7 @@ const Assets = lazy(() => import('@/pages/Assets'))
 const AssetDetail = lazy(() => import('@/pages/AssetDetail'))
 const Alerts = lazy(() => import('@/pages/Alerts'))
 const Fleet = lazy(() => import('@/pages/Fleet'))
+const Dashboards = lazy(() => import('@/pages/Dashboards'))
 const MetricRules = lazy(() => import('@/pages/MetricRules'))
 const MetricHistory = lazy(() => import('@/pages/MetricHistory'))
 const Operations = lazy(() => import('@/pages/Operations'))
@@ -77,6 +78,8 @@ function App() {
         <Route path="/alerts/rules" element={page(MetricRules)} />
         <Route path="/alerts/history" element={page(MetricHistory)} />
         <Route path="/live" element={page(Fleet)} />
+        <Route path="/dashboards" element={page(Dashboards)} />
+        <Route path="/dashboards/:id" element={page(Dashboards)} />
         <Route path="/operations" element={page(Operations)} />
         <Route path="/reports" element={page(Reports)} />
         <Route path="/reports/builder" element={page(ReportBuilder)} />

@@ -20,6 +20,7 @@ from app.models.health import HealthRule, HealthScore
 POLICIES = [
     column_policy("health_rules", "client_id"),
     parent_policy("health_scores", "asset_id", "assets"),
+    column_policy("live_dashboards", "client_id"),
 ]
 
 METRICS_POLICIES = [
@@ -33,8 +34,30 @@ METRICS_POLICIES = [
 ]
 
 
+DASHBOARD_SQL = """
+CREATE TABLE IF NOT EXISTS live_dashboards (
+    id UUID PRIMARY KEY,
+    name VARCHAR(160) NOT NULL,
+    client_id UUID NULL,
+    owner_id UUID NOT NULL,
+    shared BOOLEAN NOT NULL DEFAULT FALSE,
+    template_key VARCHAR(64) NULL,
+    document JSONB NOT NULL DEFAULT '{}'::jsonb,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS ix_live_dashboards_client ON live_dashboards (client_id);
+CREATE INDEX IF NOT EXISTS ix_live_dashboards_owner ON live_dashboards (owner_id);
+"""
+
+
 async def metadata_schema(engine):
+    from sqlalchemy import text
+
     await ensure_tables(engine, [HealthRule.__table__, HealthScore.__table__])
+    async with engine.begin() as conn:
+        for statement in [part.strip() for part in DASHBOARD_SQL.split(";") if part.strip()]:
+            await conn.execute(text(statement))
 
 
 async def metrics_schema(engine):
