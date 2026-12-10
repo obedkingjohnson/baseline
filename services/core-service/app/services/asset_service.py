@@ -23,10 +23,17 @@ async def list_assets(
     session: AsyncSession,
     pagination: PaginationParams,
     filters: Optional[AssetListFilters] = None,
+    exclude_deactivated_clients: bool = False,
 ) -> PaginatedResponse[Asset]:
     """Return a paginated, filterable list of assets."""
     stmt = select(Asset).order_by(Asset.hostname)
     count_stmt = select(func.count()).select_from(Asset)
+    if exclude_deactivated_clients:
+        from app.models.client import Client
+
+        hidden = Asset.tenant_id.not_in(select(Client.id).where(Client.is_active.is_(False)))
+        stmt = stmt.where(hidden)
+        count_stmt = count_stmt.where(hidden)
 
     if filters:
         conditions = []

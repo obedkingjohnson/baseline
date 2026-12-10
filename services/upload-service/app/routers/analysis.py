@@ -107,6 +107,8 @@ async def estate_summary(
 
     assets = (await db.execute(text(
         "SELECT id, hostname, tenant_id, machine_id, os_version, system_type::text AS system_type FROM assets"
+        # Clients in their retention period are left out of dashboard figures.
+        " WHERE tenant_id NOT IN (SELECT id FROM clients WHERE is_active IS FALSE)"
     ))).mappings().all()
     analyses = (await db.execute(text("""
         SELECT asset_id, upload_id, overall_health_score, overall_status, parsed_metrics, health_checks, completed_at

@@ -4,6 +4,7 @@ import sys
 
 from sqlalchemy import text
 
+from services.shared import client_retention
 from services.shared.migrate import owner_url, run
 from services.shared.models.base import Base
 from services.shared.rls import column_policy, parent_policy
@@ -104,6 +105,9 @@ async def schema(engine):
                     "ALTER TABLE collection_client_settings ADD COLUMN IF NOT EXISTS live_enabled BOOLEAN NOT NULL DEFAULT FALSE",
                     "ALTER TABLE collection_client_settings ADD COLUMN IF NOT EXISTS live_interval_seconds INTEGER NOT NULL DEFAULT 15",
                     "ALTER TABLE asset_collection_settings ADD COLUMN IF NOT EXISTS live_mode VARCHAR(16) NOT NULL DEFAULT 'inherit'",
+                    *client_retention.CLIENT_COLUMNS_DDL,
+                    client_retention.CLIENT_ACTIVE_FUNCTION,
+                    *client_retention.CLIENT_ACTIVE_FUNCTION_GRANTS,
                     ):
             await conn.execute(text(ddl))
 

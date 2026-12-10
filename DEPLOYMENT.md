@@ -245,6 +245,10 @@ Settings, Security holds the platform-wide rules. Only a platform administrator 
 
 When an administrator resets a user's password, the user is signed out everywhere and must choose a new password at the next sign-in. An administrator can also reset another user's MFA, which removes their authenticator and signs them out; they enrol again at the next sign-in. Nobody can reset their own password or MFA this way.
 
+### 4.8 Client data retention
+
+Deactivating a client (Client detail, Deactivate client, Platform Admin only) blocks its users and API keys at once, revokes its collection tokens, pauses its alerts, notifications, scheduled reports and uploads, and hides it from dashboards and lists. A Platform Admin can restore it for 60 days. After that, the `purge_deactivated_clients_daily` Celery beat task (03:30 UTC, in the existing `celery-beat` and `celery-worker` containers) deletes all of the client's rows in both databases and its files in MinIO, keeps the audit log, and writes a `client_purged` audit event. The period comes from `CLIENT_RETENTION_DAYS` (60 when unset). See `docs/CLIENT-DATA-RETENTION.md` for what is deleted and what is kept.
+
 ## 5. Web application firewall
 
 nginx runs ModSecurity with the OWASP Core Rule Set 4.25 LTS. `WAF_MODE` controls it:

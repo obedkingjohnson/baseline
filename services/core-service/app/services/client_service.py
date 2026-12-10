@@ -4,7 +4,9 @@ from __future__ import annotations
 
 from typing import Optional
 
-from sqlalchemy import func, select
+from datetime import datetime, timezone
+
+from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -30,21 +32,34 @@ from services.shared.utils.pagination import PaginatedResponse, PaginationParams
 # ---------------------------------------------------------------------------
 # Client service
 # ---------------------------------------------------------------------------
+CLIENT_STATUSES = ("active", "deactivated", "all")
+
+
 async def list_clients(
     session: AsyncSession,
     pagination: PaginationParams,
     tenant_id: Optional[str] = None,
     include_inactive: bool = False,
+    status: Optional[str] = None,
 ) -> PaginatedResponse[Client]:
-    """Return a paginated list of clients, optionally tenant-scoped."""
+    """Return a paginated list of clients, optionally tenant-scoped.
+
+    ``status`` is active (the default), deactivated or all. Deactivated
+    clients are in their retention period and only appear when asked for.
+    """
+    status = status or ("all" if include_inactive else "active")
     stmt = select(Client).order_by(Client.name)
-
-    if not include_inactive:
-        stmt = stmt.where(Client.is_active.is_(True))
-
     count_stmt = select(func.count()).select_from(Client)
-    if not include_inactive:
-        count_stmt = count_stmt.where(Client.is_active.is_(True))
+    conditions = []
+    if status == "active":
+        conditions.append(Client.is_active.is_(True))
+    elif status == "deactivated":
+        conditions.append(Client.is_active.is_(False))
+    if tenant_id:
+        conditions.append(Client.id == tenant_id)
+    if conditions:
+        stmt = stmt.where(*conditions)
+        count_stmt = count_stmt.where(*conditions)
 
     total_result = await session.execute(count_stmt)
     total = total_result.scalar() or 0
@@ -110,6 +125,9 @@ async def get_client_with_hierarchy(
         crm_synced_at=client.crm_synced_at,
         address=client.address,
         is_active=client.is_active,
+        deactivated_at=client.deactivated_at,
+        deactivated_by=client.deactivated_by,
+        purge_after=client.purge_after,
         created_at=client.created_at,
         updated_at=client.updated_at,
         business_unit_count=bu_count,
@@ -150,13 +168,61 @@ async def update_client(
     return client
 
 
-async def soft_delete_client(session: AsyncSession, client_id: str) -> Client:
-    """Soft-delete a client by setting is_active=False."""
+async def deactivate_client(session: AsyncSession, client_id: str, actor_id: Optional[str],
+                            now: Optional[datetime] = None) -> tuple[Client, dict]:
+    """Start the retention period. The caller commits (after Redis is updated).
+
+    Revokes the client's collection enrolment tokens and agent credentials
+    and returns the ids of the client's users so their sessions can be ended.
+    """
+    from services.shared import client_retention
+
     client = await get_client_by_id(session, client_id)
+    if not client.is_active:
+        raise ConflictError("This client is already deactivated.")
+    now = now or datetime.now(timezone.utc)
     client.is_active = False
-    await session.commit()
-    await session.refresh(client)
+    client.deactivated_at = now
+    client.deactivated_by = actor_id
+    client.purge_after = client_retention.purge_after(now)
+    params = {"cid": str(client_id), "now": now}
+    tokens = await session.execute(text(
+        "UPDATE enrolment_tokens SET revoked_at = :now"
+        " WHERE client_id = CAST(:cid AS uuid) AND revoked_at IS NULL"), params)
+    agents = await session.execute(text(
+        "UPDATE asset_agents SET revoked_at = :now"
+        " WHERE client_id = CAST(:cid AS uuid) AND revoked_at IS NULL"), params)
+    users: list = []
+    # users belongs to auth-service; it is absent only in core's own tests.
+    if (await session.execute(text("SELECT to_regclass('public.users')"))).scalar():
+        users = (await session.execute(text(
+            "SELECT id::text FROM users WHERE client_id = CAST(:cid AS uuid)"), params)).scalars().all()
+    return client, {"enrolment_tokens_revoked": tokens.rowcount or 0,
+                    "agents_revoked": agents.rowcount or 0, "user_ids": list(users)}
+
+
+async def restore_client(session: AsyncSession, client_id: str,
+                         now: Optional[datetime] = None) -> Client:
+    """End the retention period early. The caller commits."""
+    client = await get_client_by_id(session, client_id)
+    if client.is_active:
+        raise ConflictError("This client is not deactivated.")
+    now = now or datetime.now(timezone.utc)
+    if client.purge_after is not None and client.purge_after <= now:
+        raise ConflictError("The retention period has ended and this client is being deleted.")
+    client.is_active = True
+    client.deactivated_at = None
+    client.deactivated_by = None
+    client.purge_after = None
     return client
+
+
+async def ensure_client_writable(session: AsyncSession, client_id: str) -> None:
+    """Deactivated clients are read-only until restored."""
+    active = (await session.execute(
+        select(Client.is_active).where(Client.id == client_id))).scalar_one_or_none()
+    if active is False:
+        raise ConflictError("This client is deactivated. Restore it to make changes.")
 
 
 # ---------------------------------------------------------------------------

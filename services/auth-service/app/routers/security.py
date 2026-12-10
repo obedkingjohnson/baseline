@@ -224,6 +224,9 @@ async def api_key_token(request: Request, db: DB,
     user = await db.get(User, key.user_id)
     if user is None or not user.is_active:
         raise AuthenticationError("Invalid, expired or revoked API key.")
+    from app.services.auth_service import ensure_client_active
+
+    await ensure_client_active(db, user)
     key.last_used_at = now
     await db.commit()
     from app.services.auth_service import create_tokens

@@ -20,6 +20,9 @@ from app.schemas.report import ScheduledReportRun
 logger = logging.getLogger(__name__)
 
 
+from services.shared.client_retention import inactive_clients_select
+
+
 async def check_due_schedules(session: AsyncSession) -> List[ScheduledReportRun]:
     """Return every schedule whose *next_run_at* is <= UTC now and is active."""
     now = datetime.now(timezone.utc)
@@ -28,6 +31,8 @@ async def check_due_schedules(session: AsyncSession) -> List[ScheduledReportRun]
         .where(
             ReportSchedule.is_active.is_(True),
             ReportSchedule.next_run_at <= now,
+            # Deactivated clients (retention period) are paused.
+            ReportSchedule.client_id.not_in(inactive_clients_select()),
         )
         .order_by(ReportSchedule.next_run_at)
     )

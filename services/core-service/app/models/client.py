@@ -57,6 +57,12 @@ class Client(UUIDMixin, TimestampMixin, Base):
     tags: Mapped[list] = mapped_column(ARRAY(String(64)), nullable=False, default=list, server_default=sql_text("'{}'"))
     default_rulebook_id: Mapped[str | None] = mapped_column(PGUUID(as_uuid=True), nullable=True)
     default_report_template_id: Mapped[str | None] = mapped_column(PGUUID(as_uuid=True), nullable=True)
+    # Client data retention (services/shared/client_retention.py): set when
+    # the client is deactivated, cleared on restore. The purge job deletes
+    # the client and all of its data once purge_after has passed.
+    deactivated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    deactivated_by: Mapped[str | None] = mapped_column(PGUUID(as_uuid=True), nullable=True)
+    purge_after: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     # Relationships
     business_units: Mapped[List["BusinessUnit"]] = relationship(

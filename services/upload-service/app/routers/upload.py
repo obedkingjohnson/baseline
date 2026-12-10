@@ -189,6 +189,12 @@ async def create_upload(
         if not current_user.is_unrestricted and owner != current_user.client_id:
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="You do not have access to this asset.")
         client_id = client_id or owner
+    if client_id:
+        from services.shared.client_retention import client_is_active
+
+        if not await client_is_active(db, str(client_id)):
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT,
+                                detail="This client is deactivated. Restore it before uploading files.")
 
     # Accept any filename  -  no extension restriction for diagnostic output files
     filename = file.filename or "unknown"

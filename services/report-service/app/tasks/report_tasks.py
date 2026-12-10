@@ -119,3 +119,40 @@ def apply_report_retention_task() -> dict:
     except Exception:
         logger.exception("apply_report_retention_task failed")
         return {}
+
+
+@celery_app.task
+def purge_deactivated_clients_task() -> dict:
+    """Beat task (daily): permanently delete clients whose retention period has ended.
+
+    See services/shared/client_retention.py. Each client is purged in its
+    own transaction; a failure leaves that client for the next run.
+    """
+    import asyncio
+
+    import redis.asyncio as redis_async
+
+    from services.shared import client_retention
+
+    async def _run() -> dict:
+        # A fresh Redis client per run: each run has its own event loop.
+        redis_client = redis_async.from_url(settings.session_redis_url, decode_responses=True)
+        meta_engine = create_engine(str(settings.database_url))
+        metrics_engine = create_engine(str(settings.metrics_database_url))
+        try:
+            remover = client_retention.minio_remover(
+                settings.minio_endpoint, settings.minio_access_key, settings.minio_secret_key)
+            return await client_retention.purge_due(
+                get_session_factory(meta_engine), get_session_factory(metrics_engine),
+                remove_object=remover, redis_client=redis_client)
+        finally:
+            await redis_client.aclose()
+            await meta_engine.dispose()
+            await metrics_engine.dispose()
+
+    try:
+        with rls.system_context():
+            return asyncio.run(_run())
+    except Exception:
+        logger.exception("purge_deactivated_clients_task failed")
+        return {}

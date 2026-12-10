@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from celery import Celery  # type: ignore[import-untyped]
+from celery.schedules import crontab  # type: ignore[import-untyped]
 
 from app.config import settings
 
@@ -34,6 +35,12 @@ celery_app.conf.update(
         "apply_report_retention_daily": {
             "task": "app.tasks.report_tasks.apply_report_retention_task",
             "schedule": 86400.0,
+        },
+        # Client data retention: a fixed daily time, so a beat restart
+        # (every deploy) never pushes the run back by another 24 hours.
+        "purge_deactivated_clients_daily": {
+            "task": "app.tasks.report_tasks.purge_deactivated_clients_task",
+            "schedule": crontab(hour=3, minute=30),
         },
     },
 )

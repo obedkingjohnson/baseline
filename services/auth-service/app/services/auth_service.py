@@ -26,6 +26,18 @@ from services.shared.utils.exceptions import AuthenticationError
 
 _DUMMY_HASH = hash_password("not-a-real-password-used-for-timing-only")
 
+CLIENT_DEACTIVATED_MESSAGE = (
+    "Your organisation's access to Baseline has been deactivated. Contact your Baseline administrator."
+)
+
+
+async def ensure_client_active(session: AsyncSession, user: User) -> None:
+    """Refuse a session to anyone whose client is deactivated (client data retention)."""
+    from services.shared.client_retention import client_is_active
+
+    if user.client_id and not await client_is_active(session, str(user.client_id)):
+        raise AuthenticationError(CLIENT_DEACTIVATED_MESSAGE)
+
 
 async def authenticate_user(
     session: AsyncSession,
@@ -179,6 +191,8 @@ async def complete_mfa(
         raise AuthenticationError("Invalid MFA code.")
     if redis_client is not None and not await consume_totp(redis_client, str(user.id), totp_code):
         raise AuthenticationError("This MFA code has already been used. Wait for the next code.")
+
+    await ensure_client_active(session, user)
 
     # Update last_login
     user.last_login = datetime.now(timezone.utc)

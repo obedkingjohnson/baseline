@@ -13,6 +13,7 @@ import {
 import EmptyState from '@/components/EmptyState'
 import HealthRing from '@/components/HealthRing'
 import StatusBadge from '@/components/StatusBadge'
+import { purgeCountdownLabel } from '@/utils/clientRetention'
 import { useAuth } from '@/contexts/AuthContext'
 import { displayedHealthScore, healthGradeBadgeClass, healthGradeFrom, healthGradeLabel, worstHealthGrade } from '@/utils/healthSeverity'
 import { Button } from '@/components/ui/button'
@@ -47,6 +48,8 @@ interface ClientRecord {
   system_groups?: number
   last_check?: string | null
   created_at: string
+  is_active?: boolean
+  purge_after?: string | null
 }
 
 interface AssetSummary {
@@ -456,7 +459,10 @@ const Clients: FC = () => {
   const [loading, setLoading] = useState(true)
   const [pageError, setPageError] = useState('')
   const [searchQuery, setSearchQuery] = useState('')
-  const [filterStatus, setFilterStatus] = useState<'all' | 'active' | 'inactive'>('all')
+  const [filterStatus, setFilterStatus] = useState<'all' | 'active' | 'inactive' | 'deactivated'>('all')
+  // Deactivated clients are left out of the default list and only load
+  // under the Deactivated filter (client data retention).
+  const [deactivatedClients, setDeactivatedClients] = useState<ClientRecord[] | null>(null)
   const [sortBy, setSortBy] = useState<'name' | 'health_score' | 'asset_count'>('name')
   const [expandedUnits, setExpandedUnits] = useState<Record<string, boolean>>({})
   const [showAddModal, setShowAddModal] = useState(false)
@@ -544,8 +550,29 @@ const Clients: FC = () => {
 
   useEffect(() => { loadClients() }, [loadClients])
 
+  useEffect(() => {
+    if (filterStatus !== 'deactivated') return
+    let cancelled = false
+    setDeactivatedClients(null)
+    ;(async () => {
+      try {
+        const list: ClientRecord[] = await apiFetchAll('/api/v1/clients/?status=deactivated')
+        const withCounts = await Promise.all(list.map(async (c) => {
+          const clientAssets = await apiFetchAll(`/api/v1/assets/?client_id=${c.id}`).catch(() => [])
+          return { ...c, asset_count: clientAssets.length, health_score: null, health_severity: null, last_check: null }
+        }))
+        if (!cancelled) setDeactivatedClients(withCounts)
+      } catch (e: any) {
+        if (!cancelled) { setDeactivatedClients([]); setPageError(e.message || 'Failed to load deactivated clients') }
+      }
+    })()
+    return () => { cancelled = true }
+  }, [filterStatus])
+
+  const showingDeactivated = filterStatus === 'deactivated'
+  const listLoading = loading || (showingDeactivated && deactivatedClients === null)
   const filteredClients = useMemo(() => {
-    let result = [...clients]
+    let result = filterStatus === 'deactivated' ? [...(deactivatedClients ?? [])] : [...clients]
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase()
       result = result.filter((c) =>
@@ -554,7 +581,7 @@ const Clients: FC = () => {
           (c.contact_name || '').toLowerCase().includes(q)
       )
     }
-    if (filterStatus !== 'all') {
+    if (filterStatus === 'active' || filterStatus === 'inactive') {
       const isActive = (c: ClientRecord) => (c.asset_count ?? 0) > 0
       result = result.filter((c) => filterStatus === 'active' ? isActive(c) : !isActive(c))
     }
@@ -565,7 +592,7 @@ const Clients: FC = () => {
       return 0
     })
     return result
-  }, [clients, searchQuery, filterStatus, sortBy])
+  }, [clients, deactivatedClients, searchQuery, filterStatus, sortBy])
 
   const toggleUnits = (id: string) => setExpandedUnits((prev) => ({ ...prev, [id]: !prev[id] }))
 
@@ -625,6 +652,7 @@ const Clients: FC = () => {
             options={[
               { value: 'all', label: 'All Status' }, { value: 'active', label: 'Active' },
               { value: 'inactive', label: 'Inactive' },
+              { value: 'deactivated', label: 'Deactivated' },
             ]} />
           <AppSelect aria-label="Sort by" value={sortBy}
             onValueChange={(v) => setSortBy(v as any)}
@@ -645,7 +673,7 @@ const Clients: FC = () => {
         )}
 
         {/* Loading */}
-        {loading && (
+        {listLoading && (
             <div className="border-y border-[#E7E3DC]">
               {[...Array(5)].map((_, i) => (
                   <div key={i} className="flex animate-pulse items-center gap-6 border-b border-[#E7E3DC] py-4 last:border-b-0">
@@ -658,7 +686,7 @@ const Clients: FC = () => {
         )}
 
         {/* Client directory: one hairline-divided list, not a card grid. */}
-        {!loading && filteredClients.length > 0 && (
+        {!listLoading && filteredClients.length > 0 && (
             <motion.div variants={containerVariants} initial="hidden" animate="show">
               {/* Column labels, wide layouts only */}
               <div aria-hidden className={`${ROW_GRID} hidden border-b border-[#E7E3DC] pb-2 text-[12px] font-medium text-[#57534E] xl:grid`}>
@@ -683,6 +711,11 @@ const Clients: FC = () => {
                                 {client.name}
                               </Link>
                             </h3>
+                            {client.is_active === false && (
+                                <span className="mt-1 mr-1 inline-block rounded-full bg-[#F3E4E1] px-2 py-0.5 text-[12px] font-medium text-[#7A534E]">
+                                  {purgeCountdownLabel(client.purge_after)}
+                                </span>
+                            )}
                             {client.industry && (
                                 <span className="mt-1 inline-block rounded-md bg-[#EFEBE4] px-2 py-0.5 text-[12px] text-[#57534E]">
                                   {client.industry}
@@ -734,7 +767,7 @@ const Clients: FC = () => {
                                      onClick={() => setManageTarget(client)}>
                             <Settings size={15} />
                           </RowAction>
-                          {canManageClients && (
+                          {canManageClients && client.is_active !== false && (
                               <RowAction label={`Edit ${client.name}`} title="Edit client"
                                          onClick={() => { setEditTarget(client); setShowAddModal(true) }}>
                                 <Pencil size={15} />
@@ -749,12 +782,12 @@ const Clients: FC = () => {
         )}
 
         {/* Empty State */}
-        {!loading && filteredClients.length === 0 && !pageError && (
+        {!listLoading && filteredClients.length === 0 && !pageError && (
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
               <EmptyState
-                title="No clients found"
-                message={searchQuery ? 'Try adjusting your search or filter criteria' : 'Add your first client to get started'}
-                action={!searchQuery && canCreateClients ? { label: 'Add Client', onClick: () => setShowAddModal(true), icon: <Plus size={16} /> } : undefined}
+                title={showingDeactivated && !searchQuery ? 'No deactivated clients' : 'No clients found'}
+                message={searchQuery ? 'Try adjusting your search or filter criteria' : showingDeactivated ? 'Deactivated clients appear here until their data is deleted' : 'Add your first client to get started'}
+                action={!searchQuery && !showingDeactivated && canCreateClients ? { label: 'Add Client', onClick: () => setShowAddModal(true), icon: <Plus size={16} /> } : undefined}
               />
             </motion.div>
         )}

@@ -49,6 +49,12 @@ class SystemGroupResponse(SystemGroupBase):
     updated_at: Optional[datetime] = None
 
 
+def _retention_days() -> int:
+    from services.shared.client_retention import RETENTION_DAYS
+
+    return RETENTION_DAYS
+
+
 class ClientBase(BaseModel):
     name: str = Field(..., min_length=1, max_length=255)
     industry: Optional[str] = Field(None, max_length=128)
@@ -86,6 +92,11 @@ class ClientResponse(ClientBase):
     model_config = ConfigDict(from_attributes=True)
     id: UUID
     crm_synced_at: Optional[datetime] = None
+    deactivated_at: Optional[datetime] = None
+    deactivated_by: Optional[UUID] = None
+    purge_after: Optional[datetime] = None
+    # Days between deactivation and permanent deletion (client data retention).
+    retention_days: int = Field(default_factory=lambda: _retention_days())
     created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
 

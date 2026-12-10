@@ -205,6 +205,12 @@ async def lock_down_metrics(url: str) -> None:
                     "REVOKE ALL ON FUNCTION public.baseline_set_live_retention(integer, integer, integer) FROM PUBLIC"))
                 await conn.execute(text(
                     "GRANT EXECUTE ON FUNCTION public.baseline_set_live_retention(integer, integer, integer) TO baseline_app"))
+            # Client data retention purge (services/shared/client_retention.py).
+            from services.shared import client_retention
+
+            await conn.execute(text(client_retention.METRICS_PURGE_FUNCTION))
+            for grant in client_retention.METRICS_PURGE_FUNCTION_GRANTS:
+                await conn.execute(text(grant))
             if await exists(conn, "live_samples"):
                 await _exec(conn, UNLOCK_RLS)
                 # The savepoint keeps a refused compression setting from

@@ -105,6 +105,7 @@ async def _evaluate(session, moment, samples, seen, notify: bool) -> list[dict]:
                kind, metric, series_key, operator, threshold, duration_seconds, severity, channels,
                teams_webhook_url, slack_webhook_url, webhook_url
         FROM metric_alert_rules WHERE enabled = true
+          AND (client_id IS NULL OR client_id NOT IN (SELECT id FROM clients WHERE is_active IS FALSE))
     """)
     states = {
         (row["rule_id"], row["asset_id"], row["series_key"]): row
@@ -116,6 +117,7 @@ async def _evaluate(session, moment, samples, seen, notify: bool) -> list[dict]:
     }
     assets = await _rows(session, """
         SELECT id::text AS id, tenant_id::text AS client_id, hostname FROM assets
+        WHERE tenant_id NOT IN (SELECT id FROM clients WHERE is_active IS FALSE)
     """)
     if seen is None:
         seen = {

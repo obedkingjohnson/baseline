@@ -288,6 +288,56 @@ def test_deactivated_user_cannot_login(client):
     assert r.status_code in (401, 403)
 
 
+def test_users_of_a_deactivated_client_are_locked_out(client):
+    """Client data retention: no sign-in or API access while the client is deactivated."""
+    import redis as redis_sync
+
+    from services.shared import client_retention, testing
+
+    # auth-service tests run without core-service's tables; add the client
+    # table and the owner function core's migrate creates.
+    testing.owner_sql("CREATE TABLE IF NOT EXISTS clients (id uuid PRIMARY KEY, name varchar(255) NOT NULL,"
+                      " is_active boolean NOT NULL DEFAULT true, created_at timestamptz, updated_at timestamptz)")
+    testing.owner_sql(client_retention.CLIENT_ACTIVE_FUNCTION)
+    for grant in client_retention.CLIENT_ACTIVE_FUNCTION_GRANTS:
+        testing.owner_sql(grant)
+    admin = {"Authorization": f"Bearer {STATE['tokens']['access_token']}"}
+    cid = str(uuid.uuid4())
+    testing.owner_sql("INSERT INTO clients (id, name, is_active) VALUES ($1, 'Paused', true)", uuid.UUID(cid))
+    pw = "Paused-" + uuid.uuid4().hex
+    r = client.post("/api/v1/users/", headers=admin, json={
+        "email": "paused@example.com", "password": pw, "role": "READ_ONLY", "client_id": cid})
+    assert r.status_code == 201, r.text
+    r = client.post("/api/v1/auth/login", json={"email": "paused@example.com", "password": pw})
+    ot = r.json()["onboarding_token"]
+    pw = "Own-" + uuid.uuid4().hex
+    r = client.post("/api/v1/auth/onboarding/set-password", json={"onboarding_token": ot, "new_password": pw})
+    ot = r.json().get("onboarding_token", ot)
+    secret = client.post("/api/v1/auth/onboarding/mfa-setup", json={"onboarding_token": ot}).json()["secret"]
+    r = client.post("/api/v1/auth/onboarding/mfa-verify",
+                    json={"onboarding_token": ot, "totp_code": pyotp.TOTP(secret).now()})
+    assert r.status_code == 200, r.text
+    session = {"Authorization": f"Bearer {r.json()['access_token']}"}
+    refresh = r.json()["refresh_token"]
+    assert client.get("/api/v1/auth/me", headers=session).status_code == 200
+
+    # Deactivate the way core-service does: the database row and the Redis block.
+    testing.owner_sql("UPDATE clients SET is_active = false WHERE id = $1", uuid.UUID(cid))
+    r = redis_sync.from_url(os.environ["TEST_REDIS_URL"])
+    r.set(client_retention.deactivated_key(cid), "1")
+    assert client.get("/api/v1/auth/me", headers=session).status_code == 401
+    login = client.post("/api/v1/auth/login", json={"email": "paused@example.com", "password": pw})
+    assert login.status_code == 401 and "deactivated" in login.text
+    refreshed = client.post("/api/v1/auth/refresh", json={"refresh_token": refresh})
+    assert refreshed.status_code in (401, 403)
+
+    # Restored: the user can sign in again.
+    testing.owner_sql("UPDATE clients SET is_active = true WHERE id = $1", uuid.UUID(cid))
+    r.delete(client_retention.deactivated_key(cid))
+    login = client.post("/api/v1/auth/login", json={"email": "paused@example.com", "password": pw})
+    assert login.status_code == 200, login.text
+
+
 def test_role_update_and_listing_filters(client):
     admin = {"Authorization": f"Bearer {STATE['tokens']['access_token']}"}
     uid = STATE["op_id"]
