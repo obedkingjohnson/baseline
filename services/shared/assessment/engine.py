@@ -7,7 +7,7 @@ import re
 
 from services.shared.assessment.catalog import CHECKS, COMMANDS_FOR
 from services.shared.assessment.config import AssessmentConfig
-from services.shared.assessment.detect import split_markers
+from services.shared.assessment.detect import normalize_capture, split_markers
 from services.shared.assessment.grades import Grade, rollup
 from services.shared.assessment.identity import identify_capture, os_level_from
 from services.shared.assessment.handlers import HANDLERS
@@ -20,6 +20,8 @@ class Assessment:
     checks: list[CheckResult]
     config: AssessmentConfig
     identity: dict = field(default_factory=dict)
+    # Raw lines that fed no graded check. See coverage.unread_summary.
+    unread: dict | None = None
 
     def visible(self) -> list[CheckResult]:
         """Enabled checks. Disabled checks stay on ``checks`` so they can be restored."""
@@ -91,6 +93,8 @@ def assess(text: str, config: AssessmentConfig | None = None) -> Assessment:
     the percentage and does not fail the host.
     """
     cfg = config or AssessmentConfig()
+    raw_text = text or ""
+    text = normalize_capture(raw_text)
     sections = split_markers(text)
     if cfg.assessed_on is None:
         cfg.assessed_on = _collected_on(text, None)
@@ -103,7 +107,10 @@ def assess(text: str, config: AssessmentConfig | None = None) -> Assessment:
             result = HANDLERS[spec["id"]](blob, cfg)
         result.enabled = cfg.is_enabled(spec["id"])
         checks.append(result)
-    return Assessment(checks=checks, config=cfg, identity=_identity(text))
+    from services.shared.assessment.coverage import unread_summary
+
+    unread = unread_summary(raw_text, [check.check_id for check in checks if check.collected])
+    return Assessment(checks=checks, config=cfg, identity=_identity(text), unread=unread)
 
 
 def evaluate_check(check_id: str, text: str, config: AssessmentConfig | None = None) -> CheckResult:

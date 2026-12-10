@@ -15,14 +15,58 @@ import zipfile
 
 
 MARKER = re.compile(r"^#####\s*\[([CV]\d+)\]\s*(.*)$", re.M)
+# A capture pasted into an interactive shell keeps the shell's prompts: the
+# root prompt ``# `` (or ``$ ``) in front of each command's first output line,
+# extra ``# `` for commands that printed nothing, and the continuation prompt
+# ``> `` inside for / if / while loops. ``# # > > > ##### [C66] ...``
+_PROMPTED_MARKER = re.compile(r"^((?:[#$>] ?)+?)\s*(#####\s*\[[A-Z]+\d*\].*)$")
+_LEAD_PROMPTS = re.compile(r"^(?:[#$] )*(?:> ?)+")
 GZIP_MAGIC = b"\x1f\x8b"
 
 KIND_ARCHIVE = "collector_archive"
 KIND_RAW = "raw_command_output"
 
 
+def normalize_capture(text: str) -> str:
+    """Remove shell prompt residue from a capture pasted into a terminal.
+
+    The line count never changes, so line numbers still point into the raw
+    upload. A clean capture comes back unchanged.
+
+    * A marker line keeps only ``##### [Cnn] command``.
+    * When the marker carried a root prompt and no loop prompt, the next line
+      is that command's first output line and starts with the same prompt.
+      One ``# `` is removed, plus any further ``# ... > `` prompt run.
+      Output that really starts with ``#`` (``# @(#)48`` in ntp.conf) keeps it.
+    """
+    if not text or "#####" not in text:
+        return text or ""
+    lines = text.split("\n")
+    changed = False
+    for index, line in enumerate(lines):
+        match = _PROMPTED_MARKER.match(line.rstrip("\r"))
+        if not match:
+            continue
+        prefix = match.group(1).replace(" ", "")
+        lines[index] = match.group(2) + ("\r" if line.endswith("\r") else "")
+        changed = True
+        if ">" in prefix or index + 1 >= len(lines):
+            continue
+        following = lines[index + 1]
+        if _PROMPTED_MARKER.match(following.rstrip("\r")) or following.startswith("#####"):
+            continue
+        ps1 = prefix[0] + " "
+        if following.startswith(ps1):
+            rest = following[len(ps1):]
+            lines[index + 1] = _LEAD_PROMPTS.sub("", rest, count=1)
+        elif following.rstrip("\r") == prefix[0]:
+            lines[index + 1] = ""
+    return "\n".join(lines) if changed else text
+
+
 def has_command_capture(text: str) -> bool:
     """True for Appendix A markers or an aix-snapit command banner."""
+    text = normalize_capture(text or "")
     if MARKER.search(text or ""):
         return True
     from services.shared.assessment.snapit import is_snapit
@@ -66,6 +110,7 @@ def detect_input(filename: str, payload: bytes, explicit: str | None = None) -> 
 
 def labeled_sections(text: str) -> list[tuple[str, str]]:
     """``(command label, body)`` for Appendix A markers or an aix-snapit capture."""
+    text = normalize_capture(text or "")
     matches = list(MARKER.finditer(text or ""))
     if matches:
         found: list[tuple[str, str]] = []
@@ -77,19 +122,40 @@ def labeled_sections(text: str) -> list[tuple[str, str]]:
     return [(command.lower(), body) for command, body in iter_blocks(text or "")]
 
 
+def marker_section_ids(marker_id: str, label: str) -> list[str]:
+    """Catalog ids for one ``##### [Cnn] command`` block.
+
+    Collector scripts do not all number Appendix A the same way. The localhost
+    and labhost captures put ``vmstat -v`` under C69, ``ioo`` under C70,
+    ``lvmo`` under C74, ``netstat -s`` under C53 and ``/etc/inetd.conf`` under
+    C85, where the catalog reads C44, C69, C70, C54 and C84. The command on
+    the marker line is the reliable part, so a recognised command is filed
+    under the ids the catalog reads it from (the same table aix-snapit uses).
+    An unrecognised command keeps the number on the marker.
+    """
+    from services.shared.assessment.snapit import command_ids
+
+    ids = command_ids(label or "") if (label or "").strip() else []
+    if not ids or ids == ["TUNABLES"]:
+        return [marker_id]
+    return ids
+
+
 def split_markers(text: str) -> dict[str, str]:
     """Map command id (C13, V01) to the concatenated body of its blocks.
 
     Appendix A markers win when they are present. An aix-snapit capture is
     mapped onto the same ids from the command that introduced each block.
     """
+    text = normalize_capture(text or "")
     matches = list(MARKER.finditer(text))
     if matches:
         sections: dict[str, list[str]] = {}
         for index, match in enumerate(matches):
             start = match.end()
             end = matches[index + 1].start() if index + 1 < len(matches) else len(text)
-            sections.setdefault(match.group(1), []).append(text[start:end].strip())
+            for section_id in marker_section_ids(match.group(1), match.group(2)):
+                sections.setdefault(section_id, []).append(text[start:end].strip())
         return {key: "\n".join(parts).strip() for key, parts in sections.items()}
     from services.shared.assessment.snapit import snapit_sections
     return snapit_sections(text)

@@ -99,7 +99,8 @@ def _counter_block(label: str, value: float, prelude: str = "") -> str:
 
 
 def _net_mbuf(value: float) -> str:
-    return f"By size inuse calls failed delayed\n1 2 {value:g} 0\n"
+    # Real netstat -m column order: size, inuse, calls, failed, delayed, ...
+    return f"By size           inuse     calls failed   delayed    free   hiwat   freed\n64 2 100 {value:g} 0 0 0 0\n"
 
 
 def _retransmit(pct: float) -> str:
