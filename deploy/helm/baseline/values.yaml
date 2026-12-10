@@ -1,0 +1,47 @@
+replicaCount:
+  nginx: 2
+  auth: 2
+  core: 2
+  analytics: 2
+  upload: 3
+  alert: 2
+  report: 2
+
+image:
+  registry: ghcr.io/example/baseline
+  tag: local
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+
+ingress:
+  enabled: true
+  className: nginx
+  host: baseline.example.com
+
+database:
+  host: timescaledb
+  name: baseline_metadata
+  metricsName: baseline_metrics
+
+redis:
+  host: redis
+
+env:
+  ENVIRONMENT: production
+  REMOTE_WRITE_TOKEN: ""
+  LLM_API_BASE: ""
+  LLM_API_KEY: ""
+  LLM_MODEL: ""
+  OIDC_ISSUER: ""
+  OIDC_CLIENT_ID: ""
+  OIDC_CLIENT_SECRET: ""
+  OIDC_REDIRECT_URI: ""
+  SAML_IDP_SSO_URL: ""
+  SAML_IDP_CERT: ""
+  SAML_SP_ENTITY_ID: ""
+  SAML_ACS_URL: ""
+
+secrets:
+  existingSecret: baseline-env

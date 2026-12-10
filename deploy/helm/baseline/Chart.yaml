@@ -1,0 +1,6 @@
+apiVersion: v2
+name: baseline
+description: Baseline monitoring platform. Scale ingest and alert workers independently of the edge.
+type: application
+version: 0.1.0
+appVersion: "1.0.0"

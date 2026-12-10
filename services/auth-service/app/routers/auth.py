@@ -9,7 +9,7 @@ import hmac
 import json
 import secrets
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
+from fastapi import APIRouter, Depends, Form, Header, HTTPException, Request, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 import time
@@ -867,3 +867,107 @@ async def sso_exchange(body: SSOExchangeRequest) -> dict:
     if not stored:
         raise AuthenticationError("This sign-in link has expired. Please sign in again.")
     return json.loads(stored)
+
+
+def _pkce() -> tuple[str, str, str, str]:
+    state = secrets.token_urlsafe(32)
+    nonce = secrets.token_urlsafe(16)
+    verifier = secrets.token_urlsafe(64)
+    challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode()
+    return state, nonce, verifier, challenge
+
+
+async def _finish_sso(db: AsyncSession, email: str) -> RedirectResponse:
+    result = await db.execute(select(User).where(User.email == email.lower()))
+    user = result.scalar_one_or_none()
+    if user is None or not user.is_active:
+        return _sso_error("unauthorized")
+    user.last_login = datetime.now(timezone.utc)
+    await db.commit()
+    next_step = _next_onboarding_step(user)
+    if next_step:
+        outcome = {"kind": "onboarding", "onboarding_token": _create_onboarding_token(user), "next_step": next_step}
+    else:
+        outcome = {"kind": "mfa", "temp_token": initiate_mfa(user)}
+    one_time = secrets.token_urlsafe(32)
+    redis_client = await get_redis()
+    await redis_client.setex(f"auth:sso:code:{one_time}", settings.sso_code_ttl_seconds, json.dumps(outcome))
+    response = RedirectResponse(url=f"{settings.FRONTEND_URL}/#/sso-callback?code={one_time}")
+    response.delete_cookie(SSO_STATE_COOKIE, path="/api/v1/auth")
+    return response
+
+
+@router.get("/oidc/login", status_code=status.HTTP_307_TEMPORARY_REDIRECT, summary="Start a generic OIDC sign-in")
+async def oidc_login() -> RedirectResponse:
+    rls.set_system_request()
+    if not (settings.OIDC_ISSUER and settings.OIDC_CLIENT_ID and settings.OIDC_REDIRECT_URI):
+        return _sso_error("sso_not_configured")
+    from app.services.sso_extra import oidc_authorize_url
+    state, nonce, verifier, challenge = _pkce()
+    redis_client = await get_redis()
+    await redis_client.setex(f"auth:sso:state:{state}", settings.sso_state_ttl_seconds, json.dumps({"verifier": verifier, "nonce": nonce}))
+    url = oidc_authorize_url(
+        issuer=settings.OIDC_ISSUER, client_id=settings.OIDC_CLIENT_ID, redirect_uri=settings.OIDC_REDIRECT_URI,
+        state=state, nonce=nonce, challenge=challenge,
+    )
+    response = RedirectResponse(url=url)
+    response.set_cookie(SSO_STATE_COOKIE, state, httponly=True, samesite="lax", path="/api/v1/auth", max_age=settings.sso_state_ttl_seconds)
+    return response
+
+
+@router.get("/oidc/callback", status_code=status.HTTP_307_TEMPORARY_REDIRECT, summary="Generic OIDC callback")
+async def oidc_callback(request: Request, db: Annotated[AsyncSession, Depends(get_db)],
+                        code: str | None = None, state: str | None = None, error: str | None = None) -> RedirectResponse:
+    rls.set_system_request()
+    if error or not code or not state:
+        return _sso_error("sso_cancelled" if error else "sso_invalid_state")
+    cookie_state = request.cookies.get(SSO_STATE_COOKIE)
+    if not cookie_state or not hmac.compare_digest(cookie_state, state):
+        return _sso_error("sso_invalid_state")
+    redis_client = await get_redis()
+    stored = await redis_client.getdel(f"auth:sso:state:{state}")
+    if not stored:
+        return _sso_error("sso_invalid_state")
+    verifier = json.loads(stored)["verifier"]
+    async with httpx.AsyncClient(timeout=15.0) as client:
+        token_response = await client.post(settings.OIDC_ISSUER.rstrip("/") + "/token", data={
+            "client_id": settings.OIDC_CLIENT_ID, "client_secret": settings.OIDC_CLIENT_SECRET,
+            "code": code, "redirect_uri": settings.OIDC_REDIRECT_URI, "grant_type": "authorization_code",
+            "code_verifier": verifier,
+        })
+        if token_response.status_code != 200:
+            return _sso_error("sso_token_exchange_failed")
+        profile = await client.get(settings.OIDC_ISSUER.rstrip("/") + "/userinfo", headers={
+            "Authorization": f"Bearer {token_response.json().get('access_token', '')}",
+        })
+        if profile.status_code != 200:
+            return _sso_error("sso_profile_fetch_failed")
+    email = profile.json().get("email")
+    if not email:
+        return _sso_error("sso_no_email")
+    return await _finish_sso(db, email)
+
+
+@router.get("/saml/login", status_code=status.HTTP_307_TEMPORARY_REDIRECT, summary="Start a SAML sign-in")
+async def saml_login() -> RedirectResponse:
+    rls.set_system_request()
+    if not (settings.SAML_IDP_SSO_URL and settings.SAML_SP_ENTITY_ID and settings.SAML_ACS_URL):
+        return _sso_error("sso_not_configured")
+    from app.services.sso_extra import saml_redirect_url
+    url = saml_redirect_url(
+        idp_url=settings.SAML_IDP_SSO_URL, entity_id=settings.SAML_SP_ENTITY_ID,
+        acs_url=settings.SAML_ACS_URL, request_id="_" + secrets.token_hex(16),
+    )
+    return RedirectResponse(url=url)
+
+
+@router.post("/saml/acs", status_code=status.HTTP_307_TEMPORARY_REDIRECT, summary="SAML assertion consumer")
+async def saml_acs(db: Annotated[AsyncSession, Depends(get_db)],
+                   SAMLResponse: Annotated[str, Form()] = "") -> RedirectResponse:
+    rls.set_system_request()
+    from app.services.sso_extra import saml_identity
+    try:
+        email = saml_identity(base64.b64decode(SAMLResponse), settings.SAML_IDP_CERT, settings.SAML_SP_ENTITY_ID)
+    except Exception:
+        return _sso_error("sso_invalid_state")
+    return await _finish_sso(db, email)

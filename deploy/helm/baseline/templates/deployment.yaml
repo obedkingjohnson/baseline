@@ -1,0 +1,39 @@
+{{- $services := list "nginx" "auth" "core" "analytics" "upload" "alert" "report" }}
+{{- range $name := $services }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $.Release.Name }}-{{ $name }}
+  labels:
+    app.kubernetes.io/name: {{ $name }}
+    app.kubernetes.io/instance: {{ $.Release.Name }}
+spec:
+  replicas: {{ index $.Values.replicaCount $name }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ $name }}
+      app.kubernetes.io/instance: {{ $.Release.Name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ $name }}
+        app.kubernetes.io/instance: {{ $.Release.Name }}
+    spec:
+      containers:
+        - name: {{ $name }}
+          image: "{{ $.Values.image.registry }}/{{ $name }}:{{ $.Values.image.tag }}"
+          imagePullPolicy: {{ $.Values.image.pullPolicy }}
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - secretRef:
+                name: {{ $.Values.secrets.existingSecret }}
+          env:
+            - name: ENVIRONMENT
+              value: {{ $.Values.env.ENVIRONMENT | quote }}
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+{{- end }}

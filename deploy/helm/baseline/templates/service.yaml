@@ -1,0 +1,16 @@
+{{- $services := list "nginx" "auth" "core" "analytics" "upload" "alert" "report" }}
+{{- range $name := $services }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $.Release.Name }}-{{ $name }}
+spec:
+  type: {{ $.Values.service.type }}
+  selector:
+    app.kubernetes.io/name: {{ $name }}
+    app.kubernetes.io/instance: {{ $.Release.Name }}
+  ports:
+    - port: 8000
+      targetPort: 8000
+{{- end }}

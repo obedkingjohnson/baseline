@@ -382,3 +382,20 @@ Generate secrets with `openssl rand -hex 32` only. Never put `$` in a value. Nev
 | `REDIS_PASSWORD` | `REDIS_URL`, `SESSION_REDIS_URL`, `CELERY_BROKER_URL`, `CELERY_RESULT_BACKEND` (the value after `redis://:`) |
 
 `APP_DB_PASSWORD`, `REPLICATION_PASSWORD`, `JWT_SECRET_KEY`, `MFA_ENCRYPTION_KEY`, `INTERNAL_SERVICE_TOKEN`, `MINIO_ROOT_PASSWORD`, `ELASTIC_PASSWORD`, `KIBANA_PASSWORD`, `FILEBEAT_PASSWORD`, `GRAFANA_ES_PASSWORD`, `GRAFANA_ADMIN_PASSWORD` and `WEBHOOK_SECRET` each stand alone (see the comments above each secret in `.env`). On a running stack, changing a password that lives in a volume also needs the matching change inside that service (or a clean reset, section 9.3).
+
+## 10. Live monitoring at more than one replica
+
+TimescaleDB stays a primary with a hot standby (section 6). The application services are stateless. Scale them independently:
+
+| Service | What to scale | Why |
+|---|---|---|
+| upload-service | 2 or more | Agent ingest, including compressed live batches |
+| analytics-service | 2 or more | Live queries, rollups refresh is in the database, not in the process |
+| alert-service | 2 | Metric evaluation and escalation. Both loops are safe to run on every replica: a firing rule dedupes on the open state row |
+| report-service, celery-worker | 1 or more | Report generation |
+
+Put the replicas behind the existing nginx and Kong. Do not give each replica its own database URL. `target_session_attrs=read-write` already follows the primary.
+
+The Helm chart in `deploy/helm/baseline` sets the same split: upload defaults to 3 replicas, analytics and alert to 2. Point `secrets.existingSecret` at a Secret copied from the server `.env`. The chart does not replace the TimescaleDB primary and standby; keep that on the compose stack or an equivalent operator and set `database.host`.
+
+Generic OIDC (`OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, `OIDC_REDIRECT_URI`) and SAML (`SAML_IDP_SSO_URL`, `SAML_IDP_CERT`, `SAML_SP_ENTITY_ID`, `SAML_ACS_URL`) are off until those values are set. SAML uses the POST binding and checks an RSA-SHA256 signature with the IdP certificate. Microsoft sign-in is unchanged.
