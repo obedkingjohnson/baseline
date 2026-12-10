@@ -142,6 +142,8 @@ Live monitoring is a separate switch in that same Settings section, off until yo
 
 Raw samples are kept for 14 days, 5-minute rollups for 90 days, and 1-hour rollups for 13 months. Change those with `LIVE_RAW_RETENTION_DAYS`, `LIVE_ROLLUP_5M_RETENTION_DAYS` and `LIVE_ROLLUP_1H_RETENTION_DAYS`, or from the retention API. `METRIC_EVAL_SECONDS` is how often rules are checked (30 when unset).
 
+Integrations adds discovery (a scan of at most 32 addresses, or a report from an agent, then approve to create the asset), built-in checks, log search, Prometheus remote write, OTLP JSON metrics, and a Prometheus query API at `/api/v1/prom/api/v1/query`. Remote write and OTLP need `REMOTE_WRITE_TOKEN` and an `X-Asset-Id` header. vCenter, AWS and Azure checks stay off until `VMWARE_USER`, `VMWARE_PASSWORD`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AZURE_TENANT_ID`, `AZURE_CLIENT_ID` and `AZURE_CLIENT_SECRET` are set. Dashboards are under Dashboards, with Fleet, Linux, Windows and AIX/VIOS templates.
+
 Copy the commands from Settings rather than inventing them. They point at this server's public HTTPS address.
 
 ## Security notes

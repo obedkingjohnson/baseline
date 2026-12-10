@@ -157,6 +157,15 @@ routes:
     protocols:
       - http
 
+  - name: prom-routes
+    service: analytics-service
+    paths:
+      - /api/v1/prom
+    strip_path: false
+    preserve_host: false
+    protocols:
+      - http
+
   - name: live-routes
     service: analytics-service
     paths:
