@@ -46,6 +46,7 @@ interface AnalysisData {
     parsed_metrics?: {
         hostname?: string
         machine_id?: string
+        ip_address?: string | null
         os_type?: string
         os_version?: string
         os_level?: string
@@ -565,6 +566,7 @@ const AnalysisResult: FC = () => {
                                 <StatBox key="os-level" label="OS Level" value={metrics.os_level || '-'} />,
                                 <StatBox key="parser" label="Parser" value={data.parser_used || '-'} />,
                                 <StatBox key="machine" label="Machine ID" value={metrics.machine_id || '-'} />,
+                                <StatBox key="ip" label="IP address" value={metrics.ip_address || '-'} />,
                                 Number(parseDurationMs) > 0 ? <StatBox key="parse" label="Parse Time" value={`${parseDurationMs}ms`} /> : null,
                                 <StatBox key="analysed" label="Analysed" value={timeAgo(data.completed_at)} />,
                                 <StatBox key="checks" label="Checks" value={String(checkCount)} />,

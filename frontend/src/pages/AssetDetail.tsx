@@ -122,6 +122,7 @@ interface AssetDetailData {
   hostname: string
   machine_id?: string
   mac_address?: string
+  ip_address?: string | null
   os_version?: string
   system_type?: string
   cpu_cores?: number
@@ -959,6 +960,7 @@ function OverviewTab({ asset, latestAnalysis, previousAnalysis }: { asset: Asset
     storageText !== 'No data' || asset.disk_gb ? { label: 'Storage', value: storageText !== 'No data' ? storageText : `${asset.disk_gb} GB` } : null,
     networkText !== 'No data' ? { label: 'Network', value: networkText } : null,
     macText !== 'No data' ? { label: 'MAC', value: macText } : null,
+    { label: 'IP address', value: asset.ip_address || '-' },
   ].filter((item): item is { label: string; value: string } => item !== null && item.label !== 'OS')
 
   return (

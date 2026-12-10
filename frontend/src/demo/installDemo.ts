@@ -87,7 +87,7 @@ function metric(value: number, unit: string, severity: string, warning?: number,
 
 const systems = [
   {
-    id: 'aix-lab-01', hostname: 'aix-lab-01', tenant_id: 'harbour', machine_id: 'AIX-LAB-01', os_version: 'AIX 7.2',
+    id: 'aix-lab-01', hostname: 'aix-lab-01', tenant_id: 'harbour', machine_id: 'AIX-LAB-01', ip_address: '192.168.8.45', os_version: 'AIX 7.2',
     score: 39, status: 'critical',
     categories: {
       paging_swap: { status: 'critical', metrics: { paging_space_used_percent: metric(94, '%', 'critical', 80, 90, 39) } },
@@ -298,7 +298,7 @@ export function installDemo() {
       return json({
         overall_health_score: system.score,
         overall_status: system.status,
-        parsed_metrics: { os_version: system.os_version, hostname: system.hostname, categories, date: new Date(Date.now() - days * DAY).toISOString() },
+        parsed_metrics: { os_version: system.os_version, hostname: system.hostname, ip_address: system.ip_address, categories, date: new Date(Date.now() - days * DAY).toISOString() },
         health_checks: [],
       })
     }

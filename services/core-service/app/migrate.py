@@ -88,6 +88,7 @@ async def schema(engine):
                     "CREATE INDEX IF NOT EXISTS ix_clients_zoho_account_id ON clients (zoho_account_id)",
                     "ALTER TABLE assets ADD COLUMN IF NOT EXISTS vios_partner_id UUID NULL",
                     "ALTER TABLE assets ADD COLUMN IF NOT EXISTS assessment_inputs JSONB NULL",
+                    "ALTER TABLE assets ADD COLUMN IF NOT EXISTS ip_address VARCHAR(255) NULL",
                     "CREATE INDEX IF NOT EXISTS ix_assets_vios_partner_id ON assets (vios_partner_id)",
                     """CREATE TABLE IF NOT EXISTS vios_support_dates (
                         stream VARCHAR(32) PRIMARY KEY,

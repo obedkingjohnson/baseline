@@ -53,6 +53,7 @@ def fill_capture_identity(parsed: dict | None, raw_sections: dict | None = None,
     only hostname and machine ID when the output does not contain them.
     """
     from services.shared.assessment.identity import identify_capture, os_level_from
+    from services.shared.assessment.ip_address import format_ip_addresses, ip_addresses_from
 
     filled = dict(parsed or {})
     collection = ""
@@ -66,6 +67,8 @@ def fill_capture_identity(parsed: dict | None, raw_sections: dict | None = None,
             filled["machine_id"] = found.get("machine_id")
         if not filled.get("os_level"):
             filled["os_level"] = os_level_from(collection)
+        if not filled.get("ip_address"):
+            filled["ip_address"] = format_ip_addresses(ip_addresses_from(collection))
     if asset:
         if not filled.get("hostname"):
             filled["hostname"] = asset.get("hostname") or None
@@ -148,6 +151,7 @@ def to_analysis_result(assessment: Assessment, *, input_kind: str, filename_mach
         "hostname": identity.get("hostname"),
         "os_type": "AIX",
         "os_level": identity.get("os_level"),
+        "ip_address": identity.get("ip_address"),
         "parse_duration_ms": None,
         "system": {"hostname": identity.get("hostname"), "os": "AIX"},
         "summary": {"overall_status": status},

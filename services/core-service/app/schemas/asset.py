@@ -20,6 +20,7 @@ class AssetBase(BaseModel):
     hostname: str = Field(..., min_length=1, max_length=255)
     machine_id: Optional[str] = Field(None, max_length=64)
     mac_address: Optional[str] = Field(None, max_length=32)
+    ip_address: Optional[str] = Field(None, max_length=255)
     os_version: Optional[str] = Field(None, max_length=255)
     system_type: Optional[SystemTypeEnum] = None
     cpu_cores: Optional[int] = Field(None, ge=1, le=256)
@@ -48,6 +49,7 @@ class AssetUpdate(BaseModel):
     hostname: Optional[str] = Field(None, min_length=1, max_length=255)
     machine_id: Optional[str] = Field(None, max_length=64)
     mac_address: Optional[str] = Field(None, max_length=32)
+    ip_address: Optional[str] = Field(None, max_length=255)
     os_version: Optional[str] = Field(None, max_length=255)
     system_type: Optional[SystemTypeEnum] = None
     cpu_cores: Optional[int] = Field(None, ge=1, le=256)

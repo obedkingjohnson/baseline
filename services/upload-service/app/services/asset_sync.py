@@ -145,6 +145,42 @@ async def _write_asset_score(db: AsyncSession, *, asset_id, status: str, health_
     await db.commit()
 
 
+def analysis_ip_address(analysis: OutputFileAnalysis) -> str | None:
+    """IP address list stored on the analysis, or read from its stored capture.
+
+    Analyses made before IP extraction have no ``ip_address`` in
+    parsed_metrics, so the stored raw capture is read the same way a new
+    upload is.
+    """
+    parsed = analysis.parsed_metrics if isinstance(analysis.parsed_metrics, dict) else {}
+    stored = parsed.get("ip_address")
+    if isinstance(stored, str) and stored.strip():
+        return stored.strip()[:255]
+    sections = analysis.raw_sections if isinstance(analysis.raw_sections, dict) else {}
+    collection = sections.get("collection")
+    if not isinstance(collection, str) or not collection.strip():
+        return None
+    from services.shared.assessment.ip_address import format_ip_addresses, ip_addresses_from
+
+    found = format_ip_addresses(ip_addresses_from(collection))
+    return found[:255] if found else None
+
+
+async def _write_asset_ip(db: AsyncSession, asset_id, ip_address: str | None) -> None:
+    """Store the IP from the latest upload. A capture with no IP keeps the last known one."""
+    if not ip_address:
+        return
+    try:
+        async with db.begin_nested():
+            await db.execute(
+                sa.text("UPDATE assets SET ip_address = :ip WHERE id = CAST(:asset_id AS uuid)"),
+                {"ip": ip_address, "asset_id": str(asset_id)},
+            )
+        await db.commit()
+    except Exception as exc:
+        logger.warning("Asset IP update failed for %s: %s", asset_id, exc)
+
+
 async def sync_asset_from_analysis(db: AsyncSession, analysis: OutputFileAnalysis) -> None:
     """
     After an analysis completes, check whether its output file is the most
@@ -194,6 +230,7 @@ async def sync_asset_from_analysis(db: AsyncSession, analysis: OutputFileAnalysi
             health_score=score,
             last_check=last_check,
         )
+        await _write_asset_ip(db, analysis.asset_id, analysis_ip_address(analysis))
 
     except Exception as exc:
         # Never let a sync failure affect the caller's already-successful analysis result.
@@ -252,6 +289,7 @@ async def resync_asset_after_deletion(db: AsyncSession, asset_id) -> None:
             health_score=score,
             last_check=latest.completed_at or datetime.now(timezone.utc),
         )
+        await _write_asset_ip(db, asset_id, analysis_ip_address(latest))
         await _promote_alerts(asset_id, str(latest.upload_id))
 
     except Exception as exc:

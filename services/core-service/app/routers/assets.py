@@ -8,6 +8,7 @@ import httpx
 
 from services.shared.internal_auth import internal_headers
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings as app_settings
@@ -176,7 +177,56 @@ async def get_asset(
 ):
     asset = await svc.get_asset_by_id(db, asset_id)
     await _check_asset_access(asset, current_user)
-    return AssetResponse.model_validate(asset)
+    response = AssetResponse.model_validate(asset)
+    if not response.ip_address:
+        response.ip_address = await _ip_from_latest_capture(db, asset_id)
+    return response
+
+
+def _as_dict(value) -> dict:
+    if isinstance(value, dict):
+        return value
+    if isinstance(value, (str, bytes)):
+        import json
+        try:
+            loaded = json.loads(value)
+        except ValueError:
+            return {}
+        return loaded if isinstance(loaded, dict) else {}
+    return {}
+
+
+async def _ip_from_latest_capture(db: AsyncSession, asset_id: str) -> str | None:
+    """IP address from the asset's most recently generated stored capture.
+
+    Uploads analysed before IP extraction did not write ``assets.ip_address``.
+    Reading the stored capture here means an existing asset shows its IP
+    without a new upload or a reassess.
+    """
+    try:
+        async with db.begin_nested():
+            rows = (await db.execute(text(
+                """SELECT parsed_metrics, raw_sections
+                   FROM output_file_analyses
+                   WHERE asset_id = CAST(:id AS uuid) AND status = 'completed'
+                   ORDER BY completed_at DESC NULLS LAST LIMIT 5"""
+            ), {"id": asset_id})).mappings().all()
+    except Exception:
+        return None
+    from services.shared.assessment.ip_address import format_ip_addresses, ip_addresses_from
+
+    for row in rows:
+        parsed = _as_dict(row["parsed_metrics"])
+        stored = parsed.get("ip_address")
+        if isinstance(stored, str) and stored.strip():
+            return stored.strip()
+        sections = _as_dict(row["raw_sections"])
+        collection = sections.get("collection")
+        if isinstance(collection, str) and collection.strip():
+            found = format_ip_addresses(ip_addresses_from(collection))
+            if found:
+                return found
+    return None
 
 
 @router.put(

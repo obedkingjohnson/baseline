@@ -55,12 +55,15 @@ def _text_for(check_id: str, sections: dict[str, str], whole: str) -> str:
 
 
 def _identity(text: str) -> dict:
+    from services.shared.assessment.ip_address import format_ip_addresses, ip_addresses_from
+
     found = identify_capture("", text)
     return {
         "hostname": found["hostname"],
         "machine_id": found["machine_id"],
         "collected_at": found["collected_at"],
         "os_level": os_level_from(text),
+        "ip_address": format_ip_addresses(ip_addresses_from(text)),
     }
 
 
