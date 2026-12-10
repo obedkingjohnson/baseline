@@ -18,7 +18,8 @@ mock.patch("minio.Minio", testing.FakeMinio).start()
 def pytest_sessionstart(session):
     import app.migrate as migrate
 
-    testing.reset_and_migrate(migrate, before=("core-service", "upload-service", "alert-service", "auth-service"))
+    testing.reset_and_migrate(migrate, before=("core-service", "upload-service", "alert-service", "auth-service",
+                                              "analytics-service"))
 
 
 @pytest.fixture(autouse=True)

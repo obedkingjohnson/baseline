@@ -136,6 +136,11 @@ async def list_alerts(
         conditions.append(Alert.status == _MStatus(getattr(status, "value", status)))
     if client_id:
         conditions.append(Alert.client_id == client_id)
+    else:
+        # Clients in their retention period only show when asked for by id.
+        from services.shared.client_retention import inactive_clients_select
+
+        conditions.append(Alert.client_id.not_in(inactive_clients_select()))
     if asset_id:
         conditions.append(Alert.asset_id == asset_id)
     if date_from:
@@ -354,6 +359,11 @@ async def process_escalation(
       6. Record timeline entries.
     """
     alert = await get_alert(session, alert_id)
+
+    from services.shared.client_retention import client_is_active
+
+    if not await client_is_active(session, str(alert.client_id)):
+        raise ValidationError("This client is deactivated, so its alerts are paused.")
 
     if not transition_allowed(alert.status, AlertStatus.ESCALATED):
         raise ValidationError(

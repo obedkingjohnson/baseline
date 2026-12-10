@@ -75,7 +75,8 @@ async def get_current_user(
 
     from services.shared.token_denylist import is_revoked
 
-    if await is_revoked(settings, payload.get("jti"), payload.get("sub"), payload.get("iat")):
+    if await is_revoked(settings, payload.get("jti"), payload.get("sub"), payload.get("iat"),
+                            payload.get("client_id")):
         raise AuthenticationError("Token has been revoked.")
 
     user_id = payload.get("sub")

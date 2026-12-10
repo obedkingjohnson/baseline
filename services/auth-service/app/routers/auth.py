@@ -183,6 +183,9 @@ async def login(
         )
         raise AuthenticationError("Invalid email or password.")
 
+    from app.services.auth_service import ensure_client_active
+
+    await ensure_client_active(db, user)
     await clear_login_failures(redis_client, body.email)
     user.last_login = datetime.now(timezone.utc)
     await db.commit()
@@ -349,6 +352,9 @@ async def onboarding_mfa_verify(
 
     # Onboarding fully complete (password set + MFA enabled)  -  issue a
     # real session, same as a normal successful login.
+    from app.services.auth_service import ensure_client_active
+
+    await ensure_client_active(db, user)
     tokens = create_tokens(user, settings.secret_key)
     return {
         "access_token": tokens["access_token"],
@@ -459,6 +465,9 @@ async def refresh_token_endpoint(
     if not jti or not await consume_refresh_jti(await get_redis(), jti, ttl):
         raise AuthenticationError("Refresh token has already been used. Please sign in again.")
 
+    from app.services.auth_service import ensure_client_active
+
+    await ensure_client_active(db, user)
     tokens = create_tokens(user, settings.secret_key)
     return TokenResponse(
         access_token=tokens["access_token"],
@@ -587,6 +596,9 @@ async def change_password(
     # then hand this browser a new pair issued after the cutoff.
     from services.shared.token_denylist import revoke_user_sessions
 
+    from app.services.auth_service import ensure_client_active
+
+    await ensure_client_active(db, user)
     cutoff = await revoke_user_sessions(await get_redis(), str(user.id))
     # A token minted in the same millisecond as the cutoff is treated as
     # already revoked. This replacement session is the one that stays.

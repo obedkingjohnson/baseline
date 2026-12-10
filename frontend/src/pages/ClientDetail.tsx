@@ -9,7 +9,7 @@ import { motion } from 'framer-motion'
 import {
   ArrowLeft, Mail, Phone, MapPin, Monitor, Activity,
   ChevronRight, FolderTree, Layers,
-  Pencil, Plus, Loader2, AlertCircle, Trash2,
+  Pencil, Plus, Loader2, AlertCircle, Trash2, RotateCcw, Power,
 } from 'lucide-react'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet'
@@ -21,6 +21,9 @@ import { buildClientActivity } from '@/utils/clientActivity'
 import { displayedHealthScore, healthGradeFrom, healthGradeLabelFrom, worstHealthGrade } from '@/utils/healthSeverity'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import {
+  DEFAULT_RETENTION_DAYS, daysUntilPurge, formatPurgeDate, purgeCountdownLabel, purgeDateFromNow,
+} from '@/utils/clientRetention'
 
 
 
@@ -44,6 +47,9 @@ interface ClientData {
   is_active: boolean; health_score?: number; asset_count?: number
   business_unit_count?: number; system_group_count?: number
   created_at: string; updated_at: string
+  // Client data retention: set while the client is deactivated.
+  deactivated_at?: string | null; deactivated_by?: string | null; purge_after?: string | null
+  retention_days?: number
 }
 interface BusinessUnit { id: string; name: string; description?: string; created_at: string; updated_at?: string }
 interface SystemGroup { id: string; name: string; system_type?: string; description?: string; business_unit_id: string; created_at?: string; updated_at?: string }
@@ -102,11 +108,26 @@ const NilHealthRing: FC<{ size?: number; strokeWidth?: number }> = ({ size = 72,
 const DangerConfirmModal: FC<{
   isOpen: boolean; title: string; description: string; confirmLabel: string
   nameToType: string; onConfirm: () => void; onCancel: () => void; loading?: boolean
-}> = ({ isOpen, title, description, confirmLabel, nameToType, onConfirm, onCancel, loading }) => {
+  // Optional extra copy under the description, and an error from the server.
+  children?: ReactNode; error?: string
+  // Keep the confirm button enabled and highlight each field that does not
+  // match when it is pressed, instead of disabling the button.
+  highlightOnSubmit?: boolean
+}> = ({ isOpen, title, description, confirmLabel, nameToType, onConfirm, onCancel, loading, children, error, highlightOnSubmit }) => {
   const [nameInput, setNameInput] = useState('')
   const [confirmInput, setConfirmInput] = useState('')
-  const canConfirm = nameInput === nameToType && confirmInput === 'delete'
-  useEffect(() => { if (!isOpen) { setNameInput(''); setConfirmInput('') } }, [isOpen])
+  const [attempted, setAttempted] = useState(false)
+  const nameOk = nameInput === nameToType
+  const wordOk = confirmInput === 'delete'
+  const canConfirm = nameOk && wordOk
+  const nameInvalid = !!highlightOnSubmit && attempted && !nameOk
+  const wordInvalid = !!highlightOnSubmit && attempted && !wordOk
+  const invalidCls = 'border-[#EF4444] ring-1 ring-[#EF4444]'
+  useEffect(() => { if (!isOpen) { setNameInput(''); setConfirmInput(''); setAttempted(false) } }, [isOpen])
+  const handleConfirm = () => {
+    setAttempted(true)
+    if (canConfirm) onConfirm()
+  }
   if (!isOpen) return null
   return (
       <div className="fixed inset-0 z-[520] flex items-center justify-center p-4">
@@ -119,20 +140,32 @@ const DangerConfirmModal: FC<{
             </div>
             <h2 className="text-h2 text-[#1C1917]">{title}</h2>
           </div>
-          <p className="text-body text-[#57534E] mb-5">{description}</p>
+          <p className={`text-body text-[#57534E] ${children ? 'mb-3' : 'mb-5'}`}>{description}</p>
+          {children && <div className="mb-5">{children}</div>}
           <div className="space-y-3 p-4 bg-[#FEF2F2] border border-[#FECACA] rounded-lg mb-5">
             <div>
               <label className="text-xs font-medium text-[#B91C1C] mb-1 block">Type the name <strong>{nameToType}</strong> to confirm</label>
-              <Input type="text" className="w-full" placeholder={nameToType} value={nameInput} onChange={(e) => setNameInput(e.target.value)} />
+              <Input type="text" className={`w-full ${nameInvalid ? invalidCls : ''}`} placeholder={nameToType} value={nameInput}
+                     aria-label={`Type ${nameToType} to confirm`} aria-invalid={nameInvalid || undefined}
+                     onChange={(e) => setNameInput(e.target.value)} />
+              {nameInvalid && <p className="mt-1 text-xs text-[#B91C1C]">Type the name exactly as shown.</p>}
             </div>
             <div>
               <label className="text-xs font-medium text-[#B91C1C] mb-1 block">Type <strong>delete</strong> to confirm</label>
-              <Input type="text" className="w-full" placeholder="delete" value={confirmInput} onChange={(e) => setConfirmInput(e.target.value)} />
+              <Input type="text" className={`w-full ${wordInvalid ? invalidCls : ''}`} placeholder="delete" value={confirmInput}
+                     aria-label="Type delete to confirm" aria-invalid={wordInvalid || undefined}
+                     onChange={(e) => setConfirmInput(e.target.value)} />
+              {wordInvalid && <p className="mt-1 text-xs text-[#B91C1C]">Type delete in lower case.</p>}
             </div>
           </div>
+          {error && (
+              <div className="mb-4 flex items-center gap-2 rounded-lg bg-[#FEF2F2] p-3 text-sm text-[#B91C1C]">
+                <AlertCircle size={16} className="flex-shrink-0" />{error}
+              </div>
+          )}
           <div className="flex items-center justify-end gap-3">
             <Button onClick={onCancel} variant="ghost">Cancel</Button>
-            <button onClick={onConfirm} disabled={!canConfirm || loading}
+            <button onClick={highlightOnSubmit ? handleConfirm : onConfirm} disabled={highlightOnSubmit ? !!loading : (!canConfirm || loading)}
                     className="flex items-center gap-2 px-4 py-2 rounded-button text-sm font-medium text-white bg-[#EF4444] hover:bg-[#DC2626] disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
               {loading ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}
               {confirmLabel}
@@ -204,6 +237,41 @@ const ClientDetail: FC = () => {
   const [error, setError] = useState('')
   const [analysisActivity, setAnalysisActivity] = useState<any[]>([])
   const [auditLogs, setAuditLogs] = useState<any[]>([])
+  const { user: currentUser } = useAuth()
+  // Deactivate and restore are Platform Admin only (matches the API).
+  const canRetain = currentUser?.role === 'PLATFORM_ADMIN'
+  const [showDeactivate, setShowDeactivate] = useState(false)
+  const [retentionBusy, setRetentionBusy] = useState(false)
+  const [retentionError, setRetentionError] = useState('')
+
+  const deactivateClient = async () => {
+    if (!id) return
+    setRetentionBusy(true)
+    setRetentionError('')
+    try {
+      const updated = await apiFetch(`/api/v1/clients/${id}/deactivate`, { method: 'POST' })
+      setClient((prev) => (prev ? { ...prev, ...updated } : updated))
+      setShowDeactivate(false)
+    } catch (e: any) {
+      setRetentionError(e?.message || 'Could not deactivate the client.')
+    } finally {
+      setRetentionBusy(false)
+    }
+  }
+
+  const restoreClient = async () => {
+    if (!id) return
+    setRetentionBusy(true)
+    setRetentionError('')
+    try {
+      const updated = await apiFetch(`/api/v1/clients/${id}/restore`, { method: 'POST' })
+      setClient((prev) => (prev ? { ...prev, ...updated } : updated))
+    } catch (e: any) {
+      setRetentionError(e?.message || 'Could not restore the client.')
+    } finally {
+      setRetentionBusy(false)
+    }
+  }
 
   const loadAll = useCallback(async () => {
     if (!id) return
@@ -308,6 +376,11 @@ const ClientDetail: FC = () => {
   )
 
   const address = client.address
+  const deactivated = !client.is_active
+  const retentionDays = client.retention_days ?? DEFAULT_RETENTION_DAYS
+  const purgeDate = formatPurgeDate(client.purge_after)
+  const purgeDays = daysUntilPurge(client.purge_after)
+  const restoreUntil = formatPurgeDate(purgeDateFromNow(retentionDays))
 
   // Overall health = AVERAGE of each asset's score, where each asset's score
   // is its own most-recently-GENERATED output file's score (via generated_at).
@@ -332,13 +405,46 @@ const ClientDetail: FC = () => {
           </div>
         </motion.div>
 
+        {/* Deactivated notice: soft fill, no border */}
+        {deactivated && (
+            <div role="status" className="flex flex-col gap-3 rounded-lg bg-[#F3E4E1] p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-start gap-3">
+                <AlertCircle size={18} className="mt-0.5 flex-shrink-0 text-[#7A534E]" />
+                <div className="text-[13px] leading-5 text-[#7A534E]">
+                  <p className="font-medium text-[#5C3B36]">
+                    {purgeDate
+                        ? `This client is deactivated. All of its data will be permanently deleted on ${purgeDate}${purgeDays !== null ? ` (${purgeDays === 0 ? 'today' : `in ${purgeDays} ${purgeDays === 1 ? 'day' : 'days'}`})` : ''}.`
+                        : 'This client is deactivated. It has no deletion date because it was deactivated before data retention was introduced.'}
+                  </p>
+                  <p className="mt-0.5">
+                    Sign-in, collection, alerts, scheduled reports and uploads are stopped, and this page is read-only.
+                    {purgeDate ? ` You can restore the client until ${purgeDate}. Collection tokens must be created again after a restore.` : ''}
+                  </p>
+                  {retentionError && <p className="mt-1 font-medium text-[#B91C1C]">{retentionError}</p>}
+                </div>
+              </div>
+              {canRetain && (
+                  <Button onClick={restoreClient} disabled={retentionBusy} className="flex-shrink-0 self-start sm:self-center">
+                    {retentionBusy ? <Loader2 size={14} className="animate-spin" /> : <RotateCcw size={14} />}
+                    Restore client
+                  </Button>
+              )}
+            </div>
+        )}
+
         {/* Overview */}
         <motion.div initial={{ y: 4 }} animate={{ y: 0 }} transition={{ duration: 0.15 }} className="sh-card p-6">
           <div className="flex flex-col lg:flex-row gap-6">
             <div className="flex-1">
               <div className="flex items-center gap-3 mb-2">
                 <h1 className="text-h1 text-[#1C1917]">{client.name}</h1>
-                <StatusBadge severity={client.is_active ? 'active' : 'offline'} />
+                {deactivated ? (
+                    <span className="inline-flex items-center rounded-full bg-[#F3E4E1] px-2 py-0.5 text-xs font-medium text-[#7A534E]">
+                      {purgeCountdownLabel(client.purge_after)}
+                    </span>
+                ) : (
+                    <StatusBadge severity="active" />
+                )}
               </div>
               {client.industry && <span className="inline-block px-2 py-0.5 text-caption bg-[#EFEBE4] text-[#57534E] rounded-md mb-4">{client.industry}</span>}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
@@ -414,19 +520,70 @@ const ClientDetail: FC = () => {
               ))}
             </TabsList>
             <TabsContent value="business-units" className="mt-6">
-              <BusinessUnitsTab clientId={id!} businessUnits={businessUnits} systemGroups={systemGroups} assets={assets} onRefresh={loadAll} />
+              <BusinessUnitsTab readOnly={deactivated} clientId={id!} businessUnits={businessUnits} systemGroups={systemGroups} assets={assets} onRefresh={loadAll} />
             </TabsContent>
             <TabsContent value="system-groups" className="mt-6">
-              <SystemGroupsTab clientId={id!} systemGroups={systemGroups} businessUnits={businessUnits} onRefresh={loadAll} />
+              <SystemGroupsTab readOnly={deactivated} clientId={id!} systemGroups={systemGroups} businessUnits={businessUnits} onRefresh={loadAll} />
             </TabsContent>
             <TabsContent value="assets" className="mt-6">
-              <AssetsTab clientId={id!} assets={assets} businessUnits={businessUnits} systemGroups={systemGroups} onRefresh={loadAll} systemTypeMap={systemTypeMap} />
+              <AssetsTab readOnly={deactivated} clientId={id!} assets={assets} businessUnits={businessUnits} systemGroups={systemGroups} onRefresh={loadAll} systemTypeMap={systemTypeMap} />
             </TabsContent>
             <TabsContent value="activity" className="mt-6">
               <ClientActivityFeed events={activityEvents} />
             </TabsContent>
           </Tabs>
         </motion.div>
+
+        {/* Danger zone: Platform Admin, active clients only */}
+        {canRetain && !deactivated && (
+            <section aria-labelledby="client-danger-heading" className="sh-card p-6">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <h2 id="client-danger-heading" className="text-h3 text-[#1C1917]">Deactivate client</h2>
+                  <p className="mt-1 max-w-2xl text-[13px] text-[#57534E]">
+                    Stops sign-in, collection, alerts, scheduled reports and uploads straight away. The client can be restored
+                    for {retentionDays} days. After that, all of its data is permanently deleted.
+                  </p>
+                </div>
+                <Button variant="destructive" className="flex-shrink-0 self-start sm:self-center"
+                        onClick={() => { setRetentionError(''); setShowDeactivate(true) }}>
+                  <Power size={14} /> Deactivate client
+                </Button>
+              </div>
+            </section>
+        )}
+
+        <DangerConfirmModal
+            isOpen={showDeactivate}
+            title="Deactivate client"
+            description={`Deactivating ${client.name} starts a ${retentionDays} day retention period.`}
+            confirmLabel="Deactivate client"
+            nameToType={client.name}
+            onConfirm={deactivateClient}
+            onCancel={() => { if (!retentionBusy) setShowDeactivate(false) }}
+            loading={retentionBusy}
+            error={retentionError}
+            highlightOnSubmit
+        >
+          <div className="space-y-3 text-[13px] leading-5 text-[#57534E]">
+            <div>
+              <p className="font-medium text-[#1C1917]">What stops immediately</p>
+              <ul className="mt-1 list-disc space-y-0.5 pl-5">
+                <li>Everyone in this client is signed out and cannot sign in or use API keys.</li>
+                <li>Collection tokens and agent credentials are revoked.</li>
+                <li>Alerts, notifications, scheduled reports and uploads stop.</li>
+                <li>The client is hidden from dashboards and lists. Platform admins can still open it read-only.</li>
+              </ul>
+            </div>
+            <p>
+              You can restore it until <strong className="text-[#1C1917]">{restoreUntil}</strong>. Collection tokens must be created again after a restore.
+            </p>
+            <p>
+              After that date, all of its data is permanently deleted: business units, system groups, assets, uploads and files,
+              analyses, alerts, reports, schedules and users. The audit log is kept.
+            </p>
+          </div>
+        </DangerConfirmModal>
       </div>
   )
 }
@@ -439,9 +596,10 @@ const BusinessUnitsTab: FC<{
   systemGroups: SystemGroup[]
   assets: Asset[]
   onRefresh: () => void
-}> = ({ clientId, businessUnits, systemGroups, assets, onRefresh }) => {
+  readOnly?: boolean
+}> = ({ clientId, businessUnits, systemGroups, assets, onRefresh, readOnly }) => {
   const { user } = useAuth()
-  const canManage = user?.role === 'PLATFORM_ADMIN' || user?.role === 'CLIENT_ADMIN'
+  const canManage = !readOnly && (user?.role === 'PLATFORM_ADMIN' || user?.role === 'CLIENT_ADMIN')
   const [openUnits, setOpenUnits] = useState<Record<string, boolean>>(() => (
     businessUnits[0] ? { [businessUnits[0].id]: true } : {}
   ))
@@ -627,9 +785,10 @@ const SystemGroupsTab: FC<{
   systemGroups: SystemGroup[]
   businessUnits: BusinessUnit[]
   onRefresh: () => void
-}> = ({ clientId, systemGroups, businessUnits, onRefresh }) => {
+  readOnly?: boolean
+}> = ({ clientId, systemGroups, businessUnits, onRefresh, readOnly }) => {
   const { user } = useAuth()
-  const canManage = user?.role === 'PLATFORM_ADMIN' || user?.role === 'CLIENT_ADMIN'
+  const canManage = !readOnly && (user?.role === 'PLATFORM_ADMIN' || user?.role === 'CLIENT_ADMIN')
   const [sheet, setSheet] = useState<null | { id?: string }>(null)
   const [buId, setBuId] = useState('')
   const [name, setName] = useState('')
@@ -812,11 +971,12 @@ const AssetsTab: FC<{
   systemGroups: SystemGroup[]
   onRefresh: () => void
   systemTypeMap: Record<string, { enum: string; versions: string[] }>
-}> = ({ clientId, assets, businessUnits, systemGroups, onRefresh, systemTypeMap }) => {
+  readOnly?: boolean
+}> = ({ clientId, assets, businessUnits, systemGroups, onRefresh, systemTypeMap, readOnly }) => {
   const navigate = useNavigate()
   const { user } = useAuth()
-  const canAddAsset = user?.role === 'PLATFORM_ADMIN' || user?.role === 'CLIENT_ADMIN' || user?.role === 'OPERATOR'
-  const canDelete = user?.role === 'PLATFORM_ADMIN' || user?.role === 'CLIENT_ADMIN'
+  const canAddAsset = !readOnly && (user?.role === 'PLATFORM_ADMIN' || user?.role === 'CLIENT_ADMIN' || user?.role === 'OPERATOR')
+  const canDelete = !readOnly && (user?.role === 'PLATFORM_ADMIN' || user?.role === 'CLIENT_ADMIN')
   const [sheet, setSheet] = useState<null | { id?: string }>(null)
   const [form, setForm] = useState<AssetFormData>(EMPTY_ASSET)
   const [saving, setSaving] = useState(false)

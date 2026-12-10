@@ -4,8 +4,11 @@ auth-service writes ``<prefix>:<jti>`` into the session Redis on logout.
 For "sign this user out everywhere" (admin password or MFA reset, password
 change) it writes ``<user_prefix>:<user id>`` holding a Unix time: every
 token issued before that moment is rejected. Every service checks both
-when validating a token. If Redis is unreachable the check fails closed so
-a revoked token is never silently accepted.
+when validating a token. A deactivated client (client data retention, see
+``client_retention``) has ``auth:client_deactivated:<client id>``: every
+token carrying that client is rejected until the client is restored. If
+Redis is unreachable the check fails closed so a revoked token is never
+silently accepted.
 """
 
 import time
@@ -29,7 +32,7 @@ def _client(url: str):
 
 
 async def is_revoked(settings, jti: Optional[str], sub: Optional[str] = None,
-                     iat: Optional[float] = None) -> bool:
+                     iat: Optional[float] = None, client_id: Optional[str] = None) -> bool:
     try:
         r = _client(settings.session_redis_url)
         if jti:
@@ -41,6 +44,11 @@ async def is_revoked(settings, jti: Optional[str], sub: Optional[str] = None,
             # Equal counts: both values are rounded to milliseconds, so a token
             # minted in the same millisecond as "sign out everywhere" is already issued.
             if cutoff is not None and (iat is None or float(iat) <= float(cutoff)):
+                return True
+        if client_id:
+            from services.shared.client_retention import deactivated_key
+
+            if await r.exists(deactivated_key(str(client_id))):
                 return True
         return False
     except Exception:

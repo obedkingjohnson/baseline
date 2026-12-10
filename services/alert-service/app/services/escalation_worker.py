@@ -12,7 +12,12 @@ logger = logging.getLogger("alert-service.escalation-worker")
 
 async def run_escalation_pass() -> None:
     async with session_factory() as session:
-        alerts = (await session.execute(select(Alert).where(Alert.status == AlertStatus.OPEN))).scalars().all()
+        # Clients in their retention period (deactivated) are paused.
+        from services.shared.client_retention import inactive_clients_select
+
+        paused = inactive_clients_select()
+        alerts = (await session.execute(select(Alert).where(
+            Alert.status == AlertStatus.OPEN, Alert.client_id.not_in(paused)))).scalars().all()
         now = datetime.now(timezone.utc)
         for alert in alerts:
             try:

@@ -76,6 +76,9 @@ async def put_refresh(body: RefreshUpdate, user: CurrentUser = Depends(get_curre
 async def put_client(client_id: str, body: ClientUpdate, user: CurrentUser = Depends(admins),
                      db: AsyncSession = Depends(get_db)) -> dict:
     scoped = _own(user, client_id)
+    from app.services.client_service import ensure_client_writable
+
+    await ensure_client_writable(db, scoped or client_id)
     try:
         await admin.save_client(db, scoped or client_id, body.model_dump())
     except ValueError as exc:
@@ -86,6 +89,9 @@ async def put_client(client_id: str, body: ClientUpdate, user: CurrentUser = Dep
 @router.post("/clients/{client_id}/token", status_code=status.HTTP_201_CREATED)
 async def post_token(client_id: str, user: CurrentUser = Depends(admins), db: AsyncSession = Depends(get_db)) -> dict:
     scoped = _own(user, client_id)
+    from app.services.client_service import ensure_client_writable
+
+    await ensure_client_writable(db, scoped or client_id)
     try:
         raw = await admin.issue_token(db, scoped or client_id, user.id)
     except LookupError as exc:

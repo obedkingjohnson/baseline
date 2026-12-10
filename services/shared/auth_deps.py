@@ -130,7 +130,8 @@ def make_auth_dependencies(settings) -> Tuple:
 
         from services.shared.token_denylist import is_revoked
 
-        if await is_revoked(settings, payload.get("jti"), payload.get("sub"), payload.get("iat")):
+        if await is_revoked(settings, payload.get("jti"), payload.get("sub"), payload.get("iat"),
+                            payload.get("client_id")):
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="Token has been revoked.",

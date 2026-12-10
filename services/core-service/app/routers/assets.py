@@ -57,6 +57,14 @@ async def _check_asset_access(asset, current_user: CurrentUser):
         )
 
 
+async def _ensure_writable(db: AsyncSession, tenant_id) -> None:
+    """A deactivated client (retention period) is read-only."""
+    if tenant_id:
+        from app.services.client_service import ensure_client_writable
+
+        await ensure_client_writable(db, str(tenant_id))
+
+
 async def _purge_asset_evidence(asset_id: str) -> None:
     """Remove uploads, analyses and alerts owned by another service first.
 
@@ -118,7 +126,9 @@ async def list_assets(
         health_score_max=health_score_max,
         search=search,
     )
-    result = await svc.list_assets(db, pagination, filters)
+    # A client in its retention period is left out unless asked for by id.
+    result = await svc.list_assets(db, pagination, filters,
+                                   exclude_deactivated_clients=not scoped_client_id)
     return AssetListResponse(
         items=[AssetResponse.model_validate(a) for a in result.items],
         total=result.total,
@@ -158,6 +168,7 @@ async def create_asset(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail="tenant_id is required when a platform administrator adds an asset.",
         )
+    await _ensure_writable(db, data.tenant_id)
     asset = await svc.create_asset(db, data)
     await emit_audit_event(request=request, auth_service_url=app_settings.auth_service_url, action="create", resource_type="asset", resource_id=str(asset.id), tenant_id=str(asset.tenant_id) if asset.tenant_id else None, details={"client_id": str(asset.tenant_id) if asset.tenant_id else None, "hostname": asset.hostname, "changes": data.model_dump(exclude_unset=True)})
     return AssetResponse.model_validate(asset)
@@ -244,6 +255,7 @@ async def update_asset(
 ):
     existing = await svc.get_asset_by_id(db, asset_id)
     await _check_asset_access(existing, current_user)
+    await _ensure_writable(db, existing.tenant_id)
     changes = data.model_dump(exclude_unset=True)
     if "assessment_inputs" in changes and current_user.role != PLATFORM_ADMIN:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only a platform admin can edit site inputs.")
@@ -328,6 +340,7 @@ async def delete_asset(
     # cannot delete assets, matching the "only admins can delete" rule.
     existing = await svc.get_asset_by_id(db, asset_id)
     await _check_asset_access(existing, current_user)
+    await _ensure_writable(db, existing.tenant_id)
     await _purge_asset_evidence(asset_id)
     await svc.delete_asset(db, asset_id)
     await emit_audit_event(request=request, auth_service_url=app_settings.auth_service_url, action="delete", resource_type="asset", resource_id=asset_id, tenant_id=str(existing.tenant_id) if existing.tenant_id else None, details={"client_id": str(existing.tenant_id) if existing.tenant_id else None, "hostname": existing.hostname})
