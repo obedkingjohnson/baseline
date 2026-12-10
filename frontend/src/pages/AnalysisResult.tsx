@@ -7,6 +7,9 @@ import type { FC, ReactElement } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Button } from '@/components/ui/button'
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import UnreadLines, { type UnreadSummary } from '@/components/analysis/UnreadLines'
+import { groupChecks, readCheckGrouping, saveCheckGrouping, type CheckGrouping } from '@/utils/checkGrouping'
 import {
     ArrowLeft, Loader2, AlertCircle, CheckCircle, XCircle,
     AlertTriangle, Download, FileBarChart, ChevronDown, ChevronUp, ChevronRight,
@@ -50,7 +53,7 @@ interface AnalysisData {
         parse_duration_ms?: number
         health_checks?: HealthCheck[]
         groups?: MetricGroup[]
-        assessment?: { score_model?: string; host_grade?: string; input_kind?: string }
+        assessment?: { score_model?: string; host_grade?: string; input_kind?: string; unread?: UnreadSummary }
     }
     health_checks?: HealthCheck[]
     raw_sections?: Record<string, string>
@@ -421,6 +424,12 @@ const AnalysisResult: FC = () => {
     const [uploadRecord, setUploadRecord] = useState<{ original_name?: string } | null>(null)
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
+    const [grouping, setGrouping] = useState<CheckGrouping>(() => readCheckGrouping())
+    const changeGrouping = (next: string) => {
+        if (next !== 'severity' && next !== 'category') return
+        setGrouping(next)
+        saveCheckGrouping(next)
+    }
 
     const load = useCallback(async () => {
         if (!uploadId) return
@@ -472,21 +481,19 @@ const AnalysisResult: FC = () => {
 
     const metrics = data.parsed_metrics || {}
     const healthChecks: HealthCheck[] = metrics.health_checks || data.health_checks || []
-    const ruleChecks = ((metrics.assessment as { checks?: Array<{ check_id: string; title?: string; grade: string; collected?: boolean; enabled?: boolean; issues?: Array<{ grade?: string; object?: string; attribute?: string; value?: unknown; interpretation?: string }> }> } | undefined)?.checks || [])
+    const ruleChecks = ((metrics.assessment as { checks?: Array<{ check_id: string; title?: string; category?: string; grade: string; collected?: boolean; enabled?: boolean; issues?: Array<{ grade?: string; object?: string; attribute?: string; value?: unknown; interpretation?: string }> }> } | undefined)?.checks || [])
         .filter((check) => check.enabled !== false && check.collected && check.grade && check.grade !== 'Not collected')
-        .sort((a, b) => {
-            const rank: Record<string, number> = { Critical: 0, Moderate: 1, Low: 2, Pass: 3, Info: 4 }
-            return (rank[a.grade] ?? 9) - (rank[b.grade] ?? 9)
-        })
+    const ruleGroups = groupChecks(ruleChecks, grouping)
+    const unread = metrics.assessment?.unread
     const rulebook = Boolean(metrics.assessment?.score_model)
     const legacyScoring = !rulebook
     const checkCount = rulebook ? ruleChecks.length : healthChecks.length
     const storedGroups: MetricGroup[] = metrics.groups || []
-    const categoryGroups: MetricGroup[] = storedGroups.length ? storedGroups : Object.entries((metrics as { categories?: Record<string, { status?: string; metrics?: Record<string, { value?: unknown; unit?: string; severity?: string }> }> }).categories || {}).map(([key, category]) => ({
+    const categoryGroups: MetricGroup[] = storedGroups.length ? storedGroups : Object.entries((metrics as { categories?: Record<string, { status?: string; metrics?: Record<string, { label?: string; value?: unknown; unit?: string; severity?: string }> }> }).categories || {}).map(([key, category]) => ({
         group_name: key,
         severity: category?.status,
         metrics: Object.entries(category?.metrics || {}).flatMap(([name, metric]) => {
-            const label = name.split(':').pop() || name
+            const label = metric?.label || name.split(':').pop() || name
             if (!collectedMetric(label, metric?.value)) return []
             return [{ name: label, value: metric?.value, unit: metric?.unit, severity: metric?.severity }]
         }),
@@ -572,10 +579,32 @@ const AnalysisResult: FC = () => {
             {/* Health Checks */}
             {(rulebook ? ruleChecks.length > 0 : healthChecks.length > 0) && (
                 <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
                     <h2 className="text-h2 text-[#1C1917] mb-1">Health Checks</h2>
                     <p className="text-sm text-[#57534E] mb-3">{legacyScoring ? 'Legacy threshold scoring. These cards come from metric thresholds, not the rulebook.' : 'Graded rules. Metrics below are the raw figures behind these checks.'}{legacyScoring && <span className="ml-2 inline-flex px-2 py-0.5 text-xs font-medium rounded-md bg-[#EFEBE4] text-[#44403C]">Legacy threshold scoring</span>}</p>
+                    </div>
+                    {rulebook && (
+                        <ToggleGroup type="single" value={grouping} onValueChange={changeGrouping} variant="outline" size="sm" className="h-8" aria-label="Group health checks">
+                            {([['severity', 'By severity'], ['category', 'By category']] as const).map(([value, label]) => (
+                                <ToggleGroupItem key={value} value={value} className="h-8 px-2.5 text-[13px] text-[#57534E] hover:!bg-[#F7F5F2] hover:!text-[#1C1917] data-[state=on]:!bg-[#EFEBE4] data-[state=on]:!text-[#1C1917]">
+                                    {label}
+                                </ToggleGroupItem>
+                            ))}
+                        </ToggleGroup>
+                    )}
+                    </div>
+                    {rulebook ? (
+                    <div className="space-y-5">
+                        {ruleGroups.map((group) => (
+                        <div key={group.key}>
+                            {group.label && (
+                                <h3 className="text-sm font-semibold text-[#1C1917] mb-2">
+                                    {group.label} <span className="font-normal text-[#6B6560]">· {group.checks.length} {group.checks.length === 1 ? 'check' : 'checks'}</span>
+                                </h3>
+                            )}
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                        {rulebook ? ruleChecks.map((check) => {
+                        {group.checks.map((check) => {
                             const tone = rulebookGradeTone(check.grade)
                             const rank: Record<string, number> = { Critical: 0, Moderate: 1, Low: 2, Info: 3, Pass: 4 }
                             const issues = [...(check.issues || [])].filter((issue) => issue.interpretation)
@@ -597,7 +626,14 @@ const AnalysisResult: FC = () => {
                                 {reason && <p className="text-caption text-[#57534E]">{reason}</p>}
                             </div>
                             )
-                        }) : healthChecks.map((check, i) => {
+                        })}
+                    </div>
+                        </div>
+                        ))}
+                    </div>
+                    ) : (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        {healthChecks.map((check, i) => {
                             const grade = checkGrade(check)
                             const tone = rulebookGradeTone(grade)
                             return (
@@ -624,6 +660,7 @@ const AnalysisResult: FC = () => {
                             )
                         })}
                     </div>
+                    )}
                 </motion.div>
             )}
 
@@ -657,6 +694,13 @@ const AnalysisResult: FC = () => {
                             ) : null
                         )}
                     </div>
+                </motion.div>
+            )}
+
+            {/* Unread Lines */}
+            {unread && typeof unread.total_lines === 'number' && (
+                <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }}>
+                    <UnreadLines summary={unread} />
                 </motion.div>
             )}
 

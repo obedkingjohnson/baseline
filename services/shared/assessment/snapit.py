@@ -86,6 +86,14 @@ def is_snapit(text: str) -> bool:
 def iter_blocks(text: str) -> list[tuple[str, str]]:
     """``(command, output)`` in file order. Empty when this is not snapit."""
     lines = (text or "").splitlines()
+    return [
+        (command, "\n".join(lines[body_at:end]).strip())
+        for command, _command_at, body_at, end in iter_block_spans(lines)
+    ]
+
+
+def iter_block_spans(lines: list[str]) -> list[tuple[str, int, int, int]]:
+    """``(command, command line, first output line, end)`` as 0-based line indexes."""
     delimited = _delimited(lines)
     if not delimited:
         return []
@@ -102,13 +110,11 @@ def iter_blocks(text: str) -> list[tuple[str, str]]:
             continue
         bare.append((index, index + 1))
     starts = sorted(delimited + bare)
-    blocks = []
+    spans = []
     for position, (command_at, body_at) in enumerate(starts):
         end = starts[position + 1][0] if position + 1 < len(starts) else len(lines)
-        command = _command_line(lines[command_at]) or ""
-        body = "\n".join(lines[body_at:end]).strip()
-        blocks.append((command, body))
-    return blocks
+        spans.append((_command_line(lines[command_at]) or "", command_at, body_at, end))
+    return spans
 
 
 def command_ids(command: str) -> list[str]:
@@ -142,9 +148,10 @@ def command_ids(command: str) -> list[str]:
     elif low.startswith("sysdumpdev"):
         add("C08")
     elif low.startswith("lslv"):
-        add("C62")
-        if re.search(r"\blg_dump", low) and "-l" not in low.split():
+        if re.search(r"sysdumpdev|dump dev", low) or (re.search(r"\blg_dump", low) and "-l" not in low.split()):
             add("C08")
+        else:
+            add("C62")
     elif low.startswith("lsattr"):
         if re.search(r"\bsys0\b", low):
             add("C10")
@@ -216,7 +223,9 @@ def command_ids(command: str) -> list[str]:
     elif low.startswith("lspv"):
         add("C60")
     elif low.startswith("lsvg"):
-        add("C62" if "-l" in low.split() else "C61")
+        # ``lsvg -o | lsvg -il`` lists LVs, ``lsvg -o | lsvg -ip`` lists PVs.
+        flags = [token for token in low.split() if token.startswith("-") and token != "-o"]
+        add("C62" if any("l" in token for token in flags) else "C61")
     elif low.startswith("lspath"):
         add("C63")
     elif low.startswith("lsmpio"):
@@ -241,12 +250,14 @@ def command_ids(command: str) -> list[str]:
         add("C83")
     elif "inetd.conf" in low:
         add("C84")
-    elif "/etc/profile" in low or "/etc/environment" in low:
+    elif "/etc/profile" in low or "/etc/environment" in low or "$path" in low or low.startswith("umask"):
         add("C85")
     elif "syslog.conf" in low or low.startswith("audit") or "/etc/security/audit" in low:
         add("C86")
     elif "cron.allow" in low or "cron.deny" in low or "at.allow" in low:
         add("C87")
+    elif low.startswith("kdb") and "mempsum" in low:
+        add("C45")
     elif low.startswith("ioslevel"):
         add("V01")
     elif "lsmap" in low and "npiv" in low:

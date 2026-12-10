@@ -219,6 +219,17 @@ def os_07(text: str, cfg: AssessmentConfig) -> CheckResult:
     return finish("OS-07", issues)
 
 
+_ERRPT_TYPE_NAME = {"P": "PERM", "T": "TEMP", "I": "INFO", "U": "UNKN"}
+_ERRPT_CLASS_NAME = {"H": "hardware", "S": "software", "O": "operator", "U": "undetermined"}
+
+
+def _errpt_label(ident: str, typ: str, cls: str, desc: str) -> str:
+    """``BFE4C025 PERM hardware: UNDETERMINED ERROR`` rather than ``BFE4C025 P H``."""
+    kind = " ".join(part for part in (_ERRPT_TYPE_NAME.get(typ, typ), _ERRPT_CLASS_NAME.get(cls, cls)) if part)
+    text = " ".join((desc or "").split())
+    return f"{ident} {kind}: {text}" if text else f"{ident} {kind}"
+
+
 def os_08(text: str, cfg: AssessmentConfig) -> CheckResult:
     rows = errpt_rows(text)
     if not rows and "IDENTIFIER" not in text and "errpt" not in text.lower() and "LABEL:" not in text and not re.search(r"[0-9A-F]{8}", text):
@@ -227,7 +238,10 @@ def os_08(text: str, cfg: AssessmentConfig) -> CheckResult:
     repeats: dict[tuple, int] = {}
     failed: dict[str, str] = {}
     recovered: dict[str, str] = {}
+    seen_entries: set[tuple[str, str]] = set()
     for ident, ts, typ, cls, resource, desc in rows:
+        first = (ident, resource) not in seen_entries
+        seen_entries.add((ident, resource))
         if typ == "T":
             repeats[(ident, resource)] = repeats.get((ident, resource), 0) + 1
         if "PATH HAS FAILED" in desc:
@@ -237,13 +251,16 @@ def os_08(text: str, cfg: AssessmentConfig) -> CheckResult:
         if "PEND" in desc or typ == "P" and "PEND" in desc:
             issues.append(_g("OS-08", resource, "type", "PEND", G.CRITICAL, "PEND", "Loss of availability imminent.", "Open a hardware call."))
         elif typ == "P" and cls == "H" and "PATH HAS FAILED" not in desc:
-            issues.append(_g("OS-08", resource, "error", f"{ident} P H", G.CRITICAL, "PERM hardware",
+            issues.append(_g("OS-08", resource, "error", _errpt_label(ident, typ, cls, desc), G.CRITICAL, "PERM hardware",
                              "Permanent hardware failure.", "Check redundancy."))
         elif typ == "P" and cls == "S":
-            issues.append(_g("OS-08", resource, "error", f"{ident} P S", G.MODERATE, "PERM software",
+            issues.append(_g("OS-08", resource, "error", _errpt_label(ident, typ, cls, desc), G.MODERATE, "PERM software",
                              "Program crash / core dump.", "Find the core file."))
-        elif typ == "U" or cls in {"O", "U"}:
-            issues.append(_g("OS-08", resource, "error", f"{ident} {typ} {cls}", G.LOW, "unclassified",
+        elif first and typ != "I" and (typ == "U" or cls in {"O", "U"}):
+            # INFO entries (ConfigRM, RMCdaemon start-up notices) are not faults.
+            # Each identifier on a resource is reported once; repeats of a TEMP
+            # entry are graded by the repeat rule below.
+            issues.append(_g("OS-08", resource, "error", _errpt_label(ident, typ, cls, desc), G.LOW, "unclassified",
                              "Unclassified entry.", "Review detail."))
     for resource, ts in failed.items():
         if resource not in recovered or recovered[resource] < ts:
@@ -789,6 +806,21 @@ def _tunable_rows(text: str) -> list[tuple[str, float, float, float, bool]]:
         cur, default, boot = tunable_number(parts[1]), tunable_number(parts[2]), tunable_number(parts[3])
         if cur is None or default is None or boot is None:
             continue
+        # -1 in DEF or BOOT is AIX's "computed at boot / not set" sentinel
+        # (vmm_klock_mode 2 -1 -1, cached_routes 0 -1 -1). It is not a
+        # different value, so it must not read as CUR != DEF or CUR != BOOT.
+        if default == -1 and cur != -1:
+            default = cur
+        if boot == -1 and cur != -1:
+            boot = cur
+        # A bosboot (B) tunable left at 0 is sized by AIX at boot, and CUR
+        # shows the computed value (kernel_heap_psize 64K 0 0, relalias_nlocks
+        # 192 0 0). That is the default, not a change.
+        if kind == "B" or parts[0].endswith("_psize"):
+            if default == 0:
+                default = cur
+            if boot == 0:
+                boot = cur
         rows.append((parts[0], cur, default, boot, restricted or kind == "R"))
     return rows
 
@@ -1212,12 +1244,20 @@ def net_05(text: str, cfg: AssessmentConfig) -> CheckResult:
         return missing("NET-05", "netstat -m output missing")
     failed = delayed = 0.0
     found = False
+    # ``By size  inuse  calls failed  delayed ...``: take the columns from the
+    # header. Fixed positions read ``calls`` as failures (124118 on localhost).
+    failed_at, delayed_at = 2, 3
     for line in text.splitlines():
+        header = line.lower().split()
+        if "failed" in header and "delayed" in header:
+            offset = 1 if header[:2] == ["by", "size"] else 0
+            failed_at, delayed_at = header.index("failed") - offset, header.index("delayed") - offset
+            continue
         if re.match(r"\s*\d", line):
             nums = [float(n) for n in re.findall(r"\d+", line)]
-            if len(nums) >= 4:
-                failed += nums[2]
-                delayed += nums[3]
+            if len(nums) > max(failed_at, delayed_at):
+                failed += nums[failed_at]
+                delayed += nums[delayed_at]
                 found = True
     if not found:
         failed = delayed = 0.0
@@ -1499,7 +1539,17 @@ def dsk_09(text: str, cfg: AssessmentConfig) -> CheckResult:
         return missing("DSK-09", "fcstat output missing")
     issues = []
     unsupported = False
-    for match in re.finditer(r"([A-Za-z][A-Za-z0-9 /-]{3,60}?)\s*[:=]\s*(-?\d[\d,]*)", text):
+    adapter = "fcs"
+    # Whole lines only. Matching inside a line read ``global_blocked_io_count = 117``
+    # from lvmo output as an FC "count" when that text landed in this section.
+    for line in text.splitlines():
+        header = re.search(r"STATISTICS REPORT:\s*(\S+)", line, re.I)
+        if header:
+            adapter = header.group(1)
+            continue
+        match = re.match(r"^\s*([A-Za-z][A-Za-z0-9 /-]{3,60}?)\s*[:=]\s*(-?\d[\d,]*)\s*$", line)
+        if not match:
+            continue
         label, raw = match.group(1).strip(), match.group(2)
         if raw in {"-1"}:
             unsupported = True
@@ -1507,7 +1557,7 @@ def dsk_09(text: str, cfg: AssessmentConfig) -> CheckResult:
         if re.search(r"count|error|crc|fail|dump|loss|invalid|resource", label, re.I):
             value = num(raw)
             if value is not None:
-                issues.append(_counter("DSK-09", "fcs", label, value, cfg, "FC counter.", "Review the adapter.", [match.group(0)]))
+                issues.append(_counter("DSK-09", adapter, label, value, cfg, "FC counter.", "Review the adapter.", [line.strip()]))
     if unsupported and not issues:
         issues.append(_g("DSK-09", "fcs", "counter", -1, G.INFO, "virtual adapter",
                          "The virtual FC client does not support this counter.", "Grade the VIOS physical port."))
@@ -1612,12 +1662,18 @@ def dsk_13(text: str, cfg: AssessmentConfig) -> CheckResult:
 
 
 def dsk_16(text: str, cfg: AssessmentConfig) -> CheckResult:
-    match = re.search(r"pervg_blocked_io_count\s*=\s*(\d+)", text)
-    if not match:
+    if not re.search(r"pervg_blocked_io_count\s*=\s*(\d+)", text):
         return missing("DSK-16", "lvmo output missing")
-    vg = re.search(r"vgname\s*=\s*(\S+)", text)
-    return finish("DSK-16", [_counter("DSK-16", vg.group(1) if vg else "vg", "pervg_blocked_io_count",
-                                     float(match.group(1)), cfg, "pbuf blocking.", "Raise pv_pbuf_count.")])
+    # One lvmo block per volume group. Grade every VG, not only the first.
+    issues = []
+    for block in re.split(r"(?m)^(?=\s*vgname\s*=)", text):
+        match = re.search(r"pervg_blocked_io_count\s*=\s*(\d+)", block)
+        if not match:
+            continue
+        vg = re.search(r"vgname\s*=\s*(\S+)", block)
+        issues.append(_counter("DSK-16", vg.group(1) if vg else "vg", "pervg_blocked_io_count",
+                               float(match.group(1)), cfg, "pbuf blocking.", "Raise pv_pbuf_count."))
+    return finish("DSK-16", issues)
 
 
 def dsk_18(text: str, cfg: AssessmentConfig) -> CheckResult:

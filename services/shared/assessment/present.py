@@ -99,13 +99,21 @@ def to_analysis_result(assessment: Assessment, *, input_kind: str, filename_mach
         grades = [bucket["rulebook_grade"], check.grade.value if check.collected else Grade.NOT_COLLECTED.value]
         bucket["rulebook_grade"] = rollup(grades).value
         bucket["status"] = status_for(bucket["rulebook_grade"])
-        for item in check.issues:
-            if item.grade in (Grade.PASS, Grade.NOT_COLLECTED):
-                continue
-            if item.grade is Grade.INFO and not check.info_only:
-                continue
-            metric_key = f"{check.check_id}:{item.attribute}"
+        shown = [
+            item for item in check.issues
+            if item.grade not in (Grade.PASS, Grade.NOT_COLLECTED)
+            and not (item.grade is Grade.INFO and not check.info_only)
+        ]
+        repeated = {item.attribute for item in shown if sum(1 for other in shown if other.attribute == item.attribute) > 1}
+        for item in shown:
+            # One check can report the same attribute for several objects
+            # (CUR for every vmo tunable, error for every errpt entry). Keying on
+            # the attribute alone kept only the last one, so the card showed a
+            # bare "CUR" or a harmless errdemon entry instead of the worst.
+            label = f"{item.object} {item.attribute}".strip() if item.object else item.attribute
+            metric_key = f"{check.check_id}:{label}" if item.attribute in repeated else f"{check.check_id}:{item.attribute}"
             bucket["metrics"][metric_key] = {
+                "label": label,
                 "value": item.value,
                 "unit": "",
                 "severity": item.grade.value.lower(),
@@ -161,6 +169,7 @@ def to_analysis_result(assessment: Assessment, *, input_kind: str, filename_mach
                 for name, grade in assessment.categories().items()
             ],
             "checks": [check.to_dict() for check in assessment.checks],
+            "unread": assessment.unread,
         },
     }
     if parsed["hostname_mismatch"]:
